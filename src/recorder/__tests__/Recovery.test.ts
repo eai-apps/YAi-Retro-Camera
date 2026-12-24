@@ -1,5 +1,6 @@
 import { SessionManager, CameraDriver, StorageAdapter, NativeExporterAdapter } from '../SessionManager';
-import { warmFilmCamera } from '../../cameras/warmFilm';
+import { cameraById } from '../../cameras';
+const warmFilmCamera = cameraById('warm-film');
 import { SessionCatalog } from '../types';
 
 function setup() {

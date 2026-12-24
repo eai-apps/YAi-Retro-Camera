@@ -9,7 +9,7 @@ export interface StorageAdapter {
   verifyFile(uri: string): Promise<{exists: boolean; sizeBytes: number; durationMs?: number;thumbnailUri?:string;hasAudio?:boolean}>;
 }
 export interface NativeExporterAdapter {
-  exportChunks(options: {inputUris: string[]; filterConfig: CameraProfile['filterConfig']; saveToGallery: boolean}): Promise<ExportResult>;
+  exportChunks(options: {inputUris: string[]; chunks: RecordedChunk[]}): Promise<ExportResult>;
 }
 export interface FinalizedVideo {uri: string; durationMs: number; sizeBytes: number;thumbnailUri?:string;hasAudio?:boolean;width?:number;height?:number}
 export interface CameraDriver {startRecording(): Promise<void>; stopRecording(): Promise<FinalizedVideo>; isRecording?(): boolean}
@@ -27,6 +27,7 @@ export class SessionManager {
   private cameraDriver?: CameraDriver;
   private nativeExporter?: NativeExporterAdapter;
   private onStateChange?: (state: RecordingState) => void;
+  private look: {strength?:number;exposure?:number} = {};
   constructor(profile: CameraProfile, options?: {
     sessionId?: string; storage?: StorageAdapter; cameraDriver?: CameraDriver;
     nativeExporter?: NativeExporterAdapter; onStateChange?: (state: RecordingState) => void;
@@ -110,7 +111,7 @@ export class SessionManager {
       throw new Error('Файл куска пуст, не завершён или имеет некорректную длительность');
     }
     if (this.chunks.some(c => c.uri === video.uri)) throw new Error('Повторное завершение одного куска');
-    this.chunks.push({...video,id:`chunk_${Date.now()}_${this.chunks.length}`, uri:video.uri,
+    this.chunks.push({cameraId:this.cameraProfile.id,...this.look,...video,id:`chunk_${Date.now()}_${this.chunks.length}`, uri:video.uri,
       durationMs:duration, fileSizeBytes:check.sizeBytes, createdAt:Date.now()});
     await this.persist(); // Keep the in-memory chunk if persistence fails; never pretend it was saved.
   }
@@ -124,8 +125,8 @@ export class SessionManager {
     try {
       if (!this.nativeExporter) throw new Error('Нативный экспортер не подключён');
       await this.persist();
-      const result = await this.nativeExporter.exportChunks({inputUris:this.chunks.map(c => c.uri), filterConfig:this.cameraProfile.filterConfig, saveToGallery:true});
-      if (!result.success || !result.outputUri.startsWith('content://') || result.durationMs <= 0) throw new Error(result.error || 'Готовый ролик не сохранён');
+      const result = await this.nativeExporter.exportChunks({inputUris:this.chunks.map(c => c.uri), chunks:this.getChunks()});
+      if (!result.success || this.chunks.some(c=>c.uri===result.outputUri) || result.durationMs <= 0) throw new Error(result.error || 'Готовый ролик не сохранён');
       this.setState('stopped'); return result;
     } catch (e) {this.errorMessage = message(e); this.setState(previous === 'paused' ? 'paused' : 'stopped'); return fail(this.errorMessage);}
     finally {this.isTransitioning = false;}
@@ -153,11 +154,18 @@ export class SessionManager {
     this.currentSessionId=catalog.sessionId; this.createdAt=catalog.createdAt; this.chunks=catalog.chunks.map(c=>({...c}));
     this.setState(this.chunks.length ? 'stopped' : 'idle'); return true;
   }
-  configure(profile:CameraProfile){if(!this.isTransitioning&&!['recording','starting','finalizing','exporting'].includes(this.state))this.cameraProfile=profile;}
+  configure(profile:CameraProfile,look:{strength?:number;exposure?:number}={}){if(!this.isTransitioning&&!['recording','starting','finalizing','exporting'].includes(this.state)){this.cameraProfile=profile;this.look=look;}}
   async importChunk(video:FinalizedVideo):Promise<boolean>{
     if(this.isTransitioning||['recording','starting','finalizing','exporting'].includes(this.state))return false;
     this.isTransitioning=true;try{await this.handleFinalizedChunk(video);this.errorMessage=null;this.setState('stopped');return true}
     catch(e){this.errorMessage=message(e);this.setState('error');return false}finally{this.isTransitioning=false}
+  }
+  /** Puts a finished clip on another film without touching its source. */
+  async restyleChunk(id:string,patch:{cameraId?:string;strength?:number}):Promise<boolean>{
+    if(this.isTransitioning||['recording','starting','finalizing','exporting'].includes(this.state)||!this.chunks.some(c=>c.id===id))return false;
+    this.isTransitioning=true;const before=this.chunks;
+    try{this.chunks=before.map(c=>c.id===id?{...c,...patch}:c);await this.persist();return true}
+    catch(e){this.chunks=before;this.errorMessage=message(e);return false}finally{this.isTransitioning=false}
   }
   async editChunks(action:'delete'|'move'|'clear',id?:string,direction=0):Promise<boolean>{
     if(this.isTransitioning||this.cameraDriver?.isRecording?.()||['recording','starting','finalizing','exporting'].includes(this.state))return false;

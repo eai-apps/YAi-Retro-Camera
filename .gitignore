@@ -16,3 +16,5 @@ keystore/
 coverage/
 .jest-cache/
 modules/retro-export/android/src/androidTest/assets/*.mp4
+public/
+dist-web/

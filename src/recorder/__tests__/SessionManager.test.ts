@@ -1,5 +1,6 @@
 import { SessionManager, CameraDriver, StorageAdapter, NativeExporterAdapter } from '../SessionManager';
-import { warmFilmCamera } from '../../cameras/warmFilm';
+import { cameraById } from '../../cameras';
+const warmFilmCamera = cameraById('warm-film');
 import { SessionCatalog } from '../types';
 
 describe('SessionManager Unit Tests (Этап 0)', () => {
@@ -208,15 +209,13 @@ describe('SessionManager Unit Tests (Этап 0)', () => {
     const exportRes = await manager.exportAndStitch();
     expect(exportRes.success).toBe(true);
     expect(exportRes.outputUri).toContain('content://');
-    expect(mockExporter.exportChunks).toHaveBeenCalledWith({
+    expect(mockExporter.exportChunks).toHaveBeenCalledWith(expect.objectContaining({
       inputUris: [
         'file:///data/user/0/com.eai.retrocamera/cache/chunk1.mp4',
         'file:///data/user/0/com.eai.retrocamera/cache/chunk2.mp4',
         'file:///data/user/0/com.eai.retrocamera/cache/chunk3.mp4',
       ],
-      filterConfig: warmFilmCamera.filterConfig,
-      saveToGallery: true,
-    });
+    }));
   });
 
   test('Восстановление сессии из сохраненного каталога', () => {

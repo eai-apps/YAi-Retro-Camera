@@ -5,13 +5,17 @@ module.exports = {
   cacheDirectory: '<rootDir>/.jest-cache',
   testMatch: ['**/__tests__/**/*.test.ts'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
+  moduleNameMapper: { '\\.(wav|ttf|png|webp)$': '<rootDir>/tools/asset.js' },
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: {
         module: 'commonjs',
         target: 'es2020',
         esModuleInterop: true,
-        strict: true
+        strict: true,
+        resolveJsonModule: true,
+        jsx: 'react-jsx',
+        skipLibCheck: true
       }
     }]
   }

@@ -22,10 +22,13 @@ class RetroExportModule:Module(){
         AsyncFunction("inspectVideo"){uri:String,promise:Promise->background(promise){files.inspect(files.privateFile(uri))}}
         AsyncFunction("analyzeAudio"){uri:String,promise:Promise->background(promise){AudioTools.analyze(files.privateFile(uri))}}
         AsyncFunction("deleteSource"){uri:String,promise:Promise->background(promise){files.deleteSource(uri);null}}
-        AsyncFunction("renderPhoto"){options:Map<String,Any?>,promise:Promise->background(promise){
-            val uris=(options["inputUris"] as? List<*>)?.map{it as? String?:error("Неверное фото")}?:error("Нет фото")
-            PhotoEngine(context,files).render(uris,options)
-        }}
+        AsyncFunction("writeImage"){base64:String,kind:String,promise:Promise->background(promise){files.writeImage(base64,kind)}}
+        AsyncFunction("clearOverlays"){promise:Promise->background(promise){files.clearOverlays();null}}
+        AsyncFunction("share"){uris:List<String>,promise:Promise->main.post{try{files.share(uris);promise.resolve(null)}catch(e:Exception){promise.reject("SHARE",e.message,e)}}}
+        AsyncFunction("saveDocument"){name:String,json:String,promise:Promise->background(promise){atomic(document(name),json);null}}
+        AsyncFunction("loadDocument"){name:String,promise:Promise->background(promise){read(document(name))}}
+        AsyncFunction("exportProgress"){promise:Promise->main.post{promise.resolve(exporter?.progress()?:-1)}}
+        AsyncFunction("cancelExport"){promise:Promise->main.post{exporter?.cancel();promise.resolve(null)}}
         AsyncFunction("listMedia"){promise:Promise->background(promise){files.library()}}
         AsyncFunction("deleteMedia"){uri:String,promise:Promise->background(promise){files.deleteSaved(uri);null}}
         AsyncFunction("openVideo"){uri:String,promise:Promise->main.post{try{files.open(uri);promise.resolve(null)}catch(e:Exception){promise.reject("OPEN",e.message,e)}}}
@@ -36,10 +39,12 @@ class RetroExportModule:Module(){
             val chunks=data.getJSONArray("chunks");for(i in 0 until chunks.length())files.privateFile(chunks.getJSONObject(i).getString("uri"))
             atomic(File(files.root,"$id.json"),json);atomic(File(files.root,"current.json"),json);null
         }}
-        AsyncFunction("loadCatalog"){promise:Promise->background(promise){val file=AtomicFile(File(files.root,"current.json"));if(file.baseFile.exists()||File(file.baseFile.path+".bak").exists())String(file.readFully(),Charsets.UTF_8)else null}}
+        AsyncFunction("loadCatalog"){promise:Promise->background(promise){read(File(files.root,"current.json"))}}
         AsyncFunction("exportSession"){options:Map<String,Any?>,promise:Promise->main.post{try{if(exporter==null)exporter=VideoExporter(context.applicationContext,MediaFiles(context.applicationContext));exporter!!.export(options,promise)}catch(e:Exception){promise.reject("EXPORT",e.message,e)}}}
         OnDestroy {exporter?.close();io.shutdown()}
     }
     private fun background(promise:Promise,work:()->Any?){io.execute{try{promise.resolve(work())}catch(e:Exception){promise.reject("MEDIA",e.message,e)}}}
+    private fun document(name:String):File {require(name.matches(Regex("[a-z]{1,24}"))){"Некорректное имя"};return File(files.root,"doc_$name.json")}
+    private fun read(target:File):String? {val file=AtomicFile(target);return if(target.exists()||File(target.path+".bak").exists())String(file.readFully(),Charsets.UTF_8)else null}
     private fun atomic(file:File,json:String){val af=AtomicFile(file);val stream=af.startWrite();try{stream.write(json.toByteArray(Charsets.UTF_8));af.finishWrite(stream)}catch(e:Exception){af.failWrite(stream);throw e}}
 }

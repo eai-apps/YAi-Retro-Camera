@@ -1,5 +1,3 @@
-import { CameraFilterConfig } from '../cameras/types';
-
 export type RecordingState =
   | 'idle'
   | 'starting'
@@ -11,6 +9,10 @@ export type RecordingState =
   | 'error';
 
 export interface RecordedChunk {
+  /** Camera and look this clip was shot with; editable later. */
+  cameraId?: string;
+  strength?: number;
+  exposure?: number;
   thumbnailUri?:string;
   hasAudio?:boolean;
   width?:number;
@@ -28,12 +30,6 @@ export interface SessionCatalog {
   cameraProfileId: string;
   chunks: RecordedChunk[];
   totalDurationMs: number;
-}
-
-export interface ExportOptions {
-  chunks: RecordedChunk[];
-  filterConfig: CameraFilterConfig;
-  saveToGallery?: boolean;
 }
 
 export interface ExportResult {

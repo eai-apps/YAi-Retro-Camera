@@ -3,12 +3,12 @@ import { AppState } from 'react-native';
 import type { Camera } from 'react-native-vision-camera';
 import { SessionManager, StorageAdapter } from './SessionManager';
 import { CameraProfile } from '../cameras/types';
-import { SessionCatalog } from './types';
+import { ExportResult, RecordedChunk, SessionCatalog } from './types';
 import { RetroExport } from '../../modules/retro-export';
 import { VideoRecordingDriver } from './VideoRecordingDriver';
 
-export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefObject<Camera>,exportSettings:Record<string,unknown>={}) {
-  const exportRef=useRef(exportSettings);exportRef.current=exportSettings;
+export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefObject<Camera>,look:{strength:number;exposure:number},exportClips:(chunks:RecordedChunk[])=>Promise<ExportResult>) {
+  const exportRef=useRef(exportClips);exportRef.current=exportClips;
   const [, render] = useState(0);
   const [ready, setReady] = useState(false);
   const [restored, setRestored] = useState(false);
@@ -34,7 +34,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
       video=>{void managerRef.current!.recordingFinished(video).finally(sync);},
       error=>{managerRef.current!.recordingFailed(error); sync();});
     managerRef.current = new SessionManager(profile, {storage, cameraDriver:driver,
-      nativeExporter:{exportChunks:options=>RetroExport.exportSession({...options,settings:exportRef.current})}, onStateChange:sync});
+      nativeExporter:{exportChunks:options=>exportRef.current(options.chunks)}, onStateChange:sync});
   }
   const manager=managerRef.current;
   const sync=useCallback(()=>{if (mounted.current) render(v=>v+1);},[]);
@@ -51,7 +51,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
     return()=>sub.remove();
   },[manager,sync]);
   const state=manager.getState();
-  useEffect(()=>{manager.configure(profile)},[manager,profile,state]);
+  useEffect(()=>{manager.configure(profile,{strength:look.strength,exposure:look.exposure})},[manager,profile,state,look.strength,look.exposure]);
   useEffect(()=>{
     if(state!=='recording') {setTime(0); return;}
     const start=Date.now(); const timer=setInterval(()=>setTime(Date.now()-start),100);
@@ -68,6 +68,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
     importClip:(clip:import('./SessionManager').FinalizedVideo)=>invoke(()=>manager.importChunk(clip)),
     deleteChunk:(id:string)=>invoke(()=>manager.editChunks('delete',id)),
     moveChunk:(id:string,direction:number)=>invoke(()=>manager.editChunks('move',id,direction)),
+    restyle:(id:string,patch:{cameraId?:string;strength?:number})=>invoke(()=>manager.restyleChunk(id,patch)),
     clear:()=>invoke(()=>manager.editChunks('clear')),
     exportAndStitch:async()=>{const result=await manager.exportAndStitch(); sync(); return result;}};
 }

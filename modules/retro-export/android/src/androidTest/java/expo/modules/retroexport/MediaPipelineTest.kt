@@ -28,26 +28,33 @@ class MediaPipelineTest {
     @After fun cleanup(){created.forEach{context.contentResolver.delete(it,null,null)}}
     private fun photo():String {val file=File(File(files.root,"photos").apply{mkdirs()},"native-test.jpg");val bitmap=Bitmap.createBitmap(240,180,Bitmap.Config.ARGB_8888)
         val pixels=IntArray(240*180){i->Color.rgb(70+i%240/2,100,120)};bitmap.setPixels(pixels,0,240,0,0,240,180);file.outputStream().use{bitmap.compress(Bitmap.CompressFormat.JPEG,95,it)};bitmap.recycle();return Uri.fromFile(file).toString()}
-    @Test fun photographsLayoutsAndGalleryDeletion(){val uri=photo();val engine=PhotoEngine(context,files)
-        for(layout in listOf("single","polaroid","strip","collage")){val count=if(layout=="strip")4 else if(layout=="collage")2 else 1
-            val result=engine.render(List(count){uri},mapOf("layout" to layout,"dateEnabled" to false,"warmth" to .4,"grainIntensity" to .05))
-            val output=Uri.parse(result["outputUri"] as String);created.add(output);assertTrue((result["width"] as Int)>0);assertTrue((result["height"] as Int)>0)
-            assertTrue(files.library().any{it["uri"]==output.toString()});files.deleteSaved(output.toString());created.remove(output);assertFalse(files.library().any{it["uri"]==output.toString()})
-        }
-        files.deleteSource(uri);assertFalse(File(Uri.parse(uri).path!!).exists())
+    @Test fun printsReachTheGalleryAndCanBeDeleted(){val uri=photo();val bytes=File(Uri.parse(uri).path!!).readBytes()
+        val base64=android.util.Base64.encodeToString(bytes,android.util.Base64.NO_WRAP)
+        val print=files.writeImage(base64,"print")["uri"] as String;assertTrue(files.privateFile(print).length()==bytes.size.toLong())
+        val saved=Uri.parse(files.writeImage(base64,"gallery")["uri"] as String);created.add(saved)
+        assertTrue(files.library().any{it["uri"]==saved.toString()});files.deleteSaved(saved.toString());created.remove(saved);assertFalse(files.library().any{it["uri"]==saved.toString()})
+        files.deleteSource(print);files.deleteSource(uri);assertFalse(File(Uri.parse(uri).path!!).exists())
+    }
+    @Test fun importedPhotoIsStoredUpright(){val source=File(Uri.parse(photo()).path!!);val turned=File(context.cacheDir,"turned.jpg");source.copyTo(turned,true)
+        androidx.exifinterface.media.ExifInterface(turned).apply{setAttribute("Orientation","6");saveAttributes()}
+        val info=files.commit(turned.path,"photo");assertEquals(180,info["width"]);assertEquals(240,info["height"]);files.deleteSource(info["uri"] as String)
     }
     @Test fun privateDeletionCannotReachCatalogOrOutsideFiles(){val catalog=File(files.root,"current.json").apply{writeText("preserve")}
         try{files.deleteSource(Uri.fromFile(catalog).toString());fail("must refuse catalog deletion")}catch(_:IllegalArgumentException){}
         assertEquals("preserve",catalog.readText())
         try{files.deleteSaved("content://media/external/video/media/999999");fail("must refuse unrelated media")}catch(_:IllegalArgumentException){}
     }
-    @Test fun vintageAudioDoesNotInventCrackleInSilence(){val audio=VintageAudioProcessor();audio.configure(AudioProcessor.AudioFormat(48000,2,C.ENCODING_PCM_16BIT));audio.flush()
+    @Test fun vintageAudioDoesNotInventCrackleInSilence(){val audio=CharacterAudioProcessor(mapOf("lowpass" to .3,"hiss" to 0,"motor" to 0),18f);audio.configure(AudioProcessor.AudioFormat(48000,2,C.ENCODING_PCM_16BIT));audio.flush()
         val input=ByteBuffer.allocateDirect(4096).order(ByteOrder.nativeOrder());while(input.hasRemaining())input.putShort(0);input.flip();audio.queueInput(input);val out=audio.output.order(ByteOrder.nativeOrder());while(out.hasRemaining())assertEquals(0,out.short.toInt());audio.reset()}
     @Test fun syntheticVideoExportContainsThreeClipsEffectAndRealAudio(){
         val clips=(1..3).map{i->val source=File(context.cacheDir,"native-$i.mp4");instrumentation.context.assets.open("clip-$i.mp4").use{input->source.outputStream().use{input.copyTo(it)}};files.commit(source.path,"video")["uri"] as String}
         val sound=AudioTools.analyze(files.privateFile(clips[0]));assertEquals(true,sound["hasAudio"]);assertTrue((sound["rmsDb"] as Double)>-35)
+        val title=Bitmap.createBitmap(360,640,Bitmap.Config.ARGB_8888);android.graphics.Canvas(title).drawRect(20f,560f,160f,600f,android.graphics.Paint().apply{color=Color.YELLOW})
+        val png=java.io.ByteArrayOutputStream();title.compress(Bitmap.CompressFormat.PNG,100,png)
+        val overlay=files.writeImage(android.util.Base64.encodeToString(png.toByteArray(),android.util.Base64.NO_WRAP),"overlay")["uri"] as String
         val result=ResultPromise();val exporter=VideoExporter(context,files)
-        try{exporter.export(mapOf("inputUris" to clips,"quality" to "720","aspect" to "9:16","audioMode" to "live","showRec" to true,"dateEnabled" to true,"dateText" to "NATIVE TEST","warmth" to .3,"grainIntensity" to .06),result)
+        try{exporter.export(mapOf("clips" to clips.mapIndexed{i,uri->mapOf("uri" to uri,"overlayUri" to overlay,"fps" to if(i==1)18 else 30,"sound" to mapOf("lowpass" to .6,"hiss" to .003,"motor" to .01),
+                "uniforms" to mapOf("uWarmth" to .8,"uGrain" to .3,"uHalation" to .5,"uChroma" to .5,"uDust" to 1,"uScratches" to 1,"uGate" to 1,"uWeave" to 1))},"quality" to "720","aspect" to "9:16","audioMode" to "vintage"),result)
             assertTrue("native export timed out",result.done.await(120,TimeUnit.SECONDS));result.error?.let{throw AssertionError("native export failed",it)}
             @Suppress("UNCHECKED_CAST") val value=result.value as Map<String,Any>;assertEquals(true,value["success"]);assertEquals(true,value["hasAudio"])
             val duration=(value["durationMs"] as Number).toLong();assertTrue("duration $duration",duration in 1200..1900)
@@ -57,7 +64,10 @@ class MediaPipelineTest {
             val after=AudioTools.analyze(copy);assertEquals(true,after["hasAudio"]);assertTrue((after["rmsDb"] as Double)>-35);assertEquals(48000,after["sampleRate"])
             val reader=android.media.MediaMetadataRetriever()
             try{reader.setDataSource(copy.path);val frame=reader.getFrameAtTime(250000,android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)!!
-                val center=frame.getPixel(frame.width/2,frame.height/2);assertTrue("warmth must change gray source",Color.red(center)>Color.blue(center)+4);frame.recycle()
+                val center=frame.getPixel(frame.width/2,frame.height/2);assertTrue("warmth must change gray source",Color.red(center)>Color.blue(center)+4)
+                val corner=frame.getPixel(4,4);assertTrue("projector gate must cover the corner, got ${Integer.toHexString(corner)}",Color.red(corner)+Color.green(corner)<70)
+                val mark=frame.getPixel(frame.width/4,frame.height*580/640);assertTrue("title must be inside the picture, upright: ${Integer.toHexString(mark)}",Color.red(mark)>120&&Color.green(mark)>110&&Color.blue(mark)<110)
+                File(context.getExternalFilesDir(null),"film-frame.png").outputStream().use{frame.compress(Bitmap.CompressFormat.PNG,100,it)};frame.recycle()
             }finally{reader.release()}
             assertTrue(files.library().any{it["uri"]==uri.toString()});files.deleteSaved(uri.toString());created.remove(uri)
         }finally{exporter.close();clips.forEach{files.deleteSource(it)}}
@@ -68,7 +78,7 @@ class MediaPipelineTest {
         val clip=files.commit(source.path,"video")["uri"] as String
         val result=ResultPromise();val exporter=VideoExporter(context,files)
         try{
-            exporter.export(mapOf("inputUris" to listOf(clip),"quality" to "1080","aspect" to "9:16","audioMode" to "live","showRec" to false,"dateEnabled" to false),result)
+            exporter.export(mapOf("clips" to listOf(mapOf("uri" to clip)),"quality" to "1080","aspect" to "9:16","audioMode" to "live"),result)
             assertTrue("Full HD export timed out",result.done.await(120,TimeUnit.SECONDS));result.error?.let{throw AssertionError("Full HD export failed",it)}
             @Suppress("UNCHECKED_CAST") val value=result.value as Map<String,Any>
             val output=Uri.parse(value["outputUri"] as String);created.add(output)

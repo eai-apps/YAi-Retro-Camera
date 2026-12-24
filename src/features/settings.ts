@@ -1,40 +1,77 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RetroExport } from '../../modules/retro-export';
+import { cameras, defaultCameraId } from '../cameras';
+import { Aspect } from '../engine/effect';
+import { StampYear } from '../engine/stampText';
+
 export type Quality = '720' | '1080' | '4k';
-export type PhotoLayout = 'single' | 'polaroid' | 'strip' | 'collage';
+export type Mode = 'photo' | 'video';
 export interface AppSettings {
+    welcomed: boolean;
     cameraId: string;
+    mode: Mode;
     strength: number;
+    exposure: number;
     quality: Quality;
     audioMode: 'live' | 'vintage' | 'mute';
-    theme: 'modern' | 'retro';
-    aspect: 'original' | '9:16' | '1:1' | '16:9';
-    dateEnabled: boolean;
-    dateText: string;
-    showRec: boolean;
+    photoAspect: Aspect;
+    videoAspect: Aspect;
+    stampMode: 'auto' | 'on' | 'off';
+    stampYear: StampYear;
+    stampText: string;
+    autoSave: boolean;
+    sounds: boolean;
+    grid: boolean;
+    timer: 0 | 3 | 10;
     position: 'front' | 'back';
+    /** Negatives of version 0.2; moved to the laboratory on first launch. */
     photoDraft: string[];
 }
-export const defaultSettings: AppSettings = { cameraId: 'warm-film', strength: 1, quality: '1080', audioMode: 'live', theme: 'modern', aspect: '9:16', dateEnabled: true, dateText: '', showRec: true, position: 'back', photoDraft: [] };
+export const defaultSettings: AppSettings = {
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, quality: '1080', audioMode: 'live', photoAspect: '3:4', videoAspect: '9:16',
+    stampMode: 'auto', stampYear: 'camera', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
+};
+const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
+const number = (value: unknown, min: number, max: number, fallback: number) => typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+const flag = (value: unknown, fallback: boolean) => typeof value === 'boolean' ? value : fallback;
+/** Accepts anything found on disk, including files of older versions. */
 export function parseSettings(raw: unknown): AppSettings {
-    const v = raw && typeof raw === 'object' ? raw as Partial<AppSettings> : {};
-    return { ...defaultSettings, ...v, cameraId: typeof v.cameraId === 'string' ? v.cameraId : defaultSettings.cameraId,
-        strength: typeof v.strength === 'number' && Number.isFinite(v.strength) ? Math.max(0, Math.min(1, v.strength)) : 1,
-        quality: ['720', '1080', '4k'].includes(v.quality ?? '') ? v.quality! : defaultSettings.quality,
-        audioMode: ['live', 'vintage', 'mute'].includes(v.audioMode ?? '') ? v.audioMode! : 'live',
-        theme: v.theme === 'retro' ? 'retro' : 'modern', aspect: ['original', '9:16', '1:1', '16:9'].includes(v.aspect ?? '') ? v.aspect! : '9:16',
-        dateEnabled: v.dateEnabled !== false, showRec: v.showRec !== false, dateText: typeof v.dateText === 'string' ? v.dateText.slice(0, 48) : '',
-        position: v.position === 'front' ? 'front' : 'back', photoDraft: Array.isArray(v.photoDraft) ? v.photoDraft.filter(x => typeof x === 'string' && x.startsWith('file://')) : [] };
+    const v = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const d = defaultSettings;
+    return {
+        welcomed: flag(v.welcomed, false),
+        cameraId: oneOf(v.cameraId, cameras.map(c => c.id), d.cameraId),
+        mode: oneOf(v.mode, ['photo', 'video'] as const, d.mode),
+        strength: number(v.strength, 0, 1, 1), exposure: number(v.exposure, -.6, .6, 0),
+        quality: oneOf(v.quality, ['720', '1080', '4k'] as const, d.quality),
+        audioMode: oneOf(v.audioMode, ['live', 'vintage', 'mute'] as const, d.audioMode),
+        photoAspect: oneOf(v.photoAspect, ['3:4', '9:16', '1:1'] as const, d.photoAspect),
+        videoAspect: oneOf(v.videoAspect ?? v.aspect, ['9:16', '3:4', '1:1', '16:9'] as const, d.videoAspect),
+        stampMode: oneOf(v.stampMode, ['auto', 'on', 'off'] as const, d.stampMode),
+        stampYear: oneOf(v.stampYear, ['camera', 'now'] as const, d.stampYear),
+        stampText: typeof (v.stampText ?? v.dateText) === 'string' ? String(v.stampText ?? v.dateText).slice(0, 32) : '',
+        autoSave: flag(v.autoSave, true), sounds: flag(v.sounds, true), grid: flag(v.grid, false),
+        timer: oneOf(v.timer, [0, 3, 10] as const, 0),
+        position: v.position === 'front' ? 'front' : 'back',
+        photoDraft: Array.isArray(v.photoDraft) ? v.photoDraft.filter((x): x is string => typeof x === 'string' && x.startsWith('file://')) : [],
+    };
 }
 export function useAppSettings() {
     const [settings, set] = useState(defaultSettings);
     const [loaded, setLoaded] = useState(false);
-    const [error, setError] = useState('');
-    useEffect(() => { let alive = true; void RetroExport.loadSettings().then(raw => { if (alive)
-        set(parseSettings(raw ? JSON.parse(raw) : null)); }).catch(e => { if (alive)
-        setError(String(e)); }).finally(() => { if (alive)
-        setLoaded(true); }); return () => { alive = false; }; }, []);
-    useEffect(() => { if (!loaded)
-        return; const timer = setTimeout(() => { void RetroExport.saveSettings(JSON.stringify(settings)).catch(e => setError(String(e))); }, 350); return () => clearTimeout(timer); }, [settings, loaded]);
-    return { settings, loaded, error, update: (patch: Partial<AppSettings>) => set(value => parseSettings({ ...value, ...patch })) };
+    const latest = useRef(settings);
+    latest.current = settings;
+    useEffect(() => {
+        let alive = true;
+        RetroExport.loadSettings().then(raw => { if (alive && raw) set(parseSettings(JSON.parse(raw))); })
+            .catch(e => console.warn('settings', e)).finally(() => { if (alive) setLoaded(true); });
+        return () => { alive = false; };
+    }, []);
+    useEffect(() => {
+        if (!loaded) return;
+        const timer = setTimeout(() => { RetroExport.saveSettings(JSON.stringify(latest.current)).catch(e => console.warn('settings', e)); }, 300);
+        return () => clearTimeout(timer);
+    }, [settings, loaded]);
+    const update = useCallback((patch: Partial<AppSettings>) => set(value => parseSettings({ ...value, ...patch })), []);
+    return { settings, loaded, update };
 }

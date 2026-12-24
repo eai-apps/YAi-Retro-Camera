@@ -1,31 +1,33 @@
-/**
- * Типы конфигурации ретро-камер (YAi Retro Camera)
- */
-
-export type CameraCaptureMode = 'video' | 'photo';
-
-export interface CameraFilterConfig {
-  [key: string]: number | undefined;
-  /** Уровень тепла (0.0 = нейтральный, 1.0 = выраженная тёплая плёнка) */
-  warmth: number;
-  /** Коэффициент контрастности (1.0 = нейтральный, > 1.0 = усиленный контраст) */
-  contrast: number;
-  /** Насыщенность цвета (1.0 = нейтральная) */
-  saturation: number;
-  /** Интенсивность процедурного зерна (0.0 = нет зерна, 0.25 = выраженное зерно 16мм) */
-  grainIntensity: number;
-  /** Масштаб зерна (1.0 = мелкое зерно, 2.0 = крупное зерно 8мм) */
-  grainScale: number;
-  /** Скорость смены зерна по времени (кадров в секунду) */
-  grainSpeed: number;
+/** A camera is data: look, body, stamp, transport and sound. The engine never knows camera names. */
+export type CameraKind = 'cine' | 'tape' | 'film' | 'digital' | 'instant';
+export type BodyModel = 'super8' | 'cine16' | 'handcrank' | 'camcorder' | 'handycam' | 'compact' | 'disposable'
+    | 'digicam' | 'instant' | 'slr' | 'rangefinder' | 'night' | 'toy' | 'folding';
+export type StampStyle = 'quartz' | 'tape' | 'dv' | 'digicam' | 'none';
+export type Paper = 'none' | 'instant' | 'film35' | 'slide' | 'booth' | 'contact';
+export interface CameraFilterConfig { [key: string]: number }
+/** Colours of the camera body the whole interface is built from. */
+export interface BodySkin {
+    plate: [string, string];      // top plate, light to dark
+    plateInk: string;
+    leather: [string, string];    // grip covering, light to dark
+    ink: string;
+    accent: string;
 }
-
 export interface CameraProfile {
-  accent?: string;
-  id: string;
-  name: string;
-  description: string;
-  isPaid: boolean;
-  modes: CameraCaptureMode[];
-  filterConfig: CameraFilterConfig;
+    id: string;
+    name: string;
+    year: string;
+    kind: CameraKind;
+    group: 'Кино' | 'Плёнка' | 'Кассета и цифра';
+    note: string;
+    model: BodyModel;
+    skin: BodySkin;
+    stamp: StampStyle;
+    paper: Paper;
+    /** Frames per second of the finished film; 30 keeps every recorded frame. */
+    fps: number;
+    /** Character of the «as the camera hears it» sound. */
+    sound: { lowpass: number; highpass: number; hiss: number; motor: number };
+    isPaid: boolean;
+    filterConfig: CameraFilterConfig;
 }

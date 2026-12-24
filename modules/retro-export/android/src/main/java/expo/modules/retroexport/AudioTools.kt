@@ -12,17 +12,31 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.*
 
+/** Sound of an old recorder: narrower band, tape hiss, motor of a cine camera. Silence stays silence at zero settings. */
 @androidx.annotation.OptIn(UnstableApi::class)
-class VintageAudioProcessor:BaseAudioProcessor(){
-    private var previous=FloatArray(2)
+class CharacterAudioProcessor(sound:Map<*,*>,private val fps:Float):BaseAudioProcessor(){
+    private fun number(sound:Map<*,*>,key:String,default:Float)=((sound[key] as? Number)?.toFloat()?:default).coerceIn(0f,1f)
+    private val low=number(sound,"lowpass",.3f).coerceAtLeast(.02f)
+    private val high=number(sound,"highpass",0f)
+    private val hiss=number(sound,"hiss",0f)*32767f
+    private val motor=number(sound,"motor",0f)*32767f
+    private var lowState=FloatArray(2);private var slowState=FloatArray(2);private var frame=0L;private var seed=22222;private var rate=48000;private var noise=0f
     override fun onConfigure(input:AudioProcessor.AudioFormat):AudioProcessor.AudioFormat {
         if(input.encoding!=C.ENCODING_PCM_16BIT)throw AudioProcessor.UnhandledAudioFormatException(input)
-        previous=FloatArray(input.channelCount);return input
+        lowState=FloatArray(input.channelCount);slowState=FloatArray(input.channelCount);rate=input.sampleRate;return input
     }
-    override fun queueInput(input:ByteBuffer){val output=replaceOutputBuffer(input.remaining());var channel=0
-        while(input.remaining()>=2){val sample=input.short.toFloat();val value=previous[channel]+.24f*(sample-previous[channel]);previous[channel]=value
-            output.putShort(value.toInt().coerceIn(-31000,31000).toShort());channel=(channel+1)%previous.size};output.flip()}
-    override fun onFlush(){previous.fill(0f)}
+    private fun random():Float {seed=seed*1103515245+12345;return ((seed ushr 16) and 0x7fff)/16383.5f-1f}
+    override fun queueInput(input:ByteBuffer){val output=replaceOutputBuffer(input.remaining());var channel=0;var bed=0f
+        while(input.remaining()>=2){
+            if(channel==0){bed=0f
+                if(hiss>0f)bed+=random()*hiss
+                if(motor>0f){val phase=(frame*fps/rate)%1f;noise+=.12f*(random()-noise);bed+=motor*(noise*exp(-phase*14f)*2.4f+.35f*sin(phase*2f*PI.toFloat()*3f))}
+                frame++}
+            val sample=input.short.toFloat()
+            slowState[channel]+=high*(sample-slowState[channel])
+            lowState[channel]+=low*(sample-slowState[channel]-lowState[channel])
+            output.putShort((lowState[channel]+bed).toInt().coerceIn(-32000,32000).toShort());channel=(channel+1)%lowState.size};output.flip()}
+    override fun onFlush(){lowState.fill(0f);slowState.fill(0f)}
 }
 
 object AudioTools {

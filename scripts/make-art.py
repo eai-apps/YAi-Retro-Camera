@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Original drawings of the fourteen cameras, body leather and app icon. Vector source -> PNG/WebP through Chrome."""
+import base64, io, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from playwright.sync_api import sync_playwright
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'assets/cameras'
+
+def grad(i, stops, x2=0, y2=1):
+    return f'<linearGradient id="{i}" x1="0" y1="0" x2="{x2}" y2="{y2}">' + ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + '</linearGradient>'
+DEFS = ''.join([
+    grad('silver', [(0, '#F6F3EC'), (.12, '#DAD6CB'), (.5, '#C4BFB3'), (.92, '#A19C90'), (1, '#7E7A70')]),
+    grad('steel', [(0, '#C9D2D6'), (.15, '#9AA6AC'), (.6, '#77848A'), (1, '#4B555A')]),
+    grad('black', [(0, '#5A5958'), (.1, '#333231'), (.6, '#222121'), (1, '#121111')]),
+    grad('brass', [(0, '#F1D79C'), (.3, '#C99F57'), (.7, '#9C7434'), (1, '#6A4B1D')]),
+    grad('cream', [(0, '#FFFCF3'), (.4, '#EEE8D9'), (1, '#C5BCA6')]),
+    grad('bluep', [(0, '#6FA3D4'), (.3, '#3E6FA3'), (1, '#1F3E61')]),
+    grad('yellow', [(0, '#FFE27C'), (.3, '#F3C53A'), (1, '#CF8F12')]),
+    grad('pink', [(0, '#EC6E93'), (.35, '#B9355D'), (1, '#741935')]),
+    grad('pearl', [(0, '#FFFFFF'), (.35, '#DDE1E6'), (.8, '#AAB1BA'), (1, '#7E858F')]),
+    grad('charcoal', [(0, '#63666C'), (.12, '#3B3D42'), (.7, '#25272A'), (1, '#131416')]),
+    '<radialGradient id="glass" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#7FA0B8"/><stop offset=".22" stop-color="#2B3D52"/><stop offset=".55" stop-color="#0D1118"/><stop offset="1" stop-color="#020203"/></radialGradient>',
+    '<radialGradient id="coat" cx=".68" cy=".72" r=".5"><stop offset="0" stop-color="#A45CC9" stop-opacity=".75"/><stop offset=".5" stop-color="#3B62B8" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>',
+    '<linearGradient id="flash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#D7DEE4"/><stop offset="1" stop-color="#8E99A3"/></linearGradient>',
+    '<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#777573"/><stop offset=".4" stop-color="#1b1b1b"/><stop offset=".75" stop-color="#3c3b3a"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>',
+    '<linearGradient id="ringS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#8f8b82"/><stop offset=".7" stop-color="#dcd8ce"/><stop offset="1" stop-color="#5f5c55"/></linearGradient>',
+    '<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>',
+    '<filter id="leather" x="0" y="0" width="1" height="1"><feTurbulence type="turbulence" baseFrequency=".32" numOctaves="3" seed="4" result="n"/><feDiffuseLighting in="n" surfaceScale="1.6" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="arithmetic" k1="1.15" k2="0" k3="0" k4="0"/><feComposite in2="SourceGraphic" operator="in"/></filter>',
+    '<filter id="soft" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="9"/></filter>',
+    '<filter id="lift" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".55"/></filter>',
+])
+def box(x, y, w, h, r, fill, extra=''):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" {extra}/>'
+def body(x, y, w, h, r, fill):
+    return box(x, y, w, h, r, f'url(#{fill})') + box(x + 1.5, y + 1.5, w - 3, h - 3, max(r - 1.5, 0), 'none', 'stroke="#fff" stroke-opacity=".28" stroke-width="2"') + box(x, y, w, h, r, 'none', 'stroke="#000" stroke-opacity=".45" stroke-width="1.5"')
+def leather(x, y, w, h, r, color):
+    return box(x, y, w, h, r, color, 'filter="url(#leather)"') + box(x, y, w, h, r, 'none', 'stroke="#000" stroke-opacity=".5" stroke-width="2"')
+def lens(cx, cy, r, ring='ring', bezels=3, text='', tint='url(#coat)'):
+    s = f'<ellipse cx="{cx+4}" cy="{cy+12}" rx="{r*1.05}" ry="{r*1.04}" fill="#000" opacity=".5" filter="url(#soft)"/>'
+    for i in range(bezels):
+        k = r * (1 - i * .115)
+        s += f'<circle cx="{cx}" cy="{cy}" r="{k:.1f}" fill="url(#{ring})" stroke="#000" stroke-opacity=".6" stroke-width="1.5"' + (f' transform="rotate({180*(i%2)} {cx} {cy})"' if i % 2 else '') + '/>'
+    k = r * (1 - bezels * .115)
+    if ring == 'ring' and r > 60:
+        s += ''.join(f'<rect x="{cx-1.2}" y="{cy-r+1}" width="2.4" height="{r*.09:.1f}" fill="#000" opacity=".55" transform="rotate({a} {cx} {cy})"/>' for a in range(0, 360, 6))
+    if text:
+        s += f'<path id="t{cx}{cy}" d="M {cx-k+7} {cy} A {k-7} {k-7} 0 0 1 {cx+k-7} {cy}" fill="none"/>'
+        s += f'<circle cx="{cx}" cy="{cy}" r="{k}" fill="#0c0c0d"/><text font-family="Sofia" font-size="{max(9,r*.105):.0f}" letter-spacing="2" fill="#E9E4D8" opacity=".85"><textPath href="#t{cx}{cy}" startOffset="50%" text-anchor="middle">{text}</textPath></text>'
+        k -= r * .15
+    s += f'<circle cx="{cx}" cy="{cy}" r="{k:.1f}" fill="#060607"/><circle cx="{cx}" cy="{cy}" r="{k*.9:.1f}" fill="url(#glass)"/><circle cx="{cx}" cy="{cy}" r="{k*.9:.1f}" fill="{tint}"/>'
+    s += f'<circle cx="{cx}" cy="{cy}" r="{k*.46:.1f}" fill="#000" opacity=".5"/>'
+    s += f'<ellipse cx="{cx-k*.34}" cy="{cy-k*.42}" rx="{k*.3:.1f}" ry="{k*.17:.1f}" fill="#fff" opacity=".72" transform="rotate(-38 {cx-k*.34} {cy-k*.42})"/><circle cx="{cx+k*.36}" cy="{cy+k*.42}" r="{k*.08:.1f}" fill="#fff" opacity=".4"/>'
+    return s
+def window(x, y, w, h, r=5, fill='url(#glass)'):
+    return box(x - 4, y - 4, w + 8, h + 8, r + 3, '#0b0b0c') + box(x, y, w, h, r, fill) + f'<path d="M {x+3} {y+h-3} L {x+w*.45} {y+3} L {x+w*.7} {y+3} L {x+w*.3} {y+h-3} Z" fill="#fff" opacity=".22"/>'
+def flash(x, y, w, h):
+    lines = ''.join(f'<line x1="{x+i}" y1="{y+3}" x2="{x+i}" y2="{y+h-3}" stroke="#7d8790" stroke-width="1" opacity=".45"/>' for i in range(6, int(w), 7))
+    return box(x - 4, y - 4, w + 8, h + 8, 7, '#101011') + box(x, y, w, h, 4, 'url(#flash)') + lines
+def txt(x, y, s, size, fill='#222', anchor='middle', extra=''):
+    return f'<text x="{x}" y="{y}" font-family="Sofia" font-weight="700" font-size="{size}" fill="{fill}" text-anchor="{anchor}" letter-spacing="1.5" {extra}>{s}</text>'
+def dial(cx, cy, w, h, fill='silver'):
+    ribs = ''.join(f'<line x1="{cx-w/2+i}" y1="{cy+3}" x2="{cx-w/2+i}" y2="{cy+h-2}" stroke="#000" opacity=".28" stroke-width="1.5"/>' for i in range(4, int(w), 5))
+    return box(cx - w / 2, cy, w, h, 4, f'url(#{fill})', 'stroke="#000" stroke-opacity=".4"') + ribs
+def dot(cx, cy, r, c):
+    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{c}" stroke="#000" stroke-opacity=".45"/><circle cx="{cx-r*.3}" cy="{cy-r*.35}" r="{r*.28}" fill="#fff" opacity=".6"/>'
+def reel(cx, cy, r, fill='steel'):
+    s = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{fill})" stroke="#000" stroke-opacity=".6" stroke-width="2"/><circle cx="{cx}" cy="{cy}" r="{r*.86}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>'
+    import math
+    for a in range(0, 360, 72):
+        s += f'<circle cx="{cx+math.cos(math.radians(a-90))*r*.55:.1f}" cy="{cy+math.sin(math.radians(a-90))*r*.55:.1f}" r="{r*.2:.1f}" fill="#141516"/>'
+    return s + f'<circle cx="{cx}" cy="{cy}" r="{r*.13}" fill="#141516"/>'
+
+ART = {
+ 'film-8': body(150, 105, 330, 175, 20, 'silver') + leather(166, 150, 298, 112, 8, '#6E4633') + body(300, 262, 84, 178, 18, 'black') + ''.join(box(308, 300 + i * 12, 68, 5, 2, '#000', 'opacity=".45"') for i in range(10))
+   + box(384, 276, 26, 44, 8, 'url(#silver)') + window(392, 116, 60, 26) + txt(318, 138, 'SUPER · 8', 20, '#2A2724') + lens(226, 222, 82, 'ring', 3, 'YAI ZOOM 1:1.8  8–40') + dot(446, 236, 9, '#E0482F') + box(330, 88, 90, 20, 6, 'url(#black)'),
+ 'cine-16': reel(228, 126, 66) + reel(386, 116, 76) + body(150, 180, 320, 190, 14, 'steel') + leather(164, 232, 292, 124, 6, '#333D43') + lens(236, 286, 80, 'ring', 3, 'YAI KINO 25 mm') + lens(378, 262, 38, 'ringS', 2) + lens(378, 328, 24, 'ringS', 2) + window(404, 192, 48, 28) + txt(344, 218, 'KINO 16', 20, '#14191C') + body(276, 370, 70, 62, 8, 'black'),
+ 'silent-20': body(170, 120, 290, 270, 8, 'brass') + leather(184, 134, 262, 242, 4, '#5B3A22') + ''.join(dot(x, y, 5, '#C99F57') for x in (196, 434) for y in (146, 364)) + lens(300, 262, 82, 'ringS', 3, 'YAI PATHÉSCOPE 1924'.replace('PATHÉSCOPE', 'CINÉMA')) + box(452, 262, 54, 12, 5, 'url(#brass)') + f'<g transform="rotate(28 500 268)">{box(490, 262, 14, 84, 6, "url(#brass)")}{box(480, 338, 34, 46, 12, "#5a2d16")}</g>' + box(262, 88, 96, 34, 6, 'url(#brass)') + window(278, 96, 64, 18, 3) + '<path d="M 230 390 L 170 470 M 315 390 L 315 470 M 400 390 L 460 470" stroke="#4a2f1b" stroke-width="15" stroke-linecap="round"/>',
+ 'night-800': body(130, 175, 360, 210, 16, 'black') + leather(130, 215, 360, 130, 2, '#22344A') + '<path d="M 230 175 L 256 122 Q 260 114 270 114 L 350 114 Q 360 114 364 122 L 390 175 Z" fill="url(#black)" stroke="#000" stroke-opacity=".5"/>' + txt(310, 160, 'NOCTIS', 22, '#E8E4DA') + dial(172, 156, 54, 22, 'black') + dial(442, 152, 62, 26, 'black') + lens(310, 284, 108, 'ring', 3, 'YAI NOCTIS 50 mm 1:1.2') + dot(156, 198, 7, '#FF5A3C') + '<circle cx="310" cy="284" r="103" fill="none" stroke="#FF5A3C" stroke-width="2.5" opacity=".85"/>',
+ 'warm-film': body(120, 170, 390, 210, 34, 'charcoal') + box(134, 184, 362, 60, 22, 'url(#sheen)', 'opacity=".25"') + flash(388, 190, 92, 40) + window(262, 194, 66, 30) + lens(300, 298, 80, 'ring', 3, 'YAI ZOOM 35–70 mm') + txt(150, 222, 'FOTO 96', 23, '#ECE9E1', 'start') + txt(150, 356, 'AF · DATE', 15, '#FF8A2B', 'start') + box(420, 156, 54, 18, 8, 'url(#charcoal)') + dot(364, 208, 6, '#C92B2B'),
+ 'disposable': body(130, 165, 370, 230, 10, 'yellow') + '<path d="M 130 270 Q 220 210 330 262 T 500 236 L 500 385 Q 500 395 490 395 L 140 395 Q 130 395 130 385 Z" fill="#1F6B4A"/><path d="M 130 300 Q 220 240 330 292 T 500 266" fill="none" stroke="#fff" stroke-width="9" opacity=".9"/>' + flash(400, 184, 76, 54) + window(284, 182, 54, 32) + lens(308, 312, 60, 'ring', 2) + txt(150, 214, '27', 46, '#1F3A2C', 'start') + txt(212, 214, 'кадров', 20, '#1F3A2C', 'start') + txt(152, 372, 'ФОТО + ВСПЫШКА', 17, '#FFF3CF', 'start') + dial(172, 150, 60, 20, 'black'),
+ 'album-72': body(120, 170, 390, 210, 26, 'silver') + leather(120, 226, 390, 112, 2, '#93403A') + window(270, 184, 40, 26) + window(400, 182, 66, 30) + lens(296, 284, 84, 'ringS', 3, 'YAI COLOR 40 mm 1:1.7') + dial(182, 152, 58, 22) + dial(450, 150, 44, 24) + txt(148, 208, 'Альбом', 24, '#2A2724', 'start') + flash(332, 186, 40, 22),
+ 'slide-64': body(120, 180, 390, 205, 14, 'black') + leather(120, 226, 390, 120, 2, '#343230') + '<path d="M 236 180 L 262 120 Q 266 112 276 112 L 354 112 Q 364 112 368 120 L 394 180 Z" fill="url(#silver)" stroke="#000" stroke-opacity=".5"/>' + txt(315, 162, 'DIA·64', 25, '#1d1c1b') + dial(172, 158, 66, 26) + dial(456, 158, 54, 26) + lens(315, 288, 106, 'ring', 3, 'YAI MACRO 55 mm 1:2.8') + dot(158, 206, 6, '#E2413A'),
+ 'noir-400': body(120, 178, 390, 200, 30, 'silver') + leather(120, 232, 390, 104, 2, '#2B2A28') + window(158, 192, 42, 26) + window(398, 190, 74, 30) + window(288, 194, 34, 20) + lens(306, 288, 80, 'ringS', 4) + dial(178, 158, 52, 24) + dial(404, 160, 48, 22) + dial(462, 156, 36, 26) + txt(232, 214, 'R·61', 21, '#1D1C1B') ,
+ 'toy-120': body(120, 190, 390, 200, 12, 'bluep') + leather(136, 236, 358, 140, 6, '#28303A') + '<path d="M 224 190 L 240 128 L 390 128 L 406 190 Z" fill="url(#bluep)" stroke="#000" stroke-opacity=".5"/>' + window(274, 142, 82, 32) + lens(315, 298, 90, 'ring', 3, 'YAI OPTICAL LENS 60 mm') + txt(152, 222, 'TOY', 24, '#F3EFE4', 'start') + txt(478, 222, '120', 24, '#F3EFE4', 'end') + box(408, 316, 26, 12, 4, 'url(#silver)') + dial(164, 172, 50, 20, 'black'),
+ 'polaroid': '<path d="M 156 230 L 190 96 Q 194 82 210 82 L 420 82 Q 436 82 440 96 L 474 230 Z" fill="url(#cream)" stroke="#000" stroke-opacity=".4"/>' + body(136, 226, 358, 190, 18, 'cream') + box(148, 356, 334, 40, 6, '#211F1D') + box(166, 370, 298, 10, 3, '#000') + ''.join(box(420 - i * 14 + 30, 300, 14, 40, 0, c) for i, c in enumerate(['#4C8FD0', '#53B27C', '#F2C230', '#F0862F', '#E4483C'])) + lens(286, 236, 86, 'ring', 3, 'YAI INSTANT 1978') + flash(216, 100, 120, 44) + window(372, 104, 44, 40, 5) + dot(424, 262, 19, '#F05A47') + txt(158, 338, 'МОМЕНТ', 20, '#2B2723', 'start'),
+ 'vhs-80': body(190, 130, 300, 210, 12, 'charcoal') + box(206, 148, 268, 104, 6, '#17181a', 'stroke="#000"') + ''.join(f'<circle cx="{x}" cy="200" r="30" fill="#0b0b0c" stroke="#5d6067" stroke-width="3"/><circle cx="{x}" cy="200" r="10" fill="#d9d9d6"/>' for x in (270, 400)) + box(206, 262, 150, 30, 4, '#0f1011') + txt(216, 284, 'VIDEO 88', 20, '#DDE2E6', 'start') + body(110, 150, 96, 130, 14, 'black') + lens(150, 214, 62, 'ring', 3) + body(236, 92, 170, 40, 10, 'black') + box(396, 82, 76, 58, 12, 'url(#charcoal)') + box(240, 78, 120, 14, 6, 'url(#black)') + dot(452, 278, 11, '#E23B3B') + body(300, 338, 150, 74, 16, 'black') + ''.join(box(376 + i * 12, 268, 7, 20, 2, '#50545b') for i in range(4)),
+ 'dv-01': body(150, 160, 290, 200, 46, 'pearl') + body(424, 176, 104, 160, 10, 'charcoal') + box(436, 190, 82, 122, 4, 'url(#glass)') + '<path d="M 440 306 L 486 194 L 508 194 L 460 306 Z" fill="#fff" opacity=".18"/>' + box(240, 178, 170, 74, 20, 'url(#charcoal)') + txt(262, 226, 'mini DV', 27, '#EEF3F6', 'start') + lens(196, 262, 70, 'ring', 3, 'YAI 10× OPTICAL') + dot(380, 306, 13, '#E23B3B') + '<path d="M 262 360 Q 330 410 420 352" fill="none" stroke="#2A3036" stroke-width="22" stroke-linecap="round"/>' + flash(300, 272, 44, 22) + txt(262, 332, '3CCD', 17, '#23272C', 'start'),
+ 'ccd-2000': body(140, 180, 350, 200, 26, 'pink') + box(152, 190, 326, 70, 18, 'url(#sheen)', 'opacity=".55"') + lens(256, 282, 78, 'ringS', 3, 'YAI 3× ZOOM 5.1 MEGA') + flash(396, 204, 66, 30) + txt(368, 340, '5.1', 40, '#FFEAF1', 'start') + txt(436, 340, 'MP', 18, '#FFEAF1', 'start') + dot(368, 218, 8, '#ffe9a8') + box(396, 166, 60, 18, 8, 'url(#pearl)') + box(480, 236, 16, 52, 6, 'url(#pearl)'),
+}
+ICON = lambda bg: (box(0, 0, 1024, 1024, 0, '#38221A') + box(0, 0, 1024, 1024, 0, '#6E4633', 'filter="url(#leather)"') + box(0, 0, 1024, 250, 0, 'url(#silver)') + box(0, 246, 1024, 8, 0, '#000', 'opacity=".45"') if bg else '') + f'<g transform="translate(512 {560 if bg else 512}) scale({1 if bg else .72}) translate(-512 -512)">' + lens(512, 512, 350, 'ringS', 2) + lens(512, 512, 284, 'ring', 3) + '<circle cx="512" cy="512" r="150" fill="none" stroke="#F0A33A" stroke-width="10" opacity=".9"/></g>' + (dot(872, 126, 44, '#F05A47') + window(96, 82, 190, 88, 14) if bg else '')
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    font = base64.b64encode((ROOT / 'assets/fonts/SofiaSansExtraCondensed_700Bold.ttf').read_bytes()).decode()
+    style = f'<style>@font-face{{font-family:Sofia;src:url(data:font/ttf;base64,{font})}}body{{margin:0;background:transparent}}</style>'
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel='chrome')
+        page = b.new_page(viewport={'width': 1100, 'height': 1100})
+        def shot(svg, w, h, vb):
+            page.set_content(f'{style}<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{vb}"><defs>{DEFS}</defs>{svg}</svg>')
+            page.evaluate('document.fonts.ready')
+            return Image.open(io.BytesIO(page.screenshot(clip={'x': 0, 'y': 0, 'width': w, 'height': h}, omit_background=True)))
+        for name, svg in ART.items():
+            image = shot(svg, 800, 720, '80 36 480 432')
+            image = image.crop(image.getbbox()); side = Image.new('RGBA', (560, 480)); image.thumbnail((540, 452), Image.LANCZOS)
+            shadow = Image.new('L', (560, 480)); ImageDraw.Draw(shadow).ellipse((280 - image.width * .47, 450, 280 + image.width * .47, 472), fill=150)
+            side.putalpha(shadow.filter(ImageFilter.GaussianBlur(7)))
+            side.alpha_composite(image, ((560 - image.width) // 2, 462 - image.height)); side.save(OUT / f'{name}.webp', quality=88, method=6)
+        shot(ICON(True), 1024, 1024, '0 0 1024 1024').convert('RGB').save(ROOT / 'assets/brand/icon.png', optimize=True)
+        shot(ICON(False), 1024, 1024, '0 0 1024 1024').save(ROOT / 'assets/brand/adaptive.png')
+        b.close()
+    # Leather grain: neutral grey, laid over the camera's own colour; tiles without a seam.
+    n = 384; rng = np.random.default_rng(8)
+    pts = np.stack(np.meshgrid(np.arange(32), np.arange(32)), -1).reshape(-1, 2) * 12 + rng.uniform(1, 11, (1024, 2))
+    yy, xx = np.mgrid[0:n, 0:n]; d1 = np.full((n, n), 1e9); d2 = d1.copy()
+    for x, y in pts:
+        dx = np.abs(xx - x); dy = np.abs(yy - y); d = np.hypot(np.minimum(dx, n - dx), np.minimum(dy, n - dy))
+        d2 = np.where(d < d1, d1, np.minimum(d2, d)); d1 = np.minimum(d1, d)
+    bump = np.clip((d2 - d1) / 4.5, 0, 1); gx = np.roll(bump, -1, 1) - np.roll(bump, 1, 1); gy = np.roll(bump, -1, 0) - np.roll(bump, 1, 0)
+    light = -(gx + gy) * .9; crease = 1 - bump
+    a = np.clip(np.abs(light) * 120 + crease * 95, 0, 190); v = np.where(light > crease * .6, 255, 0)
+    Image.fromarray(np.stack([v, v, v, a], -1).astype('uint8')).save(ROOT / 'assets/brand/leather.png', optimize=True)
+if __name__ == '__main__':
+    main()

@@ -1,21 +1,117 @@
+// One effect source -> SkSL (preview, photos), GLSL ES (Android export), MSL (iOS export).
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const math = fs.readFileSync(path.join(root, 'effects/warm-film.glsl'), 'utf8').replace(/\r\n/g,'\n').trim();
-const parameters=require('../effects/parameters.json');
-const uniforms=['uniform float uTime;',...parameters.map(p=>'uniform float u'+String(p[0])[0].toUpperCase()+String(p[0]).slice(1)+';')].join('\n');
-const sksl = `uniform shader image;\nuniform float2 uResolution;\n${uniforms}\n${math}\nhalf4 main(float2 pos) {\n    half4 src = image.eval(warpFilm(pos/uResolution)*uResolution);\n    return half4(fromLinearSrgb(gradeFilm(toLinearSrgb(src.rgb), pos)), src.a);\n}\n`;
-const vertex = `attribute vec4 aFramePosition;\nvarying vec2 vTexSamplingCoord;\nvoid main() {\n    gl_Position = aFramePosition;\n    vTexSamplingCoord = aFramePosition.xy * 0.5 + 0.5;\n}\n`;
-const fragment = `precision highp float;\nuniform sampler2D uTexSampler;\nuniform vec2 uResolution;\nvarying vec2 vTexSamplingCoord;\n${uniforms}\n${math}\nvoid main() {\n    vec4 src = texture2D(uTexSampler, warpFilm(vTexSamplingCoord));\n    gl_FragColor = vec4(gradeFilm(src.rgb, vTexSamplingCoord * uResolution), src.a);\n}\n`;
+const read = f => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n').trim();
+const math = read('effects/film.glsl');
+const parameters = JSON.parse(read('effects/parameters.json'));
+const cap = n => 'u' + n[0].toUpperCase() + n.slice(1);
+const names = parameters.map(p => cap(String(p[0])));
+const floats = names.map(n => `uniform float ${n};`).join('\n');
+
+// uSensor: size of the input image; uCrop: visible part of the upright picture (x, y, w, h in 0..1);
+// uTurn: 0 upright, 1 rotate right, 2 upside down, 3 rotate left; uMirror: 1 flips horizontally.
+const sksl = `uniform shader image;
+uniform float2 uCanvas;
+uniform float2 uSensor;
+uniform float4 uCrop;
+uniform float uTurn;
+uniform float uMirror;
+uniform float uTime;
+${floats}
+vec3 tex(vec2 uv) {
+    uv = uCrop.xy + clamp(uv, 0.0, 1.0) * uCrop.zw;
+    if (uMirror > 0.5) uv.x = 1.0 - uv.x;
+    vec2 q = uv;
+    if (uTurn > 2.5) q = vec2(1.0 - uv.y, uv.x);
+    else if (uTurn > 1.5) q = vec2(1.0 - uv.x, 1.0 - uv.y);
+    else if (uTurn > 0.5) q = vec2(uv.y, 1.0 - uv.x);
+    return image.eval(clamp(q * uSensor, vec2(0.5), uSensor - 0.5)).rgb;
+}
+${math}
+half4 main(float2 pos) {
+    vec2 uv = (pos / uCanvas - uCrop.xy) / uCrop.zw;
+    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return half4(0.0, 0.0, 0.0, 1.0);
+    return half4(half3(film(uv, uCanvas * uCrop.zw)), 1.0);
+}
+`;
+const vertex = `attribute vec4 aFramePosition;
+varying vec2 vTexSamplingCoord;
+void main() {
+    gl_Position = aFramePosition;
+    vTexSamplingCoord = aFramePosition.xy * 0.5 + 0.5;
+}
+`;
+// Media3 hands over linear light with the origin at the bottom; the engine wants display values, top first.
+const glsl = `precision highp float;
+uniform sampler2D uTexSampler;
+uniform vec2 uCanvas;
+varying vec2 vTexSamplingCoord;
+uniform float uTime;
+${floats}
+vec3 encode(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, c * 12.92, step(c, vec3(0.0031308))); }
+vec3 decode(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, step(c, vec3(0.04045))); }
+vec3 tex(vec2 uv) { uv = clamp(uv, 0.0, 1.0); return encode(texture2D(uTexSampler, vec2(uv.x, 1.0 - uv.y)).rgb); }
+${math}
+void main() {
+    gl_FragColor = vec4(decode(film(vec2(vTexSamplingCoord.x, 1.0 - vTexSamplingCoord.y), uCanvas)), 1.0);
+}
+`;
+// Metal has no global uniforms, so the engine becomes the methods of a struct.
+const metalBody = math
+  .replace(/\bvec2\b/g, 'float2').replace(/\bvec3\b/g, 'float3').replace(/\bvec4\b/g, 'float4');
+const msl = `#include <metal_stdlib>
+using namespace metal;
+struct Uniforms { float2 uCanvas; float uTime; ${names.map(n => `float ${n};`).join(' ')} };
+${['uTime', ...names].map(n => `#define ${n} u.${n}Value`).join('\n')}
+`.replace(/struct Uniforms \{[^}]*\};/, `struct Uniforms { float2 uCanvasValue; float uTimeValue; ${names.map(n => `float ${n}Value;`).join(' ')} };`) + `
+struct Film {
+    constant Uniforms &u;
+    texture2d<float, access::sample> source;
+    float3 tex(float2 uv) const {
+        constexpr sampler linearSampler(coord::normalized, address::clamp_to_edge, filter::linear);
+        return source.sample(linearSampler, clamp(uv, 0.0, 1.0)).rgb;
+    }
+${metalBody.replace(/^(float|float2|float3) (\w+)\(([^)]*)\) \{/gm, '$1 $2($3) const {').split('\n').map(l => '    ' + l).join('\n')}
+};
+kernel void filmKernel(texture2d<float, access::sample> source [[texture(0)]],
+                       texture2d<float, access::write> target [[texture(1)]],
+                       constant Uniforms &u [[buffer(0)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= target.get_width() || gid.y >= target.get_height()) return;
+    float2 size = float2(target.get_width(), target.get_height());
+    Film engine{u, source};
+    target.write(float4(engine.film((float2(gid) + 0.5) / size, size), 1.0), gid);
+}
+`;
+const kotlin = `// Generated by scripts/generate-shaders.cjs from effects/film.glsl.
+package expo.modules.retroexport
+internal object FilmShaderSource {
+    val names = arrayOf(${names.map(n => JSON.stringify(n)).join(', ')})
+    val defaults = floatArrayOf(${parameters.map(p => Number(p[1]) + 'f').join(', ')})
+    const val VERTEX = """
+${vertex}"""
+    const val FRAGMENT = """
+${glsl}"""
+}
+`;
+const swift = `// Generated by scripts/generate-shaders.cjs from effects/film.glsl.
+enum FilmShaderSource {
+  static let names: [String] = [${names.map(n => JSON.stringify(n)).join(', ')}]
+  static let defaults: [Float] = [${parameters.map(p => Number(p[1])).join(', ')}]
+  static let metal = #"""
+${msl}"""#
+}
+`;
 const files = {
-  'src/engine/RetroSkiaShader.ts': '// Generated by scripts/generate-shaders.cjs from effects/warm-film.glsl.\nexport const WARM_FILM_SKSL_SHADER = ' + JSON.stringify(sksl) + ';\n',
-  'modules/retro-export/android/src/main/java/expo/modules/retroexport/WarmFilmShaderSource.kt': `// Generated by scripts/generate-shaders.cjs from effects/warm-film.glsl.\npackage expo.modules.retroexport\ninternal object WarmFilmShaderSource {\n    const val VERTEX = """\n${vertex}"""\n    const val FRAGMENT = """\n${fragment}"""\n}\n`
+  'src/engine/shaders.generated.ts': `// Generated by scripts/generate-shaders.cjs from effects/film.glsl.\nexport const FILM_SKSL = ${JSON.stringify(sksl)};\nexport const FILM_GLSL = ${JSON.stringify(glsl)};\nexport const FILM_MSL = ${JSON.stringify(msl)};\n`,
+  'modules/retro-export/android/src/main/java/expo/modules/retroexport/FilmShaderSource.kt': kotlin,
+  'modules/retro-export/ios/FilmShaderSource.swift': swift,
 };
 if (require.main === module) for (const [name, content] of Object.entries(files)) {
   const dest = path.join(root, name);
   if (process.argv.includes('--check')) {
-    if (!fs.existsSync(dest) || fs.readFileSync(dest, 'utf8').replace(/\r\n/g,'\n') !== content) throw Error('Regenerate shader: ' + name);
-  } else fs.writeFileSync(dest, content);
+    if (!fs.existsSync(dest) || fs.readFileSync(dest, 'utf8').replace(/\r\n/g, '\n') !== content) throw Error('Regenerate shader: ' + name);
+  } else { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, content); }
 }
-module.exports = { sksl, fragment };
-if(require.main===module){const code='// Generated effect defaults.\npackage expo.modules.retroexport\ninternal object EffectParameters {\n val names=arrayOf('+parameters.map(p=>JSON.stringify(p[0])).join(',')+')\n val defaults=floatArrayOf('+parameters.map(p=>Number(p[1])+'f').join(',')+')\n val minimum=floatArrayOf('+parameters.map(p=>Number(p[2])+'f').join(',')+')\n val maximum=floatArrayOf('+parameters.map(p=>Number(p[3])+'f').join(',')+')\n}\n';const dest=path.join(root,'modules/retro-export/android/src/main/java/expo/modules/retroexport/EffectParameters.kt');if(process.argv.includes('--check')){if(fs.readFileSync(dest,'utf8').replace(/\r\n/g,'\n')!==code)throw Error('Regenerate effect defaults')}else fs.writeFileSync(dest,code);}
+module.exports = { sksl, glsl, msl, vertex, names, parameters };

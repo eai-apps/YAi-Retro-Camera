@@ -1,98 +1,90 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Camera, useCameraFormat, useSkiaFrameProcessor } from 'react-native-vision-camera';
-import {useCameraHardware} from '../features/useCameraHardware';
-import { Skia } from '@shopify/react-native-skia';
-import { CameraProfile } from '../cameras/types';
-import { WARM_FILM_SKSL_SHADER } from './RetroSkiaShader';
-import { effectKeys } from './effect';
+import React, { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Camera, CameraDevice, useCameraFormat, useSkiaFrameProcessor } from 'react-native-vision-camera';
+import { FilterMode, MipmapMode, Skia, SkImage, TileMode } from '@shopify/react-native-skia';
+import { CameraFilterConfig } from '../cameras/types';
 import { Quality } from '../features/settings';
+import { effectValues } from './effect';
+import { FILM_SKSL } from './shaders.generated';
 
 interface Props {
-  cameraProfile: CameraProfile;
-  cameraRef: React.RefObject<Camera>;
-  isActive: boolean;
-  onReady: (ready: boolean) => void;
-  onError: (error: Error) => void;
-  quality?:Quality;position?:'front'|'back';mode?:'photo'|'video';audio?:boolean;
-  onFormat?:(width:number,height:number)=>void;
+    look: CameraFilterConfig;
+    ratio: number;
+    device: CameraDevice;
+    cameraRef: React.RefObject<Camera>;
+    isActive: boolean;
+    mode: 'photo' | 'video';
+    audio: boolean;
+    quality: Quality;
+    zoom: number;
+    torch: boolean;
+    onReady: (ready: boolean) => void;
+    onError: (error: Error) => void;
+    onFormat: (width: number, height: number) => void;
 }
-export function RetroCameraPreview({ cameraProfile, cameraRef, isActive, onReady, onError,quality='1080',position='back',mode='video',audio=true,onFormat }: Props) {
-  const device = useCameraHardware(position);
-  const width=quality==='4k'?3840:quality==='720'?1280:1920;
-  const format = useCameraFormat(device?.formats.length?device:undefined, [{videoResolution: {width, height:width*9/16}}, {fps: 30},{photoResolution:'max'}]);
-  const [permission, setPermission] = useState<{camera:boolean;microphone:boolean} | null>(null);
-  const permitted=permission?.camera===true&&(!audio||mode==='photo'||permission.microphone);
-  const [permissionError, setPermissionError] = useState('');
-  const askedCamera=useRef(false),askedMicrophone=useRef(false);
-  const [compatiblePreview,setCompatiblePreview]=useState(false);
-  useEffect(()=>{setCompatiblePreview(false)},[mode,quality,position]);
-  const configurationKey=[device?.id,mode,format?.videoWidth,format?.videoHeight,format?.photoWidth,format?.photoHeight,compatiblePreview?'native':'skia'].join(':');
-  const [initializedFor,setInitializedFor]=useState('');
-  useEffect(()=>{if(!permitted)setInitializedFor('')},[permitted]);
-  const paintAndBuilder = useMemo(() => {
-    const effect = Skia.RuntimeEffect.Make(WARM_FILM_SKSL_SHADER);
-    if (!effect) throw new Error('Не удалось создать эффект камеры');
-    const builder = Skia.RuntimeShaderBuilder(effect);
-    const f = cameraProfile.filterConfig;
-    for(const name of effectKeys)builder.setUniform('u'+name[0].toUpperCase()+name.slice(1),[Number(f[name])]);
-    return {builder, paint: Skia.Paint()};
-  }, [cameraProfile]);
-  const {builder, paint} = paintAndBuilder;
-  const processor = useSkiaFrameProcessor(frame => {
-    'worklet';
-    builder.setUniform('uTime', [(frame.timestamp / 1e9) % 4096]);
-    builder.setUniform('uResolution',[frame.width,frame.height]);
-    // Runtime image filters use the input frame as their child shader.
-    paint.setImageFilter(Skia.ImageFilter.MakeRuntimeShader(builder, 'image', null));
-    frame.render(paint);
-  }, [builder, paint]);
-
-  useEffect(() => {
-    let alive = true;
-    const request = async (prompt:boolean) => {
-      try {
-        let camera = Camera.getCameraPermissionStatus();
-        let microphone = Camera.getMicrophonePermissionStatus();
-        // Android reports an unasked permission as denied, too. Prompt once;
-        // foreground events only refresh status, so denial cannot loop dialogs.
-        if (camera !== 'granted' && prompt && !askedCamera.current) {
-          askedCamera.current=true;camera=await Camera.requestCameraPermission();
-        }
-        if (audio && mode==='video' && microphone !== 'granted' && prompt && !askedMicrophone.current) {
-          askedMicrophone.current=true;microphone=await Camera.requestMicrophonePermission();
-        }
-        if (alive) setPermission({camera:camera==='granted',microphone:microphone==='granted'});
-      } catch (e) { if (alive) {setPermission({camera:false,microphone:false}); setPermissionError(String(e));} }
-    };
-    void request(true);
-    const subscription = AppState.addEventListener('change', state => {if (state === 'active') void request(false);});
-    return () => { alive = false; subscription.remove(); };
-  }, [audio,mode]);
-  useEffect(()=>{if(format)onFormat?.(mode==='photo'?format.photoWidth:format.videoWidth,mode==='photo'?format.photoHeight:format.videoHeight);else onFormat?.(0,0)},[format,mode,onFormat]);
-  useEffect(() => { onReady(permitted && initializedFor === configurationKey && isActive && (mode==='photo'||!!format)); }, [permitted, initializedFor, configurationKey, isActive, mode, format, onReady]);
-  if (permission === null) return <View style={styles.center}><ActivityIndicator /><Text style={styles.text}>Проверка камеры и микрофона…</Text></View>;
-  if (!permitted) return <View style={styles.center}>
-    <Text style={styles.text}>Для записи со звуком разрешите камеру и микрофон в настройках приложения.{permissionError}</Text>
-    <TouchableOpacity onPress={() => void Linking.openSettings()}><Text style={styles.action}>Открыть настройки</Text></TouchableOpacity>
-  </View>;
-  if (!device) return <View style={styles.center}><Text style={styles.text}>Подходящая камера не найдена.</Text></View>;
-  if(mode==='video'&&!format)return <View style={styles.center}><Text style={styles.text}>Эта камера не предоставляет поддерживаемые видеорежимы. Переключите камеру или выберите «Фото».</Text></View>;
-  return <><Camera ref={cameraRef} style={StyleSheet.absoluteFill} device={device} format={format}
-    fps={format?Math.max(format.minFps, Math.min(30, format.maxFps)):undefined} videoHdr={false} photoHdr={false}
-    isActive={isActive} video={mode==='video'} photo={mode==='photo'} audio={mode==='video'&&audio} frameProcessor={compatiblePreview?undefined:processor} pixelFormat="yuv" outputOrientation="preview" resizeMode="contain"
-    videoBitRate={quality==='4k'?40:quality==='1080'?18:8}
-    onInitialized={() => setInitializedFor(configurationKey)} onStarted={()=>setInitializedFor(configurationKey)} onError={error => {
-      setInitializedFor('');
-      if(mode==='video'&&!compatiblePreview&&/No supported surface combination|too many use cases/i.test(error.message)){
-        setCompatiblePreview(true);return;
-      }
-      onError(error);
-    }} />
-    {compatiblePreview&&<View pointerEvents="none" style={styles.compatibility}><Text style={styles.compatibilityText}>Эффект — при сохранении · совместимый режим камеры</Text></View>}
-  </>;
+/** Live picture through the selected film. The same shader prints photos and films. */
+export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, onReady, onError, onFormat }: Props) {
+    const width = quality === '4k' ? 3840 : quality === '720' ? 1280 : 1920;
+    // A photo must be framed by the full 4:3 sensor, not by the narrower 16:9 video crop.
+    const format = useCameraFormat(device.formats.length ? device : undefined, mode === 'photo'
+        ? [{ photoAspectRatio: 4 / 3 }, { videoAspectRatio: 4 / 3 }, { videoResolution: { width: 1440, height: 1080 } }, { photoResolution: 'max' }]
+        : [{ videoResolution: { width, height: width * 9 / 16 } }, { fps: 30 }, { photoResolution: 'max' }]);
+    const [plain, setPlain] = useState(false);
+    useEffect(() => { setPlain(false); }, [mode, quality, device.id]);
+    const key = [device.id, mode, format?.videoWidth, format?.videoHeight, format?.photoWidth, format?.photoHeight, plain ? 'plain' : 'film'].join(':');
+    const [readyKey, setReadyKey] = useState('');
+    const film = useMemo(() => {
+        const effect = Skia.RuntimeEffect.Make(FILM_SKSL);
+        if (!effect) throw new Error('Не удалось создать эффект камеры');
+        return { effect, paint: Skia.Paint() };
+    }, []);
+    const values = useMemo(() => effectValues(look), [look]);
+    const front = device.position === 'front';
+    const { effect, paint } = film;
+    const clamp = TileMode.Clamp, linear = FilterMode.Linear, noMips = MipmapMode.None;
+    const processor = useSkiaFrameProcessor(frame => {
+        'worklet';
+        const turn = frame.orientation === 'landscape-right' ? 1 : frame.orientation === 'portrait-upside-down' ? 2 : frame.orientation === 'landscape-left' ? 3 : 0;
+        const upright = turn === 1 || turn === 3;
+        const w = upright ? frame.height : frame.width, h = upright ? frame.width : frame.height;
+        const own = w / h;
+        const cw = own > ratio ? ratio / own : 1, ch = own > ratio ? 1 : own / ratio;
+        const uniforms = [w, h, frame.width, frame.height, (1 - cw) / 2, (1 - ch) / 2, cw, ch, turn, front && !frame.isMirrored ? 1 : 0, (frame.timestamp / 1e9) % 600];
+        for (let i = 0; i < values.length; i++) uniforms.push(values[i]);
+        const image = (frame as unknown as { __skImage: SkImage }).__skImage;
+        const picture = image.makeShaderOptions(clamp, clamp, linear, noMips);
+        const shader = effect.makeShaderWithChildren(uniforms, [picture]);
+        paint.setShader(shader);
+        frame.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
+        // The shader holds the camera's hardware buffer; let it go right after drawing.
+        paint.setShader(null);
+        shader.dispose();
+        picture.dispose();
+    }, [effect, paint, values, ratio, front]);
+    useEffect(() => {
+        if (!format) onFormat(0, 0);
+        else onFormat(mode === 'photo' ? format.photoWidth : format.videoWidth, mode === 'photo' ? format.photoHeight : format.videoHeight);
+    }, [format, mode, onFormat]);
+    useEffect(() => { onReady(isActive && readyKey === key && (mode === 'photo' || !!format)); }, [isActive, readyKey, key, mode, format, onReady]);
+    if (mode === 'video' && !format) return <View style={s.centre}><Text style={s.text}>Эта камера телефона не отдаёт видео. Переключи камеру или снимай фото.</Text></View>;
+    return <>
+        <Camera ref={cameraRef} style={StyleSheet.absoluteFill} device={device} format={format}
+            fps={format ? Math.max(format.minFps, Math.min(30, format.maxFps)) : undefined} videoHdr={false} photoHdr={false}
+            isActive={isActive} video={mode === 'video'} photo={mode === 'photo'} audio={mode === 'video' && audio}
+            zoom={Math.max(device.minZoom, Math.min(device.maxZoom, zoom))} torch={torch && device.hasTorch ? 'on' : 'off'}
+            frameProcessor={plain ? undefined : processor} pixelFormat="yuv" outputOrientation="preview" resizeMode="cover"
+            videoBitRate={quality === '4k' ? 45 : quality === '1080' ? 20 : 9}
+            onInitialized={() => setReadyKey(key)} onStarted={() => setReadyKey(key)} onError={error => {
+                setReadyKey('');
+                if (mode === 'video' && !plain && /No supported surface combination|too many use cases/i.test(error.message)) { setPlain(true); return; }
+                onError(error);
+            }}/>
+        {plain && <View pointerEvents="none" style={s.plain}><Text style={s.plainText}>Плёнка появится при сборке фильма: эта камера телефона не умеет показывать её во время записи</Text></View>}
+    </>;
 }
-const styles = StyleSheet.create({center:{flex:1,alignItems:'center',justifyContent:'center',padding:24,backgroundColor:'#111'},
-  text:{color:'#eee',textAlign:'center',margin:12},action:{color:'#ffb300',padding:12},
-  compatibility:{position:'absolute',top:52,left:12,right:12,backgroundColor:'#151515bf',borderRadius:7,padding:7},
-  compatibilityText:{color:'#f0d0a5',fontSize:10,textAlign:'center'}});
+const s = StyleSheet.create({
+    centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+    text: { color: '#EDE8DD', textAlign: 'center', fontFamily: 'body', fontSize: 16 },
+    plain: { position: 'absolute', top: 10, left: 10, right: 10, backgroundColor: '#000A', borderRadius: 8, padding: 8 },
+    plainText: { color: '#F3E2C2', fontSize: 13, textAlign: 'center', fontFamily: 'body' },
+});
