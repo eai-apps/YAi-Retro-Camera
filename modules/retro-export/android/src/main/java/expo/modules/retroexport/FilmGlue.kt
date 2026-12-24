@@ -25,6 +25,8 @@ object FilmGlue {
         try {
             var picture = Track(parts[0], "video/")
             val videoTrack = muxer.addTrack(picture.format); val audioTrack = muxer.addTrack(voice.format)
+            // Phones encode upright films lying on their side and only note the turn.
+            if (picture.format.containsKey(MediaFormat.KEY_ROTATION)) muxer.setOrientationHint(picture.format.getInteger(MediaFormat.KEY_ROTATION))
             muxer.start(); started = true
             var buffer = ByteBuffer.allocateDirect(1 shl 21); val info = MediaCodec.BufferInfo()
             fun copy(from: Track, track: Int, offset: Long) {

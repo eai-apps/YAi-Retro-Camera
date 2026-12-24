@@ -168,7 +168,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             try {
                 reader.setDataSource(file.path)
                 val format = (0 until reader.trackCount).map { reader.getTrackFormat(it) }.first { it.getString(android.media.MediaFormat.KEY_MIME)!!.startsWith("video/") }
-                listOf("csd-0", "csd-1").joinToString { key -> format.getByteBuffer(key)?.duplicate()?.let { b -> ByteArray(b.remaining()).also { b.get(it) }.contentToString() } ?: "" }
+                (if (format.containsKey(android.media.MediaFormat.KEY_ROTATION)) format.getInteger(android.media.MediaFormat.KEY_ROTATION) else 0).toString() + listOf("csd-0", "csd-1").joinToString { key -> format.getByteBuffer(key)?.duplicate()?.let { b -> ByteArray(b.remaining()).also { b.get(it) }.contentToString() } ?: "" }
             } finally { reader.release() }
         }
         return headers.distinct().size == 1
