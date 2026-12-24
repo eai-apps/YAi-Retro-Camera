@@ -117,7 +117,11 @@ export function CameraScreen() {
     };
     const expose = async () => {
         if (!cameraRef.current) throw new Error('Камера ещё не готова');
-        const photo = await cameraRef.current.takePhoto({ enableShutterSound: false, flash: device?.hasFlash ? flash : 'off' });
+        // Some phones lose a photo request; the camera is restarted instead of waiting forever.
+        const photo = await new Promise<{ path: string }>((done, fail) => {
+            const guard = setTimeout(() => { setRestart(v => v + 1); fail(new Error('Камера не отдала снимок. Она перезапущена, попробуй ещё раз.')); }, 12000);
+            cameraRef.current!.takePhoto({ enableShutterSound: false, flash: device?.hasFlash ? flash : 'off' }).then(done, fail).finally(() => clearTimeout(guard));
+        });
         feel('shutter', 'medium');
         return (await RetroExport.importMedia(photo.path, 'photo')).uri;
     };

@@ -11,7 +11,8 @@ for attempt in 1 2 3 4; do
   for f in smoke-output/*.png; do cwebp -quiet -q 82 "$f" -o "shots/$1/$(basename "$f" .png).webp" || cp "$f" "shots/$1/"; done
   for f in smoke-output/Pictures/*.jpg; do [ -f "$f" ] && cwebp -quiet -q 85 -resize 1200 0 "$f" -o "shots/$1/photo-$(basename "$f" .jpg).webp" || true; done
   for f in smoke-output/Movies/*.mp4; do [ -f "$f" ] && cp "$f" "shots/$1/film.mp4" || true; done
-  tail -n 4000 smoke-output/logcat.txt > "shots/$1/logcat.txt" 2>/dev/null || true
+  pid=$(grep -m1 'Running "main"' smoke-output/logcat.txt | awk '{print $3}') || true
+  awk -v p="${pid:-0}" '$3==p' smoke-output/logcat.txt 2>/dev/null | grep -v 'invokeOnAverage\|Skipped\|Davey\|updateAndRelease' | cut -c1-300 | tail -n 5000 > "shots/$1/logcat.txt" || true
   git -C shots add -A; git -C shots commit -q -m "Run ${GITHUB_RUN_NUMBER}: $1" || exit 0
   git -C shots push -q origin ci-shots && exit 0
   sleep $((RANDOM % 8 + 2))

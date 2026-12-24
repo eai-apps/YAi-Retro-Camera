@@ -135,7 +135,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { api: [29, 35] }
+      # The Android 10 emulator never returns a still photo from its virtual room.
+      matrix: { include: [{ api: 29, camera: emulated }, { api: 35, camera: virtualscene }] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -155,7 +156,7 @@ jobs:
           ram-size: 4096M
           cores: 4
           profile: pixel_5
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back virtualscene -camera-front emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back ${{ matrix.camera }} -camera-front emulated
           script: bash scripts/smoke-android.sh
       - uses: actions/upload-artifact@v4
         if: always()
