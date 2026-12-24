@@ -91,6 +91,21 @@ class MediaPipelineTest {
                 assertTrue("colour ${Integer.toHexString(p)}",kotlin.math.abs(Color.red(p)-180)<14&&kotlin.math.abs(Color.green(p)-90)<14&&kotlin.math.abs(Color.blue(p)-60)<14)}finally{reader.release()}
         }finally{exporter.close();file.delete()}
     }
+    /** Real recordings are uneven: rare frames, sound shorter or longer than the picture. */
+    @Test fun unevenRecordingsAreGluedQuicklyAndInOrder(){
+        val clips=listOf(clip(4),clip(5));val exporter=VideoExporter(context,files)
+        try{val parts=clips.map{part(exporter,mapOf("uri" to it,"fps" to 18))};val began=System.nanoTime()
+            val value=join(exporter,mapOf("parts" to listOf(parts[0],parts[1],parts[0]).map{it["uri"]},"private" to true));val seconds=(System.nanoTime()-began)/1e9
+            android.util.Log.i("RetroExport","glued in $seconds s");assertTrue("gluing took $seconds s",seconds<25)
+            val expected=(parts[0]["durationMs"] as Number).toLong()*2+(parts[1]["durationMs"] as Number).toLong();val made=files.privateFile(value["outputUri"] as String)
+            assertTrue("duration ${value["durationMs"]} of $expected",(value["durationMs"] as Number).toLong() in expected-700..expected+200)
+            // First clip is red, second is blue: every picture must stand in its own place after the glue.
+            val reader=android.media.MediaMetadataRetriever();try{reader.setDataSource(made.path);val first=(parts[0]["durationMs"] as Number).toLong();val second=(parts[1]["durationMs"] as Number).toLong()
+                for((at,red) in listOf(first/2 to true,first+second/2 to false,first+second+first/2 to true)){val frame=reader.getFrameAtTime(at*1000,android.media.MediaMetadataRetriever.OPTION_CLOSEST)!!;val p=frame.getPixel(frame.width/2,frame.height/2)
+                    assertTrue("at $at: ${Integer.toHexString(p)}",if(red)Color.red(p)>Color.blue(p)+60 else Color.blue(p)>Color.red(p)+60)}}finally{reader.release()}
+            made.delete()
+        }finally{exporter.close();clips.forEach{files.deleteSource(it)}}
+    }
     @Test fun peopleAreCutOutOfThePhoto(){
         val file=File(File(files.root,"photos").apply{mkdirs()},"person.jpg");instrumentation.context.assets.open("person.jpg").use{input->file.outputStream().use{input.copyTo(it)}}
         val made=PersonMask(context,files).create(Uri.fromFile(file).toString());val share=made["coverage"] as Double;assertTrue("coverage $share",share in .35..0.7)

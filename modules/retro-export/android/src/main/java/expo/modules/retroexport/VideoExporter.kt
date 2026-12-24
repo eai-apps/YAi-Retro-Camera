@@ -124,35 +124,41 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
         val infos = parts.map { files.inspect(it) }
         require(infos.all { it["width"] == infos[0]["width"] && it["height"] == infos[0]["height"] }) { "Куски разного размера" }
         val total = infos.sumOf { (it["durationMs"] as Number).toLong() }
+        val glue = sameCodec(parts)
+        val temp = File(context.cacheDir, "retro_film_${UUID.randomUUID()}.mp4")
+        // Only the sound goes through the library: gluing both tracks there could wait for itself for ever (seen on Android 10).
+        val sound = File(context.cacheDir, "retro_sound_${UUID.randomUUID()}.m4a")
+        val private = options["private"] == true
+        run({ composeFilm(options, parts, total, !glue) }, if (glue) sound else temp, promise, 0) {
+            if (glue) try { FilmGlue.join(parts, sound, temp) } finally { sound.delete() }
+            try {
+                val info = files.inspect(temp)
+                val saved = if (private) File(File(files.root, "parts"), "film_${UUID.randomUUID()}.mp4").let { check(temp.renameTo(it)); Uri.fromFile(it) } else files.save(temp, true)
+                val length = if (private) File(saved.path!!).length() else temp.length()
+                File(temp.parentFile, "${temp.nameWithoutExtension}.jpg").delete()
+                mapOf("success" to true, "outputUri" to saved.toString(), "durationMs" to info.getValue("durationMs"), "width" to info.getValue("width"), "height" to info.getValue("height"),
+                    "hasAudio" to info.getValue("hasAudio"), "fileSizeBytes" to length)
+            } finally { temp.delete() }
+        }
+    }
+    private fun composeFilm(options: Map<String, Any?>, parts: List<File>, total: Long, picture: Boolean): Composition {
         val own = number(options, "volume", 1.0).toFloat().coerceIn(0f, 1f)
-        val film = EditedMediaItemSequence(parts.map {
-            EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(it))).setEffects(Effects(listOf<AudioProcessor>(stereo(own)), emptyList())).build()
-        })
-        val sequences = mutableListOf(film)
+        val sequences = mutableListOf(EditedMediaItemSequence(parts.map {
+            EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(it))).setRemoveVideo(!picture).setEffects(Effects(listOf<AudioProcessor>(stereo(own)), emptyList())).build()
+        }))
         text(options, "musicUri")?.let { uri ->
-            val music = files.privateFile(uri)
             val processors = listOf<AudioProcessor>(stereo(number(options, "musicVolume", .7).toFloat().coerceIn(0f, 1f)), SonicAudioProcessor().apply { setOutputSampleRateHz(48000) }, FadeAudioProcessor(total))
-            sequences.add(EditedMediaItemSequence(listOf(EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(music))).setRemoveVideo(true).setEffects(Effects(processors, emptyList())).build()), true))
+            sequences.add(EditedMediaItemSequence(listOf(EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(files.privateFile(uri)))).setRemoveVideo(true).setEffects(Effects(processors, emptyList())).build()), true))
         }
         text(options, "voiceUri")?.let { uri ->
             val processors = listOf<AudioProcessor>(stereo(number(options, "voiceVolume", 1.0).toFloat().coerceIn(0f, 1f)), SonicAudioProcessor().apply { setOutputSampleRateHz(48000) })
-            val voice = files.privateFile(uri); val length = AudioTools.length(voice)
+            val voice = files.privateFile(uri)
             val media = MediaItem.Builder().setUri(Uri.fromFile(voice))
             // Words after the last picture would make a film without a picture.
-            if (length > total) media.setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setEndPositionMs(total).build())
+            if (AudioTools.length(voice) > total) media.setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setEndPositionMs(total).build())
             sequences.add(EditedMediaItemSequence(listOf(EditedMediaItem.Builder(media.build()).setRemoveVideo(true).setEffects(Effects(processors, emptyList())).build())))
         }
-        val composition = Composition.Builder(sequences).setTransmuxVideo(sameCodec(parts)).build()
-        val temp = File(context.cacheDir, "retro_film_${UUID.randomUUID()}.mp4")
-        val private = options["private"] == true
-        run({ composition }, temp, promise, 0) {
-            val info = files.inspect(temp)
-            val saved = if (private) File(File(files.root, "parts"), "film_${UUID.randomUUID()}.mp4").let { check(temp.renameTo(it)); Uri.fromFile(it) } else files.save(temp, true)
-            val length = if (private) File(saved.path!!).length() else temp.length()
-            File(temp.parentFile, "${temp.nameWithoutExtension}.jpg").delete()
-            mapOf("success" to true, "outputUri" to saved.toString(), "durationMs" to info.getValue("durationMs"), "width" to info.getValue("width"), "height" to info.getValue("height"),
-                "hasAudio" to info.getValue("hasAudio"), "fileSizeBytes" to length)
-        }
+        return Composition.Builder(sequences).build()
     }
 
     /** Glued pictures share one codec header. If an encoder made different ones, the film is encoded once more, still without effects. */
@@ -193,9 +199,9 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
                 }).build()
             alive()
             transformer!!.start(compose(), target.path)
-            if (bitrate > 0) watch(transformer!!, STALL_MS * attempt) {
+            watch(transformer!!, STALL_MS * attempt) {
                 // Rarely the phone's codec simply stops giving frames (seen on Android 10 and 15). Waiting does not help, starting again does.
-                android.util.Log.w("RetroExport", "no frames, attempt $attempt")
+                android.util.Log.w("RetroExport", "stalled: ${target.name.take(12)}, attempt $attempt")
                 transformer?.cancel(); transformer = null; target.delete()
                 if (attempt < 3) run(compose, target, promise, bitrate, attempt + 1, done)
                 else fail(target, promise, IllegalStateException("Видеокодек телефона не отвечает. Куски на месте, попробуй ещё раз."))
@@ -204,9 +210,12 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     }
 
     private fun watch(job: Transformer, limit: Long, stalled: () -> Unit) {
+        var seen = -1
         guard = object : Runnable {
             override fun run() {
                 if (transformer !== job) return
+                // Gluing draws no frames of ours; there the percentage is the sign of life.
+                val now = progress(); if (now > seen) { seen = now; alive() }
                 if (android.os.SystemClock.elapsedRealtime() - lastFrame > limit) stalled() else main.postDelayed(this, 1000)
             }
         }.also { main.postDelayed(it, 1000) }
