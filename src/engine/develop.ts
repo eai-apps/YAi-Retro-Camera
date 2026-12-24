@@ -210,9 +210,8 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
     } else if (paper === 'slide') {
         const size = longSide, m = size * .13, wide = first.width() >= first.height();
         const pw = wide ? size - m * 2 : (size - m * 2) * .68, ph = wide ? (size - m * 2) * .68 : size - m * 2;
-        made = sheet(size, size, '#1B1A19');
+        made = sheet(size, size, '#EFEBDF');
         const c = made.getCanvas();
-        rounded(c, 0, 0, size, size, size * .03, '#EFEBDF');
         rounded(c, (size - pw) / 2 - size * .008, (size - ph) / 2 - size * .008, pw + size * .016, ph + size * .016, size * .018, '#2A2724');
         fit(c, first, (size - pw) / 2, (size - ph) / 2, pw, ph);
         text(c, 'YAI СЛАЙД', m * .6, m * .62, size * .034, 'title', '#C2382E');

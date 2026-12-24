@@ -220,7 +220,7 @@ export function CameraScreen() {
                 <Tool icon="body-outline" label="Поза" on={!!pose} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => { void pickPose().catch(problem); }}/>
                 {mode === 'photo' ? <>
                     <Tool icon="copy-outline" label="Двойная" on={double} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => { setDouble(v => !v); setBooth(false); setFirstExposure(''); }}/>
-                    <Tool icon="albums-outline" label="Фотобудка" on={booth} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => { setBooth(v => !v); setDouble(false); setFirstExposure(''); }}/>
+                    <Tool icon="albums-outline" label="Будка" on={booth} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => { setBooth(v => !v); setDouble(false); setFirstExposure(''); }}/>
                 </> : <Tool icon={settings.audioMode === 'mute' ? 'mic-off-outline' : settings.audioMode === 'vintage' ? 'radio-outline' : 'mic-outline'} label={{ live: 'Живой звук', vintage: 'Звук камеры', mute: 'Без звука' }[settings.audioMode]} on={settings.audioMode === 'vintage'} color={skin.ink} accent={skin.accent} disabled={locked}
                     onPress={() => change({ audioMode: settings.audioMode === 'live' ? 'vintage' : settings.audioMode === 'vintage' ? 'mute' : 'live' })}/>}
                 <Tool icon="options-outline" label="Плёнка" on={drawer} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => setDrawer(true)}/>

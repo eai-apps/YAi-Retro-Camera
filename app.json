@@ -4,9 +4,6 @@
     "slug": "yai-retro-camera",
     "version": "1.0.0",
     "orientation": "portrait",
-    "splash": {
-      "backgroundColor": "#241B17"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.eai.retrocamera",
@@ -61,7 +58,15 @@
         }
       ],
       "expo-font",
-      "expo-updates"
+      "expo-updates",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#241B17",
+          "image": "./assets/brand/adaptive.png",
+          "imageWidth": 220
+        }
+      ]
     ],
     "newArchEnabled": false,
     "icon": "./assets/brand/icon.png",
