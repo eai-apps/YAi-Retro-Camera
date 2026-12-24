@@ -51,7 +51,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
     return()=>sub.remove();
   },[manager,sync]);
   const state=manager.getState();
-  useEffect(()=>{manager.configure(profile,look)},[manager,profile,state,look.strength,look.exposure,look.adjust,look.lens]);
+  useEffect(()=>{manager.configure(profile,look)},[manager,profile,state,look.strength,look.exposure,look.adjust,look.lens,look.place,look.coords]);
   useEffect(()=>{
     if(state!=='recording') {setTime(0); return;}
     const start=Date.now(); const timer=setInterval(()=>setTime(Date.now()-start),100);
@@ -60,7 +60,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
   const onCameraReady=useCallback((value:boolean)=>{readyRef.current=value; setReady(value);},[]);
   const onCameraError=useCallback((error:Error)=>{readyRef.current=false; setReady(false); manager.recordingFailed(error); sync();},[manager,sync]);
   const invoke=useCallback(async(action:()=>Promise<boolean>)=>{const ok=await action(); sync(); return ok;},[sync]);
-  return {state, latest:()=>{const all=manager.getChunks();return all[all.length-1]}, chunks:manager.getChunks(), plan:manager.getPlan(), currentRecordingTimeMs, totalDurationMs:manager.getTotalDurationMs(),
+  return {state, latest:()=>{const all=manager.getChunks();return all[all.length-1]}, chunks:manager.getChunks(), film:manager.getFilm(), plan:manager.getPlan(), currentRecordingTimeMs, totalDurationMs:manager.getTotalDurationMs(),
     errorMessage:manager.getErrorMessage(), ready:ready&&restored, restored, foreground, initialize, onCameraReady, onCameraError,
     start:()=>invoke(()=>manager.startRecording()), pause:()=>invoke(()=>manager.pauseRecording()),
     continueRec:()=>invoke(()=>manager.continueRecording()), stop:()=>invoke(()=>manager.stopRecording()),
@@ -71,6 +71,9 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
     restyle:(id:string,patch:Parameters<SessionManager['restyleChunk']>[1])=>invoke(()=>manager.restyleChunk(id,patch)),
     addItems:(items:Omit<RecordedChunk,'id'>[])=>invoke(()=>manager.addItems(items)),
     setPlan:(patch:FilmPlan)=>invoke(()=>manager.setPlan(patch)),
+    arrange:(ids:string[])=>invoke(()=>manager.arrange(ids)),
+    replace:(id:string,items:Omit<RecordedChunk,'id'>[])=>invoke(()=>manager.replaceChunk(id,items)),
+    remove:(ids:string[])=>invoke(()=>manager.removeChunks(ids)),
     clear:()=>invoke(()=>manager.editChunks('clear')),
     exportAndStitch:async()=>{const result=await manager.exportAndStitch(); sync(); return result;}};
 }

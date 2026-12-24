@@ -63,10 +63,11 @@ final class FilmInstruction: NSObject, AVVideoCompositionInstructionProtocol {
   let transform: CGAffineTransform
   let look: FilmLook
   let fps: Double
-  let overlay: CIImage?
+  let overlay: RunningTitle?
+  let speed: Double
   let renderer: FilmRenderer
-  init(range: CMTimeRange, track: CMPersistentTrackID, transform: CGAffineTransform, look: FilmLook, fps: Double, overlay: CIImage?, renderer: FilmRenderer) {
-    timeRange = range; self.track = track; self.transform = transform; self.look = look; self.fps = fps; self.overlay = overlay; self.renderer = renderer
+  init(range: CMTimeRange, track: CMPersistentTrackID, transform: CGAffineTransform, look: FilmLook, fps: Double, speed: Double, overlay: RunningTitle?, renderer: FilmRenderer) {
+    timeRange = range; self.track = track; self.transform = transform; self.look = look; self.fps = fps; self.speed = speed; self.overlay = overlay; self.renderer = renderer
     requiredSourceTrackIDs = [NSNumber(value: track)]
   }
 }
@@ -96,7 +97,7 @@ final class FilmCompositor: NSObject, AVVideoCompositing {
         let scale = max(size.width / image.extent.width, size.height / image.extent.height)
         image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         image = image.transformed(by: CGAffineTransform(translationX: (size.width - image.extent.width) / 2, y: (size.height - image.extent.height) / 2))
-        if let overlay = step.overlay {
+        if let overlay = step.overlay?.image(at: time * step.speed) {
           image = overlay.transformed(by: CGAffineTransform(scaleX: size.width / overlay.extent.width, y: size.height / overlay.extent.height)).composited(over: image)
         }
         try step.renderer.render(image.cropped(to: CGRect(origin: .zero, size: size)), look: step.look, time: Float(time.truncatingRemainder(dividingBy: 600)), to: target)

@@ -91,6 +91,47 @@ class MediaPipelineTest {
                 assertTrue("colour ${Integer.toHexString(p)}",kotlin.math.abs(Color.red(p)-180)<14&&kotlin.math.abs(Color.green(p)-90)<14&&kotlin.math.abs(Color.blue(p)-60)<14)}finally{reader.release()}
         }finally{exporter.close();file.delete()}
     }
+    private fun pixel(file:File,ms:Long,x:Double,y:Double):Int {val reader=android.media.MediaMetadataRetriever();try{reader.setDataSource(file.path);val f=reader.getFrameAtTime(ms*1000,android.media.MediaMetadataRetriever.OPTION_CLOSEST)!!;return f.getPixel((f.width*x).toInt(),(f.height*y).toInt()).also{f.recycle()}}finally{reader.release()}}
+    /** The own engine must turn, crop and time pictures exactly like the long road, only faster. */
+    @Test fun shortRoadEqualsLongRoad(){
+        val turned=clip(6);val heavy=clip(5);val exporter=VideoExporter(context,files)
+        try{
+            for(engine in listOf("short","long"))for(aspect in listOf("9:16","1:1")){val made=part(exporter,mapOf("uri" to turned,"engine" to engine,"aspect" to aspect));assertEquals(engine,exporter.road);val file=files.privateFile(made["uri"] as String)
+                val top=pixel(file,1000,.5,.2);val bottom=pixel(file,1000,.5,.8);val name="$engine $aspect top ${Integer.toHexString(top)} bottom ${Integer.toHexString(bottom)}"
+                assertTrue(name,Color.red(top)>Color.blue(top)+100&&Color.blue(bottom)>Color.red(bottom)+100);assertTrue("$name ${made["durationMs"]}",(made["durationMs"] as Number).toLong() in 1850..2150)}
+            val look=mapOf("uGrain" to .3,"uHalation" to .5,"uSoft" to .4,"uHdr" to .6);val spent=mutableMapOf<String,Long>()
+            part(exporter,mapOf("uri" to turned,"quality" to "1080","uniforms" to look))
+            for(engine in listOf("short","long")){val began=System.nanoTime();part(exporter,mapOf("uri" to heavy,"engine" to engine,"quality" to "1080","uniforms" to look));spent[engine]=(System.nanoTime()-began)/1_000_000}
+            android.util.Log.i("RetroExport","three seconds of film: $spent");File(context.getExternalFilesDir(null),"speed.txt").writeText(spent.toString())
+            val report=android.os.Bundle();report.putString("speed",spent.toString());instrumentation.sendStatus(0,report)
+        }finally{exporter.close();files.deleteSource(turned);files.deleteSource(heavy)}
+    }
+    @Test fun clockOnTheTapeKeepsRunning(){
+        fun picture(w:Int,h:Int,paint:(android.graphics.Canvas)->Unit):String {val b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);paint(android.graphics.Canvas(b));val png=java.io.ByteArrayOutputStream();b.compress(Bitmap.CompressFormat.PNG,100,png);return files.writeImage(android.util.Base64.encodeToString(png.toByteArray(),android.util.Base64.NO_WRAP),"overlay")["uri"] as String}
+        val still=photo();val heavy=clip(5);val exporter=VideoExporter(context,files)
+        try{for(engine in listOf("short","long")){
+            val title=picture(360,640){}
+            // Digit 0 is black, 9 is almost white.
+            val atlas=picture(1000,100){c->for(d in 0..9)c.drawRect(d*100f,0f,d*100f+100,100f,android.graphics.Paint().apply{color=Color.rgb(d*28,d*28,d*28)})}
+            val ticks=mapOf("atlasUri" to atlas,"cellW" to 100,"cellH" to 100,"slots" to listOf(mapOf("x" to 100,"y" to 200,"base" to 6,"div" to 1,"mod" to 10,"sub" to 1)))
+            val file=files.privateFile(part(exporter,mapOf("uri" to heavy,"engine" to engine,"overlayUri" to title,"ticks" to ticks))["uri"] as String);assertEquals(engine,exporter.road)
+            for((ms,digit) in listOf(500L to 6,1500L to 7,2500L to 8)){val p=pixel(file,ms,150.0/360,250.0/640);assertTrue("$engine at $ms: ${Integer.toHexString(p)}",kotlin.math.abs(Color.green(p)-digit*28)<13)}
+        }}finally{exporter.close();files.deleteSource(still);files.deleteSource(heavy)}
+    }
+    @Test fun untouchedRecordingsAreGluedWithoutEncoding(){
+        val source=clip(5);val other=clip(4);val exporter=VideoExporter(context,files)
+        try{val value=join(exporter,mapOf("parts" to listOf(source,source),"onlyGlue" to true,"private" to true));val made=files.privateFile(value["outputUri"] as String)
+            assertTrue((value["durationMs"] as Number).toLong() in 5800..9200);assertTrue(Color.blue(pixel(made,1000,.5,.5))>100);made.delete()
+            val refused=ResultPromise();exporter.join(mapOf("parts" to listOf(source,clip(6)),"onlyGlue" to true),refused);assertTrue(refused.done.await(60,TimeUnit.SECONDS));assertNotNull(refused.error)
+        }finally{exporter.close();files.deleteSource(source);files.deleteSource(other)}
+    }
+    @Test fun stoppedFilmLetsTheNextOneStart(){
+        val source=clip(5);val exporter=VideoExporter(context,files)
+        try{val first=ResultPromise();exporter.render(mapOf("key" to "stop${System.nanoTime()}","uri" to source,"kind" to "video","quality" to "1080","aspect" to "9:16","audioMode" to "live","fps" to 30),first);Thread.sleep(400)
+            instrumentation.runOnMainSync{exporter.cancel()};assertTrue(first.done.await(20,TimeUnit.SECONDS));assertNotNull(first.error)
+            assertTrue((part(exporter,mapOf("uri" to source))["durationMs"] as Number).toLong()>2500)
+        }finally{exporter.close();files.deleteSource(source)}
+    }
     /** Real recordings are uneven: rare frames, sound shorter or longer than the picture. */
     @Test fun unevenRecordingsAreGluedQuicklyAndInOrder(){
         val clips=listOf(clip(4),clip(5));val exporter=VideoExporter(context,files)

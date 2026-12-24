@@ -1,4 +1,5 @@
 import { requireNativeModule } from 'expo-modules-core';
+import type { Ticks } from '../../src/engine/stampText';
 import { ExportResult } from '../../src/recorder/types';
 
 export interface VideoInfo { uri: string; durationMs: number; sizeBytes: number; width?: number; height?: number; thumbnailUri?: string; hasAudio?: boolean }
@@ -9,8 +10,11 @@ export interface AudioInfo { hasAudio: boolean; rmsDb: number; peakDb: number; s
 export interface PartRequest {
     key: string; uri: string; kind: 'video' | 'image'; aspect: string; quality: string; fps: number; speed: number; durationMs: number; trimStartMs: number; trimEndMs: number;
     audioMode: string; sound: Record<string, number>; uniforms: Record<string, number>; fragmentShader: string; metalShader: string; overlayUri: string;
+    /** Digits of the clock and the tape counter that run with the film. */
+    ticks?: Ticks;
 }
-export interface JoinRequest { parts: string[]; volume: number; musicUri: string; musicVolume: number; /** Words recorded over the film; '' = none. */ voiceUri: string; voiceVolume: number; /** Stay inside the app instead of the gallery. */ private: boolean }
+export interface FoundPlace { lat: number; lon: number; /** '' when the phone has no map service */ city: string }
+export interface JoinRequest { parts: string[]; /** Refuse instead of encoding again. */ onlyGlue?: boolean; volume: number; musicUri: string; musicVolume: number; /** Words recorded over the film; '' = none. */ voiceUri: string; voiceVolume: number; /** Stay inside the app instead of the gallery. */ private: boolean }
 export interface CameraLimits { sensor?: boolean; minIso?: number; maxIso?: number; minNs?: number; maxNs?: number; near?: number; balance?: number[] }
 export interface ManualValues { iso?: number; ns?: number; balance?: number; focus?: number }
 interface NativeModule {
@@ -22,6 +26,10 @@ interface NativeModule {
     stopUpdate(): Promise<void>;
     installUpdate(name: string): Promise<'started' | 'permission'>;
     cleanUpdate(): Promise<void>;
+    findPlace(language: string): Promise<FoundPlace>;
+    listenShutter(on: boolean): Promise<void>;
+    freeSpace(): Promise<number>;
+    addListener?(event: string, listener: (e: { key: string }) => void): { remove(): void };
     renderPart(options: PartRequest): Promise<VideoInfo>;
     joinParts(options: JoinRequest): Promise<ExportResult>;
     trimParts(limitBytes: number): Promise<void>;
@@ -83,6 +91,11 @@ export const RetroExport = {
     stopUpdate: () => native().stopUpdate(),
     installUpdate: (name: string) => native().installUpdate(name),
     cleanUpdate: () => native().cleanUpdate(),
+    findPlace: (language: string) => native().findPlace(language),
+    /** Volume keys, Bluetooth buttons, headsets and the media buttons of a watch. */
+    listenShutter: (on: boolean) => native().listenShutter(on),
+    onShutter: (listener: (e: { key: string }) => void) => native().addListener?.('onShutter', listener) ?? { remove() {} },
+    freeSpace: () => native().freeSpace(),
     renderPart: (request: PartRequest) => native().renderPart(request),
     trimParts: (limitBytes: number) => native().trimParts(limitBytes),
     duplicateSource: (uri: string, kind: 'photo' | 'video') => native().duplicateSource(uri, kind),

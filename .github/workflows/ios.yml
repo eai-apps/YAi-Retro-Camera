@@ -3,7 +3,7 @@ name: iPhone build check
 on:
   workflow_dispatch:
   push:
-    branches: [beta]
+    branches: [beta, next]
     paths: ['modules/retro-export/ios/**', 'effects/**', 'scripts/generate-shaders.cjs', 'tools/ios/**', 'package.json', 'app.json', 'app.config.js', '.github/workflows/ios.yml']
 concurrency: { group: ios, cancel-in-progress: true }
 env: { EXPO_NO_TELEMETRY: '1', OTA_PLATFORM: ios }

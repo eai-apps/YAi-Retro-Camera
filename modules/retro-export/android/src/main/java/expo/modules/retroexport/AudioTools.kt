@@ -55,6 +55,7 @@ class FadeAudioProcessor(private val totalMs:Long):BaseAudioProcessor(){
 }
 
 object AudioTools {
+    fun hasSound(file:File):Boolean {val reader=android.media.MediaExtractor();return try{reader.setDataSource(file.path);(0 until reader.trackCount).any{reader.getTrackFormat(it).getString(android.media.MediaFormat.KEY_MIME)!!.startsWith("audio/")}}finally{reader.release()}}
     fun length(file:File):Long {val meta=android.media.MediaMetadataRetriever();return try{meta.setDataSource(file.path);meta.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0}finally{meta.release()}}
     fun analyze(file:File):Map<String,Any> {
         val extractor=MediaExtractor();var codec:MediaCodec?=null

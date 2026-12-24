@@ -5,7 +5,7 @@ import { orphanFiles, parseLab, Shot } from '../lab';
 test('first launch uses Full HD and the live microphone', () => { expect(parseSettings(null)).toEqual(defaultSettings); });
 test('damaged settings never reach native code', () => {
     expect(parseSettings({ strength: NaN, exposure: 9, quality: 'bad', audioMode: 'bad', timer: 7, cameraId: 'gone', photoDraft: ['https://foreign', 'file:///ours'] }))
-        .toMatchObject({ strength: 1, exposure: .6, quality: '1080', audioMode: 'live', timer: 0, cameraId: 'film-8', photoDraft: ['file:///ours'] });
+        .toMatchObject({ strength: 1, exposure: .6, quality: '1080', audioMode: 'auto', timer: 0, cameraId: 'film-8', photoDraft: ['file:///ours'] });
 });
 test('settings of version 0.2 are understood', () => {
     expect(parseSettings({ cameraId: 'vhs-80', quality: '4k', aspect: '1:1', dateText: 'Море', theme: 'retro' })).toMatchObject({ cameraId: 'vhs-80', quality: '4k', videoAspect: '1:1', stampText: 'Море' });

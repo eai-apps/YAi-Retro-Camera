@@ -1,15 +1,16 @@
 import { PartRequest, RetroExport } from '../../modules/retro-export';
 import { cameraById } from '../cameras';
 import { stampOverlay, titleCard } from '../engine/develop';
-import { aspectRatio, effectUniforms, effectValues, lookFor, resolveEffect, uniformNames } from '../engine/effect';
+import { aspectRatio, effectUniforms, effectValues, isNeutral, lookFor, resolveEffect, uniformNames } from '../engine/effect';
 import { pruneShader, unused } from '../engine/program';
 import { FILM_GLSL, FILM_MSL } from '../engine/shaders.generated';
 import { StampLines, stampLines } from '../engine/stampText';
 import { cuts, ExportResult, FilmPlan, moves, RecordedChunk, shownMs } from '../recorder/types';
 import { musicFile } from './music';
 import { AppSettings } from './settings';
+import { soundMode, stampChoice } from './stamp';
 
-export type FilmSettings = Pick<AppSettings, 'cameraId' | 'strength' | 'quality' | 'audioMode' | 'videoAspect' | 'stampMode' | 'stampYear' | 'stampText'>;
+export type FilmSettings = Pick<AppSettings, 'cameraId' | 'strength' | 'quality' | 'audioMode' | 'videoAspect' | 'stampMode' | 'stampYear' | 'stampText' | 'tapeScreen'>;
 const CACHE_LIMIT = 500e6;
 /** Two different 32-bit hashes in a row are plenty for a cache name. */
 export function partKey(text: string): string {
@@ -33,17 +34,19 @@ export function describePart(chunk: RecordedChunk, settings: FilmSettings) {
     if (!image && !chunk.plain) marks.forEach((t, i) => { look[['joltA', 'joltB', 'joltC'][i]] = t; });
     const off = unused(effectValues(look));
     const stamp = chunk.plain || chunk.noStamp ? null
-        : stampLines(camera.stamp, camera.year, { mode: settings.stampMode, year: settings.stampYear, text: settings.stampText }, chunk.createdAt, !image);
+        : stampLines(camera.stamp, camera.year, stampChoice(settings, camera, chunk.place, chunk.coords), image ? chunk.createdAt : chunk.createdAt - chunk.durationMs + start, !image);
     const lines: StampLines[] = [...stamp ? [stamp] : [], ...chunk.label?.trim() ? [{ style: 'label' as const, main: chunk.label.trim().slice(0, 60), second: '', top: '' }] : []];
+    const sound = image ? 'mute' as const : chunk.plain ? soundMode(settings.audioMode, cameraById('clean')) : soundMode(settings.audioMode, camera);
     const request: PartRequest = {
         key: '', uri: chunk.uri, kind: image ? 'image' : 'video', aspect: settings.videoAspect, quality: settings.quality,
         fps: chunk.plain ? 30 : camera.fps, speed: chunk.speed ?? 1, durationMs: Math.round(shownMs(chunk)), trimStartMs: Math.round(chunk.trimStartMs ?? 0), trimEndMs: Math.round(chunk.trimEndMs ?? 0),
-        audioMode: image ? 'mute' : settings.audioMode, sound: settings.audioMode === 'vintage' && !image ? camera.sound : {}, uniforms: effectUniforms(look),
+        audioMode: sound, sound: sound === 'vintage' ? camera.sound : {}, uniforms: effectUniforms(look),
         fragmentShader: pruneShader(FILM_GLSL, uniformNames, off), metalShader: pruneShader(FILM_MSL, uniformNames, off), overlayUri: '',
     };
+    const run = image ? undefined : { seconds: shownMs(chunk) * (chunk.speed || 1) / 1000, tapeMs: (chunk.tapeMs ?? 0) + start };
     // A title card is a fresh file every time, but the same words give the same piece.
-    request.key = partKey(JSON.stringify([{ ...request, uri: chunk.id.startsWith('card:') ? chunk.id : request.uri }, lines]));
-    return { request, lines };
+    request.key = partKey(JSON.stringify([{ ...request, uri: chunk.id.startsWith('card:') ? chunk.id : request.uri }, lines, run?.tapeMs]));
+    return { request, lines, run };
 }
 const done = new Map<string, string>();
 let queue: Promise<unknown> = Promise.resolve();
@@ -58,18 +61,29 @@ let ahead = false;
 /** Stops only the work done in advance, never a film or a photo somebody is waiting for. */
 export const stopAhead = () => { if (ahead) void RetroExport.cancelExport().catch(() => undefined); };
 export function preparePart(chunk: RecordedChunk, settings: FilmSettings, inAdvance = false): Promise<string> {
-    const { request, lines } = describePart(chunk, settings);
+    const { request, lines, run } = describePart(chunk, settings);
     return inTurn(async () => {
         const ready = done.get(request.key);
         if (ready) return ready;
-        const overlay = lines.length ? (await RetroExport.writeImage(await stampOverlay(lines, aspectRatio(settings.videoAspect)), 'overlay')).uri : '';
+        const drawn = lines.length ? await stampOverlay(lines, aspectRatio(settings.videoAspect), run) : null;
+        const overlay = drawn ? (await RetroExport.writeImage(drawn.picture, 'overlay')).uri : '';
+        const atlas = drawn?.ticks ? (await RetroExport.writeImage(drawn.atlas, 'overlay')).uri : '';
         ahead = inAdvance;
         try {
-            const part = await RetroExport.renderPart({ ...request, overlayUri: overlay });
+            const part = await RetroExport.renderPart({ ...request, overlayUri: overlay, ...drawn?.ticks ? { ticks: { ...drawn.ticks, atlasUri: atlas } } : {} });
             done.set(request.key, part.uri);
             return part.uri;
-        } finally { ahead = false; if (overlay) await RetroExport.deleteSource(overlay).catch(() => undefined); }
+        } finally { ahead = false; for (const uri of [overlay, atlas]) if (uri) await RetroExport.deleteSource(uri).catch(() => undefined); }
     });
+}
+/** A clip of the ordinary camera that needs no work at all: the film can take the recording itself, every pixel of it. */
+export function isRaw(chunk: RecordedChunk, settings: FilmSettings): boolean {
+    if (chunk.kind || chunk.trimStartMs || chunk.trimEndMs || (chunk.speed ?? 1) !== 1 || (chunk.enter ?? 'none') !== 'none' || (chunk.leave ?? 'none') !== 'none' || !chunk.hasAudio) return false;
+    const camera = cameraById(chunk.cameraId ?? settings.cameraId), edge = settings.quality === '4k' ? 3840 : settings.quality === '720' ? 1280 : 1920, ratio = aspectRatio(settings.videoAspect);
+    const w = Math.round(ratio >= 1 ? edge : edge * ratio), h = Math.round(ratio >= 1 ? edge / ratio : edge);
+    if (chunk.width !== w || chunk.height !== h) return false;
+    const { lines } = describePart(chunk, settings);
+    return !lines.length && soundMode(settings.audioMode, camera) !== 'vintage' && (chunk.plain || isNeutral(lookFor(camera.filterConfig, chunk)));
 }
 let job = 0;
 export function stopFilm() { job++; return RetroExport.cancelExport(); }
@@ -90,6 +104,13 @@ export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, setting
         const make = async () => {
             const parts: string[] = [];
             let passed = 0;
+            const music = await musicFile(plan.music);
+            const audible = settings.audioMode !== 'mute';
+            const join = (pieces: string[], onlyGlue: boolean) => inTurn(() => RetroExport.joinParts({ parts: pieces, onlyGlue, volume: audible ? plan.ownVolume ?? 1 : 0, musicUri: music, musicVolume: (plan.musicVolume ?? .7) * (plan.voice ? .45 : 1), voiceUri: plan.voice ?? '', voiceVolume: 1, private: keepPrivate }));
+            if (list.every(c => isRaw(c, settings))) {
+                // The phone may have recorded the clips differently; then they are developed like all others.
+                try { return await join(list.map(c => c.uri), true); } catch (e) { alive(); console.warn('raw film', e); }
+            }
             for (const chunk of list) {
                 alive();
                 const before = passed, size = shownMs(chunk);
@@ -108,9 +129,7 @@ export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, setting
                 onProgress?.(Math.round(passed / total * 92));
             }
             alive();
-            const music = await musicFile(plan.music);
-            const audible = settings.audioMode !== 'mute';
-            return inTurn(() => RetroExport.joinParts({ parts, volume: audible ? plan.ownVolume ?? 1 : 0, musicUri: music, musicVolume: (plan.musicVolume ?? .7) * (plan.voice ? .45 : 1), voiceUri: plan.voice ?? '', voiceVolume: 1, private: keepPrivate }));
+            return join(parts, false);
         };
         let result: ExportResult;
         try { result = await make(); } catch (e) {

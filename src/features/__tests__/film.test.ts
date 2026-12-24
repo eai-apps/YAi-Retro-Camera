@@ -4,14 +4,14 @@ const native = {
     trimParts: jest.fn(async () => undefined), importMedia: jest.fn(async () => ({ uri: 'file:///music/a.m4a' })), duplicateSource: jest.fn(async (uri: string) => ({ uri: `${uri}-copy`, sizeBytes: 5, durationMs: 2400, thumbnailUri: 't' })),
 };
 jest.mock('../../../modules/retro-export', () => ({ get RetroExport() { return native; } }));
-jest.mock('../../engine/develop', () => ({ stampOverlay: jest.fn(async () => 'png'), titleCard: jest.fn(async () => 'jpg') }));
+jest.mock('../../engine/develop', () => ({ stampOverlay: jest.fn(async () => ({ picture: 'png', atlas: '', ticks: null })), titleCard: jest.fn(async () => 'jpg') }));
 jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ localUri: 'file:///cache/a.m4a' }) } }));
 import { RecordedChunk, shownMs } from '../../recorder/types';
 import { buildFilm, describePart, FilmSettings, partKey } from '../filmExport';
 import { Shot } from '../lab';
 import { beatMs, copyForCutting, defaultMiniFilm, filmFromShots, onBeat, timeMachine } from '../miniFilm';
 
-const settings: FilmSettings = { cameraId: 'film-8', strength: 1, quality: '1080', audioMode: 'live', videoAspect: '9:16', stampMode: 'auto', stampYear: 'camera', stampText: '' };
+const settings: FilmSettings = { cameraId: 'film-8', strength: 1, quality: '1080', audioMode: 'live', videoAspect: '9:16', stampMode: 'auto', stampYear: 'camera', stampText: '', tapeScreen: 'auto' };
 const clip = (id: string, patch: Partial<RecordedChunk> = {}): RecordedChunk => ({ id, uri: `file:///${id}.mp4`, durationMs: 4000, fileSizeBytes: 1, createdAt: 1, cameraId: 'warm-film', ...patch });
 beforeEach(() => jest.clearAllMocks());
 

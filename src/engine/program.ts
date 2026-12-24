@@ -1,12 +1,16 @@
 /** Which effects may be left out completely. For prints and films: everything that is switched off. */
 export const unused = (values: number[]): boolean[] => values.map(v => v === 0);
-const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uPixel', 'uDistort', 'uJolt'];
-const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
+const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uSlip', 'uPixel', 'uDistort', 'uJolt'];
+/** Light and colour, always kept adjustable. Sizes and speeds of grain do nothing without grain. */
+const BASIC = /^u(Exposure|Warmth|Tint|Contrast|Saturation|Lut\d|GrainScale|GrainSpeed)$/;
+const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uHdr', 'uStreak', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
 /**
  * For the live picture: most cameras share one compiled program, so changing the camera does not stop the viewfinder.
  * Compiling holds camera frames; on a slow GPU (Android 10 emulator, run 12) that made the phone's camera fail.
  */
 export function unusedLive(names: string[], values: number[]): boolean[] {
+    // A camera without any effect gets the lightest program of all: only light and colour.
+    if (names.every((n, i) => BASIC.test(n) || values[i] === 0)) return names.map(n => !BASIC.test(n));
     const noTape = names.every((n, i) => !TAPE.includes(n) || values[i] === 0);
     return names.map((n, i) => RARE.includes(n) ? values[i] === 0 : TAPE.includes(n) && noTape);
 }

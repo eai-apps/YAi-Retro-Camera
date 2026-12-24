@@ -15,6 +15,7 @@ class RetroExportModule:Module(){
     private val context get()=appContext.reactContext?:error("Приложение закрыто")
     private val files get()=MediaFiles(context)
     private var exporter:VideoExporter?=null
+    private var keys:ShutterKeys?=null
     private val network=Executors.newSingleThreadExecutor()
     @Volatile private var updater:AppInstaller?=null
     @Synchronized private fun installer()=updater?:AppInstaller(context.applicationContext,MediaFiles(context.applicationContext)).also{updater=it}
@@ -23,6 +24,10 @@ class RetroExportModule:Module(){
         return try{method.invoke(null,*values)}catch(e:java.lang.reflect.InvocationTargetException){throw (e.targetException as? Exception)?:e}}
     override fun definition()=ModuleDefinition {
         Name("RetroExport")
+        Events("onShutter")
+        AsyncFunction("listenShutter"){on:Boolean,promise:Promise->main.post{try{(keys?:ShutterKeys(context.applicationContext){sendEvent("onShutter",mapOf("key" to it))}.also{keys=it}).listen(on,appContext.currentActivity);promise.resolve(null)}catch(e:Exception){promise.reject("KEYS",e.message,e)}}}
+        AsyncFunction("findPlace"){language:String,promise:Promise->network.execute{try{promise.resolve(PlaceFinder(context.applicationContext).find(language))}catch(e:Exception){promise.reject("PLACE",e.message,e)}}}
+        AsyncFunction("freeSpace"){promise:Promise->background(promise){android.os.StatFs(files.root.path).availableBytes.toDouble()}}
         AsyncFunction("commitRecording"){path:String,promise:Promise->background(promise){files.commit(path,"video")}}
         AsyncFunction("importMedia"){uri:String,type:String,promise:Promise->background(promise){files.commit(uri,type)}}
         AsyncFunction("inspectVideo"){uri:String,promise:Promise->background(promise){files.inspectAny(files.privateFile(uri))}}
@@ -61,7 +66,7 @@ class RetroExportModule:Module(){
         AsyncFunction("stopUpdate"){promise:Promise->updater?.stop();promise.resolve(null)}
         AsyncFunction("installUpdate"){name:String,promise:Promise->main.post{try{promise.resolve(installer().install(name))}catch(e:Exception){promise.reject("UPDATE",e.message,e)}}}
         AsyncFunction("cleanUpdate"){promise:Promise->background(promise){installer().clean();null}}
-        OnDestroy {updater?.stop();network.shutdown();exporter?.close();io.shutdown()}
+        OnDestroy {main.post{keys?.close();keys=null};updater?.stop();network.shutdown();exporter?.close();io.shutdown()}
     }
     private fun exporting(promise:Promise,work:(VideoExporter)->Unit)=main.post{try{if(exporter==null)exporter=VideoExporter(context.applicationContext,MediaFiles(context.applicationContext));work(exporter!!)}catch(e:Exception){promise.reject("EXPORT",e.message,e)}}
     private fun background(promise:Promise,work:()->Any?){io.execute{try{promise.resolve(work())}catch(e:Exception){promise.reject("MEDIA",e.message,e)}}}

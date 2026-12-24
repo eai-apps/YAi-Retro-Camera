@@ -36,7 +36,8 @@ final class VideoExporter {
     let size = CGSize(width: ratio >= 1 ? edge : (edge * ratio / 2).rounded() * 2, height: ratio >= 1 ? (edge / ratio / 2).rounded() * 2 : edge)
     let renderer = try FilmRenderer(source: text(options, "metalShader") ?? FilmShaderSource.metal)
     let look = FilmLook(options["uniforms"] as? [String: Any] ?? [:])
-    let overlay = try text(options, "overlayUri").map { try files.privateFile($0) }.flatMap { CIImage(contentsOf: $0, options: [.colorSpace: NSNull()]) }
+    let ticks = options["ticks"] as? [String: Any]
+    let overlay = try text(options, "overlayUri").map { try RunningTitle(picture: files.privateFile($0), atlas: ticks.flatMap { text($0, "atlasUri") }.map { try files.privateFile($0) }, ticks: ticks) }
     let temporary = target.deletingPathExtension().appendingPathExtension("tmp.mp4")
     try? FileManager.default.removeItem(at: temporary)
     defer { try? FileManager.default.removeItem(at: temporary); session = nil; written = nil }
@@ -50,7 +51,7 @@ final class VideoExporter {
     return try files.inspect(target)
   }
 
-  private func clip(_ source: URL, _ options: [String: Any], size: CGSize, fps: Double, look: FilmLook, overlay: CIImage?, renderer: FilmRenderer, to target: URL) throws {
+  private func clip(_ source: URL, _ options: [String: Any], size: CGSize, fps: Double, look: FilmLook, overlay: RunningTitle?, renderer: FilmRenderer, to target: URL) throws {
     let asset = AVURLAsset(url: source)
     guard let picture = asset.tracks(withMediaType: .video).first else { throw RetroError("В куске нет изображения") }
     let start = time(max(0, number(options, "trimStartMs", 0))), end = number(options, "trimEndMs", 0)
@@ -76,7 +77,7 @@ final class VideoExporter {
     if speed != 1 { composition.scaleTimeRange(CMTimeRange(start: .zero, duration: range.duration), toDuration: shown) }
     let plan = AVMutableVideoComposition()
     plan.customVideoCompositorClass = FilmCompositor.self
-    plan.instructions = [FilmInstruction(range: CMTimeRange(start: .zero, duration: composition.duration), track: video.trackID, transform: picture.preferredTransform, look: look, fps: fps, overlay: overlay, renderer: renderer)]
+    plan.instructions = [FilmInstruction(range: CMTimeRange(start: .zero, duration: composition.duration), track: video.trackID, transform: picture.preferredTransform, look: look, fps: fps, speed: speed, overlay: overlay, renderer: renderer)]
     plan.frameDuration = CMTime(value: 1, timescale: 30)
     plan.renderSize = size
     plan.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
@@ -86,12 +87,12 @@ final class VideoExporter {
   }
 
   /// A photo becomes moving film: grain, weave and camera move are drawn for every frame.
-  private func still(_ source: URL, seconds: Double, size: CGSize, fps: Double, look: FilmLook, overlay: CIImage?, renderer: FilmRenderer, to target: URL) throws {
+  private func still(_ source: URL, seconds: Double, size: CGSize, fps: Double, look: FilmLook, overlay: RunningTitle?, renderer: FilmRenderer, to target: URL) throws {
     guard var image = CIImage(contentsOf: source, options: [.colorSpace: NSNull()]) else { throw RetroError("Не удалось прочитать фото") }
     let scale = max(size.width / image.extent.width, size.height / image.extent.height)
     image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
     image = image.transformed(by: CGAffineTransform(translationX: (size.width - image.extent.width) / 2 - image.extent.minX, y: (size.height - image.extent.height) / 2 - image.extent.minY))
-    if let overlay = overlay { image = overlay.transformed(by: CGAffineTransform(scaleX: size.width / overlay.extent.width, y: size.height / overlay.extent.height)).composited(over: image) }
+    if let overlay = overlay?.image(at: 0) { image = overlay.transformed(by: CGAffineTransform(scaleX: size.width / overlay.extent.width, y: size.height / overlay.extent.height)).composited(over: image) }
     image = image.cropped(to: CGRect(origin: .zero, size: size))
     let writer = try AVAssetWriter(outputURL: target, fileType: .mp4)
     let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: Int(size.width), AVVideoHeightKey: Int(size.height),

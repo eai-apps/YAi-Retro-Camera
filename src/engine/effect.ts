@@ -19,8 +19,8 @@ export function resolveEffect(config: CameraFilterConfig, strength = 1): CameraF
     return result;
 }
 /** Hand tuning on top of a camera, every value -1..1 with 0 in the middle. */
-export interface Adjust { grain?: number; warmth?: number; contrast?: number; color?: number; fade?: number; vignette?: number; leak?: number; glow?: number; beauty?: number }
-export const adjustKeys: (keyof Adjust)[] = ['warmth', 'contrast', 'color', 'fade', 'grain', 'glow', 'vignette', 'leak', 'beauty'];
+export interface Adjust { grain?: number; warmth?: number; contrast?: number; color?: number; fade?: number; vignette?: number; leak?: number; glow?: number; beauty?: number; /** wide light, 0..1 */ hdr?: number; sharp?: number }
+export const adjustKeys: (keyof Adjust)[] = ['warmth', 'contrast', 'color', 'fade', 'grain', 'glow', 'vignette', 'leak', 'beauty', 'hdr', 'sharp'];
 export type LensId = 'none' | 'fish' | 'prism' | 'star' | 'mirror' | 'mist' | 'pink' | 'blue' | 'green' | 'glitch';
 const lensParts: Record<LensId, CameraFilterConfig> = {
     none: {}, fish: { fish: 1 }, prism: { prism: .75 }, star: { star: .8 }, mirror: { fold: 1 }, mist: { soft: .3, bloom: .75, halation: .2 },
@@ -47,6 +47,8 @@ export function lookFor(config: CameraFilterConfig, { strength = 1, exposure = 0
     if (a.glow) { add('bloom', a.glow * .7); add('halation', a.glow * .4); }
     if (a.vignette) add('vignette', a.vignette * .7);
     if (a.beauty) add('beauty', Math.max(0, a.beauty));
+    if (a.hdr) add('hdr', Math.max(0, a.hdr));
+    if (a.sharp) add('sharpen', a.sharp * .7);
     if (a.leak) add('leak', a.leak * .8);
     look.jolt = Math.max(0, Math.min(1, jolt));
     for (const [key, value] of Object.entries(lensParts[lens] ?? {})) look[key] = key === 'hue' ? value : Math.max(look[key], value);
@@ -55,6 +57,8 @@ export function lookFor(config: CameraFilterConfig, { strength = 1, exposure = 0
 /** Extra exposure chosen by the user, in the same units as the look. */
 export const withExposure = (config: CameraFilterConfig, ev: number): CameraFilterConfig =>
     ({ ...config, exposure: Math.max(-1, Math.min(1, (config.exposure ?? 0) + ev)) });
+/** True when the look changes nothing in the picture. */
+export const isNeutral = (look: CameraFilterConfig) => parameters.every(([k, neutral]) => FIXED.includes(String(k)) && !/^(jolt|move|enter|leave)/.test(String(k)) || Math.abs(look[String(k)] - Number(neutral)) < 1e-6);
 /** Values in shader order. */
 export const effectValues = (config: CameraFilterConfig): number[] => effectKeys.map(k => config[k]);
 /** Named uniforms for the native exporters. */

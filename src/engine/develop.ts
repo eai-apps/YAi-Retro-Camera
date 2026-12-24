@@ -5,7 +5,7 @@ import { fontFiles } from '../ui/fonts';
 import { Adjust, Aspect, aspectRatio, centreCrop, effectValues, LensId, lookFor } from './effect';
 import { Backdrop, paintBackdrop } from './backdrop';
 import { filmProgram } from './films';
-import { isQuartzDate, StampLines } from './stampText';
+import { counterText, daySeconds, isQuartzDate, StampLines, Ticks, TickSlot, unitSlot } from './stampText';
 
 /** Photo laboratory. Pure Skia, so Android and iPhone print identical pictures and new papers arrive over the air. */
 const faces: Partial<Record<keyof typeof fontFiles, SkTypeface>> = {};
@@ -62,7 +62,28 @@ function text(canvas: SkCanvas, value: string, x: number, y: number, size: numbe
     canvas.drawText(value, left, y, paint, font);
     return { left, width };
 }
-export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLines) {
+/** Collects the digits that must keep changing while the film runs. */
+interface TickPlan { seconds: number; tapeMs: number; cellW: number; cellH: number; size: number; face: 'pixel' | 'label'; slots: TickSlot[] }
+/** Text laid out in even cells; where the pattern names a time unit, the digit is left to the film engine. */
+function running(canvas: SkCanvas, value: string, pattern: string, x: number, y: number, size: number, align: 'left' | 'right', ticks: TickPlan | undefined, base: number) {
+    const face = ticks?.face ?? 'pixel', font = Skia.Font(faces[face], size), cell = digitCell(face, size);
+    const widths = [...value].map(c => /\d/.test(c) ? cell : font.getTextWidth(c));
+    let at = align === 'right' ? x - widths.reduce((a, b) => a + b, 0) : x;
+    [...value].forEach((c, i) => {
+        const unit = unitSlot(pattern[i]);
+        if (ticks && unit) ticks.slots.push({ x: at, y: y - size, base, div: unit[0], mod: unit[1], sub: unit[2] });
+        else drawDigit(canvas, c, at, y, size, face);
+        at += widths[i];
+    });
+    if (ticks) { ticks.cellW = cell; ticks.cellH = size * 1.3; ticks.size = size; }
+}
+const digitCell = (face: 'pixel' | 'label', size: number) => Math.ceil(Math.max(...[...'0123456789'].map(d => Skia.Font(faces[face], size).getTextWidth(d))) * 1.02);
+function drawDigit(canvas: SkCanvas, c: string, x: number, y: number, size: number, face: 'pixel' | 'label') {
+    const d = size * .05;
+    text(canvas, c, x + d, y + d, size, face, 'rgba(0,0,0,0.6)');
+    text(canvas, c, x, y, size, face, '#F4F6F2');
+}
+export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLines, ticks?: TickPlan) {
     const u = Math.min(w, h) / 1080;
     if (lines.style === 'label') {
         const big = lines.main.length <= 6, room = w * .86;
@@ -73,6 +94,7 @@ export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLi
         return;
     }
     if (lines.style === 'quartz') {
+        if (lines.place) text(canvas, [lines.place, lines.coords].filter(Boolean).join('  '), 62 * u, h - 62 * u, 46 * u, 'label', '#FF9A3D', 'left', 6 * u);
         const size = 44 * u, x = w - 62 * u, y = h - 62 * u, date = isQuartzDate(lines.main);
         const drawn = text(canvas, lines.main, x, y, date ? size : size * 1.1, date ? 'segment' : 'label', '#FF9A3D', 'right', 7 * u);
         if (date) {
@@ -85,15 +107,47 @@ export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLi
         }
         return;
     }
+    if (lines.style === 'place') {
+        text(canvas, lines.main, 60 * u, h - 104 * u, 62 * u, 'title', '#FFFFFF', 'left', 7 * u);
+        text(canvas, [lines.second, lines.coords].filter(Boolean).join('   '), 60 * u, h - 56 * u, 34 * u, 'label', '#FFFFFF', 'left', 5 * u);
+        return;
+    }
     if (lines.style === 'tape') {
         const size = 58 * u;
-        const put = (value: string, x: number, y: number) => {
-            text(canvas, value, x + 3 * u, y + 3 * u, size, 'pixel', 'rgba(0,0,0,0.6)');
-            text(canvas, value, x, y, size, 'pixel', '#F4F6F2');
+        const put = (value: string, x: number, y: number, align: 'left' | 'right' = 'left') => {
+            text(canvas, value, x + 3 * u, y + 3 * u, size, 'pixel', 'rgba(0,0,0,0.6)', align);
+            text(canvas, value, x, y, size, 'pixel', '#F4F6F2', align);
         };
-        if (lines.top) put(lines.top, 74 * u, 118 * u);
-        put(lines.main, 74 * u, h - 132 * u);
+        const start = daySeconds(lines.at ?? 0), steady = !ticks || !lines.at || Math.floor(start / 3600) !== Math.floor((start + ticks.seconds) / 3600);
+        if (lines.top) {
+            put(lines.top, 74 * u, 118 * u);
+            const dot = Skia.Paint();
+            dot.setAntiAlias(true);
+            dot.setColor(Skia.Color('#FF3B30'));
+            canvas.drawCircle(74 * u + Skia.Font(faces.pixel, size).getTextWidth(lines.top) + 34 * u, 98 * u, 15 * u, dot);
+        }
+        if (lines.screen) {
+            put('SP', w - 74 * u, 118 * u, 'right');
+            const shell = Skia.Paint();
+            shell.setAntiAlias(true);
+            shell.setColor(Skia.Color('#F4F6F2'));
+            shell.setStyle(PaintStyle.Stroke);
+            shell.setStrokeWidth(5 * u);
+            const bx = w - 252 * u, by = 80 * u;
+            canvas.drawRect(Skia.XYWHRect(bx, by, 72 * u, 34 * u), shell);
+            rounded(canvas, bx + 74 * u, by + 9 * u, 8 * u, 16 * u, 0, '#F4F6F2');
+            for (let i = 0; i < 2; i++) rounded(canvas, bx + (9 + i * 20) * u, by + 8 * u, 15 * u, 18 * u, 0, '#F4F6F2');
+            running(canvas, counterText(ticks?.tapeMs ?? 0), 'h:Mm:Ss', w - 74 * u, 186 * u, size, 'right', ticks, (ticks?.tapeMs ?? 0) / 1000);
+        }
+        if (steady) put(lines.main, 74 * u, h - 132 * u);
+        else running(canvas, lines.main, lines.main.replace(/\d\d$/, 'Mm').replace(/[^Mm]/g, ' '), 74 * u, h - 132 * u, size, 'left', ticks, start);
         put(lines.second, 74 * u, h - 70 * u);
+        if (lines.place) {
+            // A long name of a city goes above the clock instead of running into the date.
+            const long = Skia.Font(faces.pixel, size).getTextWidth(lines.place.toUpperCase()) > w * .4;
+            put(lines.place.toUpperCase(), long ? 74 * u : w - 74 * u, long ? h - 194 * u : h - (lines.coords ? 132 : 70) * u, long ? 'left' : 'right');
+            if (lines.coords) text(canvas, lines.coords, w - 74 * u, h - 74 * u, size * .66, 'pixel', '#F4F6F2', 'right', 3 * u);
+        }
         return;
     }
     if (lines.style === 'dv') {
@@ -105,11 +159,15 @@ export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLi
             dot.setColor(Skia.Color('#FF3B30'));
             canvas.drawCircle(w - 76 * u, 78 * u, 13 * u, dot);
         }
-        text(canvas, lines.main, w - 62 * u, h - 104 * u, size, 'label', '#FFFFFF', 'right', 2 * u);
+        const start = daySeconds(lines.at ?? 0);
+        if (!ticks || !lines.at || Math.floor(start / 3600) !== Math.floor((start + ticks.seconds) / 3600)) text(canvas, lines.main, w - 62 * u, h - 104 * u, size, 'label', '#FFFFFF', 'right', 2 * u);
+        else running(canvas, lines.main, lines.main.replace(/\d\d:\d\d$/, 'Mm:Ss').replace(/\d/g, ' '), w - 62 * u, h - 104 * u, size, 'right', ticks, start);
         text(canvas, lines.second, w - 62 * u, h - 58 * u, size, 'label', '#FFFFFF', 'right', 2 * u);
+        if (lines.place) text(canvas, [lines.place, lines.coords].filter(Boolean).join('   '), 62 * u, h - 58 * u, size, 'label', '#FFFFFF', 'left', 2 * u);
         return;
     }
     text(canvas, lines.main, w - 56 * u, h - 54 * u, 46 * u, 'label', '#FFB54A', 'right', 3 * u);
+    if (lines.place) text(canvas, [lines.place, lines.coords].filter(Boolean).join('  '), 56 * u, h - 54 * u, 46 * u, 'label', '#FFB54A', 'left', 3 * u);
 }
 export interface DevelopOptions {
     camera: CameraProfile;
@@ -409,16 +467,20 @@ export function encodeJpeg(image: SkImage, quality = 95): string {
     return data;
 }
 /** Transparent title layer for one video clip. */
-export async function stampOverlay(lines: StampLines[], ratio: number): Promise<string> {
+export async function stampOverlay(lines: StampLines[], ratio: number, run?: { seconds: number; tapeMs: number }): Promise<{ picture: string; atlas: string; ticks: Omit<Ticks, 'atlasUri'> | null }> {
     await loadFaces();
     const w = ratio >= 1 ? 1080 * ratio : 1080, h = ratio >= 1 ? 1080 : 1080 / ratio;
     const made = surface(w, h);
     made.getCanvas().clear(Skia.Color('transparent'));
-    for (const l of lines) drawStamp(made.getCanvas(), w, h, l);
-    const image = take(made);
-    const data = image.encodeToBase64(ImageFormat.PNG, 100);
-    image.dispose();
-    return data;
+    const plan: TickPlan | undefined = run && { ...run, cellW: 0, cellH: 0, size: 0, face: lines.some(l => l.style === 'dv') ? 'label' : 'pixel', slots: [] };
+    for (const l of lines) drawStamp(made.getCanvas(), w, h, l, plan);
+    const png = (from: SkSurface) => { const image = take(from), data = image.encodeToBase64(ImageFormat.PNG, 100); image.dispose(); return data; };
+    if (!plan?.slots.length) return { picture: png(made), atlas: '', ticks: null };
+    // Ten digits in a row; the engine copies the right one every second.
+    const cellW = Math.ceil(plan.cellW), cellH = Math.ceil(plan.cellH), row = surface(cellW * 10, cellH);
+    row.getCanvas().clear(Skia.Color('transparent'));
+    for (let d = 0; d < 10; d++) drawDigit(row.getCanvas(), String(d), d * cellW, plan.size, plan.size, plan.face);
+    return { picture: png(made), atlas: png(row), ticks: { cellW, cellH, slots: plan.slots.map(s => ({ ...s, x: Math.round(s.x), y: Math.round(s.y) })) } };
 }
 
 function wrap(value: string, size: number, room: number): string[] {

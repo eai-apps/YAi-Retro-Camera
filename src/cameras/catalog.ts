@@ -8,6 +8,13 @@ const clean = { lowpass: 1, highpass: 0, hiss: 0, motor: 0 };
 
 export const cameras: CameraProfile[] = [
     {
+        id: 'clean', name: 'Обычная', year: 'сейчас', kind: 'digital', group: 'Без эффектов', model: 'phone', stamp: 'none', paper: 'none', fps: 30, isPaid: false,
+        note: 'Как обычная камера телефона: без фильтра, зерна и рамок.',
+        skin: skin(['#E9EBEF', '#B9BEC7'], '#1C1F25', ['#30343D', '#171A20'], '#F4F6FA', '#7CC7FF'),
+        sound: clean,
+        filterConfig: {},
+    },
+    {
         id: 'film-8', name: 'Супер 8', year: '1974', kind: 'cine', group: 'Кино', model: 'super8', stamp: 'none', paper: 'none', fps: 18, isPaid: false,
         note: 'Домашнее кино: 18 кадров в секунду, дрожь плёнки, закруглённый кадр.',
         skin: skin(silver, '#2A2724', ['#5B3A2B', '#38221A'], '#F1E4D0', '#F0A33A'),
@@ -228,6 +235,46 @@ export const cameras: CameraProfile[] = [
         sound: clean,
         filterConfig: { exposure: .1, warmth: .16, tint: .04, contrast: .98, saturation: .94, lut0: .05, lut1: .27, lut2: .555, lut3: .81, lut4: .97, shR: .008, shG: .008, shB: .018, hiR: .02, hiG: .008, hiB: -.028, skin: .45,
             soft: .22, bloom: .24, grain: .1, grainScale: 1.6, vignette: .1 },
+    },
+    {
+        id: 'block-35', name: 'Блокбастер', year: '2012', kind: 'cine', group: 'Кино', model: 'cine16', stamp: 'none', paper: 'none', fps: 24, isPaid: false,
+        note: 'Большое кино: бирюзовые тени, тёплая кожа, синие лучи от ламп и чёрные полосы.',
+        skin: skin(['#2E3A40', '#141B1F'], '#D9EEF2', ['#1D2A30', '#0D1417'], '#E2F1F4', '#FF9D4D'),
+        sound: clean,
+        filterConfig: { exposure: .03, warmth: .08, contrast: 1.14, saturation: 1.06, lut0: .018, lut1: .215, lut2: .515, lut3: .8, lut4: .98, shR: -.075, shG: .018, shB: .06, hiR: .06, hiG: .018, hiB: -.065, skin: .3,
+            sharpen: .16, halation: .22, bloom: .2, grain: .12, grainScale: 1.6, grainColor: .2, vignette: .2, streak: .8, bars: .08 },
+    },
+    {
+        id: 'neon-84', name: 'Неон', year: '1984', kind: 'cine', group: 'Кино', model: 'night', stamp: 'none', paper: 'none', fps: 24, isPaid: false,
+        note: 'Ночной город из фантастики: розовое и голубое, дымка, длинные блики. Снимай витрины и фонари.',
+        skin: skin(['#3A2350', '#170E24'], '#F6D8FF', ['#22183A', '#0E0A1A'], '#EADCFF', '#FF5FC4'),
+        sound: { lowpass: .6, highpass: .01, hiss: .001, motor: 0 },
+        filterConfig: { exposure: .1, warmth: -.18, tint: .2, contrast: 1.16, saturation: 1.34, lut0: .02, lut1: .21, lut2: .52, lut3: .82, lut4: .98, shR: .03, shG: -.035, shB: .13, hiR: .045, hiG: -.012, hiB: .03, skin: .15,
+            soft: .18, halation: .55, bloom: .55, grain: .2, grainScale: 1.7, grainColor: .4, vignette: .3, streak: .55, aberration: .35 },
+    },
+    {
+        id: 'noir-47', name: 'Нуар', year: '1947', kind: 'cine', group: 'Кино', model: 'handcrank', stamp: 'none', paper: 'none', fps: 24, isPaid: false,
+        note: 'Детектив с тенями от жалюзи: густой чёрный, серебряный свет, чёрные полосы.',
+        skin: skin(['#77797C', '#3A3C3F'], '#F1F1EE', ['#1C1D1F', '#0B0C0D'], '#ECECE8', '#D9D9D2'),
+        sound: { lowpass: .34, highpass: .04, hiss: .003, motor: .004 },
+        filterConfig: { exposure: .02, contrast: 1.36, saturation: 0, mono: 1, lut0: .008, lut1: .165, lut2: .49, lut3: .82, lut4: .98, shR: -.004, shB: .006,
+            soft: .16, sharpen: .12, bloom: .4, halation: .1, grain: .3, grainScale: 1.9, vignette: .5, bars: .08, flicker: .06, weave: .1, dust: .1 },
+    },
+    {
+        id: 'cam-94', name: 'Видеокамера', year: '1994', kind: 'tape', group: 'Кассета и цифра', model: 'camcorder', stamp: 'tape', screen: true, paper: 'none', fps: 30, isPaid: false,
+        note: 'Семейная видеокамера: на записи идут часы, счётчик ленты и город. Картинка живая, но целая.',
+        skin: skin(['#50545C', '#23252A'], '#EEF1F4', ['#33363C', '#17191C'], '#EEF1F4', '#FF5548'),
+        sound: { lowpass: .4, highpass: .025, hiss: .004, motor: .002 },
+        filterConfig: { exposure: .07, warmth: .05, tint: .03, contrast: 1.04, saturation: 1.12, lut0: .055, lut1: .26, lut2: .53, lut3: .81, lut4: .98, shG: -.003, shB: .024, hiR: .006, hiG: .004,
+            soft: .46, sharpen: .8, bloom: .22, grain: .17, grainScale: 2.2, grainSpeed: 30, grainColor: 1, vignette: .06, scanlines: .4, jitter: .3, chroma: .8, tracking: .25, slip: .12 },
+    },
+    {
+        id: 'worn-86', name: 'Затёртая кассета', year: '1986', kind: 'tape', group: 'Кассета и цифра', model: 'camcorder', stamp: 'tape', screen: true, paper: 'none', fps: 30, isPaid: false,
+        note: 'Кассету смотрели сто раз: кадр срывается, полосы бегут, цвет плывёт, шипит звук.',
+        skin: skin(['#6A5B49', '#352C22'], '#FBEBD3', ['#2A2520', '#12100D'], '#F3E6D2', '#F2B04C'),
+        sound: { lowpass: .2, highpass: .05, hiss: .014, motor: .003 },
+        filterConfig: { exposure: .06, warmth: .06, tint: .1, contrast: .98, saturation: 1.02, lut0: .1, lut1: .29, lut2: .52, lut3: .76, lut4: .92, shR: .02, shG: -.004, shB: .04, hiR: .012, hiB: -.012,
+            soft: .7, sharpen: .7, bloom: .2, grain: .42, grainScale: 2.6, grainSpeed: 30, grainColor: 1, vignette: .14, scanlines: .6, jitter: 1, chroma: 1, tracking: 1, slip: 1, flicker: .18 },
     },
 ];
 export const defaultCameraId = 'film-8';

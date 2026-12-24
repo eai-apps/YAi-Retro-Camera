@@ -11,6 +11,8 @@ export const lensIds: LensId[] = ['none', 'fish', 'prism', 'star', 'mirror', 'mi
 /** What one press of the shutter does. */
 export type Drive = 'single' | 'live' | 'burst' | 'booth' | 'double' | 'session' | 'cartoon' | 'lapse';
 export interface Manual { on: boolean; iso: number; ns: number; /** Android AWB mode, 1 = automatic */ balance: number; /** dioptres, -1 = automatic */ focus: number }
+export interface PlaceChoice { mode: 'off' | 'gps' | 'text'; text: string; found: string; coords: string; showCoords: boolean; at: number }
+export interface BoothPlan { sheet: 'booth' | 'booth3' | 'grid' | 'duo'; /** Which side of the phone takes the frames */ faces: 'same' | 'turn' }
 export interface AppSettings {
     welcomed: boolean;
     cameraId: string;
@@ -31,7 +33,17 @@ export interface AppSettings {
     manual: Manual;
     daily: Daily;
     quality: Quality;
-    audioMode: 'live' | 'vintage' | 'mute';
+    /** 'auto': as the chosen camera would sound */
+    audioMode: 'auto' | 'live' | 'vintage' | 'mute';
+    /** City on the recording. */
+    place: PlaceChoice;
+    /** Camcorder screen on the recording: counter, battery. */
+    tapeScreen: 'auto' | 'on' | 'off';
+    /** A clip ends by itself after so many seconds, 0 = never. */
+    clipLimit: number;
+    booth: BoothPlan;
+    /** Volume keys and the buttons of a watch or remote press the shutter. */
+    remote: boolean;
     photoAspect: Aspect;
     videoAspect: Aspect;
     stampMode: 'auto' | 'on' | 'off';
@@ -46,7 +58,7 @@ export interface AppSettings {
     photoDraft: string[];
 }
 export const defaultSettings: AppSettings = {
-    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'live', photoAspect: '3:4', videoAspect: '9:16',
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, remote: true, photoAspect: '3:4', videoAspect: '9:16',
     stampMode: 'auto', stampYear: 'camera', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
 const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
@@ -56,6 +68,11 @@ const part = (value: unknown) => (value && typeof value === 'object' ? value : {
 function parseManual(raw: unknown): Manual {
     const v = part(raw), d = defaultSettings.manual;
     return { on: flag(v.on, false), iso: number(v.iso, 25, 25600, d.iso), ns: number(v.ns, 1e4, 2e9, d.ns), balance: number(v.balance, 1, 8, 1), focus: number(v.focus, -1, 40, -1) };
+}
+const words = (value: unknown, max: number) => typeof value === 'string' ? value.slice(0, max) : '';
+function parsePlace(raw: unknown): PlaceChoice {
+    const v = part(raw);
+    return { mode: oneOf(v.mode, ['off', 'gps', 'text'] as const, 'off'), text: words(v.text, 28), found: words(v.found, 28), coords: words(v.coords, 24), showCoords: flag(v.showCoords, false), at: number(v.at, 0, 9e15, 0) };
 }
 const parseDaily = (raw: unknown): Daily => ({ day: number(part(raw).day, 0, 1e6, 0), streak: number(part(raw).streak, 0, 1e5, 0) });
 /** Accepts anything found on disk, including files of older versions. */
@@ -72,7 +89,9 @@ export function parseSettings(raw: unknown): AppSettings {
         manual: parseManual(v.manual), daily: parseDaily(v.daily),
         favorites: Array.isArray(v.favorites) ? v.favorites.filter((x): x is string => cameras.some(c => c.id === x)) : [],
         quality: oneOf(v.quality, ['720', '1080', '4k'] as const, d.quality),
-        audioMode: oneOf(v.audioMode, ['live', 'vintage', 'mute'] as const, d.audioMode),
+        audioMode: !('place' in v) && v.audioMode === 'live' ? 'auto' : oneOf(v.audioMode, ['auto', 'live', 'vintage', 'mute'] as const, d.audioMode),
+        place: parsePlace(v.place), tapeScreen: oneOf(v.tapeScreen, ['auto', 'on', 'off'] as const, 'auto'), clipLimit: Math.round(number(v.clipLimit, 0, 600, 0)),
+        booth: { sheet: oneOf(part(v.booth).sheet, ['booth', 'booth3', 'grid', 'duo'] as const, 'booth'), faces: oneOf(part(v.booth).faces, ['same', 'turn'] as const, 'same') }, remote: flag(v.remote, true),
         photoAspect: oneOf(v.photoAspect, ['3:4', '9:16', '1:1'] as const, d.photoAspect),
         videoAspect: oneOf(v.videoAspect ?? v.aspect, ['9:16', '3:4', '1:1', '16:9'] as const, d.videoAspect),
         stampMode: oneOf(v.stampMode, ['auto', 'on', 'off'] as const, d.stampMode),

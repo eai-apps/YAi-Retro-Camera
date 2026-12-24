@@ -7,6 +7,7 @@ import { Camera } from 'react-native-vision-camera';
 import { CameraLimits, RetroExport } from '../../modules/retro-export';
 import { cameraById, cameras, Paper } from '../cameras';
 import { aspectRatio, lookFor } from '../engine/effect';
+import { placeOf, stampChoice } from '../features/stamp';
 import { RetroCameraPreview } from '../engine/RetroCameraPreview';
 import { stampLines } from '../engine/stampText';
 import { drives, Scene, scenes } from '../features/drive';
@@ -49,7 +50,8 @@ export function CameraScreen() {
     const settingsRef = useRef(settings);
     settingsRef.current = settings;
     const [filmProgress, setFilmProgress] = useState(-1);
-    const session = useRecorderSession(camera, cameraRef, settings, (chunks, plan) => { setFilmProgress(-1); return buildFilm(chunks, plan, settingsRef.current, setFilmProgress); });
+    const where = useMemo(() => placeOf(settings.place), [settings.place]);
+    const session = useRecorderSession(camera, cameraRef, { strength: settings.strength, exposure: settings.exposure, adjust: settings.adjust, lens: settings.lens, ...where }, (chunks, plan) => { setFilmProgress(-1); return buildFilm(chunks, plan, settingsRef.current, setFilmProgress); });
     const [view, setView] = useState<View_>('camera');
     const [drawer, setDrawer] = useState<'' | 'film' | 'drive' | 'story'>('');
     const [openShot, setOpenShot] = useState('');
@@ -186,7 +188,7 @@ export function CameraScreen() {
     };
     const recipe = (negativeUri: string, at: number) => ({
         negativeUri, cameraId: camera.id, strength: settings.strength, exposure: settings.exposure, adjust: settings.adjust, lens: settings.lens, jolt: jolt || undefined, readyAt: readyTime(settings.darkroom, at), aspect: settings.photoAspect, caption, seed: at % 100000,
-        paper: booth || paper === 'half' ? 'none' as const : paper, stamp: stampLines(camera.stamp, camera.year, { mode: settings.stampMode, year: settings.stampYear, text: settings.stampText }, at),
+        paper: booth || paper === 'half' ? 'none' as const : paper, stamp: stampLines(camera.stamp, camera.year, stampChoice(settings, camera, where.place, where.coords), at),
     });
     const shoot = async () => {
         if (shooting || !session.ready) return;
@@ -307,7 +309,7 @@ export function CameraScreen() {
         const width = Math.min(area.w, area.h * ratio);
         return { width, height: width / ratio };
     }, [area, ratio]);
-    const stamp = stampLines(camera.stamp, camera.year, { mode: settings.stampMode, year: settings.stampYear, text: settings.stampText }, now);
+    const stamp = stampLines(camera.stamp, camera.year, stampChoice(settings, camera, where.place, where.coords), now);
     const active = session.foreground && view === 'camera' && settings.welcomed && !working || recording || ['starting', 'finalizing'].includes(session.state);
     const last = lab.shots.find(x => !isHidden(x, now)), lastClip = session.chunks[session.chunks.length - 1];
     const zooms = useMemo(() => { const n = device?.neutralZoom ?? 1; return [device && device.minZoom < n ? device.minZoom : 0, n, n * 2, n * 5].filter(z => z && z <= (device?.maxZoom ?? 1)); }, [device]);
@@ -360,7 +362,7 @@ export function CameraScreen() {
                     <Tool icon="layers-outline" label={drives.find(d => d.id === drive)!.label.split(' ')[0].replace('Один', 'Режим')} on={drive !== 'single'} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => setDrawer('drive')}/>
                     <Tool icon="shuffle-outline" label="Сюрприз" on={settings.surprise} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => change({ surprise: !settings.surprise })}/>
                 </> : <><Tool icon="clipboard-outline" label="Сюжет" on={!!story} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => setDrawer('story')}/>
-                <Tool icon={settings.audioMode === 'mute' ? 'mic-off-outline' : settings.audioMode === 'vintage' ? 'radio-outline' : 'mic-outline'} label={{ live: 'Звук', vintage: 'Ретро', mute: 'Тихо' }[settings.audioMode]} on={settings.audioMode === 'vintage'} color={skin.ink} accent={skin.accent} disabled={locked}
+                <Tool icon={settings.audioMode === 'mute' ? 'mic-off-outline' : settings.audioMode === 'vintage' ? 'radio-outline' : 'mic-outline'} label={{ auto: 'Авто', live: 'Звук', vintage: 'Ретро', mute: 'Тихо' }[settings.audioMode]} on={settings.audioMode === 'vintage'} color={skin.ink} accent={skin.accent} disabled={locked}
                     onPress={() => change({ audioMode: settings.audioMode === 'live' ? 'vintage' : settings.audioMode === 'vintage' ? 'mute' : 'live' })}/></>}
                 <Tool icon="options-outline" label="Плёнка" on={drawer === 'film'} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => setDrawer('film')}/>
             </View>

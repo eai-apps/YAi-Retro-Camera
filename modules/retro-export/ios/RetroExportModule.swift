@@ -7,9 +7,34 @@ public class RetroExportModule: Module {
   private let exporting = DispatchQueue(label: "yai.retro.export")
   private lazy var files = Result { try MediaFiles() }
   private var exporter: VideoExporter?
+  private let keys = ShutterKeys()
+  private var finder: PlaceFinder?
 
   public func definition() -> ModuleDefinition {
     Name("RetroExport")
+    Events("onShutter")
+    AsyncFunction("listenShutter") { (on: Bool, promise: Promise) in
+      DispatchQueue.main.async {
+        self.keys.listen(on, in: self.appContext?.utilities?.currentViewController()) { [weak self] key in self?.sendEvent("onShutter", ["key": key]) }
+        promise.resolve(nil)
+      }
+    }
+    AsyncFunction("findPlace") { (language: String, promise: Promise) in
+      DispatchQueue.main.async {
+        let finder = PlaceFinder(language: language) { result in
+          self.finder = nil
+          switch result {
+          case .success(let place): promise.resolve(place)
+          case .failure(let error): promise.reject("PLACE", error.localizedDescription)
+          }
+        }
+        self.finder = finder
+        finder.start()
+      }
+    }
+    AsyncFunction("freeSpace") { (promise: Promise) in self.run(promise) { files in
+      try files.root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage.map { Double($0) } ?? -1
+    } }
     AsyncFunction("commitRecording") { (path: String, promise: Promise) in self.run(promise) { try $0.commit(path, kind: "video") } }
     AsyncFunction("importMedia") { (uri: String, type: String, promise: Promise) in self.run(promise) { try $0.commit(uri, kind: type) } }
     AsyncFunction("inspectVideo") { (uri: String, promise: Promise) in self.run(promise) { try $0.inspectAny($0.privateFile(uri)) } }

@@ -28,4 +28,10 @@ export const art: Record<string, ImageSourcePropType> = {
     'heat-88': require('../../assets/cameras/heat-88.webp'),
     'studio': require('../../assets/cameras/studio.webp'),
     'portrait-pro': require('../../assets/cameras/portrait-pro.webp'),
+    'clean': require('../../assets/cameras/clean.webp'),
+    'block-35': require('../../assets/cameras/block-35.webp'),
+    'neon-84': require('../../assets/cameras/neon-84.webp'),
+    'noir-47': require('../../assets/cameras/noir-47.webp'),
+    'cam-94': require('../../assets/cameras/cam-94.webp'),
+    'worn-86': require('../../assets/cameras/worn-86.webp'),
 };

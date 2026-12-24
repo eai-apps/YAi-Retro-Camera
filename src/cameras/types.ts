@@ -18,11 +18,13 @@ export interface CameraProfile {
     name: string;
     year: string;
     kind: CameraKind;
-    group: 'Кино' | 'Плёнка' | 'Кассета и цифра' | 'Необычные' | 'Фотосессия';
+    group: 'Кино' | 'Плёнка' | 'Кассета и цифра' | 'Необычные' | 'Фотосессия' | 'Без эффектов';
     note: string;
     model: BodyModel;
     skin: BodySkin;
     stamp: StampStyle;
+    /** The recording carries the camcorder's own screen: tape counter, speed, battery. */
+    screen?: boolean;
     paper: Paper;
     /** Frames per second of the finished film; 30 keeps every recorded frame. */
     fps: number;

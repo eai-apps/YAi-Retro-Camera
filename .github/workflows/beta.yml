@@ -6,7 +6,8 @@ on:
     inputs:
       apk: { description: 'Собрать новый APK', type: boolean, default: true }
   push:
-    branches: [beta]
+    # "next" goes through the same checks but never reaches the owner's phone.
+    branches: [beta, next]
     paths-ignore: ['**.md', 'tasks/**', 'tools/**', '.github/workflows/ios.yml', 'scripts/make-*.py']
 permissions:
   contents: read
@@ -126,6 +127,9 @@ jobs:
       - name: Print the cause of failed tests
         if: failure()
         run: find modules/retro-export/android/build/outputs/androidTest-results -name '*.xml' -exec grep -hE -A3 'Caused by|Exception|AssertionError' {} \; | cut -c1-400 | head -80
+      - name: Speed of both engines
+        if: always()
+        run: grep -rhoE 'speed=\{[^}]*\}|\{short=[^}]*\}' modules/retro-export/android/build/outputs/androidTest-results modules/retro-export/android/build/reports 2>/dev/null | sort -u | head || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -190,6 +194,7 @@ jobs:
 
   release:
     needs: [check, build, native, smoke]
+    if: github.ref == 'refs/heads/beta'
     runs-on: ubuntu-22.04
     permissions: { contents: write }
     steps:
@@ -215,7 +220,7 @@ jobs:
 
   ota:
     needs: check
-    if: needs.check.outputs.apk == 'false'
+    if: needs.check.outputs.apk == 'false' && github.ref == 'refs/heads/beta'
     runs-on: ubuntu-22.04
     permissions: { contents: write }
     steps:
