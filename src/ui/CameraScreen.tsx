@@ -126,11 +126,24 @@ export function CameraScreen() {
         for (let n = from; n > 0 && !cancel.current; n--) { setCountdown(n); feel('dial', 'light'); await wait(1000); }
         setCountdown(0);
     };
+    /** A phone may close its camera at the very moment of the shot: reopen it and shoot once more before complaining. */
     const expose = async () => {
+        try { return await takeOne(); } catch (e) {
+            console.warn('photo', e);
+            reopened.current = Date.now();
+            readyRef.current = false;
+            setRestart(v => v + 1);
+            await wait(1200);
+            for (let i = 0; i < 40 && !readyRef.current && !cancel.current; i++) await wait(250);
+            if (cancel.current || !readyRef.current) throw new Error('Камера телефона не отвечает. Закрой другие приложения с камерой и попробуй ещё раз.');
+            return takeOne();
+        }
+    };
+    const takeOne = async () => {
         if (!cameraRef.current) throw new Error('Камера ещё не готова');
         // Some phones lose a photo request; the camera is restarted instead of waiting forever.
         const photo = await new Promise<{ path: string }>((done, fail) => {
-            const guard = setTimeout(() => { setRestart(v => v + 1); fail(new Error('Камера не отдала снимок. Она перезапущена, попробуй ещё раз.')); }, 12000);
+            const guard = setTimeout(() => fail(new Error('Камера не отдала снимок. Попробуй ещё раз.')), 12000);
             cameraRef.current!.takePhoto({ enableShutterSound: false, flash: device?.hasFlash ? flash : 'off' }).then(done, fail).finally(() => clearTimeout(guard));
         });
         feel('shutter', 'medium');

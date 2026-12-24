@@ -27,7 +27,11 @@ def pick(camera):
         if nodes(f'Камера {camera}'):
             tap(f'Камера {camera}')
             return
-        adb('shell', 'input', 'swipe', str(size[0] // 2), str(size[1] * 3 // 4), str(size[0] // 2), str(size[1] // 3), '350')
+        if not nodes('Назад к камере'):
+            # A slow emulator can take the swipe for a tap on some camera.
+            tap('Полка камер')
+            wait_text('Кино')
+        adb('shell', 'input', 'swipe', str(size[0] // 2), str(size[1] * 3 // 4), str(size[0] // 2), str(size[1] // 3), '600')
         time.sleep(1)
     raise AssertionError(f'No camera on the shelf: {camera}')
 
