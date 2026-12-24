@@ -1,9 +1,9 @@
 /** A camera is data: look, body, stamp, transport and sound. The engine never knows camera names. */
 export type CameraKind = 'cine' | 'tape' | 'film' | 'digital' | 'instant';
 export type BodyModel = 'super8' | 'cine16' | 'handcrank' | 'camcorder' | 'handycam' | 'compact' | 'disposable'
-    | 'digicam' | 'instant' | 'slr' | 'rangefinder' | 'night' | 'toy' | 'folding';
+    | 'digicam' | 'instant' | 'slr' | 'rangefinder' | 'night' | 'toy' | 'folding' | 'studio' | 'phone' | 'tv' | 'dome' | 'webcam';
 export type StampStyle = 'quartz' | 'tape' | 'dv' | 'digicam' | 'none';
-export type Paper = 'none' | 'instant' | 'film35' | 'slide' | 'booth' | 'contact';
+export type Paper = 'none' | 'instant' | 'film35' | 'slide' | 'booth' | 'contact' | 'white' | 'wide' | 'cinema' | 'half' | 'collage';
 export interface CameraFilterConfig { [key: string]: number }
 /** Colours of the camera body the whole interface is built from. */
 export interface BodySkin {
@@ -18,7 +18,7 @@ export interface CameraProfile {
     name: string;
     year: string;
     kind: CameraKind;
-    group: 'Кино' | 'Плёнка' | 'Кассета и цифра';
+    group: 'Кино' | 'Плёнка' | 'Кассета и цифра' | 'Необычные' | 'Фотосессия';
     note: string;
     model: BodyModel;
     skin: BodySkin;

@@ -15,7 +15,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
             <View style={s.row}><Image source={art['polaroid']} style={s.camera} resizeMode="contain"/><Image source={art['film-8']} style={s.camera} resizeMode="contain"/></View>{board}
             <View style={s.row}><Image source={art['vhs-80']} style={s.camera} resizeMode="contain"/><Image source={art['album-72']} style={s.camera} resizeMode="contain"/></View>{board}
         </View>
-        <T size={19} color="#EBDCC4" style={s.text}>Четырнадцать старых камер для фото и видео. Снимай кусками, меняй камеру посреди фильма, собирай всё в один ролик.</T>
+        <T size={19} color="#EBDCC4" style={s.text}>Двадцать восемь камер для фото и видео. Снимай кусками когда угодно, собирай фильм с музыкой, превращай снимки в кино.</T>
         <Pressable accessibilityRole="button" accessibilityLabel="Начать" onPress={onStart} style={({ pressed }) => [s.button, { opacity: pressed ? .8 : 1 }]}><T face="title" size={24} color="#2A1A10">Взять камеру</T></Pressable>
     </Leather>;
 }

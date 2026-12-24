@@ -39,6 +39,21 @@ class CharacterAudioProcessor(sound:Map<*,*>,private val fps:Float):BaseAudioPro
     override fun onFlush(){lowState.fill(0f);slowState.fill(0f)}
 }
 
+/** Music starts softly and is gone exactly when the film ends, however many times the tune repeats. */
+@androidx.annotation.OptIn(UnstableApi::class)
+class FadeAudioProcessor(private val totalMs:Long):BaseAudioProcessor(){
+    private var played=0L;private var rate=48000;private var channels=2
+    override fun onConfigure(input:AudioProcessor.AudioFormat):AudioProcessor.AudioFormat {
+        if(input.encoding!=C.ENCODING_PCM_16BIT)throw AudioProcessor.UnhandledAudioFormatException(input)
+        rate=input.sampleRate;channels=input.channelCount;return input
+    }
+    override fun queueInput(input:ByteBuffer){val output=replaceOutputBuffer(input.remaining());var channel=0
+        while(input.remaining()>=2){
+            val ms=played*1000f/rate;val gain=minOf(1f,ms/400f,((totalMs-ms)/1800f).coerceAtLeast(0f))
+            output.putShort((input.short*gain).toInt().toShort());channel=(channel+1)%channels;if(channel==0)played++}
+        output.flip()}
+}
+
 object AudioTools {
     fun analyze(file:File):Map<String,Any> {
         val extractor=MediaExtractor();var codec:MediaCodec?=null

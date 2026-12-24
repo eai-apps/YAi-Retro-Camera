@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import type { Camera } from 'react-native-vision-camera';
-import { SessionManager, StorageAdapter } from './SessionManager';
+import { SessionManager, ShotLook, StorageAdapter } from './SessionManager';
 import { CameraProfile } from '../cameras/types';
-import { ExportResult, RecordedChunk, SessionCatalog } from './types';
+import { ExportResult, FilmPlan, RecordedChunk, SessionCatalog } from './types';
 import { RetroExport } from '../../modules/retro-export';
 import { VideoRecordingDriver } from './VideoRecordingDriver';
 
-export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefObject<Camera>,look:{strength:number;exposure:number},exportClips:(chunks:RecordedChunk[])=>Promise<ExportResult>) {
+export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefObject<Camera>,look:ShotLook,exportClips:(chunks:RecordedChunk[],plan:FilmPlan)=>Promise<ExportResult>) {
   const exportRef=useRef(exportClips);exportRef.current=exportClips;
   const [, render] = useState(0);
   const [ready, setReady] = useState(false);
@@ -24,8 +24,8 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
       deleteFile:uri=>RetroExport.deleteSource(uri),
       loadSession: async () => null,
       loadCurrentSession: async () => {const json=await RetroExport.loadCatalog(); return json ? JSON.parse(json) as SessionCatalog : null;},
-      verifyFile: async uri => {
-        try {const info=await RetroExport.inspectVideo(uri); return {exists:true, sizeBytes:info.sizeBytes, durationMs:info.durationMs,hasAudio:info.hasAudio,thumbnailUri:info.thumbnailUri};}
+      verifyFile: async (uri,kind) => {
+        try {const info=await RetroExport.inspectVideo(uri); if(kind==='image')return {exists:true,sizeBytes:info.sizeBytes}; return {exists:true, sizeBytes:info.sizeBytes, durationMs:info.durationMs,hasAudio:info.hasAudio,thumbnailUri:info.thumbnailUri};}
         catch {return {exists:false, sizeBytes:0};}
       },
     };
@@ -34,7 +34,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
       video=>{void managerRef.current!.recordingFinished(video).finally(sync);},
       error=>{managerRef.current!.recordingFailed(error); sync();});
     managerRef.current = new SessionManager(profile, {storage, cameraDriver:driver,
-      nativeExporter:{exportChunks:options=>exportRef.current(options.chunks)}, onStateChange:sync});
+      nativeExporter:{exportChunks:options=>exportRef.current(options.chunks,options.plan)}, onStateChange:sync});
   }
   const manager=managerRef.current;
   const sync=useCallback(()=>{if (mounted.current) render(v=>v+1);},[]);
@@ -51,7 +51,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
     return()=>sub.remove();
   },[manager,sync]);
   const state=manager.getState();
-  useEffect(()=>{manager.configure(profile,{strength:look.strength,exposure:look.exposure})},[manager,profile,state,look.strength,look.exposure]);
+  useEffect(()=>{manager.configure(profile,look)},[manager,profile,state,look.strength,look.exposure,look.adjust,look.lens]);
   useEffect(()=>{
     if(state!=='recording') {setTime(0); return;}
     const start=Date.now(); const timer=setInterval(()=>setTime(Date.now()-start),100);
@@ -60,7 +60,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
   const onCameraReady=useCallback((value:boolean)=>{readyRef.current=value; setReady(value);},[]);
   const onCameraError=useCallback((error:Error)=>{readyRef.current=false; setReady(false); manager.recordingFailed(error); sync();},[manager,sync]);
   const invoke=useCallback(async(action:()=>Promise<boolean>)=>{const ok=await action(); sync(); return ok;},[sync]);
-  return {state, chunks:manager.getChunks(), currentRecordingTimeMs, totalDurationMs:manager.getTotalDurationMs(),
+  return {state, chunks:manager.getChunks(), plan:manager.getPlan(), currentRecordingTimeMs, totalDurationMs:manager.getTotalDurationMs(),
     errorMessage:manager.getErrorMessage(), ready:ready&&restored, restored, foreground, initialize, onCameraReady, onCameraError,
     start:()=>invoke(()=>manager.startRecording()), pause:()=>invoke(()=>manager.pauseRecording()),
     continueRec:()=>invoke(()=>manager.continueRecording()), stop:()=>invoke(()=>manager.stopRecording()),
@@ -68,7 +68,9 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
     importClip:(clip:import('./SessionManager').FinalizedVideo)=>invoke(()=>manager.importChunk(clip)),
     deleteChunk:(id:string)=>invoke(()=>manager.editChunks('delete',id)),
     moveChunk:(id:string,direction:number)=>invoke(()=>manager.editChunks('move',id,direction)),
-    restyle:(id:string,patch:{cameraId?:string;strength?:number})=>invoke(()=>manager.restyleChunk(id,patch)),
+    restyle:(id:string,patch:Parameters<SessionManager['restyleChunk']>[1])=>invoke(()=>manager.restyleChunk(id,patch)),
+    addItems:(items:Omit<RecordedChunk,'id'>[])=>invoke(()=>manager.addItems(items)),
+    setPlan:(patch:FilmPlan)=>invoke(()=>manager.setPlan(patch)),
     clear:()=>invoke(()=>manager.editChunks('clear')),
     exportAndStitch:async()=>{const result=await manager.exportAndStitch(); sync(); return result;}};
 }

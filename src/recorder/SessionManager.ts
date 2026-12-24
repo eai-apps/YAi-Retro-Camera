@@ -1,4 +1,5 @@
-import { RecordingState, RecordedChunk, SessionCatalog, ExportResult } from './types';
+import { FilmPlan, RecordingState, RecordedChunk, SessionCatalog, ExportResult, shownMs } from './types';
+import type { Adjust, LensId } from '../engine/effect';
 import { CameraProfile } from '../cameras/types';
 
 export interface StorageAdapter {
@@ -6,12 +7,13 @@ export interface StorageAdapter {
   saveSession(catalog: SessionCatalog): Promise<void>;
   loadSession(sessionId: string): Promise<SessionCatalog | null>;
   loadCurrentSession?(): Promise<SessionCatalog | null>;
-  verifyFile(uri: string): Promise<{exists: boolean; sizeBytes: number; durationMs?: number;thumbnailUri?:string;hasAudio?:boolean}>;
+  verifyFile(uri: string, kind?: 'image'): Promise<{exists: boolean; sizeBytes: number; durationMs?: number;thumbnailUri?:string;hasAudio?:boolean}>;
 }
 export interface NativeExporterAdapter {
-  exportChunks(options: {inputUris: string[]; chunks: RecordedChunk[]}): Promise<ExportResult>;
+  exportChunks(options: {inputUris: string[]; chunks: RecordedChunk[]; plan: FilmPlan}): Promise<ExportResult>;
 }
 export interface FinalizedVideo {uri: string; durationMs: number; sizeBytes: number;thumbnailUri?:string;hasAudio?:boolean;width?:number;height?:number}
+export interface ShotLook {strength?:number;exposure?:number;adjust?:Adjust;lens?:LensId}
 export interface CameraDriver {startRecording(): Promise<void>; stopRecording(): Promise<FinalizedVideo>; isRecording?(): boolean}
 const message = (e: unknown) => e instanceof Error ? e.message : String(e);
 
@@ -27,7 +29,8 @@ export class SessionManager {
   private cameraDriver?: CameraDriver;
   private nativeExporter?: NativeExporterAdapter;
   private onStateChange?: (state: RecordingState) => void;
-  private look: {strength?:number;exposure?:number} = {};
+  private look: ShotLook = {};
+  private plan: FilmPlan = {};
   constructor(profile: CameraProfile, options?: {
     sessionId?: string; storage?: StorageAdapter; cameraDriver?: CameraDriver;
     nativeExporter?: NativeExporterAdapter; onStateChange?: (state: RecordingState) => void;
@@ -40,7 +43,8 @@ export class SessionManager {
   private newId() {return `session_${Date.now()}_${Math.random().toString(36).slice(2)}`;}
   getState() {return this.state;}
   getChunks() {return this.chunks.map(c => ({...c}));}
-  getTotalDurationMs() {return this.chunks.reduce((sum, c) => sum + c.durationMs, 0);}
+  getTotalDurationMs() {return this.chunks.reduce((sum, c) => sum + shownMs(c), 0);}
+  getPlan(): FilmPlan {return {...this.plan};}
   getSessionId() {return this.currentSessionId;}
   getErrorMessage() {return this.errorMessage;}
   private setState(state: RecordingState) {this.state = state; this.onStateChange?.(state);}
@@ -54,12 +58,13 @@ export class SessionManager {
         if (!this.validCatalog(catalog)) throw new Error('Каталог съёмки повреждён. Исходники оставлены.');
         const valid: RecordedChunk[] = [];
         for (const chunk of catalog.chunks) {
-          const check = await this.storage!.verifyFile(chunk.uri);
-          if (check.exists && check.sizeBytes > 0 && (check.durationMs ?? chunk.durationMs) > 0) {
+          const check = await this.storage!.verifyFile(chunk.uri, chunk.kind);
+          if (chunk.kind === 'image') {if (check.exists && check.sizeBytes > 0) valid.push(chunk);}
+          else if (check.exists && check.sizeBytes > 0 && (check.durationMs ?? chunk.durationMs) > 0) {
             valid.push({...chunk, fileSizeBytes:check.sizeBytes, durationMs:check.durationMs ?? chunk.durationMs,thumbnailUri:check.thumbnailUri??chunk.thumbnailUri,hasAudio:check.hasAudio??chunk.hasAudio});
           }
         }
-        this.currentSessionId = catalog.sessionId; this.createdAt = catalog.createdAt; this.chunks = valid;
+        this.currentSessionId = catalog.sessionId; this.createdAt = catalog.createdAt; this.chunks = valid; this.plan = catalog.plan ?? {};
         this.errorMessage = valid.length < catalog.chunks.length ? 'Незавершённые или недоступные куски исключены из ленты; файлы не удалены.' : null;
       }
       this.setState(this.chunks.length ? 'stopped' : 'idle');
@@ -125,7 +130,7 @@ export class SessionManager {
     try {
       if (!this.nativeExporter) throw new Error('Нативный экспортер не подключён');
       await this.persist();
-      const result = await this.nativeExporter.exportChunks({inputUris:this.chunks.map(c => c.uri), chunks:this.getChunks()});
+      const result = await this.nativeExporter.exportChunks({inputUris:this.chunks.map(c => c.uri), chunks:this.getChunks(), plan:this.getPlan()});
       if (!result.success || this.chunks.some(c=>c.uri===result.outputUri) || result.durationMs <= 0) throw new Error(result.error || 'Готовый ролик не сохранён');
       this.setState('stopped'); return result;
     } catch (e) {this.errorMessage = message(e); this.setState(previous === 'paused' ? 'paused' : 'stopped'); return fail(this.errorMessage);}
@@ -138,12 +143,12 @@ export class SessionManager {
       await this.persist(); // Archive the old catalog and keep its source files.
       const catalog: SessionCatalog = {sessionId:this.newId(), createdAt:Date.now(), cameraProfileId:this.cameraProfile.id, chunks:[], totalDurationMs:0};
       await this.storage?.saveSession(catalog);
-      this.currentSessionId = catalog.sessionId; this.createdAt = catalog.createdAt; this.chunks=[];
+      this.currentSessionId = catalog.sessionId; this.createdAt = catalog.createdAt; this.chunks=[]; this.plan={};
       this.errorMessage=null; this.setState('idle'); return true;
     } catch (e) {this.errorMessage=message(e); this.setState('error'); return false;}
     finally {this.isTransitioning=false;}
   }
-  exportCatalog(): SessionCatalog {return {sessionId:this.currentSessionId, createdAt:this.createdAt, cameraProfileId:this.cameraProfile.id, chunks:this.getChunks(), totalDurationMs:this.getTotalDurationMs()};}
+  exportCatalog(): SessionCatalog {return {sessionId:this.currentSessionId, createdAt:this.createdAt, cameraProfileId:this.cameraProfile.id, chunks:this.getChunks(), totalDurationMs:this.getTotalDurationMs(), plan:this.getPlan()};}
   private validCatalog(c: SessionCatalog): boolean {
     return !!c && typeof c.sessionId === 'string' && /^[A-Za-z0-9_-]{1,120}$/.test(c.sessionId) && Number.isFinite(c.createdAt)
       && typeof c.cameraProfileId === 'string' && Array.isArray(c.chunks) && c.chunks.every(v =>
@@ -151,17 +156,29 @@ export class SessionManager {
   }
   restoreFromCatalog(catalog: SessionCatalog): boolean {
     if (this.isTransitioning || ['recording','starting','finalizing','exporting'].includes(this.state) || !this.validCatalog(catalog)) return false;
-    this.currentSessionId=catalog.sessionId; this.createdAt=catalog.createdAt; this.chunks=catalog.chunks.map(c=>({...c}));
+    this.currentSessionId=catalog.sessionId; this.createdAt=catalog.createdAt; this.chunks=catalog.chunks.map(c=>({...c})); this.plan=catalog.plan ?? {};
     this.setState(this.chunks.length ? 'stopped' : 'idle'); return true;
   }
-  configure(profile:CameraProfile,look:{strength?:number;exposure?:number}={}){if(!this.isTransitioning&&!['recording','starting','finalizing','exporting'].includes(this.state)){this.cameraProfile=profile;this.look=look;}}
+  configure(profile:CameraProfile,look:ShotLook={}){if(!this.isTransitioning&&!['recording','starting','finalizing','exporting'].includes(this.state)){this.cameraProfile=profile;this.look={strength:look.strength,exposure:look.exposure,adjust:look.adjust,lens:look.lens};}}
   async importChunk(video:FinalizedVideo):Promise<boolean>{
     if(this.isTransitioning||['recording','starting','finalizing','exporting'].includes(this.state))return false;
     this.isTransitioning=true;try{await this.handleFinalizedChunk(video);this.errorMessage=null;this.setState('stopped');return true}
     catch(e){this.errorMessage=message(e);this.setState('error');return false}finally{this.isTransitioning=false}
   }
-  /** Puts a finished clip on another film without touching its source. */
-  async restyleChunk(id:string,patch:{cameraId?:string;strength?:number}):Promise<boolean>{
+  /** Adds photos and ready clips; their files must already belong to the draft. */
+  async addItems(items:Omit<RecordedChunk,'id'>[]):Promise<boolean>{
+    if(this.isTransitioning||['recording','starting','finalizing','exporting'].includes(this.state))return false;
+    this.isTransitioning=true;const before=this.chunks;
+    try{this.chunks=[...before,...items.map((c,i)=>({...c,id:`chunk_${Date.now()}_${before.length+i}`}))];await this.persist();this.errorMessage=null;this.setState('stopped');return true}
+    catch(e){this.chunks=before;this.errorMessage=message(e);return false}finally{this.isTransitioning=false}
+  }
+  async setPlan(patch:FilmPlan):Promise<boolean>{
+    if(['recording','starting','finalizing','exporting'].includes(this.state))return false;
+    this.plan={...this.plan,...patch};
+    try{await this.persist();return true}catch(e){this.errorMessage=message(e);return false}
+  }
+  /** Changes how a finished clip looks and plays without touching its source. */
+  async restyleChunk(id:string,patch:Partial<Omit<RecordedChunk,'id'|'uri'|'kind'>>):Promise<boolean>{
     if(this.isTransitioning||['recording','starting','finalizing','exporting'].includes(this.state)||!this.chunks.some(c=>c.id===id))return false;
     this.isTransitioning=true;const before=this.chunks;
     try{this.chunks=before.map(c=>c.id===id?{...c,...patch}:c);await this.persist();return true}
@@ -169,12 +186,12 @@ export class SessionManager {
   }
   async editChunks(action:'delete'|'move'|'clear',id?:string,direction=0):Promise<boolean>{
     if(this.isTransitioning||this.cameraDriver?.isRecording?.()||['recording','starting','finalizing','exporting'].includes(this.state))return false;
-    this.isTransitioning=true;const before=this.getChunks();const removed=action==='clear'?before:before.filter(c=>c.id===id&&action==='delete');
+    this.isTransitioning=true;const before=this.getChunks(),beforePlan=this.plan;const removed=action==='clear'?before:before.filter(c=>c.id===id&&action==='delete');
     try{
-      if(action==='clear')this.chunks=[];
+      if(action==='clear'){this.chunks=[];this.plan={};}
       if(action==='delete')this.chunks=this.chunks.filter(c=>c.id!==id);
       if(action==='move'){const from=this.chunks.findIndex(c=>c.id===id),to=from+direction;if(from<0||to<0||to>=this.chunks.length)return false;const copy=this.getChunks();[copy[from],copy[to]]=[copy[to],copy[from]];this.chunks=copy;}
-      try{await this.persist()}catch(e){this.chunks=before;throw e}
+      try{await this.persist()}catch(e){this.chunks=before;this.plan=beforePlan;throw e}
       for(const c of removed)await this.storage?.deleteFile?.(c.uri);
       this.errorMessage=null;this.setState(this.chunks.length?'stopped':'idle');return true
     }catch(e){this.errorMessage=message(e);this.setState('error');return false}finally{this.isTransitioning=false}

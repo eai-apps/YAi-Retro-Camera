@@ -5,7 +5,7 @@ import { FilterMode, MipmapMode, Skia, SkImage, TileMode } from '@shopify/react-
 import { CameraFilterConfig } from '../cameras/types';
 import { Quality } from '../features/settings';
 import { effectValues } from './effect';
-import { FILM_SKSL } from './shaders.generated';
+import { filmProgram } from './films';
 
 interface Props {
     look: CameraFilterConfig;
@@ -18,29 +18,27 @@ interface Props {
     quality: Quality;
     zoom: number;
     torch: boolean;
+    steady: boolean;
     onReady: (ready: boolean) => void;
     onError: (error: Error) => void;
     onFormat: (width: number, height: number) => void;
 }
 /** Live picture through the selected film. The same shader prints photos and films. */
-export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, onReady, onError, onFormat }: Props) {
+export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, steady, onReady, onError, onFormat }: Props) {
     const width = quality === '4k' ? 3840 : quality === '720' ? 1280 : 1920;
     // A photo must be framed by the full 4:3 sensor, not by the narrower 16:9 video crop.
     const format = useCameraFormat(device.formats.length ? device : undefined, mode === 'photo'
         ? [{ photoAspectRatio: 4 / 3 }, { videoAspectRatio: 4 / 3 }, { videoResolution: { width: 1440, height: 1080 } }, { photoResolution: 'max' }]
-        : [{ videoResolution: { width, height: width * 9 / 16 } }, { fps: 30 }, { photoResolution: 'max' }]);
+        : [{ videoResolution: { width, height: width * 9 / 16 } }, { fps: 30 }, ...steady ? [{ videoStabilizationMode: 'cinematic' as const }] : [], { photoResolution: 'max' }]);
+    const calm = steady && mode === 'video' ? (['cinematic', 'standard'] as const).find(m => format?.videoStabilizationModes.includes(m)) : undefined;
     const [plain, setPlain] = useState(false);
-    useEffect(() => { setPlain(false); }, [mode, quality, device.id]);
-    const key = [device.id, mode, format?.videoWidth, format?.videoHeight, format?.photoWidth, format?.photoHeight, plain ? 'plain' : 'film'].join(':');
+    useEffect(() => { setPlain(false); }, [mode, quality, device.id, steady]);
+    const key = [device.id, mode, format?.videoWidth, format?.videoHeight, format?.photoWidth, format?.photoHeight, calm, plain ? 'plain' : 'film'].join(':');
     const [readyKey, setReadyKey] = useState('');
-    const film = useMemo(() => {
-        const effect = Skia.RuntimeEffect.Make(FILM_SKSL);
-        if (!effect) throw new Error('Не удалось создать эффект камеры');
-        return { effect, paint: Skia.Paint() };
-    }, []);
-    const values = useMemo(() => effectValues(look), [look]);
+    const paint = useMemo(() => Skia.Paint(), []);
+    // Only the switched-on effects are compiled and computed.
+    const { effect, live: values } = useMemo(() => filmProgram(effectValues(look)), [look]);
     const front = device.position === 'front';
-    const { effect, paint } = film;
     const clamp = TileMode.Clamp, linear = FilterMode.Linear, noMips = MipmapMode.None;
     // One pass on purpose: a saveLayer with a runtime filter silently shows the bare picture (seen on Android 10, run 6).
     const processor = useSkiaFrameProcessor(frame => {
@@ -70,7 +68,7 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
     if (mode === 'video' && !format) return <View style={s.centre}><Text style={s.text}>Эта камера телефона не отдаёт видео. Переключи камеру или снимай фото.</Text></View>;
     return <>
         <Camera ref={cameraRef} style={StyleSheet.absoluteFill} device={device} format={format}
-            fps={format ? Math.max(format.minFps, Math.min(30, format.maxFps)) : undefined} videoHdr={false} photoHdr={false}
+            fps={format ? Math.max(format.minFps, Math.min(30, format.maxFps)) : undefined} videoHdr={false} videoStabilizationMode={calm} photoHdr={false}
             isActive={isActive} video={mode === 'video'} photo={mode === 'photo'} audio={mode === 'video' && audio}
             zoom={Math.max(device.minZoom, Math.min(device.maxZoom, zoom))} torch={torch && device.hasTorch ? 'on' : 'off'}
             frameProcessor={plain ? undefined : processor} pixelFormat="yuv" outputOrientation="preview" resizeMode="cover"

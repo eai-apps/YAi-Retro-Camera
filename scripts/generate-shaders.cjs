@@ -42,19 +42,17 @@ void main() {
     vTexSamplingCoord = aFramePosition.xy * 0.5 + 0.5;
 }
 `;
-// Media3 hands over linear light with the origin at the bottom; the engine wants display values, top first.
+// Media3 works in the original (display) colour space here: no gamma maths per sample. Origin at the bottom, the engine wants top first.
 const glsl = `precision highp float;
 uniform sampler2D uTexSampler;
 uniform vec2 uCanvas;
 varying vec2 vTexSamplingCoord;
 uniform float uTime;
 ${floats}
-vec3 encode(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, c * 12.92, step(c, vec3(0.0031308))); }
-vec3 decode(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, step(c, vec3(0.04045))); }
-vec3 tex(vec2 uv) { uv = clamp(uv, 0.0, 1.0); return encode(texture2D(uTexSampler, vec2(uv.x, 1.0 - uv.y)).rgb); }
+vec3 tex(vec2 uv) { uv = clamp(uv, 0.0, 1.0); return texture2D(uTexSampler, vec2(uv.x, 1.0 - uv.y)).rgb; }
 ${math}
 void main() {
-    gl_FragColor = vec4(decode(film(vec2(vTexSamplingCoord.x, 1.0 - vTexSamplingCoord.y), uCanvas)), 1.0);
+    gl_FragColor = vec4(film(vec2(vTexSamplingCoord.x, 1.0 - vTexSamplingCoord.y), uCanvas), 1.0);
 }
 `;
 // Metal has no global uniforms, so the engine becomes the methods of a struct.

@@ -1,8 +1,9 @@
 const docs: Record<string, string> = {};
 const q = new URLSearchParams(location.search);
 export const sample = () => `/${q.get('photo') ?? 'coffee'}.png`;
-docs.settings = JSON.stringify({ welcomed: !q.has('welcome'), cameraId: q.get('camera') ?? 'film-8', mode: q.get('mode') ?? 'photo' });
+docs.settings = JSON.stringify({ welcomed: !q.has('welcome'), cameraId: q.get('camera') ?? 'film-8', mode: q.get('mode') ?? 'photo', drive: q.get('drive') ?? 'single', lens: q.get('lens') ?? 'none' });
 if (q.has('clips')) docs.catalog = JSON.stringify({ sessionId: 's1', createdAt: 1, cameraProfileId: 'film-8', totalDurationMs: 9000, chunks: ['film-8', 'vhs-80', 'noir-400'].map((cameraId, i) => ({ id: `c${i}`, uri: `file:///c${i}.mp4`, cameraId, strength: 1, durationMs: 2100 + i * 1800, fileSizeBytes: 9, createdAt: 1 })) });
+if (q.has('shots')) docs.lab = JSON.stringify({ version: 1, items: ['golden-77', 'cyan-1890', 'infra-69', 'polaroid', 'techni-55', 'noir-400', 'tv-79', 'fish-85'].map((cameraId, i) => ({ id: `p${i}`, negativeUri: 'file:///n.jpg', printUri: `/${['coffee', 'rocket', 'chelsea'][i % 3]}.png`, cameraId, strength: 1, exposure: 0, aspect: '3:4', paper: 'none', caption: '', stamp: null, seed: 5, createdAt: 1, saved: true, favorite: i === 1, ...i === 2 ? { motionUri: 'file:///m.mp4' } : {} })) });
 const keep = (b: string, png = false) => URL.createObjectURL(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: png ? 'image/png' : 'image/jpeg' }));
 export const RetroExport = {
     loadSettings: async () => docs.settings ?? null, saveSettings: async (j: string) => { docs.settings = j; },
@@ -15,5 +16,8 @@ export const RetroExport = {
     clearOverlays: async () => undefined, deleteSource: async () => undefined, deleteMedia: async () => undefined, analyzeAudio: async () => ({}), openVideo: async () => undefined, share: async () => undefined,
     listMedia: async () => [{ uri: 'content://1', name: 'YAi_Retro_1.mp4', type: 'video', createdAt: 1798000000000, sizeBytes: 23400000 }],
     exportProgress: async () => 42, cancelExport: async () => undefined,
-    exportSession: async (r: unknown) => { (window as any).exported = r; await new Promise(ok => setTimeout(ok, 1500)); return { success: true, outputUri: 'content://2', durationMs: 5000, width: 1080, height: 1920 }; },
+    renderPart: async (r: any) => { (window as any).parts = [...((window as any).parts ?? []), r]; await new Promise(ok => setTimeout(ok, 250)); return { uri: `file:///part-${r.key}.mp4`, durationMs: r.durationMs, sizeBytes: 9 }; },
+    joinParts: async (r: unknown) => { (window as any).joined = r; await new Promise(ok => setTimeout(ok, 400)); return { success: true, outputUri: 'content://2', durationMs: 5000, width: 1080, height: 1920 }; },
+    trimParts: async () => undefined, extractMotion: async () => null, writeMotionPhoto: async () => ({ uri: 'content://3', sizeBytes: 9 }), duplicateSource: async (uri: string) => ({ uri, durationMs: 2400, sizeBytes: 9, thumbnailUri: uri }),
+    frames: async (_: string, times: number[]) => times.map(() => ({ uri: sample(), width: 100, height: 100, sizeBytes: 9 })),
 };

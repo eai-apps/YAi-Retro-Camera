@@ -5,7 +5,7 @@ module.exports = {
   cacheDirectory: '<rootDir>/.jest-cache',
   testMatch: ['**/__tests__/**/*.test.ts'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
-  moduleNameMapper: { '\\.(wav|ttf|png|webp)$': '<rootDir>/tools/asset.js' },
+  moduleNameMapper: { '\\.(wav|m4a|ttf|png|webp)$': '<rootDir>/tools/asset.js' },
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: {

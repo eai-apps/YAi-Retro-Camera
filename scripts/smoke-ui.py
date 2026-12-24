@@ -76,8 +76,19 @@ try:
     tap('Повернуть камеру')
     ready('Сделать фото')
     pick('Супер 8')
-    tap('Видео')
+    # A living photo: two seconds of film around the still.
+    tap('Режим')
+    shot('08-modes')
+    tap('Режим Живое фото')
     grant_permission('microphone')
+    ready('Сделать фото')
+    time.sleep(3)
+    tap('Сделать фото')
+    wait_text('Снято кадров 3', timeout=240)
+    shot('08-living')
+    tap('Живое')
+    tap('Режим Один кадр')
+    tap('Видео')
     for number, camera in enumerate(('Супер 8', 'Кассета')):
         if number:
             pick(camera)
@@ -94,13 +105,41 @@ try:
     wait_text('Кусок 2, Кассета')
     tap('Кусок 2, Кассета')
     shot('10-cutting')
+    began = time.time()
     tap('Собрать фильм')
     time.sleep(4)
     shot('11-printing')
     # Software rendering is far slower than any phone.
     wait_text('Фильм готов', timeout=900)
+    first = time.time() - began
     time.sleep(3)
     shot('12-film')
+    tap('Назад к камере')
+    # Nothing changed, so the second film is only glued together.
+    began = time.time()
+    tap('Собрать фильм')
+    wait_text('Фильм готов', timeout=120)
+    print(f'film: first {first:.0f} s, again {time.time() - began:.0f} s')
+    tap('Назад к камере')
+    # The phone may be switched off between clips: the draft must wait.
+    adb('shell', 'am', 'force-stop', 'com.eai.retrocamera')
+    adb('shell', 'am', 'start', '-W', '-n', 'com.eai.retrocamera/.MainActivity')
+    wait_text('Монтаж · 2', timeout=90)
+    ready('Начать запись')
+    tap('Фото')
+    ready('Сделать фото')
+    tap('Лаборатория')
+    tap('Мини-фильм')
+    tap('Снимок, Синема 16')
+    tap('Снимок, Репортаж 400')
+    tap('Мини-фильм')
+    wait_text('Собрать мини-фильм')
+    shot('14-minifilm')
+    tap('Собрать мини-фильм')
+    wait_text('Фильм готов', timeout=900)
+    time.sleep(2)
+    shot('15-minifilm-ready')
+    tap('Назад к камере')
     tap('Назад к камере')
     tap('Назад к камере')
     tap('Настройки')
@@ -108,9 +147,9 @@ try:
     shot('13-settings')
     for folder in ('Movies', 'Pictures'):
         subprocess.run(['adb', 'pull', f'/sdcard/{folder}/YAi Retro Camera', str(OUT / folder)], check=True, timeout=120)
-    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 2, 'both photos must be in the phone gallery'
-    assert len(list((OUT / 'Movies').glob('*.mp4'))) == 1, 'the film must be in the phone gallery'
-    print('Photo, reprint, cameras, front camera, two clips on two cameras and the joined film passed.')
+    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 3, 'two photos and a living one must be in the phone gallery'
+    assert len(list((OUT / 'Movies').glob('*.mp4'))) == 3, 'two films and a mini-film must be in the phone gallery'
+    print('Photo, reprint, cameras, front camera, two clips on two cameras and the joined film, restart and mini-film passed.')
 finally:
     try:
         shot('last-state')

@@ -46,21 +46,29 @@ class MediaPipelineTest {
     }
     @Test fun vintageAudioDoesNotInventCrackleInSilence(){val audio=CharacterAudioProcessor(mapOf("lowpass" to .3,"hiss" to 0,"motor" to 0),18f);audio.configure(AudioProcessor.AudioFormat(48000,2,C.ENCODING_PCM_16BIT));audio.flush()
         val input=ByteBuffer.allocateDirect(4096).order(ByteOrder.nativeOrder());while(input.hasRemaining())input.putShort(0);input.flip();audio.queueInput(input);val out=audio.output.order(ByteOrder.nativeOrder());while(out.hasRemaining())assertEquals(0,out.short.toInt());audio.reset()}
-    @Test fun syntheticVideoExportContainsThreeClipsEffectAndRealAudio(){
-        val clips=(1..3).map{i->val source=File(context.cacheDir,"native-$i.mp4");instrumentation.context.assets.open("clip-$i.mp4").use{input->source.outputStream().use{input.copyTo(it)}};files.commit(source.path,"video")["uri"] as String}
+    private fun clip(i:Int):String {val source=File(context.cacheDir,"native-$i.mp4");instrumentation.context.assets.open("clip-$i.mp4").use{input->source.outputStream().use{input.copyTo(it)}};return files.commit(source.path,"video")["uri"] as String}
+    @Suppress("UNCHECKED_CAST") private fun wait(result:ResultPromise,what:String):Map<String,Any> {assertTrue("$what timed out",result.done.await(240,TimeUnit.SECONDS));result.error?.let{throw AssertionError("$what failed: ${result.reason}",it)};return result.value as Map<String,Any>}
+    private var made=0
+    private fun part(exporter:VideoExporter,options:Map<String,Any?>):Map<String,Any> {val result=ResultPromise();exporter.render(mapOf("key" to "test${System.nanoTime()}x${made++}","kind" to "video","quality" to "720","aspect" to "9:16","audioMode" to "live","fps" to 30)+options,result);return wait(result,"part $options")}
+    private fun join(exporter:VideoExporter,options:Map<String,Any?>):Map<String,Any> {val result=ResultPromise();exporter.join(options,result);return wait(result,"join")}
+    private fun copyOf(uri:Uri):File {val copy=File(context.cacheDir,"exported-test.mp4");context.contentResolver.openInputStream(uri)!!.use{input->copy.outputStream().use{input.copyTo(it)}};return copy}
+    @Test fun filmOfClipsAndStillsHasEffectTitlesMusicAndSound(){
+        val clips=(1..3).map{clip(it)};val still=photo()
         val sound=AudioTools.analyze(files.privateFile(clips[0]));assertEquals(true,sound["hasAudio"]);assertTrue((sound["rmsDb"] as Double)>-35)
         val title=Bitmap.createBitmap(360,640,Bitmap.Config.ARGB_8888);android.graphics.Canvas(title).drawRect(20f,560f,160f,600f,android.graphics.Paint().apply{color=Color.YELLOW})
         val png=java.io.ByteArrayOutputStream();title.compress(Bitmap.CompressFormat.PNG,100,png)
         val overlay=files.writeImage(android.util.Base64.encodeToString(png.toByteArray(),android.util.Base64.NO_WRAP),"overlay")["uri"] as String
-        val result=ResultPromise();val exporter=VideoExporter(context,files)
-        try{exporter.export(mapOf("clips" to clips.mapIndexed{i,uri->mapOf("uri" to uri,"overlayUri" to overlay,"fps" to if(i==1)18 else 30,"sound" to mapOf("lowpass" to .6,"hiss" to .003,"motor" to .01),
-                "uniforms" to mapOf("uWarmth" to .8,"uGrain" to .3,"uHalation" to .5,"uChroma" to .5,"uDust" to 1,"uScratches" to 1,"uGate" to 1,"uWeave" to 1))},"quality" to "720","aspect" to "9:16","audioMode" to "vintage"),result)
-            assertTrue("native export timed out",result.done.await(300,TimeUnit.SECONDS));result.error?.let{throw AssertionError("native export failed: ${result.reason}",it)}
-            @Suppress("UNCHECKED_CAST") val value=result.value as Map<String,Any>;assertEquals(true,value["success"]);assertEquals(true,value["hasAudio"])
-            val duration=(value["durationMs"] as Number).toLong();assertTrue("duration $duration",duration in 1200..1900)
+        val exporter=VideoExporter(context,files)
+        try{
+            val look=mapOf("uWarmth" to .8,"uGrain" to .3,"uHalation" to .5,"uChroma" to .5,"uDust" to 1,"uScratches" to 1,"uGate" to 1,"uWeave" to 1)
+            val parts=clips.mapIndexed{i,uri->part(exporter,mapOf("uri" to uri,"overlayUri" to overlay,"fps" to if(i==1)18 else 30,"audioMode" to "vintage","sound" to mapOf("lowpass" to .6,"hiss" to .003,"motor" to .01),"uniforms" to look))}.toMutableList()
+            parts.add(part(exporter,mapOf("uri" to still,"kind" to "image","durationMs" to 900,"uniforms" to mapOf("uMove" to 1,"uLength" to .9,"uLeave" to 1))))
+            assertTrue("still ${parts[3]["durationMs"]}",(parts[3]["durationMs"] as Number).toLong() in 750..1050);assertEquals("every part needs a sound track",true,parts[3]["hasAudio"])
+            val value=join(exporter,mapOf("parts" to parts.map{it["uri"]},"musicUri" to clips[1],"musicVolume" to .5,"volume" to 1))
+            assertEquals(true,value["success"]);assertEquals(true,value["hasAudio"])
+            val expected=parts.sumOf{(it["durationMs"] as Number).toLong()};val duration=(value["durationMs"] as Number).toLong();assertTrue("duration $duration of $expected",duration in expected-250..expected+350)
             assertEquals(720,(value["width"] as Number).toInt());assertEquals(1280,(value["height"] as Number).toInt())
-            val uri=Uri.parse(value["outputUri"] as String);created.add(uri)
-            val copy=File(context.cacheDir,"exported-test.mp4");context.contentResolver.openInputStream(uri)!!.use{input->copy.outputStream().use{input.copyTo(it)}}
+            val uri=Uri.parse(value["outputUri"] as String);created.add(uri);val copy=copyOf(uri)
             val after=AudioTools.analyze(copy);assertEquals(true,after["hasAudio"]);assertTrue((after["rmsDb"] as Double)>-35);assertEquals(48000,after["sampleRate"])
             val reader=android.media.MediaMetadataRetriever()
             try{reader.setDataSource(copy.path);val frame=reader.getFrameAtTime(250000,android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)!!
@@ -68,23 +76,47 @@ class MediaPipelineTest {
                 val corner=frame.getPixel(4,4);assertTrue("projector gate must cover the corner, got ${Integer.toHexString(corner)}",Color.red(corner)+Color.green(corner)<70)
                 val mark=frame.getPixel(frame.width/4,frame.height*580/640);assertTrue("title must be inside the picture, upright: ${Integer.toHexString(mark)}",Color.red(mark)>120&&Color.green(mark)>110&&Color.blue(mark)<110)
                 File(context.getExternalFilesDir(null),"film-frame.png").outputStream().use{frame.compress(Bitmap.CompressFormat.PNG,100,it)};frame.recycle()
+                // The glued photo must really decode after the clips: 98 grey-blue source, no film look.
+                val last=reader.getFrameAtTime((expected-600)*1000,android.media.MediaMetadataRetriever.OPTION_CLOSEST)!!;val p=last.getPixel(last.width/2,last.height/2)
+                assertTrue("photo after glue ${Integer.toHexString(p)}",Color.blue(p) in 95..145&&Color.red(p) in 95..165);last.recycle()
             }finally{reader.release()}
             assertTrue(files.library().any{it["uri"]==uri.toString()});files.deleteSaved(uri.toString());created.remove(uri)
-        }finally{exporter.close();clips.forEach{files.deleteSource(it)}}
+        }finally{exporter.close();clips.forEach{files.deleteSource(it)};files.deleteSource(still)}
+    }
+    @Test fun neutralFilmKeepsColoursExactly(){
+        val file=File(File(files.root,"photos").apply{mkdirs()},"flat.jpg");val bitmap=Bitmap.createBitmap(720,1280,Bitmap.Config.ARGB_8888);bitmap.eraseColor(Color.rgb(180,90,60));file.outputStream().use{bitmap.compress(Bitmap.CompressFormat.JPEG,100,it)}
+        val exporter=VideoExporter(context,files)
+        try{val made=part(exporter,mapOf("uri" to Uri.fromFile(file).toString(),"kind" to "image","durationMs" to 500));val reader=android.media.MediaMetadataRetriever()
+            try{reader.setDataSource(files.privateFile(made["uri"] as String).path);val frame=reader.getFrameAtTime(200000)!!;val p=frame.getPixel(360,640)
+                assertTrue("colour ${Integer.toHexString(p)}",kotlin.math.abs(Color.red(p)-180)<14&&kotlin.math.abs(Color.green(p)-90)<14&&kotlin.math.abs(Color.blue(p)-60)<14)}finally{reader.release()}
+        }finally{exporter.close();file.delete()}
+    }
+    @Test fun partsAreCachedTrimmedAndSpedUp(){
+        val source=clip(1);val full=(files.inspect(files.privateFile(source))["durationMs"] as Number).toLong();val exporter=VideoExporter(context,files)
+        try{
+            val whole=part(exporter,mapOf("uri" to source,"key" to "cachekey1"));val before=System.nanoTime();val again=part(exporter,mapOf("uri" to source,"key" to "cachekey1"))
+            assertEquals(whole["uri"],again["uri"]);assertTrue("second time must cost nothing",System.nanoTime()-before<1_500_000_000L)
+            val fast=part(exporter,mapOf("uri" to source,"speed" to 2));assertTrue("speed ${fast["durationMs"]} of $full",(fast["durationMs"] as Number).toLong() in full/2-130..full/2+130)
+            val cut=part(exporter,mapOf("uri" to source,"trimStartMs" to 100,"trimEndMs" to 350));assertTrue("trim ${cut["durationMs"]}",(cut["durationMs"] as Number).toLong() in 170..350)
+            files.trimParts(0);assertFalse(File(Uri.parse(whole["uri"] as String).path!!).exists())
+        }finally{exporter.close();files.deleteSource(source)}
+    }
+    @Test fun livingPhotoGoesToTheGalleryAndComesBack(){
+        val source=clip(1);val still=photo();val motion=MotionPhotos(files);val copy=File(context.cacheDir,"living.jpg")
+        try{val saved=Uri.parse(motion.write(still,source)["uri"] as String);created.add(saved);copyOf(saved).copyTo(copy,true)
+            val picture=android.graphics.BitmapFactory.decodeFile(copy.path);assertEquals(240,picture.width)
+            val back=motion.extract(copy.path)!!;assertEquals(files.privateFile(source).length(),(back["sizeBytes"] as Number).toLong())
+            val frames=motion.frames(back["uri"] as String,listOf(0.0,200.0));assertEquals(2,frames.size);frames.forEach{assertTrue((it["width"] as Int)>0);files.deleteSource(it["uri"] as String)}
+            files.deleteSource(back["uri"] as String);assertNull(motion.extract(File(context.cacheDir,"plain.jpg").also{files.privateFile(still).copyTo(it,true)}.path))
+        }finally{copy.delete();files.deleteSource(source);files.deleteSource(still)}
     }
     @Test fun fullHdExportKeeps1080By1920AndAudio(){
-        val source=File(context.cacheDir,"full-hd-source.mp4")
-        instrumentation.context.assets.open("clip-1.mp4").use{input->source.outputStream().use{input.copyTo(it)}}
-        val clip=files.commit(source.path,"video")["uri"] as String
-        val result=ResultPromise();val exporter=VideoExporter(context,files)
-        try{
-            exporter.export(mapOf("clips" to listOf(mapOf("uri" to clip)),"quality" to "1080","aspect" to "9:16","audioMode" to "live"),result)
-            assertTrue("Full HD export timed out",result.done.await(300,TimeUnit.SECONDS));result.error?.let{throw AssertionError("Full HD export failed",it)}
-            @Suppress("UNCHECKED_CAST") val value=result.value as Map<String,Any>
+        val source=clip(1);val exporter=VideoExporter(context,files)
+        try{val made=part(exporter,mapOf("uri" to source,"quality" to "1080"));val value=join(exporter,mapOf("parts" to listOf(made["uri"])))
             val output=Uri.parse(value["outputUri"] as String);created.add(output)
             assertEquals(true,value["success"]);assertEquals(1080,value["width"]);assertEquals(1920,value["height"]);assertEquals(true,value["hasAudio"])
             files.deleteSaved(output.toString());created.remove(output)
-        }finally{exporter.close();files.deleteSource(clip)}
+        }finally{exporter.close();files.deleteSource(source)}
     }
     private class ResultPromise:Promise {
         val done=CountDownLatch(1);var value:Any?=null;var error:Throwable?=null;var reason=""

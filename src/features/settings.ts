@@ -1,17 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RetroExport } from '../../modules/retro-export';
 import { cameras, defaultCameraId } from '../cameras';
-import { Aspect } from '../engine/effect';
+import { Adjust, Aspect, LensId, parseAdjust } from '../engine/effect';
 import { StampYear } from '../engine/stampText';
 
 export type Quality = '720' | '1080' | '4k';
 export type Mode = 'photo' | 'video';
+export const lensIds: LensId[] = ['none', 'fish', 'prism', 'star', 'mirror', 'mist', 'pink', 'blue', 'green', 'glitch'];
+/** What one press of the shutter does. */
+export type Drive = 'single' | 'live' | 'burst' | 'booth' | 'double' | 'session';
 export interface AppSettings {
     welcomed: boolean;
     cameraId: string;
     mode: Mode;
     strength: number;
     exposure: number;
+    adjust: Adjust;
+    lens: LensId;
+    drive: Drive;
+    /** A different camera for every frame. */
+    surprise: boolean;
+    favorites: string[];
+    steady: boolean;
     quality: Quality;
     audioMode: 'live' | 'vintage' | 'mute';
     photoAspect: Aspect;
@@ -28,7 +38,7 @@ export interface AppSettings {
     photoDraft: string[];
 }
 export const defaultSettings: AppSettings = {
-    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, quality: '1080', audioMode: 'live', photoAspect: '3:4', videoAspect: '9:16',
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, quality: '1080', audioMode: 'live', photoAspect: '3:4', videoAspect: '9:16',
     stampMode: 'auto', stampYear: 'camera', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
 const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
@@ -43,6 +53,9 @@ export function parseSettings(raw: unknown): AppSettings {
         cameraId: oneOf(v.cameraId, cameras.map(c => c.id), d.cameraId),
         mode: oneOf(v.mode, ['photo', 'video'] as const, d.mode),
         strength: number(v.strength, 0, 1, 1), exposure: number(v.exposure, -.6, .6, 0),
+        adjust: parseAdjust(v.adjust), lens: oneOf(v.lens, lensIds, 'none'), drive: oneOf(v.drive, ['single', 'live', 'burst', 'booth', 'double', 'session'] as const, 'single'),
+        surprise: flag(v.surprise, false), steady: flag(v.steady, false),
+        favorites: Array.isArray(v.favorites) ? v.favorites.filter((x): x is string => cameras.some(c => c.id === x)) : [],
         quality: oneOf(v.quality, ['720', '1080', '4k'] as const, d.quality),
         audioMode: oneOf(v.audioMode, ['live', 'vintage', 'mute'] as const, d.audioMode),
         photoAspect: oneOf(v.photoAspect, ['3:4', '9:16', '1:1'] as const, d.photoAspect),

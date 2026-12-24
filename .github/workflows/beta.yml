@@ -206,6 +206,12 @@ jobs:
           node -e "const r=require('./src/release.json');console.log('# YAi Retro Camera '+r.version+'\n\n'+r.notes.map(n=>'- '+n).join('\n')+'\n\nAndroid 10 и новее. Ставится поверх прежней версии. Следующие версии приходят по воздуху.')" > /tmp/notes.md
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$tag" release-apk/* --target "$GITHUB_SHA" --prerelease --title "Бета ${{ needs.check.outputs.version }}" --notes-file /tmp/notes.md
+          # Installed apps of older generations read this file and offer the new APK.
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone --depth 1 --branch ota "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" ota
+          echo '{"runtime":"${{ needs.check.outputs.runtime }}","version":"${{ needs.check.outputs.version }}"}' > ota/apk.json
+          cd ota && git add apk.json && (git diff --cached --quiet || (git commit -m "APK ${{ needs.check.outputs.version }}" && git push origin ota))
 
   ota:
     needs: check

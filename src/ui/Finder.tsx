@@ -6,8 +6,8 @@ import { StampLines, isQuartzDate } from '../engine/stampText';
 import { T } from './kit';
 
 /** What sits on the ground glass: date, grid, ghost picture, countdown, exposure. */
-export function FinderGlass({ camera, stamp, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus }: {
-    camera: CameraProfile; stamp: StampLines | null; grid: boolean; ghost: string; ghostOpacity: number; countdown: number; zoom: number; exposure: number; recording: boolean;
+export function FinderGlass({ prompt, camera, stamp, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus }: {
+    prompt?: string; camera: CameraProfile; stamp: StampLines | null; grid: boolean; ghost: string; ghostOpacity: number; countdown: number; zoom: number; exposure: number; recording: boolean;
     minZoom: number; maxZoom: number; onZoom: (z: number) => void; onExposure: (ev: number) => void; onFocus: (x: number, y: number) => void;
 }) {
     const [size, setSize] = useState({ w: 1, h: 1 });
@@ -40,6 +40,7 @@ export function FinderGlass({ camera, stamp, grid, ghost, ghostOpacity, countdow
             {recording && <View style={s.rec}><View style={s.recDot}/><T face="label" size={15} color="#fff">REC</T></View>}
             {mark && <View pointerEvents="none" style={[s.mark, { left: mark.x - 34, top: mark.y - 34, borderColor: camera.skin.accent }]}/>}
             {(dragging || exposure !== 0) && <View style={s.meter} pointerEvents="none"><T face="label" size={15} color={dragging ? camera.skin.accent : '#fff'}>{exposure > 0 ? '+' : exposure < 0 ? '−' : ''}{Math.abs(exposure).toFixed(1)}</T></View>}
+            {!!prompt && <View style={s.prompt} pointerEvents="none"><T face="title" size={34} color="#fff" style={[s.shadow, { textAlign: 'center', lineHeight: 38 }]}>{prompt}</T></View>}
             {countdown > 0 && <View style={s.count} pointerEvents="none"><T face="title" size={150} color="#fff" style={s.shadow}>{countdown}</T></View>}
         </View>
     </GestureDetector>;
@@ -51,6 +52,7 @@ const s = StyleSheet.create({
     recDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#FF3B30' },
     mark: { position: 'absolute', width: 68, height: 68, borderWidth: 1.5, borderRadius: 34 },
     meter: { position: 'absolute', right: 10, top: '46%', backgroundColor: '#0007', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4 },
+    prompt: { position: 'absolute', left: 16, right: 16, bottom: '14%', alignItems: 'center' },
     count: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
     shadow: { textShadowColor: '#000A', textShadowRadius: 18 },
 });

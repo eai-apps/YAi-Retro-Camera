@@ -22,7 +22,7 @@ final class MediaFiles {
     guard let range = path.range(of: "/retro_sessions/", options: .backwards) else { throw RetroError("Ожидался файл приложения") }
     let relative = String(path[range.upperBound...])
     let parts = relative.split(separator: "/")
-    guard parts.count == 2, ["chunks", "photos", "prints", "overlays", "films"].contains(String(parts[0])), parts[1] != "..", parts[1] != "." else {
+    guard parts.count == 2, ["chunks", "photos", "prints", "overlays", "films", "parts", "music"].contains(String(parts[0])), parts[1] != "..", parts[1] != "." else {
       throw RetroError("Исходник не найден")
     }
     let file = root.appendingPathComponent(relative)
@@ -39,6 +39,7 @@ final class MediaFiles {
   func commit(_ uri: String, kind: String) throws -> [String: Any] {
     let source = uri.hasPrefix("file:") ? (URL(string: uri) ?? URL(fileURLWithPath: uri)) : URL(fileURLWithPath: uri)
     guard FileManager.default.fileExists(atPath: source.path) else { throw RetroError("Не удалось открыть выбранный файл") }
+    if kind == "audio" { return try importAudio(source) }
     if kind == "video" {
       let target = try folder("chunks").appendingPathComponent(UUID().uuidString + "." + (source.pathExtension.isEmpty ? "mp4" : source.pathExtension.lowercased()))
       try FileManager.default.copyItem(at: source, to: target)
@@ -57,6 +58,45 @@ final class MediaFiles {
     try data.write(to: target, options: .atomic)
     try? FileManager.default.removeItem(at: source)
     return ["uri": target.absoluteString, "width": upright.width, "height": upright.height, "sizeBytes": data.count]
+  }
+
+  private func importAudio(_ source: URL) throws -> [String: Any] {
+    let target = try folder("music").appendingPathComponent(source.deletingPathExtension().lastPathComponent.filter { $0.isLetter || $0.isNumber } + "_\(size(source)).m4a")
+    if !FileManager.default.fileExists(atPath: target.path) { try FileManager.default.copyItem(at: source, to: target) }
+    let length = AVURLAsset(url: target).duration.seconds
+    guard length > 0.2 else { try? FileManager.default.removeItem(at: target); throw RetroError("Этот файл не похож на музыку") }
+    return ["uri": target.absoluteString, "durationMs": Int(length * 1000), "sizeBytes": size(target)]
+  }
+  func duplicate(_ uri: String, kind: String) throws -> [String: Any] {
+    let source = try privateFile(uri), target = try folder(kind == "video" ? "chunks" : "photos").appendingPathComponent(UUID().uuidString + "." + source.pathExtension)
+    try FileManager.default.copyItem(at: source, to: target)
+    return try inspectAny(target)
+  }
+  func inspectAny(_ file: URL) throws -> [String: Any] {
+    guard ["jpg", "png"].contains(file.pathExtension.lowercased()) else { return try inspect(file) }
+    guard let image = CGImageSourceCreateWithURL(file as CFURL, nil), let info = CGImageSourceCopyPropertiesAtIndex(image, 0, nil) as? [CFString: Any],
+          let width = info[kCGImagePropertyPixelWidth] as? Int, let height = info[kCGImagePropertyPixelHeight] as? Int else { throw RetroError("Снимок повреждён") }
+    return ["uri": file.absoluteString, "durationMs": 0, "sizeBytes": size(file), "width": width, "height": height]
+  }
+  func trimParts(_ limit: Double) throws {
+    let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
+    let all = try FileManager.default.contentsOfDirectory(at: folder("parts"), includingPropertiesForKeys: Array(keys)).map { ($0, try? $0.resourceValues(forKeys: keys)) }
+      .sorted { ($0.1?.contentModificationDate ?? .distantPast) > ($1.1?.contentModificationDate ?? .distantPast) }
+    var sum = 0.0
+    for (url, info) in all { sum += Double(info?.fileSize ?? 0); if sum > limit { try? FileManager.default.removeItem(at: url) } }
+  }
+  func frames(_ uri: String, _ times: [Double]) throws -> [[String: Any]] {
+    let generator = AVAssetImageGenerator(asset: AVURLAsset(url: try privateFile(uri)))
+    generator.appliesPreferredTrackTransform = true
+    generator.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 30)
+    generator.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 30)
+    return try times.map { ms in
+      let image = try generator.copyCGImage(at: CMTime(value: CMTimeValue(max(0, ms)), timescale: 1000), actualTime: nil)
+      guard let data = UIImage(cgImage: image).jpegData(compressionQuality: 0.96) else { throw RetroError("Не удалось взять кадр") }
+      let target = try folder("photos").appendingPathComponent(UUID().uuidString + ".jpg")
+      try data.write(to: target, options: .atomic)
+      return ["uri": target.absoluteString, "width": image.width, "height": image.height, "sizeBytes": data.count]
+    }
   }
 
   func inspect(_ file: URL) throws -> [String: Any] {

@@ -2,17 +2,11 @@ import { Asset } from 'expo-asset';
 import { BlendMode, FilterMode, ImageFormat, MipmapMode, PaintStyle, SkCanvas, SkImage, SkSurface, SkTypeface, Skia, TileMode } from '@shopify/react-native-skia';
 import { CameraProfile, Paper } from '../cameras/types';
 import { fontFiles } from '../ui/fonts';
-import { Aspect, aspectRatio, centreCrop, effectValues, resolveEffect, withExposure } from './effect';
-import { FILM_SKSL } from './shaders.generated';
+import { Adjust, Aspect, aspectRatio, centreCrop, effectValues, LensId, lookFor } from './effect';
+import { filmProgram } from './films';
 import { isQuartzDate, StampLines } from './stampText';
 
 /** Photo laboratory. Pure Skia, so Android and iPhone print identical pictures and new papers arrive over the air. */
-let compiled: ReturnType<typeof Skia.RuntimeEffect.Make> | undefined;
-function filmEffect() {
-    compiled ??= Skia.RuntimeEffect.Make(FILM_SKSL);
-    if (!compiled) throw new Error('Не удалось подготовить плёнку');
-    return compiled;
-}
 const faces: Partial<Record<keyof typeof fontFiles, SkTypeface>> = {};
 export async function loadFaces() {
     for (const name of Object.keys(fontFiles) as (keyof typeof fontFiles)[]) {
@@ -105,6 +99,8 @@ export interface DevelopOptions {
     camera: CameraProfile;
     strength: number;
     exposure?: number;
+    adjust?: Adjust;
+    lens?: LensId;
     aspect: Aspect;
     stamp: StampLines | null;
     /** Second exposure on the same frame. */
@@ -145,10 +141,10 @@ export async function developFrame(uri: string, options: DevelopOptions): Promis
     }
     if (options.stamp) drawStamp(canvas, w, h, options.stamp);
     const exposed = take(frame);
-    const look = effectValues(withExposure(resolveEffect(options.camera.filterConfig, options.strength), options.exposure ?? 0));
+    const look = filmProgram(effectValues(lookFor(options.camera.filterConfig, options)));
     const film = Skia.Paint();
     const child = exposed.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.None);
-    film.setShader(filmEffect().makeShaderWithChildren([w, h, w, h, 0, 0, 1, 1, 0, 0, (options.seed % 997) / 7, ...look], [child]));
+    film.setShader(look.effect.makeShaderWithChildren([w, h, w, h, 0, 0, 1, 1, 0, 0, (options.seed % 997) / 7, ...look.live], [child]));
     const print = surface(w, h);
     print.getCanvas().drawRect(Skia.XYWHRect(0, 0, w, h), film);
     const result = take(print);
@@ -216,6 +212,45 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         fit(c, first, (size - pw) / 2, (size - ph) / 2, pw, ph);
         text(c, 'YAI СЛАЙД', m * .6, m * .62, size * .034, 'title', '#C2382E');
         text(c, note || 'Обработано в лаборатории', wide ? size - m * .6 : m * .6, size - m * .42, size * .03, note ? 'hand' : 'label', '#3A3530', wide ? 'right' : 'left');
+    } else if (paper === 'white') {
+        // Darkroom print with an even white edge; the line of text is printed small below.
+        const wide = first.width() >= first.height(), w = wide ? longSide : longSide * first.width() / first.height(), m = Math.min(w, longSide) * .055;
+        const pw = w - m * 2, ph = pw * first.height() / first.width(), foot = note ? m * 1.5 : 0;
+        made = sheet(w, ph + m * 2 + foot, '#FBFAF6');
+        const c = made.getCanvas();
+        fit(c, first, m, m, pw, ph);
+        if (note) text(c, note, w / 2, ph + m * 2.35, m * .72, 'title', '#2B2724', 'center');
+    } else if (paper === 'wide') {
+        const w = longSide, h = longSide * .8, m = w * .04;
+        made = sheet(w, h, PAPER);
+        const c = made.getCanvas();
+        fit(c, first, m, m * 1.2, w - m * 2, h * .74);
+        if (note) text(c, note, w / 2, h - m * 1.35, w * .062, 'hand', '#2B2F45', 'center');
+    } else if (paper === 'cinema') {
+        // Film still: black bars and a subtitle.
+        const wide = first.width() >= first.height(), w = wide ? longSide : longSide * .75, h = wide ? longSide * 9 / 16 : longSide;
+        const ph = wide ? w / 2.35 : w / 1.1;
+        made = sheet(w, h, '#000000');
+        const c = made.getCanvas(), top = (h - ph) / 2;
+        fit(c, first, 0, top, w, ph);
+        if (note) text(c, note, w / 2, top + ph - w * .035, w * .042, 'body', '#F6EFC9', 'center', w * .004);
+    } else if (paper === 'half') {
+        const list = frames.length > 1 ? frames.slice(0, 2) : [first, first], w = longSide, gap = w * .012, cell = (w - gap * 3) / 2, h = cell * 4 / 3;
+        made = sheet(w, h + gap * 2, '#0E0C0B');
+        list.forEach((f, i) => fit(made.getCanvas(), f, gap + i * (cell + gap), gap, cell, h));
+        if (note) text(made.getCanvas(), note, w - gap * 3, h - gap, w * .03, 'hand', '#FFF4DC', 'right', w * .003);
+    } else if (paper === 'collage') {
+        // Album page: big picture plus smaller ones; every count has its own layout.
+        const layouts: Record<number, number[][]> = {
+            2: [[0, 0, 1, .5], [0, .5, 1, .5]], 3: [[0, 0, 1, .56], [0, .56, .5, .44], [.5, .56, .5, .44]], 4: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]],
+            5: [[0, 0, .5, .56], [.5, 0, .5, .56], [0, .56, 1 / 3, .44], [1 / 3, .56, 1 / 3, .44], [2 / 3, .56, 1 / 3, .44]],
+            6: [[0, 0, 2 / 3, .5], [2 / 3, 0, 1 / 3, .25], [2 / 3, .25, 1 / 3, .25], [0, .5, 1 / 3, .5], [1 / 3, .5, 1 / 3, .5], [2 / 3, .5, 1 / 3, .5]],
+        };
+        const w = longSide * .8, m = w * .035, gap = w * .016, foot = note ? w * .1 : 0, iw = w - m * 2 + gap, ih = longSide - m * 2 + gap - foot;
+        made = sheet(w, longSide, PAPER);
+        const c = made.getCanvas();
+        layouts[Math.min(6, Math.max(2, frames.length))].forEach(([x, y, cw, ch], i) => { if (frames[i]) fit(c, frames[i], m + x * iw, m + y * ih, cw * iw - gap, ch * ih - gap); });
+        if (note) text(c, note, w / 2, longSide - m * 1.2, w * .07, 'hand', '#2B2F45', 'center');
     } else if (paper === 'booth') {
         const w = longSide * .33, m = w * .07, cell = w - m * 2, rows = Math.min(4, frames.length), ch = cell * .82;
         made = sheet(w, m + rows * (ch + m) + w * .16, '#F7F4EB');
@@ -257,6 +292,37 @@ export async function stampOverlay(lines: StampLines, ratio: number): Promise<st
     drawStamp(made.getCanvas(), w, h, lines);
     const image = take(made);
     const data = image.encodeToBase64(ImageFormat.PNG, 100);
+    image.dispose();
+    return data;
+}
+
+function wrap(value: string, size: number, room: number): string[] {
+    const font = Skia.Font(faces.title, size), lines: string[] = [];
+    for (const word of value.split(/\s+/).filter(Boolean)) {
+        const last = lines[lines.length - 1];
+        if (last !== undefined && font.getTextWidth(`${last} ${word}`) <= room) lines[lines.length - 1] = `${last} ${word}`;
+        else lines.push(word);
+    }
+    return lines;
+}
+/** Card of a silent film with the title or the last words. */
+export async function titleCard(value: string, ratio: number): Promise<string> {
+    await loadFaces();
+    const w = ratio >= 1 ? 1080 * ratio : 1080, h = ratio >= 1 ? 1080 : 1080 / ratio, m = 1080 * .09;
+    const made = sheet(w, h, '#14100D'), c = made.getCanvas();
+    const line = Skia.Paint();
+    line.setAntiAlias(true);
+    line.setStyle(PaintStyle.Stroke);
+    line.setColor(Skia.Color('#EADFC6'));
+    for (const [inset, stroke] of [[m, 5], [m + 20, 2]]) {
+        line.setStrokeWidth(stroke);
+        c.drawRRect(Skia.RRectXY(Skia.XYWHRect(inset, inset, w - inset * 2, h - inset * 2), 26, 26), line);
+    }
+    const words = value.trim().slice(0, 80);
+    let size = 128, lines = wrap(words, size, w - m * 3.4);
+    while (size > 54 && (lines.length * size * 1.1 > h - m * 4 || lines.some(l => Skia.Font(faces.title, size).getTextWidth(l) > w - m * 3.4))) { size -= 8; lines = wrap(words, size, w - m * 3.4); }
+    lines.forEach((l, i) => text(c, l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.12 + size * .34, size, 'title', '#F3E9D2', 'center'));
+    const image = take(made), data = image.encodeToBase64(ImageFormat.JPEG, 94);
     image.dispose();
     return data;
 }

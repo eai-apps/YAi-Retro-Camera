@@ -22,8 +22,9 @@ import kotlin.math.min
 class MediaFiles(val context:Context) {
     val root=File(context.filesDir,"retro_sessions").apply {mkdirs()}
     fun privateFile(uri:String,requireExists:Boolean=true):File {val p=Uri.parse(uri);require(p.scheme=="file"){"Ожидался файл приложения"};val file=File(p.path?:error("Пустой путь")).canonicalFile
-        require(listOf("chunks","photos","prints","overlays").any{file.path.startsWith(File(root,it).canonicalPath+File.separator)}&&(!requireExists||file.isFile)){"Исходник не найден"};return file}
+        require(listOf("chunks","photos","prints","overlays","parts","music").any{file.path.startsWith(File(root,it).canonicalPath+File.separator)}&&(!requireExists||file.isFile)){"Исходник не найден"};return file}
     fun commit(uri:String,kind:String):Map<String,Any> {
+        if(kind=="audio")return importAudio(uri)
         require(kind in listOf("video","photo"))
         val parsed=Uri.parse(uri);val source=if(parsed.scheme=="file"||parsed.scheme==null)File(parsed.path?:uri).canonicalFile else null
         if(source!=null)require(source.path.startsWith(context.cacheDir.canonicalPath+File.separator)){"Импортировать можно только выбранный системным окном файл"}
@@ -37,6 +38,27 @@ class MediaFiles(val context:Context) {
             return info
         }catch(e:Exception){file.delete();throw e}
     }
+    /** Copies a tune: chosen by the person or packed with the app. */
+    private fun importAudio(uri:String):Map<String,Any> {
+        val parsed=Uri.parse(uri);val file=File(File(root,"music").apply{mkdirs()},"${UUID.nameUUIDFromBytes(uri.toByteArray())}.m4a")
+        val input=if(parsed.scheme=="content")context.contentResolver.openInputStream(parsed) else {val source=File(parsed.path?:uri).canonicalFile
+            require(source.path.startsWith(context.cacheDir.canonicalPath+File.separator)||source.path.startsWith(context.filesDir.canonicalPath+File.separator)){"Некорректный источник"};source.inputStream()}
+        try{(input?:error("Не удалось открыть музыку")).use{reader->file.outputStream().use{reader.copyTo(it)}}
+            val meta=MediaMetadataRetriever();val duration=try{meta.setDataSource(file.path);meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0}finally{meta.release()}
+            require(duration>200){"Этот файл не похож на музыку"};return mapOf("uri" to Uri.fromFile(file).toString(),"durationMs" to duration,"sizeBytes" to file.length())
+        }catch(e:Exception){file.delete();throw e}
+    }
+    /** A clip or photo gets its own file, so deleting one user of it never hurts the other. */
+    fun duplicate(uri:String,kind:String):Map<String,Any> {
+        require(kind in listOf("video","photo"));val source=privateFile(uri)
+        val file=File(File(root,if(kind=="video")"chunks" else "photos").apply{mkdirs()},"${UUID.randomUUID()}.${if(kind=="video")"mp4" else "jpg"}")
+        source.copyTo(file);if(kind=="video")return inspect(file)
+        val opts=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(file.path,opts)
+        return mapOf("uri" to Uri.fromFile(file).toString(),"width" to opts.outWidth,"height" to opts.outHeight,"sizeBytes" to file.length())
+    }
+    /** Finished parts are only a cache: the oldest go first when they take too much room. */
+    fun trimParts(limitBytes:Long){val all=File(root,"parts").listFiles()?.sortedByDescending{it.lastModified()}?:return;var sum=0L
+        for(f in all){sum+=f.length();if(sum>limitBytes||f.name.endsWith(".tmp")&&System.currentTimeMillis()-f.lastModified()>600_000)f.delete()}}
     /** Stores a photo upright and at most 4096 px long, so every platform draws the same pixels. */
     private fun normalize(file:File){
         val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(file.path,bounds);require(bounds.outWidth>0){"Не удалось прочитать фото"}
@@ -75,6 +97,9 @@ class MediaFiles(val context:Context) {
     private fun resolveForOthers(uri:String):Uri {val parsed=Uri.parse(uri);return if(parsed.scheme=="file")FileProvider.getUriForFile(context,context.packageName+".retro.files",privateFile(uri)) else {
         require(parsed.scheme=="content"&&parsed.authority=="media"){"Некорректная ссылка"};parsed}}
     private fun mimeOf(uri:String)=if(uri.endsWith(".jpg",true)||uri.contains("/images/"))"image/jpeg" else "video/mp4"
+    fun inspectAny(file:File):Map<String,Any> {if(file.extension!="jpg")return inspect(file)
+        val opts=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeFile(file.path,opts);require(opts.outWidth>0){"Снимок повреждён"}
+        return mapOf("uri" to Uri.fromFile(file).toString(),"durationMs" to 0,"sizeBytes" to file.length(),"width" to opts.outWidth,"height" to opts.outHeight)}
     fun inspect(file:File):Map<String,Any> {
         require(file.isFile&&file.length()>0){"Файл пуст или отсутствует"};val meta=MediaMetadataRetriever()
         try {meta.setDataSource(file.path);val duration=meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0
@@ -87,9 +112,9 @@ class MediaFiles(val context:Context) {
         }finally{meta.release()}
     }
     fun deleteSource(uri:String) {val f=privateFile(uri,false);if(f.exists())check(f.delete()){ "Не удалось удалить исходник" };File(f.parentFile,"${f.nameWithoutExtension}.jpg").delete()}
-    fun save(source:File,isVideo:Boolean):Uri {
+    fun save(source:File,isVideo:Boolean,mark:String=""):Uri {
         val resolver=context.contentResolver;val folder=(if(isVideo)Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES)+"/YAi Retro Camera"
-        val name="YAi_Retro_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(5)}.${if(isVideo)"mp4" else "jpg"}"
+        val name="YAi_Retro_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(5)}$mark.${if(isVideo)"mp4" else "jpg"}"
         val values=ContentValues().apply{put(MediaStore.MediaColumns.DISPLAY_NAME,name);put(MediaStore.MediaColumns.MIME_TYPE,if(isVideo)"video/mp4" else "image/jpeg")
             put(MediaStore.MediaColumns.RELATIVE_PATH,folder);put(MediaStore.MediaColumns.IS_PENDING,1)}
         val collection=if(isVideo)MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI

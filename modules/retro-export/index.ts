@@ -5,17 +5,20 @@ export interface VideoInfo { uri: string; durationMs: number; sizeBytes: number;
 export interface PhotoInfo { uri: string; width: number; height: number; sizeBytes: number }
 export interface SavedMedia { uri: string; name: string; type: 'photo' | 'video'; createdAt: number; sizeBytes: number }
 export interface AudioInfo { hasAudio: boolean; rmsDb: number; peakDb: number; sampleRate?: number; channels?: number; secondsAnalyzed?: number }
-export interface ExportClip { uri: string; uniforms: Record<string, number>; overlayUri?: string; fps: number; sound: Record<string, number> }
-export interface ExportRequest {
-    clips: ExportClip[];
-    quality: string;
-    aspect: string;
-    audioMode: string;
-    fragmentShader: string;
-    metalShader: string;
+/** One clip or photo developed into a finished piece of film. The same key returns the same file without work. */
+export interface PartRequest {
+    key: string; uri: string; kind: 'video' | 'image'; aspect: string; quality: string; fps: number; speed: number; durationMs: number; trimStartMs: number; trimEndMs: number;
+    audioMode: string; sound: Record<string, number>; uniforms: Record<string, number>; fragmentShader: string; metalShader: string; overlayUri: string;
 }
+export interface JoinRequest { parts: string[]; volume: number; musicUri: string; musicVolume: number; /** Stay inside the app instead of the gallery. */ private: boolean }
 interface NativeModule {
-    exportSession(options: ExportRequest): Promise<ExportResult>;
+    renderPart(options: PartRequest): Promise<VideoInfo>;
+    joinParts(options: JoinRequest): Promise<ExportResult>;
+    trimParts(limitBytes: number): Promise<void>;
+    duplicateSource(uri: string, kind: string): Promise<VideoInfo & PhotoInfo>;
+    extractMotion(uri: string): Promise<VideoInfo | null>;
+    writeMotionPhoto(jpegUri: string, videoUri: string): Promise<{ uri: string; sizeBytes: number }>;
+    frames(uri: string, timesMs: number[]): Promise<PhotoInfo[]>;
     exportProgress(): Promise<number>;
     cancelExport(): Promise<void>;
     commitRecording(path: string): Promise<VideoInfo>;
@@ -45,7 +48,7 @@ function native(): NativeModule {
 export const RetroExport = {
     commitRecording: (path: string) => native().commitRecording(path),
     inspectVideo: (uri: string) => native().inspectVideo(uri),
-    importMedia: (uri: string, type: 'photo' | 'video') => native().importMedia(uri, type),
+    importMedia: (uri: string, type: 'photo' | 'video' | 'audio') => native().importMedia(uri, type),
     writeImage: (base64: string, kind: 'print' | 'overlay' | 'gallery') => native().writeImage(base64, kind),
     clearOverlays: () => native().clearOverlays(),
     deleteSource: (uri: string) => native().deleteSource(uri),
@@ -62,9 +65,15 @@ export const RetroExport = {
     loadDocument: (name: string) => native().loadDocument(name),
     exportProgress: () => native().exportProgress(),
     cancelExport: () => native().cancelExport(),
-    async exportSession(request: ExportRequest): Promise<ExportResult> {
-        const result = await native().exportSession(request);
-        if (!result.success || !isFinishedFilm(result.outputUri) || result.durationMs <= 0)
+    renderPart: (request: PartRequest) => native().renderPart(request),
+    trimParts: (limitBytes: number) => native().trimParts(limitBytes),
+    duplicateSource: (uri: string, kind: 'photo' | 'video') => native().duplicateSource(uri, kind),
+    extractMotion: (uri: string) => native().extractMotion(uri),
+    writeMotionPhoto: (jpegUri: string, videoUri: string) => native().writeMotionPhoto(jpegUri, videoUri),
+    frames: (uri: string, timesMs: number[]) => native().frames(uri, timesMs),
+    async joinParts(request: JoinRequest): Promise<ExportResult> {
+        const result = await native().joinParts(request);
+        if (!result.success || !request.private && !isFinishedFilm(result.outputUri) || result.durationMs <= 0)
             throw new Error('Обработка не вернула сохранённый ролик. Исходные куски оставлены.');
         return result;
     },

@@ -18,3 +18,10 @@ test('each clip remembers its camera and can be moved to another film without to
  expect(manager.getChunks().map(c=>c.cameraId)).toEqual(['vhs-80','film-8']);
  expect(await manager.restyleChunk(manager.getChunks()[1].id,{cameraId:'noir-400'})).toBe(true);await manager.exportAndStitch();
  expect(exporter.exportChunks.mock.calls[0][0].chunks.map(c=>[c.cameraId,c.strength])).toEqual([['vhs-80',.8],['noir-400',1]]);expect(storage.deleteFile).not.toHaveBeenCalled()});
+
+test('photos, trimming and the film plan survive a restart of the app',async()=>{const {manager,storage,add}=setup();await add('a');
+ expect(await manager.addItems([{kind:'image',uri:'file:///private/p.jpg',durationMs:2000,fileSizeBytes:9,createdAt:1,cameraId:'film-8'}])).toBe(true);
+ expect(await manager.restyleChunk(manager.getChunks()[0].id,{trimStartMs:400,speed:2,enter:'burn'})).toBe(true);expect(await manager.setPlan({music:'road',title:'Лето'})).toBe(true);
+ const saved=JSON.parse(JSON.stringify(storage.saveSession.mock.calls[storage.saveSession.mock.calls.length-1][0]));storage.loadCurrentSession=jest.fn().mockResolvedValue(saved);
+ const later=new SessionManager(warmFilmCamera,{storage});expect(await later.initialize()).toBe(true);expect(later.getChunks()).toEqual(manager.getChunks());expect(later.getPlan()).toEqual({music:'road',title:'Лето'});expect(later.getTotalDurationMs()).toBe(300+2000);
+ expect(storage.verifyFile).toHaveBeenCalledWith('file:///private/p.jpg','image')});

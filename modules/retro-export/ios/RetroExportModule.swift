@@ -12,7 +12,7 @@ public class RetroExportModule: Module {
     Name("RetroExport")
     AsyncFunction("commitRecording") { (path: String, promise: Promise) in self.run(promise) { try $0.commit(path, kind: "video") } }
     AsyncFunction("importMedia") { (uri: String, type: String, promise: Promise) in self.run(promise) { try $0.commit(uri, kind: type) } }
-    AsyncFunction("inspectVideo") { (uri: String, promise: Promise) in self.run(promise) { try $0.inspect($0.privateFile(uri)) } }
+    AsyncFunction("inspectVideo") { (uri: String, promise: Promise) in self.run(promise) { try $0.inspectAny($0.privateFile(uri)) } }
     AsyncFunction("analyzeAudio") { (uri: String, promise: Promise) in self.run(promise) { try AudioTools.analyze($0.privateFile(uri)) } }
     AsyncFunction("deleteSource") { (uri: String, promise: Promise) in self.run(promise) { try $0.deleteSource(uri); return nil } }
     AsyncFunction("writeImage") { (base64: String, kind: String, promise: Promise) in self.run(promise) { try $0.writeImage(base64, kind: kind) } }
@@ -25,16 +25,14 @@ public class RetroExportModule: Module {
     AsyncFunction("loadSettings") { (promise: Promise) in self.run(promise) { self.read("settings", $0) } }
     AsyncFunction("saveCatalog") { (json: String, promise: Promise) in self.run(promise) { try self.write("current", json, $0) } }
     AsyncFunction("loadCatalog") { (promise: Promise) in self.run(promise) { self.read("current", $0) } }
-    AsyncFunction("exportSession") { (options: [String: Any], promise: Promise) in
-      self.exporting.async {
-        do {
-          let job = VideoExporter(files: try self.files.get())
-          self.exporter = job
-          defer { self.exporter = nil }
-          promise.resolve(try job.export(options))
-        } catch { promise.reject("EXPORT", error.localizedDescription) }
-      }
-    }
+    AsyncFunction("renderPart") { (options: [String: Any], promise: Promise) in self.film(promise) { try $0.render(options) } }
+    AsyncFunction("joinParts") { (options: [String: Any], promise: Promise) in self.film(promise) { try $0.join(options) } }
+    AsyncFunction("trimParts") { (limit: Double, promise: Promise) in self.run(promise) { try $0.trimParts(limit); return nil } }
+    AsyncFunction("duplicateSource") { (uri: String, kind: String, promise: Promise) in self.run(promise) { try $0.duplicate(uri, kind: kind) } }
+    // iPhone gives both halves of a Live Photo separately, nothing is hidden inside the picture.
+    AsyncFunction("extractMotion") { (_: String) -> String? in nil }
+    AsyncFunction("writeMotionPhoto") { (jpeg: String, video: String, promise: Promise) in self.run(promise) { try LivePhotos(files: $0).write(jpeg: jpeg, video: video) } }
+    AsyncFunction("frames") { (uri: String, times: [Double], promise: Promise) in self.run(promise) { try $0.frames(uri, times) } }
     AsyncFunction("exportProgress") { () -> Int in self.exporter?.progress ?? -1 }
     AsyncFunction("cancelExport") { () -> Void in self.exporter?.cancel() }
     AsyncFunction("share") { (uris: [String], promise: Promise) in self.present(promise) { files in
@@ -45,6 +43,16 @@ public class RetroExportModule: Module {
       player.player = AVPlayer(url: try files.privateFile(uri))
       return player
     } }
+  }
+  private func film(_ promise: Promise, _ work: @escaping (VideoExporter) throws -> [String: Any]) {
+    exporting.async {
+      do {
+        let job = VideoExporter(files: try self.files.get())
+        self.exporter = job
+        defer { self.exporter = nil }
+        promise.resolve(try work(job))
+      } catch { promise.reject("EXPORT", error.localizedDescription) }
+    }
   }
   private func run(_ promise: Promise, _ work: @escaping (MediaFiles) throws -> Any?) {
     io.async { do { promise.resolve(try work(self.files.get())) } catch { promise.reject("MEDIA", error.localizedDescription) } }

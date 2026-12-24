@@ -1,64 +1,96 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, FlatList, Image, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { ResizeMode, Video } from 'expo-av';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RetroExport } from '../../modules/retro-export';
-import { cameraById, cameras, Paper } from '../cameras';
+import { cameraById, Paper } from '../cameras';
 import { Shot } from '../features/lab';
 import { Lab } from '../features/useLab';
-import { art } from './art';
+import { FilmSettings, stopFilm } from '../features/filmExport';
+import { buildSwing, developMotion } from '../features/miniFilm';
+import { RecordedChunk } from '../recorder/types';
+import { Awake, FilmPlayer } from './CutScreen';
+import { MiniFilmPage } from './MiniFilmPage';
+import { AdjustPanel, CameraStrip, LensPicker } from './Tuning';
 import { papers, Strength } from './FilmDrawer';
 import { Busy, Button, Chip, Chips, Field, Page, plural, T, table } from './kit';
 
 const problem = (e: unknown) => Alert.alert('Не получилось', e instanceof Error ? e.message : String(e));
 /** Light table with every print; a negative can be printed again on any camera. */
-export function LabScreen({ visible, lab, openId, current, onClose }: { visible: boolean; lab: Lab; openId: string; current: string; onClose: () => void }) {
+export function LabScreen({ visible, lab, openId, current, film, onClose, onCut }: { visible: boolean; lab: Lab; openId: string; current: string; film: FilmSettings; onClose: () => void; onCut: (items: Omit<RecordedChunk, 'id'>[]) => Promise<void> }) {
     const insets = useSafeAreaInsets(), { width } = useWindowDimensions();
     const [picked, setPicked] = useState<string[] | null>(null);
     const [open, setOpen] = useState('');
     const [busy, setBusy] = useState('');
-    useEffect(() => { if (visible) { setOpen(openId); setPicked(null); } }, [visible, openId]);
+    const [mini, setMini] = useState<Shot[] | null>(null);
+    const [only, setOnly] = useState<'all' | 'best' | 'live'>('all');
+    const shown = only === 'best' ? lab.shots.filter(s => s.favorite) : only === 'live' ? lab.shots.filter(s => s.motionUri) : lab.shots;
+    useEffect(() => { if (visible) { setOpen(openId); setPicked(null); setMini(null); } }, [visible, openId]);
     const run = async (label: string, work: () => Promise<unknown>) => { setBusy(label); try { await work(); } catch (e) { problem(e); } finally { setBusy(''); } };
     const shot = lab.shots.find(s => s.id === open);
     const cell = (width - 12 * 4) / 3;
     const bring = () => run('Печатаем снимки', async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: 12, quality: 1 });
+        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'livePhotos'], allowsMultipleSelection: true, selectionLimit: 30, quality: 1 });
         if (result.canceled) return;
         for (const asset of result.assets) {
+            // Look for the hidden clip of a living photo first: importing consumes the picked file.
+            const pair = asset.pairedVideoAsset?.uri;
+            const motion = pair ? await RetroExport.importMedia(pair, 'video') : await RetroExport.extractMotion(asset.uri).catch(() => null);
             const item = await RetroExport.importMedia(asset.uri, 'photo');
             const camera = cameraById(current);
-            await lab.add({ negativeUri: item.uri, cameraId: camera.id, strength: 1, exposure: 0, aspect: '3:4', paper: 'none', caption: '', stamp: null, seed: Date.now() % 100000 }, Date.now(), false);
+            await lab.add({ negativeUri: item.uri, motionUri: motion?.uri, cameraId: camera.id, strength: 1, exposure: 0, aspect: '3:4', paper: 'none', caption: '', stamp: null, seed: Date.now() % 100000 }, Date.now(), false);
         }
     });
     const sheet = (paper: Paper) => run('Печатаем лист', async () => { const made = await lab.sheet(picked!, paper, ''); setPicked(null); setOpen(made.id); });
     const removeMany = (ids: string[], after: () => void) => Alert.alert(ids.length === 1 ? 'Удалить снимок?' : `Удалить ${plural(ids.length, 'снимок', 'снимка', 'снимков')}?`, 'Негатив исчезнет из лаборатории. То, что уже сохранено в галерею телефона, останется.',
         [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить', style: 'destructive', onPress: () => { after(); void run('Удаляем', () => lab.remove(ids)); } }]);
-    return <Page visible={visible} title={shot ? cameraById(shot.cameraId).name : 'Лаборатория'} onClose={shot && !openId ? () => setOpen('') : onClose}
-        right={!shot && lab.shots.length > 1 ? <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setPicked(p => p ? null : [])} style={{ padding: 10 }}><T face="label" size={17}>{picked ? 'Готово' : 'Выбрать'}</T></Pressable> : undefined}>
-        {shot ? <Print key={shot.id} shot={shot} lab={lab} run={run} onDelete={() => removeMany([shot.id], () => setOpen(''))} bottom={insets.bottom}/> : <>
-            <FlatList data={lab.shots} numColumns={3} keyExtractor={x => x.id} extraData={picked} contentContainerStyle={{ padding: 12, paddingBottom: insets.bottom + 110 }} columnWrapperStyle={{ gap: 12, marginBottom: 12 }}
+    return <Page visible={visible} title={shot ? shot.sheet ? 'Лист' : cameraById(shot.cameraId).name : 'Лаборатория'} onClose={shot && !openId ? () => setOpen('') : onClose}
+        right={shot ? <Pressable accessibilityRole="button" accessibilityLabel="В любимые" accessibilityState={{ selected: !!shot.favorite }} hitSlop={10} onPress={() => { void lab.mark(shot.id, !shot.favorite); }} style={{ padding: 10 }}><Ionicons name={shot.favorite ? 'heart' : 'heart-outline'} size={26} color={shot.favorite ? table.red : table.ink}/></Pressable> : lab.shots.length > 1 ? <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setPicked(p => p ? null : [])} style={{ padding: 10 }}><T face="label" size={17}>{picked ? 'Готово' : 'Выбрать'}</T></Pressable> : undefined}>
+        {shot ? <Print key={shot.id} shot={shot} lab={lab} run={run} film={film} onDelete={() => removeMany([shot.id], () => setOpen(''))} bottom={insets.bottom}/> : <>
+            {(lab.shots.some(s => s.favorite) || lab.shots.some(s => s.motionUri)) && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 4 }}><Chip label="Все" on={only === 'all'} onPress={() => setOnly('all')}/><Chip label="Любимые" on={only === 'best'} onPress={() => setOnly('best')}/><Chip label="Живые" on={only === 'live'} onPress={() => setOnly('live')}/></View>}
+            <FlatList data={shown} numColumns={3} keyExtractor={x => x.id} extraData={picked} contentContainerStyle={{ padding: 12, paddingBottom: insets.bottom + 110 }} columnWrapperStyle={{ gap: 12, marginBottom: 12 }}
                 ListEmptyComponent={<View style={s.none}><T face="title" size={24}>Здесь будут твои снимки</T><T size={17} color={table.soft} style={{ textAlign: 'center', lineHeight: 23 }}>Каждый кадр хранится вместе с негативом. Его можно в любой момент перепечатать на другой камере.</T></View>}
                 renderItem={({ item }) => { const at = picked?.indexOf(item.id) ?? -1; return <Pressable accessibilityRole="button" accessibilityLabel={`Снимок, ${cameraById(item.cameraId).name}`} onLongPress={() => setPicked([item.id])}
                     onPress={() => picked ? setPicked(at >= 0 ? picked.filter(x => x !== item.id) : [...picked, item.id]) : setOpen(item.id)} style={{ width: cell, height: cell * 1.33, backgroundColor: item.paper === 'none' ? '#D8D1C2' : 'transparent' }}>
                     <Image source={{ uri: item.printUri }} style={{ flex: 1 }} resizeMode={item.paper === 'none' ? 'cover' : 'contain'}/>
+                    {!!item.motionUri && <View style={s.live}><Ionicons name="play" size={14} color="#fff"/></View>}
+                    {item.favorite && <Ionicons name="heart" size={16} color="#fff" style={s.heart}/>}
                     {at >= 0 && <View style={s.chosen}><View style={s.number}><T face="label" size={16} color="#fff">{at + 1}</T></View></View>}
                 </Pressable>; }}/>
             <View style={[s.dock, { paddingBottom: insets.bottom + 12 }]}>{picked ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                <Button icon="grid-outline" label="Контактный лист" disabled={picked.length < 2 || picked.length > 12} onPress={() => { void sheet('contact'); }}/>
+<Button icon="film-outline" label="Мини-фильм" disabled={picked.length < 2 || picked.length > 60} onPress={() => setMini(picked.map(id => lab.shots.find(x => x.id === id)!).filter(Boolean))}/>
+                <Button icon="albums-outline" tone="line" label="Коллаж" disabled={picked.length < 2 || picked.length > 6} onPress={() => { void sheet('collage'); }}/>
+                <Button icon="tablet-landscape-outline" tone="line" label="Полукадр из 2" disabled={picked.length !== 2} onPress={() => { void sheet('half'); }}/>
+                <Button icon="grid-outline" tone="line" label="Контактный лист" disabled={picked.length < 2 || picked.length > 12} onPress={() => { void sheet('contact'); }}/>
                 <Button icon="albums-outline" tone="line" label="Лента из 4" disabled={picked.length !== 4} onPress={() => { void sheet('booth'); }}/>
                 <Button icon="share-outline" tone="line" label="Поделиться" disabled={!picked.length} onPress={() => { void run('Готовим', () => RetroExport.share(picked.map(id => lab.shots.find(x => x.id === id)!.printUri))); }}/>
                 <Button icon="trash-outline" tone="danger" label="Удалить" disabled={!picked.length} onPress={() => removeMany(picked, () => setPicked(null))}/>
-            </ScrollView> : <Button icon="add" label="Перепечатать фото из галереи" onPress={() => { void bring(); }}/>}</View>
+            </ScrollView> : <View style={{ flexDirection: 'row', gap: 8 }}><Button style={{ flex: 1 }} tone={lab.shots.length > 1 ? 'line' : 'ink'} icon="add" label="Из галереи" onPress={() => { void bring(); }}/>
+                {lab.shots.length > 1 && <Button style={{ flex: 1 }} icon="film-outline" label="Мини-фильм" onPress={() => setPicked([])}/>}</View>}
+                {picked && !picked.length && <T size={15} color={table.soft} style={{ textAlign: 'center', marginTop: 8 }}>Нажимай на снимки в том порядке, в каком они пойдут в фильме</T>}</View>
         </>}
+        <MiniFilmPage shots={mini} film={film} current={current} onClose={() => setMini(null)} onCut={async items => { await onCut(items); setMini(null); setPicked(null); }}/>
         {!!busy && <Busy label={busy}/>}
     </Page>;
 }
-function Print({ shot, lab, run, onDelete, bottom }: { shot: Shot; lab: Lab; run: (label: string, work: () => Promise<unknown>) => Promise<void>; onDelete: () => void; bottom: number }) {
+function Print({ shot, lab, run, film, onDelete, bottom }: { shot: Shot; lab: Lab; film: FilmSettings; run: (label: string, work: () => Promise<unknown>) => Promise<void>; onDelete: () => void; bottom: number }) {
     const { height } = useWindowDimensions();
     const [caption, setCaption] = useState(shot.caption);
+    const [clip, setClip] = useState('');
+    const [swing, setSwing] = useState(-1);
+    const [made, setMade] = useState('');
+    const [tune, setTune] = useState(false);
+    useEffect(() => { setClip(''); }, [shot]);
+    const rock = async () => { setSwing(0); try { setMade((await buildSwing(shot, film, setSwing)).outputUri); } catch (e) { problem(e); } finally { setSwing(-1); } };
     const again = (patch: Parameters<Lab['reprint']>[1]) => { void run('Печатаем заново', () => lab.reprint(shot.id, patch)); };
-    return <ScrollView contentContainerStyle={{ paddingBottom: bottom + 24 }} keyboardShouldPersistTaps="handled">
-        <View style={{ height: height * .5, marginHorizontal: 14 }}><Image accessibilityLabel="Готовый снимок" source={{ uri: shot.printUri }} style={s.big} resizeMode="contain"/></View>
+    if (made) return <FilmPlayer uri={made} moreIcon="arrow-back" moreLabel="К снимку" onMore={() => setMade('')}/>;
+    return <View style={{ flex: 1 }}><ScrollView contentContainerStyle={{ paddingBottom: bottom + 24 }} keyboardShouldPersistTaps="handled">
+        <View style={{ height: height * .5, marginHorizontal: 14 }}>{clip ? <Video source={{ uri: clip }} style={s.big} resizeMode={ResizeMode.CONTAIN} shouldPlay isLooping/> : <Image accessibilityLabel="Готовый снимок" source={{ uri: shot.printUri }} style={s.big} resizeMode="contain"/>}</View>
+        {!!shot.motionUri && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 12 }}>
+            <Button style={{ flex: 1 }} tone="line" icon={clip ? 'image-outline' : 'play'} label={clip ? 'Снимок' : 'Оживить'} onPress={() => { if (clip) setClip(''); else void run('Проявляем движение', async () => { setClip(await developMotion(shot, film)); }); }}/>
+            <Button style={{ flex: 1 }} tone="line" icon="swap-horizontal" label="Качели 3D" onPress={() => { void rock(); }}/></View>}
         <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 14 }}>
             <Button style={{ flex: 1 }} icon={shot.saved ? 'checkmark' : 'download-outline'} label={shot.saved ? 'В галерее' : 'Сохранить'} disabled={shot.saved} onPress={() => { void run('Сохраняем в полном размере', () => lab.saveToGallery(shot.id)); }}/>
             <Button style={{ flex: 1.2 }} icon="share-outline" tone="line" label="Поделиться" onPress={() => { void run('Готовим', () => RetroExport.share([shot.printUri])); }}/>
@@ -66,23 +98,25 @@ function Print({ shot, lab, run, onDelete, bottom }: { shot: Shot; lab: Lab; run
         </View>
         {!shot.sheet && <>
             <T face="label" size={17} style={{ paddingHorizontal: 14, marginTop: 18, marginBottom: 6 }}>Перепечатать на другой камере</T>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 10 }}>{cameras.map(c => <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Печать на ${c.name}`} accessibilityState={{ selected: c.id === shot.cameraId }}
-                onPress={() => { if (c.id !== shot.cameraId) again({ cameraId: c.id, stamp: null }); }} style={[s.option, c.id === shot.cameraId && { backgroundColor: table.card, borderColor: table.ink }]}>
-                <Image source={art[c.id]} style={{ width: 78, height: 62 }} resizeMode="contain"/><T face="label" size={14} numberOfLines={1}>{c.name}</T></Pressable>)}</ScrollView>
+            <CameraStrip value={shot.cameraId} prefix="Печать на" onPick={cameraId => { if (cameraId !== shot.cameraId) again({ cameraId, stamp: null }); }}/>
             <View style={{ paddingHorizontal: 14 }}>
                 <Field label="Сила плёнки"><Strength value={shot.strength} onChange={strength => again({ strength })}/></Field>
-                <Field label="Бумага"><Chips>{papers.map(p => <Chip key={p.id} label={p.label} on={shot.paper === p.id} onPress={() => again({ paper: p.id })}/>)}</Chips>
+                <Field label="Объектив"><LensPicker value={shot.lens ?? 'none'} onChange={lens => again({ lens })}/></Field>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 18 }}><Button style={{ flex: 1 }} tone="line" icon="options-outline" label="Настроить" onPress={() => setTune(v => !v)}/><Button style={{ flex: 1 }} tone="line" icon="shuffle-outline" label="Другие пылинки" onPress={() => again({ seed: Math.floor(Math.random() * 100000) })}/></View>
+                {tune && <AdjustPanel value={shot.adjust ?? {}} onChange={adjust => again({ adjust })}/>}
+                <Field label="Бумага"><Chips>{papers.filter(p => p.id !== 'half').map(p => <Chip key={p.id} label={p.label} on={shot.paper === p.id} onPress={() => again({ paper: p.id })}/>)}</Chips>
                     {shot.paper !== 'none' && <TextInput accessibilityLabel="Подпись на снимке" value={caption} onChangeText={setCaption} onEndEditing={() => { if (caption !== shot.caption) again({ caption }); }} maxLength={40} placeholder="Подпись от руки" placeholderTextColor={table.soft} style={s.input}/>}</Field>
             </View>
         </>}
-    </ScrollView>;
+    </ScrollView>{swing >= 0 && <><Awake/><Busy label="Качаем кадр" value={swing} onCancel={() => { void stopFilm(); }}/></>}</View>;
 }
 const s = StyleSheet.create({
     none: { alignItems: 'center', gap: 10, paddingTop: 110, paddingHorizontal: 34 },
     chosen: { ...StyleSheet.absoluteFillObject, borderWidth: 4, borderColor: table.red, alignItems: 'flex-end', padding: 6 },
     number: { minWidth: 26, height: 26, backgroundColor: table.red, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
     dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#E8E3D7F5', borderTopWidth: 1, borderTopColor: table.line },
+    live: { position: 'absolute', left: 5, bottom: 5, width: 24, height: 24, borderRadius: 12, backgroundColor: '#0009', alignItems: 'center', justifyContent: 'center' },
+    heart: { position: 'absolute', right: 6, bottom: 6, textShadowColor: '#000', textShadowRadius: 5 },
     big: { flex: 1, width: '100%' },
-    option: { width: 98, alignItems: 'center', paddingVertical: 7, borderRadius: 7, borderWidth: 1.5, borderColor: 'transparent' },
     input: { marginTop: 10, minHeight: 48, borderWidth: 1.5, borderColor: table.line, borderRadius: 6, paddingHorizontal: 14, fontFamily: 'hand', fontSize: 22, color: table.ink, backgroundColor: table.card },
 });

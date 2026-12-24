@@ -5,23 +5,25 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera } from 'react-native-vision-camera';
 import { RetroExport } from '../../modules/retro-export';
-import { cameraById, Paper } from '../cameras';
-import { aspectRatio, resolveEffect, withExposure } from '../engine/effect';
+import { cameraById, cameras, Paper } from '../cameras';
+import { aspectRatio, lookFor } from '../engine/effect';
 import { RetroCameraPreview } from '../engine/RetroCameraPreview';
 import { stampLines } from '../engine/stampText';
+import { drives, Scene, scenes } from '../features/drive';
 import { feel, setSounds } from '../features/feel';
 import { buildFilm } from '../features/filmExport';
-import { AppSettings, Quality, useAppSettings } from '../features/settings';
+import { AppSettings, Drive, Quality, useAppSettings } from '../features/settings';
 import { useAppUpdate } from '../features/useAppUpdate';
 import { useCameraHardware } from '../features/useCameraHardware';
 import { useLab } from '../features/useLab';
+import { VideoRecordingDriver } from '../recorder/VideoRecordingDriver';
 import { useRecorderSession } from '../recorder/useRecorderSession';
 import { art } from './art';
-import { CutScreen } from './CutScreen';
+import { Awake, CutScreen } from './CutScreen';
 import { Developing } from './Developing';
 import { FilmDrawer } from './FilmDrawer';
 import { FinderGlass } from './Finder';
-import { clock, Drawer, Leather, Page, Plate, T, Tool } from './kit';
+import { Chip, Chips, clock, Drawer, Field, Leather, Page, Plate, T, table, Tool } from './kit';
 import { LabScreen } from './LabScreen';
 import { SettingsPage } from './SettingsPage';
 import { Shelf } from './Shelf';
@@ -34,22 +36,25 @@ type View_ = 'camera' | 'shelf' | 'lab' | 'cut' | 'settings';
 export function CameraScreen() {
     const insets = useSafeAreaInsets();
     const { settings, loaded, update } = useAppSettings();
-    const lab = useLab();
+    const lab = useLab(settings);
     const cameraRef = useRef<Camera>(null);
     const camera = cameraById(settings.cameraId);
     const { skin } = camera;
-    const look = useMemo(() => withExposure(resolveEffect(camera.filterConfig, settings.strength), settings.exposure), [camera, settings.strength, settings.exposure]);
+    const look = useMemo(() => lookFor(camera.filterConfig, settings), [camera, settings.strength, settings.exposure, settings.adjust, settings.lens]);
     const settingsRef = useRef(settings);
     settingsRef.current = settings;
-    const session = useRecorderSession(camera, cameraRef, settings, chunks => buildFilm(chunks, settingsRef.current));
+    const [filmProgress, setFilmProgress] = useState(-1);
+    const session = useRecorderSession(camera, cameraRef, settings, (chunks, plan) => { setFilmProgress(-1); return buildFilm(chunks, plan, settingsRef.current, setFilmProgress); });
     const [view, setView] = useState<View_>('camera');
-    const [drawer, setDrawer] = useState(false);
+    const [drawer, setDrawer] = useState<'' | 'film' | 'drive'>('');
     const [openShot, setOpenShot] = useState('');
     const [paper, setPaper] = useState<Paper>(camera.paper);
     const [caption, setCaption] = useState('');
     const [flash, setFlash] = useState<'off' | 'on' | 'auto'>('off');
-    const [booth, setBooth] = useState(false);
-    const [double, setDouble] = useState(false);
+    const [scene, setScene] = useState<Scene>('portrait');
+    const [prompt, setPrompt] = useState('');
+    const [halfId, setHalfId] = useState('');
+    const { drive } = settings, booth = drive === 'booth', double = drive === 'double';
     const [firstExposure, setFirstExposure] = useState('');
     const [pose, setPose] = useState('');
     const [zoom, setZoom] = useState(1);
@@ -63,6 +68,11 @@ export function CameraScreen() {
     const [restart, setRestart] = useState(0);
     const cancel = useRef(false);
     const device = useCameraHardware(settings.position);
+    const live = settings.mode === 'photo' && drive === 'live';
+    const readyRef = useRef(false);
+    readyRef.current = session.ready;
+    const liveDriver = useRef<VideoRecordingDriver>();
+    liveDriver.current ??= new VideoRecordingDriver(() => cameraRef.current, () => readyRef.current, path => RetroExport.commitRecording(path), () => undefined, () => undefined);
     const mode = settings.mode, recording = session.state === 'recording';
     const working = ['starting', 'finalizing', 'exporting'].includes(session.state);
     const locked = recording || working || shooting;
@@ -125,9 +135,19 @@ export function CameraScreen() {
         feel('shutter', 'medium');
         return (await RetroExport.importMedia(photo.path, 'photo')).uri;
     };
+    /** A photo with two and a half seconds of life around it. */
+    const exposeLive = async () => {
+        const driver = liveDriver.current!;
+        await driver.startRecording();
+        feel('shutter', 'medium');
+        await wait(2500);
+        const motion = await driver.stopRecording();
+        const [still] = await RetroExport.frames(motion.uri, [motion.durationMs / 2]);
+        return { negativeUri: still.uri, motionUri: motion.uri };
+    };
     const recipe = (negativeUri: string, at: number) => ({
-        negativeUri, cameraId: camera.id, strength: settings.strength, exposure: settings.exposure, aspect: settings.photoAspect, caption, seed: at % 100000,
-        paper: booth ? 'none' as const : paper, stamp: stampLines(camera.stamp, camera.year, { mode: settings.stampMode, year: settings.stampYear, text: settings.stampText }, at),
+        negativeUri, cameraId: camera.id, strength: settings.strength, exposure: settings.exposure, adjust: settings.adjust, lens: settings.lens, aspect: settings.photoAspect, caption, seed: at % 100000,
+        paper: booth || paper === 'half' ? 'none' as const : paper, stamp: stampLines(camera.stamp, camera.year, { mode: settings.stampMode, year: settings.stampYear, text: settings.stampText }, at),
     });
     const shoot = async () => {
         if (shooting || !session.ready) return;
@@ -135,7 +155,7 @@ export function CameraScreen() {
         setShooting(true);
         const key = Date.now();
         try {
-            if (settings.timer && !booth) await count(settings.timer);
+            if (settings.timer && !booth && drive !== 'session') await count(settings.timer);
             if (cancel.current) return;
             if (booth) {
                 const ids: string[] = [];
@@ -151,17 +171,40 @@ export function CameraScreen() {
                 }
                 return;
             }
-            const negative = await expose();
-            if (double && !firstExposure) { setFirstExposure(negative); return; }
+            if (drive === 'burst' || drive === 'session') {
+                const poses = scenes.find(x => x.id === scene)!.poses;
+                for (let i = 0; i < (drive === 'burst' ? 6 : poses.length) && !cancel.current; i++) {
+                    if (drive === 'session') { setPrompt(poses[i]); await count(4); if (cancel.current) break; setPrompt(''); }
+                    const negative = await expose(), at = Date.now();
+                    void lab.add(recipe(negative, at), at, settings.autoSave, shot => setFresh({ key: at, id: shot.id, uri: shot.printUri })).catch(problem);
+                    if (drive === 'session') await wait(700);
+                }
+                return;
+            }
+            const taken = live ? await exposeLive() : { negativeUri: await expose() };
+            if (double && !firstExposure) { setFirstExposure(taken.negativeUri); return; }
             const second = double ? firstExposure : undefined;
             setFirstExposure('');
             setFresh({ key, id: '', uri: '' });
-            if (paper === 'instant') feel('eject', 'none');
+            if (paper === 'instant' || paper === 'wide') feel('eject', 'none');
+            const show = (shot: { id: string; printUri: string }) => setFresh(f => f?.key === key ? { key, id: shot.id, uri: shot.printUri } : f);
+            if (paper === 'half' && !live) {
+                const shot = await lab.add(recipe(taken.negativeUri, key), key, false, show);
+                if (!halfId) { setHalfId(shot.id); return; }
+                setHalfId('');
+                show(await lab.sheet([halfId, shot.id], 'half', caption));
+                return;
+            }
             // Developing goes on behind the scenes: the next frame can be shot right away.
-            void lab.add({ ...recipe(negative, key), secondUri: second }, key, settings.autoSave)
-                .then(shot => setFresh(f => f?.key === key ? { key, id: shot.id, uri: shot.printUri } : f), e => { setFresh(null); problem(e); });
+            void lab.add({ ...recipe(taken.negativeUri, key), ...taken, secondUri: second }, key, settings.autoSave, show).catch(e => { setFresh(null); problem(e); });
+            if (settings.surprise) { const others = cameras.filter(c => c.id !== camera.id && c.group !== 'Фотосессия'); update({ cameraId: others[Math.floor(Math.random() * others.length)].id }); }
         } catch (e) { setFresh(null); problem(e); }
-        finally { setCountdown(0); setShooting(false); }
+        finally { setCountdown(0); setPrompt(''); setShooting(false); }
+    };
+    const pickDrive = async (next: Drive) => {
+        setFirstExposure('');
+        change({ drive: next });
+        if (next === 'live' && settings.audioMode !== 'mute' && !permission.microphone) { const microphone = await Camera.requestMicrophonePermission(); setPermission(p => ({ ...p, microphone: microphone === 'granted' })); }
     };
     const roll = async () => {
         try {
@@ -176,6 +219,8 @@ export function CameraScreen() {
         const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
         if (!picked.canceled) setPose(picked.assets[0].uri);
     };
+    const running = shooting && (drive === 'session' || drive === 'burst') && mode === 'photo';
+    const steadyPossible = !!device?.formats.some(f => f.videoStabilizationModes.some(m => m === 'cinematic' || m === 'standard'));
     const pickCamera = (id: string) => { if (id !== camera.id) feel('load', 'medium'); change({ cameraId: id }); setView('camera'); };
     const box = useMemo(() => {
         if (!area.w || !area.h) return { width: 0, height: 0 };
@@ -207,17 +252,21 @@ export function CameraScreen() {
         </Plate>
         <View style={s.finder} onLayout={e => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
             <View style={[box, { overflow: 'hidden', borderRadius: 6, backgroundColor: '#000' }]}>
-                {permission.camera && device && box.width > 0 && <RetroCameraPreview key={restart} look={look} ratio={ratio} device={device} cameraRef={cameraRef} isActive={active} mode={mode} audio={audio} quality={settings.quality}
-                    zoom={zoom} torch={mode === 'video' && flash === 'on'} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
-                <FinderGlass camera={camera} stamp={stamp} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={Math.min(device?.maxZoom ?? 1, 10)}
+                {permission.camera && device && box.width > 0 && <RetroCameraPreview key={restart} look={look} ratio={ratio} device={device} cameraRef={cameraRef} isActive={active} mode={live ? 'video' : mode} audio={audio} quality={live ? '1080' : settings.quality} steady={settings.steady}
+                    zoom={zoom} torch={(mode === 'video' || live) && flash === 'on'} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
+                <FinderGlass prompt={prompt} camera={camera} stamp={stamp} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={Math.min(device?.maxZoom ?? 1, 10)}
                     exposure={settings.exposure} recording={recording} onZoom={setZoom} onExposure={exposure => { if (!recording) update({ exposure }); }}
                     onFocus={(x, y) => { cameraRef.current?.focus({ x, y }).catch(() => undefined); }}/>
             </View>
             {!permission.camera && <View style={s.notice}><T size={17} color="#F3EEE2" style={{ textAlign: 'center' }}>Нет доступа к камере телефона</T><Pressable accessibilityRole="button" onPress={() => void Linking.openSettings()} style={s.noticeButton}><T face="label" size={17} color="#1E1815">Открыть настройки</T></Pressable></View>}
             {session.errorMessage && <Pressable accessibilityRole="button" onPress={() => { setRestart(v => v + 1); void session.initialize(); }} style={s.error}><T size={15} color="#fff" style={{ textAlign: 'center' }}>{session.errorMessage}. Нажми, чтобы перезапустить камеру.</T></Pressable>}
             {double && <View style={s.hint} pointerEvents="none"><T face="label" size={15} color="#fff">{firstExposure ? 'Теперь второй кадр' : 'Первый кадр двойной экспозиции'}</T></View>}
+            {paper === 'half' && !!halfId && mode === 'photo' && <View style={s.hint} pointerEvents="none"><T face="label" size={15} color="#fff">Теперь вторая половина</T></View>}
+            {live && shooting && !countdown && <View style={s.hint} pointerEvents="none"><T face="label" size={15} color="#fff">Живой кадр, держи ровно</T></View>}
+            {(recording || shooting) && <Awake/>}
             {zooms.length > 1 && !recording && <View style={s.zooms}>{zooms.map(z => { const n = device?.neutralZoom ?? 1, on = Math.abs(z - zoom) < .06 * z; return <Pressable key={z} accessibilityRole="button" accessibilityLabel={`Увеличение ${(z / n).toFixed(1)}`} hitSlop={6} onPress={() => { feel('dial'); setZoom(z); }} style={[s.zoom, on && { backgroundColor: '#F3EEE2' }]}><T face="label" size={14} color={on ? '#1E1815' : '#fff'}>{z / n < 1 ? (z / n).toFixed(1) : Math.round(z / n)}×</T></Pressable>; })}</View>}
             {fresh && <Developing key={fresh.key} uri={fresh.uri} slow={paper === 'instant'} onOpen={() => { setOpenShot(fresh.id); setView('lab'); setFresh(null); }} onDone={() => setFresh(null)}/>}
+            {!appUpdate.ready && !!appUpdate.freshApk && !locked && <Pressable accessibilityRole="button" accessibilityLabel="Скачать новую версию" onPress={() => { void appUpdate.download().catch(problem); }} style={s.update}><Ionicons name="download" size={17} color="#1E1815"/><T face="label" size={16} color="#1E1815">Вышла версия {appUpdate.freshApk}. Скачать</T></Pressable>}
             {appUpdate.ready && <Pressable accessibilityRole="button" accessibilityLabel="Обновить приложение" onPress={() => { void appUpdate.apply(); }} style={s.update}><Ionicons name="sparkles" size={17} color="#1E1815"/><T face="label" size={16} color="#1E1815">Обновление готово. Перезапустить</T></Pressable>}
         </View>
         <Leather skin={skin} style={{ paddingBottom: insets.bottom + 8, borderTopWidth: 2, borderTopColor: '#000A' }}>
@@ -226,11 +275,11 @@ export function CameraScreen() {
                 <Tool icon="timer-outline" label={settings.timer ? `${settings.timer} с` : 'Таймер'} on={settings.timer > 0} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => change({ timer: settings.timer === 0 ? 3 : settings.timer === 3 ? 10 : 0 })}/>
                 <Tool icon="body-outline" label="Поза" on={!!pose} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => { void pickPose().catch(problem); }}/>
                 {mode === 'photo' ? <>
-                    <Tool icon="copy-outline" label="Двойная" on={double} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => { setDouble(v => !v); setBooth(false); setFirstExposure(''); }}/>
-                    <Tool icon="albums-outline" label="Будка" on={booth} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => { setBooth(v => !v); setDouble(false); setFirstExposure(''); }}/>
+                    <Tool icon="layers-outline" label={drives.find(d => d.id === drive)!.label.split(' ')[0].replace('Один', 'Режим')} on={drive !== 'single'} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => setDrawer('drive')}/>
+                    <Tool icon="shuffle-outline" label="Сюрприз" on={settings.surprise} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => change({ surprise: !settings.surprise })}/>
                 </> : <Tool icon={settings.audioMode === 'mute' ? 'mic-off-outline' : settings.audioMode === 'vintage' ? 'radio-outline' : 'mic-outline'} label={{ live: 'Живой звук', vintage: 'Звук камеры', mute: 'Без звука' }[settings.audioMode]} on={settings.audioMode === 'vintage'} color={skin.ink} accent={skin.accent} disabled={locked}
                     onPress={() => change({ audioMode: settings.audioMode === 'live' ? 'vintage' : settings.audioMode === 'vintage' ? 'mute' : 'live' })}/>}
-                <Tool icon="options-outline" label="Плёнка" on={drawer} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => setDrawer(true)}/>
+                <Tool icon="options-outline" label="Плёнка" on={drawer === 'film'} color={skin.ink} accent={skin.accent} disabled={locked} onPress={() => setDrawer('film')}/>
             </View>
             <View style={s.main}>
                 <Pressable accessibilityRole="button" accessibilityLabel={mode === 'photo' ? 'Лаборатория' : 'Монтаж'} disabled={locked} onPress={() => { setOpenShot(''); setView(mode === 'photo' ? 'lab' : 'cut'); }} style={[s.side, locked && { opacity: .4 }]}>
@@ -238,8 +287,8 @@ export function CameraScreen() {
                         : <View style={[s.thumb, s.empty, { borderColor: skin.ink }]}><Ionicons name={mode === 'photo' ? 'images-outline' : 'film-outline'} size={26} color={skin.ink}/></View>}
                     <T face="label" size={14} color={skin.ink}>{mode === 'photo' ? 'Лаборатория' : session.chunks.length ? `Монтаж · ${session.chunks.length}` : 'Монтаж'}</T>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={mode === 'photo' ? 'Сделать фото' : recording ? 'Пауза' : 'Начать запись'} accessibilityState={{ disabled: working || shooting || !session.ready }}
-                    disabled={working || !session.ready && !recording || shooting} onPress={() => { void (mode === 'photo' ? shoot() : roll()); }}
+                <Pressable accessibilityRole="button" accessibilityLabel={running ? 'Остановить съёмку' : mode === 'photo' ? 'Сделать фото' : recording ? 'Пауза' : 'Начать запись'} accessibilityState={{ disabled: working || shooting && !running || !session.ready }}
+                    disabled={working || !session.ready && !recording || shooting && !running} onPress={() => { if (running) { cancel.current = true; return; } void (mode === 'photo' ? shoot() : roll()); }}
                     style={({ pressed }) => [s.ring, { opacity: session.ready || recording ? 1 : .5, transform: [{ scale: pressed ? .95 : 1 }] }]}>
                     <View style={s.ringInner}><View style={[mode === 'photo' ? s.photoButton : recording ? s.pauseButton : s.recordButton, mode === 'photo' && { backgroundColor: skin.accent === '#EFEDE8' ? '#D8D4CA' : skin.accent }]}>
                         {recording && <><View style={s.pauseBar}/><View style={s.pauseBar}/></>}</View></View>
@@ -256,14 +305,21 @@ export function CameraScreen() {
                 <Pressable accessibilityRole="button" accessibilityLabel="Повернуть камеру" disabled={locked} onPress={() => { feel('dial'); change({ position: settings.position === 'back' ? 'front' : 'back' }); }} style={s.flip}><Ionicons name="camera-reverse-outline" size={27} color={skin.ink}/></Pressable>
             </View>
         </Leather>
-        <Drawer visible={drawer} onClose={() => setDrawer(false)}><FilmDrawer camera={camera} settings={settings} update={update} paper={paper} setPaper={setPaper} caption={caption} setCaption={setCaption} qualities={qualities} format={format}/></Drawer>
-        <Shelf visible={view === 'shelf'} selected={camera.id} onClose={() => setView('camera')} onPick={pickCamera}/>
-        <LabScreen visible={view === 'lab'} lab={lab} openId={openShot} onClose={() => setView('camera')} current={camera.id}/>
-        <CutScreen visible={view === 'cut'} session={session} settings={settings} onClose={() => setView('camera')}/>
+        <Drawer visible={drawer === 'film'} onClose={() => setDrawer('')}><FilmDrawer camera={camera} settings={settings} update={update} paper={paper} setPaper={p => { setPaper(p); setHalfId(''); }} caption={caption} setCaption={setCaption} qualities={qualities} format={format} steadyPossible={steadyPossible}/></Drawer>
+        <Drawer visible={drawer === 'drive'} onClose={() => setDrawer('')}>
+            {drives.map(d => <Pressable key={d.id} accessibilityRole="button" accessibilityLabel={`Режим ${d.label}`} accessibilityState={{ selected: d.id === drive }} onPress={() => { feel('dial'); void pickDrive(d.id).catch(problem); if (d.id !== 'session') setDrawer(''); }} style={[s.drive, d.id === drive && { borderColor: table.ink, backgroundColor: table.card }]}>
+                <T face="label" size={18}>{d.label}</T><T size={15} color={table.soft} style={{ lineHeight: 19 }}>{d.hint}</T></Pressable>)}
+            {drive === 'session' && <Field label="Кого снимаем"><Chips>{scenes.map(x => <Chip key={x.id} label={x.label} on={scene === x.id} onPress={() => setScene(x.id)}/>)}</Chips></Field>}
+        </Drawer>
+        <Shelf visible={view === 'shelf'} selected={camera.id} favorites={settings.favorites} onFavorite={id => update({ favorites: settings.favorites.includes(id) ? settings.favorites.filter(x => x !== id) : [...settings.favorites, id] })} onClose={() => setView('camera')} onPick={pickCamera}/>
+        <LabScreen visible={view === 'lab'} lab={lab} openId={openShot} film={settings} onClose={() => setView('camera')} current={camera.id}
+            onCut={async items => { if (!await session.addItems(items)) throw new Error('Не удалось перенести кадры'); update({ mode: 'video' }); setView('cut'); }}/>
+        <CutScreen visible={view === 'cut'} session={session} settings={settings} progress={filmProgress} onClose={() => setView('camera')}/>
         <Page visible={view === 'settings'} title="Настройки" onClose={() => setView('camera')}><SettingsPage settings={settings} update={update} appUpdate={appUpdate}/></Page>
     </View>;
 }
 const s = StyleSheet.create({
+    drive: { borderWidth: 1.5, borderColor: 'transparent', borderRadius: 7, paddingHorizontal: 12, paddingVertical: 9 },
     top: { flexDirection: 'row', alignItems: 'center', height: 58, gap: 10 },
     window: { minWidth: 60, height: 32, borderRadius: 4, backgroundColor: '#12100F', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0006', paddingHorizontal: 8 },
     name: { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 8, minHeight: 44, paddingTop: 8 },

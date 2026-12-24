@@ -19,7 +19,7 @@ class RetroExportModule:Module(){
         Name("RetroExport")
         AsyncFunction("commitRecording"){path:String,promise:Promise->background(promise){files.commit(path,"video")}}
         AsyncFunction("importMedia"){uri:String,type:String,promise:Promise->background(promise){files.commit(uri,type)}}
-        AsyncFunction("inspectVideo"){uri:String,promise:Promise->background(promise){files.inspect(files.privateFile(uri))}}
+        AsyncFunction("inspectVideo"){uri:String,promise:Promise->background(promise){files.inspectAny(files.privateFile(uri))}}
         AsyncFunction("analyzeAudio"){uri:String,promise:Promise->background(promise){AudioTools.analyze(files.privateFile(uri))}}
         AsyncFunction("deleteSource"){uri:String,promise:Promise->background(promise){files.deleteSource(uri);null}}
         AsyncFunction("writeImage"){base64:String,kind:String,promise:Promise->background(promise){files.writeImage(base64,kind)}}
@@ -40,9 +40,16 @@ class RetroExportModule:Module(){
             atomic(File(files.root,"$id.json"),json);atomic(File(files.root,"current.json"),json);null
         }}
         AsyncFunction("loadCatalog"){promise:Promise->background(promise){read(File(files.root,"current.json"))}}
-        AsyncFunction("exportSession"){options:Map<String,Any?>,promise:Promise->main.post{try{if(exporter==null)exporter=VideoExporter(context.applicationContext,MediaFiles(context.applicationContext));exporter!!.export(options,promise)}catch(e:Exception){promise.reject("EXPORT",e.message,e)}}}
+        AsyncFunction("renderPart"){options:Map<String,Any?>,promise:Promise->exporting(promise){it.render(options,promise)}}
+        AsyncFunction("joinParts"){options:Map<String,Any?>,promise:Promise->exporting(promise){it.join(options,promise)}}
+        AsyncFunction("trimParts"){limit:Double,promise:Promise->background(promise){files.trimParts(limit.toLong());null}}
+        AsyncFunction("duplicateSource"){uri:String,kind:String,promise:Promise->background(promise){files.duplicate(uri,kind)}}
+        AsyncFunction("extractMotion"){uri:String,promise:Promise->background(promise){MotionPhotos(files).extract(uri)}}
+        AsyncFunction("writeMotionPhoto"){jpeg:String,video:String,promise:Promise->background(promise){MotionPhotos(files).write(jpeg,video)}}
+        AsyncFunction("frames"){uri:String,times:List<Double>,promise:Promise->background(promise){MotionPhotos(files).frames(uri,times)}}
         OnDestroy {exporter?.close();io.shutdown()}
     }
+    private fun exporting(promise:Promise,work:(VideoExporter)->Unit)=main.post{try{if(exporter==null)exporter=VideoExporter(context.applicationContext,MediaFiles(context.applicationContext));work(exporter!!)}catch(e:Exception){promise.reject("EXPORT",e.message,e)}}
     private fun background(promise:Promise,work:()->Any?){io.execute{try{promise.resolve(work())}catch(e:Exception){promise.reject("MEDIA",e.message,e)}}}
     private fun document(name:String):File {require(name.matches(Regex("[a-z]{1,24}"))){"Некорректное имя"};return File(files.root,"doc_$name.json")}
     private fun read(target:File):String? {val file=AtomicFile(target);return if(target.exists()||File(target.path+".bak").exists())String(file.readFully(),Charsets.UTF_8)else null}

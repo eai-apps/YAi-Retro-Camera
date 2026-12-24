@@ -1,18 +1,19 @@
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraProfile, cameras } from '../cameras';
 import { art } from './art';
 import { Page, T } from './kit';
 
-const GROUPS: CameraProfile['group'][] = ['Кино', 'Плёнка', 'Кассета и цифра'];
-export function Shelf({ visible, selected, onClose, onPick }: { visible: boolean; selected: string; onClose: () => void; onPick: (id: string) => void }) {
+const GROUPS: CameraProfile['group'][] = ['Кино', 'Плёнка', 'Кассета и цифра', 'Необычные', 'Фотосессия'];
+export function Shelf({ visible, selected, favorites, onFavorite, onClose, onPick }: { visible: boolean; selected: string; favorites: string[]; onFavorite: (id: string) => void; onClose: () => void; onPick: (id: string) => void }) {
     const insets = useSafeAreaInsets();
     return <Page visible={visible} onClose={onClose} title="Полка камер" ground="#241B17" ink="#F3E9D8">
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-            {GROUPS.map(group => {
-                const list = cameras.filter(c => c.group === group);
+            {(favorites.length ? ['Любимые' as const, ...GROUPS] : GROUPS).map(group => {
+                const list = group === 'Любимые' ? cameras.filter(c => favorites.includes(c.id)) : cameras.filter(c => c.group === group);
                 const rows = Array.from({ length: Math.ceil(list.length / 2) }, (_, i) => list.slice(i * 2, i * 2 + 2));
                 return <View key={group}>
                     <T face="title" size={21} color="#D9B98A" style={{ paddingHorizontal: 18, paddingTop: 16 }}>{group}</T>
@@ -26,7 +27,8 @@ export function Shelf({ visible, selected, onClose, onPick }: { visible: boolean
                         <View style={s.row}>{row.map(c => <Pressable key={c.id} onPress={() => onPick(c.id)} style={s.caption} accessible={false}>
                             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
                                 <T face="title" size={21} color={c.id === selected ? c.skin.accent : '#F3E9D8'}>{c.name}</T>
-                                <T face="label" size={14} color="#BBA88F">{c.year}</T>
+                                <T face="label" size={14} color="#BBA88F" style={{ flex: 1 }}>{c.year}</T>
+                                <Pressable accessibilityRole="button" accessibilityLabel={`Любимая камера ${c.name}`} accessibilityState={{ selected: favorites.includes(c.id) }} hitSlop={10} onPress={() => onFavorite(c.id)}><Ionicons name={favorites.includes(c.id) ? 'heart' : 'heart-outline'} size={20} color={favorites.includes(c.id) ? '#E8705F' : '#BBA88F'}/></Pressable>
                             </View>
                             <T size={14.5} color="#CDBDA6" style={{ lineHeight: 18, marginTop: 1 }}>{c.note}</T>
                         </Pressable>)}{row.length === 1 && <View style={s.caption}/>}</View>

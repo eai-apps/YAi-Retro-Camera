@@ -3,11 +3,14 @@ import { cameras } from '../../cameras';
 import { aspectRatio, centreCrop, effectKeys, effectUniforms, effectValues, resolveEffect, uniformNames, withExposure } from '../effect';
 import { stampLines } from '../stampText';
 
+import { lookFor, parseAdjust } from '../effect';
+import { liveValues, programKey, pruneShader } from '../program';
+import { FILM_GLSL, FILM_MSL, FILM_SKSL } from '../shaders.generated';
 const known = new Set(effectKeys);
 test('every camera is complete, distinct and uses only parameters the shader has', () => {
-    expect(cameras).toHaveLength(14);
-    expect(new Set(cameras.map(c => c.id)).size).toBe(14);
-    expect(new Set(cameras.map(c => JSON.stringify(effectValues(resolveEffect(c.filterConfig))))).size).toBe(14);
+    expect(cameras).toHaveLength(28);
+    expect(new Set(cameras.map(c => c.id)).size).toBe(28);
+    expect(new Set(cameras.map(c => JSON.stringify(effectValues(resolveEffect(c.filterConfig))))).size).toBe(28);
     for (const c of cameras) {
         for (const [key, value] of Object.entries(c.filterConfig)) {
             expect(known.has(key)).toBe(true);
@@ -15,7 +18,7 @@ test('every camera is complete, distinct and uses only parameters the shader has
             expect(value).toBeGreaterThanOrEqual(min);
             expect(value).toBeLessThanOrEqual(max);
         }
-        expect(c.fps).toBeGreaterThanOrEqual(16);
+        expect(c.fps).toBeGreaterThanOrEqual(12);
         expect(c.fps).toBeLessThanOrEqual(30);
     }
 });
@@ -47,4 +50,23 @@ test('dates follow the camera and can be rewound to its year', () => {
     expect(stampLines('none', '1974', choice, at)).toBeNull();
     expect(stampLines('none', '1974', { ...choice, mode: 'on' }, at)?.main).toBe('74 12 24');
     expect(stampLines('tape', '1988', { ...choice, mode: 'off' }, at)).toBeNull();
+});
+test('hand tuning and lenses stay inside the limits and never change the camera itself', () => {
+    const before = JSON.stringify(cameras), all = { warmth: 1, contrast: 1, color: 1, fade: 1, grain: 1, glow: 1, vignette: 1, leak: 1 };
+    for (const c of cameras) for (const lens of ['none', 'fish', 'prism', 'star', 'mirror', 'mist', 'pink', 'blue', 'green', 'glitch'] as const) {
+        const look = lookFor(c.filterConfig, { exposure: .6, adjust: all, lens });
+        for (const [key, , min, max] of parameters) { expect(look[String(key)]).toBeGreaterThanOrEqual(Number(min)); expect(look[String(key)]).toBeLessThanOrEqual(Number(max)); }
+    }
+    expect(JSON.stringify(cameras)).toBe(before);
+    expect(effectValues(lookFor(cameras[0].filterConfig, {}))).toEqual(effectValues(resolveEffect(cameras[0].filterConfig)));
+    expect(parseAdjust({ warmth: 9, grain: NaN, junk: 1, fade: .001 })).toEqual({ warmth: 1 });
+});
+test('switched-off effects leave the program and the numbers stay in order', () => {
+    const values = effectValues(resolveEffect(cameras.find(c => c.id === 'noir-400')!.filterConfig));
+    const glsl = pruneShader(FILM_GLSL, uniformNames, values), sksl = pruneShader(FILM_SKSL, uniformNames, values), msl = pruneShader(FILM_MSL, uniformNames, values);
+    const left = [...sksl.matchAll(/^uniform float (u\w+);$/gm)].map(m => m[1]).filter(n => uniformNames.includes(n));
+    expect(left.map(n => values[uniformNames.indexOf(n)])).toEqual(liveValues(values));
+    expect(glsl).toContain('const float uChroma = 0.0;');
+    expect(msl).toContain('#define uChroma 0.0');
+    expect(programKey(values)).toHaveLength(uniformNames.length);
 });

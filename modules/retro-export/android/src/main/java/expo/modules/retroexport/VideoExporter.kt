@@ -15,9 +15,11 @@ import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BitmapOverlay
+import androidx.media3.effect.DefaultVideoFrameProcessor
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.OverlaySettings
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.SpeedChangeEffect
 import androidx.media3.transformer.*
 import expo.modules.kotlin.Promise
 import java.io.File
@@ -26,105 +28,155 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
-/** Joins clips into one film. Every clip keeps its own camera, frame rate, stamp and sound. */
+/**
+ * Makes films in two steps.
+ * [render] develops one clip or photo into a finished part and keeps it, so nothing is ever processed twice.
+ * [join] glues parts without touching the picture; only sound is mixed again.
+ */
 @androidx.annotation.OptIn(UnstableApi::class)
 class VideoExporter(private val context: Context, private val files: MediaFiles) {
-    private class Clip(val file: File, val info: Map<String, Any>, val look: FilmLook, val fps: Float, val sound: Map<*, *>, val overlay: Bitmap?)
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
     private val busy = AtomicBoolean(false)
     private var transformer: Transformer? = null
     private var pending: Promise? = null
     private var output: File? = null
-    private var overlays: List<Bitmap> = emptyList()
+    private var overlay: Bitmap? = null
     @Volatile private var destroyed = false
 
-    fun export(options: Map<String, Any?>, promise: Promise) {
-        if (!busy.compareAndSet(false, true)) { promise.reject("BUSY", "Сохранение уже выполняется", null); return }
-        io.execute {
-            try {
-                val fragment = (options["fragmentShader"] as? String)?.takeIf { it.isNotBlank() } ?: FilmShaderSource.FRAGMENT
-                val clips = (options["clips"] as? List<*>)?.map { raw ->
-                    val clip = raw as? Map<*, *> ?: error("Неверный кусок")
-                    val file = files.privateFile(clip["uri"] as? String ?: error("Неверный кусок"))
-                    val overlay = (clip["overlayUri"] as? String)?.takeIf { it.isNotBlank() }?.let {
-                        BitmapFactory.decodeFile(files.privateFile(it).path) ?: error("Не удалось прочитать титры")
-                    }
-                    Clip(file, files.inspect(file), FilmLook(clip["uniforms"] as? Map<*, *> ?: emptyMap<String, Any>(), fragment),
-                        ((clip["fps"] as? Number)?.toFloat() ?: 30f).coerceIn(8f, 60f), clip["sound"] as? Map<*, *> ?: emptyMap<String, Any>(), overlay)
-                } ?: error("Нет кусков")
-                require(clips.isNotEmpty()) { "Нет кусков" }
-                main.post { start(clips, options, promise) }
-            } catch (e: Exception) { busy.set(false); promise.reject("EXPORT", e.message, e) }
+    private fun number(map: Map<*, *>, key: String, default: Double) = (map[key] as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: default
+    private fun text(map: Map<*, *>, key: String) = (map[key] as? String)?.takeIf { it.isNotBlank() }
+
+    private fun size(options: Map<*, *>): Pair<Int, Int> {
+        val edge = when (options["quality"]) { "4k" -> 3840; "720" -> 1280; else -> 1920 }
+        val ratio = when (options["aspect"]) { "1:1" -> 1.0; "16:9" -> 16.0 / 9; "3:4" -> 3.0 / 4; "4:3" -> 4.0 / 3; else -> 9.0 / 16 }
+        return (if (ratio >= 1) edge else (edge * ratio / 2).roundToInt() * 2) to (if (ratio >= 1) (edge / ratio / 2).roundToInt() * 2 else edge)
+    }
+    private fun stereo(volume: Float) = ChannelMixingAudioProcessor().apply {
+        putChannelMixingMatrix(ChannelMixingMatrix(1, 2, floatArrayOf(volume, volume)))
+        putChannelMixingMatrix(ChannelMixingMatrix.create(2, 2).scaleBy(volume))
+    }
+
+    fun render(options: Map<String, Any?>, promise: Promise) = begin(promise) {
+        val key = text(options, "key") ?: error("Нет ключа куска")
+        require(key.matches(Regex("[a-z0-9]{6,64}"))) { "Некорректный ключ" }
+        val target = File(File(files.root, "parts").apply { mkdirs() }, "$key.mp4")
+        if (target.isFile && target.length() > 0) {
+            val ready = runCatching { files.inspect(target) }.getOrNull()
+            if (ready != null) { target.setLastModified(System.currentTimeMillis()); finish(promise, ready); return@begin }
+            target.delete()
+        }
+        val source = files.privateFile(text(options, "uri") ?: error("Неверный кусок"))
+        val image = options["kind"] == "image"
+        val (w, h) = size(options)
+        val fps = number(options, "fps", 30.0).toFloat().coerceIn(8f, 60f)
+        val speed = number(options, "speed", 1.0).toFloat().coerceIn(0.25f, 4f)
+        val audio = text(options, "audioMode") ?: "live"
+        require(audio in listOf("live", "vintage", "mute"))
+        val look = FilmLook(options["uniforms"] as? Map<*, *> ?: emptyMap<String, Any>(), text(options, "fragmentShader") ?: FilmShaderSource.FRAGMENT)
+        overlay = text(options, "overlayUri")?.let { BitmapFactory.decodeFile(files.privateFile(it).path) ?: error("Не удалось прочитать титры") }
+
+        val processors = mutableListOf<AudioProcessor>(stereo(1f), SonicAudioProcessor().apply { setOutputSampleRateHz(48000); if (speed != 1f) setSpeed(speed) })
+        if (audio == "vintage") processors.add(CharacterAudioProcessor(options["sound"] as? Map<*, *> ?: emptyMap<String, Any>(), fps))
+        val video = mutableListOf<Effect>()
+        if (speed != 1f && !image) video.add(SpeedChangeEffect(speed))
+        video.add(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+        overlay?.let {
+            val placed = OverlaySettings.Builder().setScale(w.toFloat() / it.width, h.toFloat() / it.height).build()
+            // Below the film effect: the date is exposed on the film and gets its grain and weave.
+            video.add(OverlayEffect(listOf<androidx.media3.effect.TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(it, placed))))
+        }
+        video.add(FilmGlEffect(look, fps))
+
+        val media = MediaItem.Builder().setUri(Uri.fromFile(source))
+        val length = number(options, "durationMs", 2000.0).toLong().coerceIn(40, 60_000)
+        if (image) media.setImageDurationMs(length)
+        else {
+            val start = number(options, "trimStartMs", 0.0).toLong().coerceAtLeast(0)
+            val end = number(options, "trimEndMs", 0.0).toLong()
+            if (start > 0 || end > 0) media.setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setStartPositionMs(start).apply { if (end > start + 100) setEndPositionMs(end) }.build())
+        }
+        val item = EditedMediaItem.Builder(media.build()).setRemoveAudio(audio == "mute" || image).setEffects(Effects(processors, video))
+        if (image) item.setDurationUs(length * 1000).setFrameRate(30)
+        // Every part gets a sound track, silent if needed: only equal parts can be glued without encoding.
+        val composition = Composition.Builder(EditedMediaItemSequence(listOf(item.build()))).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
+            .experimentalSetForceAudioTrack(true).build()
+        val temp = File(target.parentFile, "$key.tmp")
+        run(composition, temp, promise, number(options, "bitrate", 0.0).toInt().takeIf { it in 1_000_000..80_000_000 } ?: if (maxOf(w, h) >= 3840) 45_000_000 else if (maxOf(w, h) >= 1920) 20_000_000 else 9_000_000) {
+            check(temp.renameTo(target)) { "Не удалось сохранить кусок" }
+            val info = files.inspect(target)
+            if (info["width"] != w || info["height"] != h) { target.delete(); error("Кодек изменил разрешение: ожидалось $w × $h, получено ${info["width"]} × ${info["height"]}. Исходники сохранены.") }
+            info
         }
     }
 
-    private fun start(clips: List<Clip>, options: Map<String, Any?>, promise: Promise) {
-        overlays = clips.mapNotNull { it.overlay }
-        if (destroyed) { release(); promise.reject("CLOSED", "Приложение закрыто", null); return }
-        val out = File(context.cacheDir, "retro_export_${UUID.randomUUID()}.mp4")
-        output = out; pending = promise
+    fun join(options: Map<String, Any?>, promise: Promise) = begin(promise) {
+        val parts = (options["parts"] as? List<*>)?.map { files.privateFile(it as? String ?: error("Неверный кусок")) } ?: error("Нет кусков")
+        require(parts.isNotEmpty()) { "Нет кусков" }
+        val infos = parts.map { files.inspect(it) }
+        require(infos.all { it["width"] == infos[0]["width"] && it["height"] == infos[0]["height"] }) { "Куски разного размера" }
+        val total = infos.sumOf { (it["durationMs"] as Number).toLong() }
+        val own = number(options, "volume", 1.0).toFloat().coerceIn(0f, 1f)
+        val film = EditedMediaItemSequence(parts.map {
+            EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(it))).setEffects(Effects(listOf<AudioProcessor>(stereo(own)), emptyList())).build()
+        })
+        val sequences = mutableListOf(film)
+        text(options, "musicUri")?.let { uri ->
+            val music = files.privateFile(uri)
+            val processors = listOf<AudioProcessor>(stereo(number(options, "musicVolume", .7).toFloat().coerceIn(0f, 1f)), SonicAudioProcessor().apply { setOutputSampleRateHz(48000) }, FadeAudioProcessor(total))
+            sequences.add(EditedMediaItemSequence(listOf(EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(music))).setRemoveVideo(true).setEffects(Effects(processors, emptyList())).build()), true))
+        }
+        val composition = Composition.Builder(sequences).setTransmuxVideo(sameCodec(parts)).build()
+        val temp = File(context.cacheDir, "retro_film_${UUID.randomUUID()}.mp4")
+        val private = options["private"] == true
+        run(composition, temp, promise, 0) {
+            val info = files.inspect(temp)
+            val saved = if (private) File(File(files.root, "parts"), "film_${UUID.randomUUID()}.mp4").let { check(temp.renameTo(it)); Uri.fromFile(it) } else files.save(temp, true)
+            val length = if (private) File(saved.path!!).length() else temp.length()
+            File(temp.parentFile, "${temp.nameWithoutExtension}.jpg").delete()
+            mapOf("success" to true, "outputUri" to saved.toString(), "durationMs" to info.getValue("durationMs"), "width" to info.getValue("width"), "height" to info.getValue("height"),
+                "hasAudio" to info.getValue("hasAudio"), "fileSizeBytes" to length)
+        }
+    }
+
+    /** Glued pictures share one codec header. If an encoder made different ones, the film is encoded once more, still without effects. */
+    private fun sameCodec(parts: List<File>): Boolean {
+        val headers = parts.map { file ->
+            val reader = android.media.MediaExtractor()
+            try {
+                reader.setDataSource(file.path)
+                val format = (0 until reader.trackCount).map { reader.getTrackFormat(it) }.first { it.getString(android.media.MediaFormat.KEY_MIME)!!.startsWith("video/") }
+                listOf("csd-0", "csd-1").joinToString { key -> format.getByteBuffer(key)?.duplicate()?.let { b -> ByteArray(b.remaining()).also { b.get(it) }.contentToString() } ?: "" }
+            } finally { reader.release() }
+        }
+        return headers.distinct().size == 1
+    }
+    private fun begin(promise: Promise, work: () -> Unit) {
+        if (!busy.compareAndSet(false, true)) { promise.reject("BUSY", "Сохранение уже выполняется", null); return }
+        io.execute { try { check(!destroyed) { "Приложение закрыто" }; work() } catch (e: Exception) { release(); promise.reject("EXPORT", e.message, e) } }
+    }
+    private fun finish(promise: Promise, value: Any?) { release(); promise.resolve(value) }
+
+    private fun run(composition: Composition, target: File, promise: Promise, bitrate: Int, done: () -> Any?) = main.post {
+        output = target; pending = promise
         try {
-            val edge = when (options["quality"]) { "4k" -> 3840; "720" -> 1280; else -> 1920 }
-            val first = clips[0].info
-            val ratio = when (options["aspect"]) {
-                "original" -> (first["width"] as Int).toDouble() / (first["height"] as Int)
-                "1:1" -> 1.0; "16:9" -> 16.0 / 9; "3:4" -> 3.0 / 4; "4:3" -> 4.0 / 3; else -> 9.0 / 16
-            }
-            val w = if (ratio >= 1) edge else (edge * ratio / 2).roundToInt() * 2
-            val h = if (ratio >= 1) (edge / ratio / 2).roundToInt() * 2 else edge
-            val audio = options["audioMode"] as? String ?: "live"
-            require(audio in listOf("live", "vintage", "mute"))
-            val anyAudio = clips.any { it.info["hasAudio"] == true }
-            val items = clips.map { clip ->
-                val processors = mutableListOf<AudioProcessor>()
-                if (audio != "mute") {
-                    val mixing = ChannelMixingAudioProcessor()
-                    mixing.putChannelMixingMatrix(ChannelMixingMatrix(1, 2, floatArrayOf(1f, 1f)))
-                    mixing.putChannelMixingMatrix(ChannelMixingMatrix.create(2, 2))
-                    processors.add(mixing)
-                    processors.add(SonicAudioProcessor().apply { setOutputSampleRateHz(48000) })
-                    if (audio == "vintage") processors.add(CharacterAudioProcessor(clip.sound, clip.fps))
-                }
-                val video = mutableListOf<Effect>()
-                video.add(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
-                clip.overlay?.let {
-                    val placed = OverlaySettings.Builder().setScale(w.toFloat() / it.width, h.toFloat() / it.height).build()
-                    // Below the film effect: the date is exposed on the film and gets its grain and weave.
-                    video.add(OverlayEffect(listOf<androidx.media3.effect.TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(it, placed))))
-                }
-                video.add(FilmGlEffect(clip.look, clip.fps))
-                EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(clip.file))).setRemoveAudio(audio == "mute")
-                    .setEffects(Effects(processors, video)).build()
-            }
-            val builder = Composition.Builder(EditedMediaItemSequence(items)).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
-            if (audio != "mute" && anyAudio) builder.experimentalSetForceAudioTrack(true)
+            val video = VideoEncoderSettings.Builder().apply { if (bitrate > 0) setBitrate(bitrate) }.build()
             val encoders = DefaultEncoderFactory.Builder(context).setEnableFallback(false)
-                .setRequestedAudioEncoderSettings(AudioEncoderSettings.Builder().setBitrate(192000).build())
-                .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(if (edge >= 3840) 45000000 else if (edge >= 1920) 20000000 else 9000000).build()).build()
+                .setRequestedAudioEncoderSettings(AudioEncoderSettings.Builder().setBitrate(192000).build()).setRequestedVideoEncoderSettings(video).build()
             transformer = Transformer.Builder(context).setLooper(Looper.getMainLooper()).setEncoderFactory(encoders)
+                // Display values in, display values out: the film effect needs no gamma conversion per sample.
+                .setVideoFrameProcessorFactory(DefaultVideoFrameProcessor.Factory.Builder().setSdrWorkingColorSpace(DefaultVideoFrameProcessor.WORKING_COLOR_SPACE_ORIGINAL).build())
                 // A 4K frame on an old phone may take a while; slow is not broken.
                 .setMaxDelayBetweenMuxerSamplesMs(120_000)
                 .setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, result: ExportResult) {
                         transformer = null; pending = null; output = null
-                        io.execute {
-                            try {
-                                val info = files.inspect(out)
-                                check(info["width"] == w && info["height"] == h) { "Кодек изменил разрешение: ожидалось $w × $h, получено ${info["width"]} × ${info["height"]}. Исходники сохранены." }
-                                check(audio == "mute" || !anyAudio || info["hasAudio"] == true) { "После склейки пропала звуковая дорожка. Исходники сохранены." }
-                                val saved = files.save(out, true)
-                                promise.resolve(mapOf("success" to true, "outputUri" to saved.toString(), "durationMs" to info.getValue("durationMs"),
-                                    "width" to w, "height" to h, "hasAudio" to info.getValue("hasAudio"), "fileSizeBytes" to out.length()))
-                            } catch (e: Exception) { promise.reject("SAVE", e.message, e) } finally {
-                                out.delete(); File(out.parentFile, "${out.nameWithoutExtension}.jpg").delete(); release()
-                            }
-                        }
+                        io.execute { try { finish(promise, done()) } catch (e: Exception) { release(); promise.reject("SAVE", e.message, e) } finally { target.delete() } }
                     }
-                    override fun onError(composition: Composition, result: ExportResult, exception: ExportException) = fail(out, promise, exception)
+                    override fun onError(composition: Composition, result: ExportResult, exception: ExportException) = fail(target, promise, exception)
                 }).build()
-            transformer!!.start(builder.build(), out.path)
-        } catch (e: Exception) { fail(out, promise, e) }
+            transformer!!.start(composition, target.path)
+        } catch (e: Exception) { fail(target, promise, e) }
     }
 
     /** 0..100, or -1 while the length is not known yet. Main thread only. */
@@ -138,7 +190,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
         val file = output ?: return
         fail(file, promise, IllegalStateException("Сборка остановлена. Все куски на месте."))
     }
-    private fun release() { overlays.forEach { it.recycle() }; overlays = emptyList(); busy.set(false) }
+    private fun release() { overlay?.recycle(); overlay = null; busy.set(false) }
     private fun fail(file: File, promise: Promise, e: Exception) {
         transformer?.cancel(); transformer = null; pending = null; output = null
         file.delete(); release()
