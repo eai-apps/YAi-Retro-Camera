@@ -27,10 +27,11 @@ final class RunningTitle {
       return made
     }
     let base = try load(picture), row = try load(atlas)
-    cell = CGSize(width: try number(ticks, "cellW"), height: try number(ticks, "cellH"))
-    guard cell.width > 0, cell.height > 0, row.width >= Int(cell.width) * 10, list.count <= 24 else { throw RetroError("Некорректные часы") }
+    let size = CGSize(width: try number(ticks, "cellW"), height: try number(ticks, "cellH"))
+    guard size.width > 0, size.height > 0, row.width >= Int(size.width) * 10, list.count <= 24 else { throw RetroError("Некорректные часы") }
     slots = try list.map { Slot(x: Int(try number($0, "x")), y: Int(try number($0, "y")), base: try number($0, "base"), div: try number($0, "div"), mod: try number($0, "mod"), sub: try number($0, "sub")) }
-    digits = (0..<10).compactMap { row.cropping(to: CGRect(x: CGFloat($0) * cell.width, y: 0, width: cell.width, height: cell.height)) }
+    digits = (0..<10).compactMap { row.cropping(to: CGRect(x: CGFloat($0) * size.width, y: 0, width: size.width, height: size.height)) }
+    cell = size
     shown = Array(repeating: -1, count: slots.count)
     context = CGContext(data: nil, width: base.width, height: base.height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
     context?.draw(base, in: CGRect(x: 0, y: 0, width: base.width, height: base.height))

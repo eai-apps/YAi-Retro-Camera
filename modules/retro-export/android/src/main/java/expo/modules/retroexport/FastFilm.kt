@@ -275,7 +275,8 @@ internal class FastFilm {
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) over = true
                     val at = info.presentationTimeUs; val us = ((at - r.startUs) / r.speed).toLong()
                     if (at >= end) { decoder.releaseOutputBuffer(slot, false); break }
-                    if (info.size <= 0 || at < r.startUs || !due(us)) { decoder.releaseOutputBuffer(slot, false); continue }
+                    // A decoder that draws on a surface may call the size of a real picture zero; only the closing buffer is empty.
+                    if (over && info.size <= 0 || at < r.startUs || !due(us)) { decoder.releaseOutputBuffer(slot, false); continue }
                     decoder.releaseOutputBuffer(slot, true)
                     check(frames.tryAcquire(STALL_MS, TimeUnit.MILLISECONDS)) { "Кадр потерялся" }
                     stream.updateTexImage(); stream.getTransformMatrix(matrix)

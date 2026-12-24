@@ -190,6 +190,20 @@ try:
     ready('Начать запись')
     time.sleep(3)
     shot('16-ordinary')
+    tap('Сюжет')
+    tap('Закончить', begins=True)
+    ready('Начать запись')
+    time.sleep(2)
+    # A volume key is a shutter too; zoom and photos work while the tape is running.
+    adb('shell', 'input', 'keyevent', '24')
+    ready('Пауза')
+    tap('Приблизить')
+    tap('Фото во время записи')
+    shot('16-while-filming')
+    tap('Пауза')
+    wait_text('Монтаж · 3', timeout=90)
+    tap('Фото')
+    wait_text('Снято кадров 4', timeout=240)
     tap('Настройки')
     wait_text('Версия', contains=True)
     shot('13-settings')
@@ -198,7 +212,7 @@ try:
     shot('17-about')
     for folder in ('Movies', 'Pictures'):
         subprocess.run(['adb', 'pull', f'/sdcard/{folder}/YAi Retro Camera', str(OUT / folder)], check=True, timeout=120)
-    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 3, 'two photos and a living one must be in the phone gallery'
+    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 4, 'two photos, a living one and one taken while filming must be in the phone gallery'
     assert len(list((OUT / 'Movies').glob('*.mp4'))) == 4, 'two films, a mini-film and the time machine must be in the phone gallery'
     print('Photo, reprint, cameras, front camera, two clips on two cameras and the joined film, restart and mini-film passed.')
 finally:
