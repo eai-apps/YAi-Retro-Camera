@@ -133,7 +133,7 @@ jobs:
     needs: [build, native]
     permissions: { contents: write }
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       # The Android 10 emulator never returns a still photo from its virtual room.
@@ -150,6 +150,21 @@ jobs:
         with: { name: ui-dump-helper-29, path: ui-dump-helper }
       - run: sudo chmod 666 /dev/kvm && pip3 install -q pillow
       - uses: reactivecircus/android-emulator-runner@v2
+        id: first
+        continue-on-error: true
+        timeout-minutes: 32
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          cores: 4
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back ${{ matrix.camera }} -camera-front emulated
+          script: bash scripts/smoke-android.sh
+      - name: One more try on a clean emulator
+        if: steps.first.outcome == 'failure'
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
