@@ -1,5 +1,5 @@
 import { Asset } from 'expo-asset';
-import { BlendMode, FilterMode, ImageFormat, MipmapMode, PaintStyle, SkCanvas, SkImage, SkSurface, SkTypeface, Skia, TileMode } from '@shopify/react-native-skia';
+import { BlendMode, ClipOp, FilterMode, ImageFormat, MipmapMode, PaintStyle, SkCanvas, SkImage, SkSurface, SkTypeface, Skia, TileMode } from '@shopify/react-native-skia';
 import { CameraProfile, Paper } from '../cameras/types';
 import { fontFiles } from '../ui/fonts';
 import { Adjust, Aspect, aspectRatio, centreCrop, effectValues, LensId, lookFor } from './effect';
@@ -144,7 +144,7 @@ export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLi
         put(lines.second, 74 * u, h - 70 * u);
         if (lines.place) {
             // A long name of a city goes above the clock instead of running into the date.
-            const long = Skia.Font(faces.pixel, size).getTextWidth(lines.place.toUpperCase()) > w * .4;
+            const long = lines.place.length > 11;
             put(lines.place.toUpperCase(), long ? 74 * u : w - 74 * u, long ? h - 194 * u : h - (lines.coords ? 132 : 70) * u, long ? 'left' : 'right');
             if (lines.coords) text(canvas, lines.coords, w - 74 * u, h - 74 * u, size * .66, 'pixel', '#F4F6F2', 'right', 3 * u);
         }
@@ -434,7 +434,25 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
             text(c, labels[i] ?? '', x + cell * .06, y + ch - cell * .07, cell * .15, 'title', '#FFF6E2', 'left', cell * .02);
         });
         text(c, note || 'ОДИН КАДР, ДЕВЯТЬ ЭПОХ', w / 2, m + rows * (ch + gap) + w * .05, w * .042, 'title', '#F0A33A', 'center');
-    } else if (paper === 'booth') {
+    } else if (paper === 'grid') {
+        const w = longSide * .8, m = w * .04, gap = w * .02, cell = (w - m * 2 - gap) / 2, ch = cell * 1.18, foot = w * .13;
+        made = sheet(w, m * 2 + ch * 2 + gap + foot, '#F7F4EB');
+        const c = made.getCanvas();
+        frames.slice(0, 4).forEach((f, i) => fit(c, f, m + (i % 2) * (cell + gap), m + Math.floor(i / 2) * (ch + gap), cell, ch));
+        text(c, note || 'фотобудка', w / 2, m * 2 + ch * 2 + gap + foot * .55, w * .075, 'hand', '#3A3530', 'center');
+    } else if (paper === 'duo') {
+        // The view fills the card, the person who saw it looks out of the corner.
+        const w = longSide * .75, h = longSide, m = w * .045, iw = w * .34, ih = iw * 4 / 3, r = w * .035, c0 = frames[1] ?? first;
+        made = sheet(w, h, '#000000');
+        const c = made.getCanvas();
+        fit(c, first, 0, 0, w, h);
+        rounded(c, m - w * .008, m - w * .008, iw + w * .016, ih + w * .016, r + w * .008, '#FFFFFF');
+        c.save();
+        c.clipRRect(Skia.RRectXY(Skia.XYWHRect(m, m, iw, ih), r, r), ClipOp.Intersect, true);
+        fit(c, c0, m, m, iw, ih);
+        c.restore();
+        if (note) text(c, note, w / 2, h - m * 1.3, w * .075, 'hand', '#FFF6E2', 'center', w * .008);
+    } else if (paper === 'booth' || paper === 'booth3') {
         const w = longSide * .33, m = w * .07, cell = w - m * 2, rows = Math.min(4, frames.length), ch = cell * .82;
         made = sheet(w, m + rows * (ch + m) + w * .16, '#F7F4EB');
         const c = made.getCanvas();

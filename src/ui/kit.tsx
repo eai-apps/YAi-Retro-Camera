@@ -1,61 +1,70 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Easing, Image, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Easing, Image, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BodySkin } from '../cameras';
 import { tap } from '../features/feel';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
-export const table = { ground: '#E8E3D7', card: '#F8F5EC', ink: '#26211D', soft: '#6B6259', line: '#CFC7B6', red: '#B5372B', gold: '#9A6A17' };
+export const table = { ground: '#0B0D12', card: '#1B1E27', ink: '#F5F6F8', onInk: '#10131A', soft: '#A3ABBA', line: '#FFFFFF26', red: '#FF6B5E', gold: '#FFC65C' };
+/** Phones use the whole width; on a tablet controls and pages stay within reach. */
+export const useRoom = () => { const { width } = useWindowDimensions(); return Math.min(width, 640); };
 
-/** Grip covering of the current camera. */
-export function Leather({ skin, style, children }: { skin: BodySkin; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
-    return <View style={[{ overflow: 'hidden', backgroundColor: skin.leather[1] }, style]}>
-        <LinearGradient colors={skin.leather} style={StyleSheet.absoluteFill}/>
-        <Image source={require('../../assets/brand/leather.png')} resizeMode="repeat" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: .34 }}/>
+/** Soft light of the current camera behind the glass. Drawn once, so it costs nothing while filming. */
+export function Aurora({ colors, dim = 1 }: { colors: [string, string]; dim?: number }) {
+    const { width, height } = useWindowDimensions(), size = Math.max(width, 380) * 1.5;
+    return <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
+        <LinearGradient colors={['#171A22', '#0B0D12', '#0E1017']} style={StyleSheet.absoluteFill}/>
+        <Image source={require('../../assets/brand/glow.png')} style={{ position: 'absolute', width: size, height: size, left: -size * .42, top: height * .5, tintColor: colors[0], opacity: .5 * dim }}/>
+        <Image source={require('../../assets/brand/glow.png')} style={{ position: 'absolute', width: size, height: size, right: -size * .5, top: height * .1, tintColor: colors[1], opacity: .42 * dim }}/>
+    </View>;
+}
+/** Clear pane with a bright rim: light comes from above, the lower edge catches a reflection. */
+export function Glass({ style, radius = 22, on, dark, children }: { style?: StyleProp<ViewStyle>; radius?: number; on?: boolean; /** over a live picture */ dark?: boolean; children?: React.ReactNode }) {
+    return <View style={[{ borderRadius: radius, overflow: 'hidden', backgroundColor: on ? '#F5F6F8' : dark ? '#10131A8C' : '#FFFFFF14' }, style]}>
+        {!on && <><LinearGradient pointerEvents="none" colors={['#FFFFFF33', '#FFFFFF0A', '#FFFFFF05', '#FFFFFF1C']} locations={[0, .38, .72, 1]} start={{ x: .1, y: 0 }} end={{ x: .55, y: 1 }} style={StyleSheet.absoluteFill}/>
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: '#FFFFFF2E' }]}/>
+            <LinearGradient pointerEvents="none" colors={['#FFFFFF00', '#FFFFFFB0', '#FFFFFF00']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', top: 0, left: '14%', right: '30%', height: 1 }}/></>}
         {children}
     </View>;
 }
-/** Machined top plate. */
-export function Plate({ skin, style, children }: { skin: BodySkin; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
-    return <View style={style}>
-        <LinearGradient colors={[skin.plate[0], skin.plate[1]]} style={StyleSheet.absoluteFill}/>
-        <View style={[StyleSheet.absoluteFill, { borderBottomWidth: 2, borderBottomColor: '#0008' }]} pointerEvents="none"/>
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 2, height: 1, backgroundColor: '#FFF5' }} pointerEvents="none"/>
-        {children}
-    </View>;
+type Face = 'title' | 'label' | 'body' | 'hand' | 'pixel' | 'segment' | 'stamp';
+const faces: Record<Face, { font: string; scale: number }> = { title: { font: 'uiBold', scale: .84 }, label: { font: 'uiMid', scale: .84 }, body: { font: 'ui', scale: .88 }, hand: { font: 'hand', scale: 1 }, pixel: { font: 'pixel', scale: 1 }, segment: { font: 'segment', scale: 1 }, stamp: { font: 'label', scale: 1 } };
+export function T({ children, style, face = 'body', size = 16, color = table.ink, ...rest }: React.ComponentProps<typeof Text> & { face?: Face; size?: number; color?: string }) {
+    return <Text {...rest} maxFontSizeMultiplier={1.2} style={[{ fontFamily: faces[face].font, fontSize: size * faces[face].scale, color }, style as StyleProp<TextStyle>]}>{children}</Text>;
 }
-export function T({ children, style, face = 'body', size = 16, color = table.ink, ...rest }: React.ComponentProps<typeof Text> & { face?: 'title' | 'label' | 'body' | 'hand' | 'pixel' | 'segment'; size?: number; color?: string }) {
-    return <Text {...rest} maxFontSizeMultiplier={1.25} style={[{ fontFamily: face, fontSize: size, color }, style as StyleProp<TextStyle>]}>{children}</Text>;
+export function Round({ icon, label, size = 44, on, dark, disabled, color = table.ink, onPress }: { icon: IconName; label: string; size?: number; on?: boolean; dark?: boolean; disabled?: boolean; color?: string; onPress: () => void }) {
+    return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled }} disabled={disabled} hitSlop={6} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ opacity: disabled ? .35 : 1, transform: [{ scale: pressed ? .92 : 1 }] })}>
+        <Glass radius={size / 2} on={on} dark={dark} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={size * .5} color={on ? table.onInk : color}/></Glass>
+    </Pressable>;
 }
-export function Tool({ icon, label, on, color, accent, disabled, onPress }: { icon: IconName; label: string; on?: boolean; color: string; accent: string; disabled?: boolean; onPress: () => void }) {
-    return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled }} disabled={disabled} hitSlop={4}
+export function Tool({ icon, label, on, accent, disabled, onPress }: { icon: IconName; label: string; on?: boolean; accent: string; disabled?: boolean; onPress: () => void }) {
+    return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled }} disabled={disabled} hitSlop={2}
         onPress={() => { tap(); onPress(); }} style={({ pressed }) => [s.tool, { opacity: disabled ? .35 : pressed ? .6 : 1 }]}>
-        <Ionicons name={icon} size={23} color={on ? accent : color}/>
-        <T face="label" size={13} color={on ? accent : color} numberOfLines={1}>{label}</T>
+        <Ionicons name={icon} size={22} color={on ? accent : table.ink}/>
+        <T face="label" size={13} color={on ? accent : '#D5DAE3'} numberOfLines={1}>{label}</T>
     </Pressable>;
 }
-export function Chip({ label, on, onPress, disabled, dark }: { label: string; on?: boolean; onPress: () => void; disabled?: boolean; dark?: boolean }) {
-    const ink = dark ? '#F2EADB' : table.ink;
+export function Chip({ label, on, onPress, disabled, icon }: { label: string; on?: boolean; onPress: () => void; disabled?: boolean; icon?: IconName }) {
     return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled }} disabled={disabled} onPress={() => { tap(); onPress(); }}
-        style={({ pressed }) => [s.chip, { borderColor: on ? ink : dark ? '#FFFFFF3A' : table.line, backgroundColor: on ? ink : 'transparent', opacity: disabled ? .35 : pressed ? .7 : 1 }]}>
-        <T face="label" size={16} color={on ? dark ? '#1E1815' : table.card : ink}>{label}</T>
+        style={({ pressed }) => [s.chip, { borderColor: on ? table.ink : '#FFFFFF24', backgroundColor: on ? table.ink : '#FFFFFF12', opacity: disabled ? .35 : pressed ? .7 : 1 }]}>
+        {icon && <Ionicons name={icon} size={16} color={on ? table.onInk : table.ink}/>}
+        <T face="label" size={16.5} color={on ? table.onInk : table.ink}>{label}</T>
     </Pressable>;
 }
-export function Button({ label, icon, onPress, disabled, tone = 'ink', style }: { label: string; icon?: IconName; onPress: () => void; disabled?: boolean; tone?: 'ink' | 'line' | 'danger'; style?: StyleProp<ViewStyle> }) {
-    const fill = tone === 'ink' ? table.ink : 'transparent', color = tone === 'ink' ? table.card : tone === 'danger' ? table.red : table.ink;
-    return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={() => { tap(); onPress(); }}
-        style={({ pressed }) => [s.button, { backgroundColor: fill, borderColor: tone === 'ink' ? fill : tone === 'danger' ? '#B5372B66' : table.line, opacity: disabled ? .4 : pressed ? .75 : 1 }, style]}>
-        {icon && <Ionicons name={icon} size={20} color={color}/>}
-        <T face="label" size={17} color={color} numberOfLines={1}>{label}</T>
+export function Button({ label, icon, onPress, disabled, tone = 'ink', style, name }: { label: string; /** for screen readers when the label is empty */ name?: string; icon?: IconName; onPress: () => void; disabled?: boolean; tone?: 'ink' | 'line' | 'danger'; style?: StyleProp<ViewStyle> }) {
+    const color = tone === 'ink' ? table.onInk : tone === 'danger' ? table.red : table.ink;
+    return <Pressable accessibilityRole="button" accessibilityLabel={name ?? label} disabled={disabled} onPress={() => { tap(); onPress(); }}
+        style={({ pressed }) => [{ opacity: disabled ? .38 : pressed ? .75 : 1 }, style]}>
+        <Glass radius={16} on={tone === 'ink'} style={s.button}>
+            {icon && <Ionicons name={icon} size={19} color={color}/>}
+            {!!label && <T face="label" size={17.5} color={color} numberOfLines={1} style={{ flexShrink: 1 }}>{label}</T>}
+        </Glass>
     </Pressable>;
 }
 /** Full page that slides over the camera; Android's back button closes it. */
-export function Page({ visible, onClose, title, right, children, ground = table.ground, ink = table.ink }: {
-    visible: boolean; onClose: () => void; title: string; right?: React.ReactNode; children: React.ReactNode; ground?: string; ink?: string;
-}) {
-    const insets = useSafeAreaInsets();
+export function Page({ visible, onClose, title, right, children }: { visible: boolean; onClose: () => void; title: string; right?: React.ReactNode; children: React.ReactNode }) {
+    const insets = useSafeAreaInsets(), room = useRoom();
     const slide = useRef(new Animated.Value(visible ? 0 : 1)).current;
     const [mounted, setMounted] = useState(visible);
     useEffect(() => {
@@ -68,18 +77,21 @@ export function Page({ visible, onClose, title, right, children, ground = table.
         return () => sub.remove();
     }, [visible, onClose]);
     if (!mounted) return null;
-    return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: ground, paddingTop: insets.top, opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [1, .4] }), transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 900] }) }] }]}>
-        <View style={s.head}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Назад к камере" hitSlop={12} onPress={onClose} style={s.back}><Ionicons name="chevron-down" size={27} color={ink}/></Pressable>
-            <T face="title" size={27} color={ink} style={{ flex: 1 }} numberOfLines={1}>{title}</T>
-            {right}
+    return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: table.ground, opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [1, .4] }), transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 900] }) }] }]}>
+        <Aurora colors={['#7A3B12', '#1E3F74']} dim={.7}/>
+        <View style={{ flex: 1, width: room, alignSelf: 'center', paddingTop: insets.top }}>
+            <View style={s.head}>
+                <Round icon="chevron-down" label="Назад к камере" size={40} onPress={onClose}/>
+                <T face="title" size={26} style={{ flex: 1 }} numberOfLines={1}>{title}</T>
+                {right}
+            </View>
+            {children}
         </View>
-        {children}
     </Animated.View>;
 }
-/** Half-height panel for tuning while the picture stays visible. */
-export function Drawer({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
-    const insets = useSafeAreaInsets();
+/** Panel for tuning while the picture stays visible. */
+export function Drawer({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
+    const insets = useSafeAreaInsets(), room = useRoom();
     useEffect(() => {
         if (!visible) return;
         const sub = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; });
@@ -88,16 +100,18 @@ export function Drawer({ visible, onClose, children }: { visible: boolean; onClo
     if (!visible) return null;
     return <View style={StyleSheet.absoluteFill}>
         <Pressable accessibilityLabel="Закрыть панель" style={{ flex: 1 }} onPress={onClose}/>
-        <View style={[s.drawer, { paddingBottom: insets.bottom + 10 }]}><View style={s.handle}/><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 10 }}>{children}</ScrollView></View>
+        <Glass radius={28} style={[s.drawer, { width: room - 12, marginBottom: Math.max(6, insets.bottom) }]}><View style={s.handle}/>
+            {!!title && <T face="title" size={23} style={{ paddingHorizontal: 18, paddingTop: 8 }}>{title}</T>}
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 18, paddingTop: 4 }}>{children}</ScrollView></Glass>
     </View>;
 }
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-    return <View style={{ marginTop: 18 }}><T face="label" size={17} style={{ marginBottom: 8 }}>{label}</T>{children}{!!hint && <T size={14.5} color={table.soft} style={{ marginTop: 7, lineHeight: 19 }}>{hint}</T>}</View>;
+    return <View style={{ marginTop: 18 }}><T face="label" size={17} style={{ marginBottom: 8 }}>{label}</T>{children}{!!hint && <T size={15} color={table.soft} style={{ marginTop: 7, lineHeight: 18 }}>{hint}</T>}</View>;
 }
 export const Chips = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
 export function Busy({ label, value, onCancel }: { label: string; value?: number; onCancel?: () => void }) {
     return <View style={s.busy}><View style={s.busyCard}>
-        {value === undefined || value < 0 ? <ActivityIndicator color={table.ink}/> : <View style={s.bar}><View style={{ width: `${Math.max(2, value)}%`, backgroundColor: table.red, height: '100%' }}/></View>}
+        {value === undefined || value < 0 ? <ActivityIndicator color={table.ink}/> : <View style={s.bar}><LinearGradient colors={['#FF9D4D', '#FF5F7A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.max(3, value)}%`, height: '100%', borderRadius: 5 }}/></View>}
         <T face="label" size={17} style={{ textAlign: 'center' }}>{label}{value !== undefined && value >= 0 ? ` ${value}%` : ''}</T>
         {onCancel && <Button tone="line" label="Остановить" onPress={onCancel}/>}
     </View></View>;
@@ -105,14 +119,13 @@ export function Busy({ label, value, onCancel }: { label: string; value?: number
 export const plural = (n: number, one: string, few: string, many: string) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many}`;
 export const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const s = StyleSheet.create({
-    tool: { alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 58, minHeight: 48, flex: 1 },
-    chip: { minHeight: 42, paddingHorizontal: 14, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-    button: { minHeight: 50, borderRadius: 7, borderWidth: 1.5, paddingHorizontal: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-    head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, minHeight: 56, gap: 4 },
-    back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-    drawer: { maxHeight: '64%', backgroundColor: table.ground, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-    handle: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: '#0003', marginTop: 9 },
-    busy: { ...StyleSheet.absoluteFillObject, backgroundColor: '#0008', alignItems: 'center', justifyContent: 'center', padding: 36 },
-    busyCard: { backgroundColor: table.card, borderRadius: 10, padding: 24, gap: 16, width: '100%', maxWidth: 340 },
-    bar: { height: 8, borderRadius: 2, backgroundColor: '#0002', overflow: 'hidden' },
+    tool: { alignItems: 'center', justifyContent: 'center', gap: 3, minWidth: 62, height: 46 },
+    chip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
+    button: { minHeight: 50, paddingHorizontal: 14, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+    head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, minHeight: 58, gap: 12 },
+    drawer: { maxHeight: '62%', alignSelf: 'center', backgroundColor: '#1A1E28FB' },
+    handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: '#FFFFFF4D', marginTop: 9 },
+    busy: { ...StyleSheet.absoluteFillObject, backgroundColor: '#05070BB8', alignItems: 'center', justifyContent: 'center', padding: 32 },
+    busyCard: { backgroundColor: '#1D212CF8', borderRadius: 26, borderWidth: 1, borderColor: '#FFFFFF2E', padding: 24, gap: 16, width: '100%', maxWidth: 340 },
+    bar: { height: 10, borderRadius: 5, backgroundColor: '#FFFFFF1F', overflow: 'hidden' },
 });

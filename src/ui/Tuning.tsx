@@ -25,7 +25,7 @@ export function Row({ label, value, min, max, show, onChange, onSlide }: { label
     useEffect(() => { setLive(value); }, [value]);
     return <View style={s.row}><T face="label" size={16} style={{ width: 104 }}>{label}</T>
         <Slider accessibilityLabel={label} style={{ flex: 1, height: 40 }} minimumValue={min} maximumValue={max} value={value} onValueChange={v => { setLive(v); onSlide?.(v); }} onSlidingComplete={onChange}
-            minimumTrackTintColor={table.ink} maximumTrackTintColor="#A79D8B" thumbTintColor={table.red}/>
+            minimumTrackTintColor={table.ink} maximumTrackTintColor="#FFFFFF40" thumbTintColor="#FFFFFF"/>
         <T face="label" size={16} style={{ width: 50, textAlign: 'right' }}>{show(live)}</T></View>;
 }
 export function Sliding({ children }: { children: React.ReactNode }) {
@@ -40,7 +40,7 @@ export function AdjustPanel({ value, onChange }: { value: Adjust; onChange: (v: 
 }
 export function CameraStrip({ value, prefix, onPick }: { value: string; prefix: string; onPick: (id: string) => void }) {
     return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 10 }}>{cameras.map(c => { const on = c.id === value; return <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${prefix} ${c.name}`} accessibilityState={{ selected: on }}
-        onPress={() => { feel('dial'); onPick(c.id); }} style={[s.option, on && { backgroundColor: table.card, borderColor: table.ink }]}><Image source={art[c.id]} style={{ width: 78, height: 62 }} resizeMode="contain"/><T face="label" size={14} numberOfLines={1}>{c.name}</T></Pressable>; })}</ScrollView>;
+        onPress={() => { feel('dial'); onPick(c.id); }} style={[s.option, on && { backgroundColor: '#FFFFFF1F', borderColor: '#FFFFFF80' }]}><Image source={art[c.id]} style={{ width: 78, height: 62 }} resizeMode="contain"/><T face="label" size={14} numberOfLines={1}>{c.name}</T></Pressable>; })}</ScrollView>;
 }
 /** Tune under the film: built-in or the person's own file. Tapping plays a piece of it. */
 export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (patch: FilmPlan) => void }) {
@@ -71,5 +71,5 @@ export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (pat
 }
 const s = StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    option: { width: 98, alignItems: 'center', paddingVertical: 7, borderRadius: 7, borderWidth: 1.5, borderColor: 'transparent' },
+    option: { width: 98, alignItems: 'center', paddingVertical: 7, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent' },
 });

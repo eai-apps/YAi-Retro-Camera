@@ -96,7 +96,7 @@ class MediaPipelineTest {
     @Test fun shortRoadEqualsLongRoad(){
         val turned=clip(6);val heavy=clip(5);val exporter=VideoExporter(context,files)
         try{
-            for(engine in listOf("short","long"))for(aspect in listOf("9:16","1:1")){val made=part(exporter,mapOf("uri" to turned,"engine" to engine,"aspect" to aspect));assertEquals(engine,exporter.road);val file=files.privateFile(made["uri"] as String)
+            for(engine in listOf("short","long"))for(aspect in listOf("9:16","1:1")){val made=part(exporter,mapOf("uri" to turned,"engine" to engine,"aspect" to aspect));assertEquals(exporter.why,engine,exporter.road);val file=files.privateFile(made["uri"] as String)
                 val top=pixel(file,1000,.5,.2);val bottom=pixel(file,1000,.5,.8);val name="$engine $aspect top ${Integer.toHexString(top)} bottom ${Integer.toHexString(bottom)}"
                 assertTrue(name,Color.red(top)>Color.blue(top)+100&&Color.blue(bottom)>Color.red(bottom)+100);assertTrue("$name ${made["durationMs"]}",(made["durationMs"] as Number).toLong() in 1850..2150)}
             val look=mapOf("uGrain" to .3,"uHalation" to .5,"uSoft" to .4,"uHdr" to .6);val spent=mutableMapOf<String,Long>()
@@ -114,7 +114,7 @@ class MediaPipelineTest {
             // Digit 0 is black, 9 is almost white.
             val atlas=picture(1000,100){c->for(d in 0..9)c.drawRect(d*100f,0f,d*100f+100,100f,android.graphics.Paint().apply{color=Color.rgb(d*28,d*28,d*28)})}
             val ticks=mapOf("atlasUri" to atlas,"cellW" to 100,"cellH" to 100,"slots" to listOf(mapOf("x" to 100,"y" to 200,"base" to 6,"div" to 1,"mod" to 10,"sub" to 1)))
-            val file=files.privateFile(part(exporter,mapOf("uri" to heavy,"engine" to engine,"overlayUri" to title,"ticks" to ticks))["uri"] as String);assertEquals(engine,exporter.road)
+            val file=files.privateFile(part(exporter,mapOf("uri" to heavy,"engine" to engine,"overlayUri" to title,"ticks" to ticks))["uri"] as String);assertEquals(exporter.why,engine,exporter.road)
             for((ms,digit) in listOf(500L to 6,1500L to 7,2500L to 8)){val p=pixel(file,ms,150.0/360,250.0/640);assertTrue("$engine at $ms: ${Integer.toHexString(p)}",kotlin.math.abs(Color.green(p)-digit*28)<13)}
         }}finally{exporter.close();files.deleteSource(still);files.deleteSource(heavy)}
     }

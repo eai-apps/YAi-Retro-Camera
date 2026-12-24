@@ -47,7 +47,7 @@ export function MiniFilmPage({ shots, film: base, current, onClose, onCut }: { s
     </Page>;
 }
 const s = StyleSheet.create({
-    strip: { backgroundColor: '#1A1614', paddingVertical: 14, flexGrow: 0 },
-    frame: { width: 78, height: 104, borderRadius: 3, borderWidth: 3, borderColor: '#F3EEE2', overflow: 'hidden', backgroundColor: '#39312C' },
-    dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#E8E3D7F5', borderTopWidth: 1, borderTopColor: table.line },
+    strip: { backgroundColor: '#FFFFFF0D', paddingVertical: 14, flexGrow: 0 },
+    frame: { width: 78, height: 104, borderRadius: 12, borderWidth: 1.5, borderColor: '#FFFFFF40', overflow: 'hidden', backgroundColor: '#262A34' },
+    dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#0E1016F2', borderTopWidth: 1, borderTopColor: table.line },
 });

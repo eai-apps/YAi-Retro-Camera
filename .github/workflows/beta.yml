@@ -129,7 +129,7 @@ jobs:
         run: find modules/retro-export/android/build/outputs/androidTest-results -name '*.xml' -exec grep -hE -A3 'Caused by|Exception|AssertionError' {} \; | cut -c1-400 | head -80
       - name: Speed of both engines
         if: always()
-        run: grep -rhoE 'speed=\{[^}]*\}|\{short=[^}]*\}' modules/retro-export/android/build/outputs/androidTest-results modules/retro-export/android/build/reports 2>/dev/null | sort -u | head || true
+        run: grep -rhoE '\{short=[^}]*\}|(short|long) road.*' modules/retro-export/android/build/outputs/androidTest-results modules/retro-export/android/build/reports 2>/dev/null | sort -u | head || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

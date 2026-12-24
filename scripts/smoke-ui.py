@@ -21,7 +21,7 @@ def live_picture():
 
 def pick(camera):
     tap('Полка камер')
-    wait_text('Кино')
+    wait_text('Без эффектов')
     size = [int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x')]
     for _ in range(9):
         if nodes(f'Камера {camera}'):
@@ -30,7 +30,7 @@ def pick(camera):
         if not nodes('Назад к камере'):
             # A slow emulator can take the swipe for a tap on some camera.
             tap('Полка камер')
-            wait_text('Кино')
+            wait_text('Без эффектов')
         adb('shell', 'input', 'swipe', str(size[0] // 2), str(size[1] * 3 // 4), str(size[0] // 2), str(size[1] // 3), '600')
         time.sleep(1)
     raise AssertionError(f'No camera on the shelf: {camera}')
@@ -80,7 +80,7 @@ try:
             assert colour < 14, 'the film must be visible in the live viewfinder, not only on prints'
     tap('Сделать фото')
     wait_text('Снято кадров 2', timeout=120)
-    tap('Плёнка')
+    tap('Настроить')
     time.sleep(1)
     shot('07-drawer')
     tap('Закрыть панель')
@@ -170,8 +170,26 @@ try:
     tap('Начать запись')
     # The app itself must stop after five seconds and show the next shot.
     wait_text('Кто-нибудь машет', timeout=90, contains=True)
-    wait_text('Монтаж · 3', timeout=60)
+    # A film was finished before, so this recording must begin a new one instead of joining the old clips.
+    wait_text('Монтаж · 1', timeout=60)
     shot('16-story-second')
+    tap('Монтаж')
+    wait_text('Фильм: 1 клип', contains=True)
+    tap('Клип 1,', begins=True)
+    wait_text('Фильм: 2 клипа', contains=True)
+    shot('16-choice')
+    tap('Назад к камере')
+    tap('Надписи')
+    tap('Свой текст')
+    shot('16-words')
+    adb('shell', 'input', 'keyevent', '4')
+    tap('Запись')
+    shot('16-length')
+    adb('shell', 'input', 'keyevent', '4')
+    tap('Фильтр Обычная') if nodes('Фильтр Обычная') else tap('Фильтр включён')
+    ready('Начать запись')
+    time.sleep(3)
+    shot('16-ordinary')
     tap('Настройки')
     wait_text('Версия', contains=True)
     shot('13-settings')

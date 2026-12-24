@@ -7,7 +7,7 @@ jest.mock('../../../modules/retro-export', () => ({ get RetroExport() { return n
 jest.mock('../../engine/develop', () => ({ stampOverlay: jest.fn(async () => ({ picture: 'png', atlas: '', ticks: null })), titleCard: jest.fn(async () => 'jpg') }));
 jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ localUri: 'file:///cache/a.m4a' }) } }));
 import { RecordedChunk, shownMs } from '../../recorder/types';
-import { buildFilm, describePart, FilmSettings, partKey } from '../filmExport';
+import { buildFilm, describePart, isRaw, FilmSettings, partKey } from '../filmExport';
 import { Shot } from '../lab';
 import { beatMs, copyForCutting, defaultMiniFilm, filmFromShots, onBeat, timeMachine } from '../miniFilm';
 
@@ -84,4 +84,13 @@ test('knocks follow trimming and speed, words become an overlay', () => {
     expect(request.uniforms).toMatchObject({ uJoltA: .5, uJoltB: 0 });
     expect(lines.map(l => l.style)).toEqual(['tape', 'label']);
     expect(lines[1].main).toBe('Берлин');
+});
+
+test('a clip of the ordinary camera goes into the film untouched, anything else is developed', () => {
+    const clip: RecordedChunk = { id: 'r', uri: 'file:///r.mp4', durationMs: 3000, fileSizeBytes: 9, createdAt: 1, cameraId: 'clean', width: 1080, height: 1920, hasAudio: true };
+    const base = { cameraId: 'clean', strength: 1, quality: '1080' as const, audioMode: 'auto' as const, videoAspect: '9:16' as const, stampMode: 'auto' as const, stampYear: 'camera' as const, stampText: '', tapeScreen: 'auto' as const };
+    expect(isRaw(clip, base)).toBe(true);
+    for (const patch of [{ cameraId: 'film-8' }, { trimEndMs: 900 }, { speed: 2 }, { enter: 'black' as const }, { place: 'Рим' }, { label: 'Привет' }, { adjust: { hdr: .5 } }, { exposure: .2 }, { width: 1280 }, { hasAudio: false }]) expect(isRaw({ ...clip, ...patch }, base)).toBe(false);
+    expect(isRaw({ ...clip, cameraId: 'film-8', plain: true }, base)).toBe(true);
+    expect(isRaw(clip, { ...base, audioMode: 'vintage' })).toBe(false);
 });

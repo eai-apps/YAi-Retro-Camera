@@ -8,7 +8,7 @@ import { Button, Chip, Chips, T, table } from './kit';
 function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
     return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: table.line }}>
         <View style={{ flex: 1 }}><T face="label" size={18}>{label}</T><T size={15} color={table.soft} style={{ lineHeight: 19 }}>{hint}</T></View>
-        <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: table.ink, false: '#B9AF9C' }} thumbColor={table.card}/>
+        <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: '#FF9D4D', false: '#FFFFFF33' }} thumbColor="#FFFFFF"/>
     </View>;
 }
 export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout: () => void; settings: AppSettings; update: (p: Partial<AppSettings>) => void; appUpdate: AppUpdate }) {
@@ -18,6 +18,7 @@ export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout
         <Toggle label="Звуки камеры" hint="Затвор, перемотка и щелчки. В запись видео они не попадают." value={settings.sounds} onChange={sounds => update({ sounds })}/>
         <Toggle label="Сетка" hint="Помогает держать горизонт. На снимке её не будет." value={settings.grid} onChange={grid => update({ grid })}/>
         <Toggle label="Помехи от удара" hint="На кассетных камерах картинка рвётся, если стукнуть по телефону." value={settings.shake} onChange={shake => update({ shake })}/>
+        <Toggle label="Кнопки громкости, пульт и часы" hint="Снимают кнопки громкости, Bluetooth-пульт и наушники. На часах открой управление музыкой: «пуск» нажимает затвор, «дальше» меняет камеру, «назад» поворачивает." value={settings.remote} onChange={remote => update({ remote })}/>
         <T face="title" size={22} style={{ marginTop: 26 }}>Проявка</T>
         <T size={15} color={table.soft} style={{ lineHeight: 20, marginBottom: 10 }}>{{ off: 'Снимок виден сразу.', hour: 'Снимок откроется через час, как у срочной лаборатории.', morning: 'Всё снятое сегодня откроется завтра в девять утра.', roll: 'Плёнка на 24 кадра. Снимки откроются, когда она закончится или когда ты сам её проявишь.' }[settings.darkroom]}</T>
         <Chips>{([['off', 'Сразу'], ['hour', 'Через час'], ['morning', 'Утром'], ['roll', 'Плёнка 24 кадра']] as const).map(([id, label]) => <Chip key={id} label={label} on={settings.darkroom === id} onPress={() => update({ darkroom: id })}/>)}</Chips>

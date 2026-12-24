@@ -17,12 +17,12 @@ import { Awake, FilmPlayer } from './CutScreen';
 import { MiniFilmPage } from './MiniFilmPage';
 import { AdjustPanel, CameraStrip, LensPicker, Sliding } from './Tuning';
 import { papers, Strength } from './FilmDrawer';
-import { Busy, Button, Chip, Chips, Field, Page, plural, T, table } from './kit';
+import { Busy, Button, Chip, Chips, Field, Page, plural, T, table, useRoom } from './kit';
 
 const problem = (e: unknown) => Alert.alert('Не получилось', e instanceof Error ? e.message : String(e));
 /** Light table with every print; a negative can be printed again on any camera. */
 export function LabScreen({ visible, lab, openId, current, film, onClose, onCut }: { visible: boolean; lab: Lab; openId: string; current: string; film: FilmSettings; onClose: () => void; onCut: (items: Omit<RecordedChunk, 'id'>[]) => Promise<void> }) {
-    const insets = useSafeAreaInsets(), { width } = useWindowDimensions();
+    const insets = useSafeAreaInsets(), width = useRoom();
     const [picked, setPicked] = useState<string[] | null>(null);
     const [open, setOpen] = useState('');
     const [busy, setBusy] = useState('');
@@ -60,7 +60,7 @@ export function LabScreen({ visible, lab, openId, current, film, onClose, onCut 
             <FlatList data={shown} numColumns={3} keyExtractor={x => x.id} extraData={picked} contentContainerStyle={{ padding: 12, paddingBottom: insets.bottom + 110 }} columnWrapperStyle={{ gap: 12, marginBottom: 12 }}
                 ListEmptyComponent={<View style={s.none}><T face="title" size={24}>Здесь будут твои снимки</T><T size={17} color={table.soft} style={{ textAlign: 'center', lineHeight: 23 }}>Каждый кадр хранится вместе с негативом. Его можно в любой момент перепечатать на другой камере.</T></View>}
                 renderItem={({ item }) => { if (isHidden(item, now)) return <View accessibilityLabel="Ещё не проявлен" style={[s.secret, { width: cell, height: cell * 1.33 }]}><Ionicons name="hourglass-outline" size={24} color="#C9B48E"/><T face="label" size={14} color="#C9B48E" style={{ textAlign: 'center' }}>{item.readyAt === NEVER ? 'На плёнке' : new Date(item.readyAt!).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</T></View>; const at = picked?.indexOf(item.id) ?? -1; return <Pressable accessibilityRole="button" accessibilityLabel={`Снимок, ${cameraById(item.cameraId).name}`} onLongPress={() => setPicked([item.id])}
-                    onPress={() => picked ? setPicked(at >= 0 ? picked.filter(x => x !== item.id) : [...picked, item.id]) : setOpen(item.id)} style={{ width: cell, height: cell * 1.33, backgroundColor: item.paper === 'none' ? '#D8D1C2' : 'transparent' }}>
+                    onPress={() => picked ? setPicked(at >= 0 ? picked.filter(x => x !== item.id) : [...picked, item.id]) : setOpen(item.id)} style={{ width: cell, height: cell * 1.33, borderRadius: 14, overflow: 'hidden', backgroundColor: item.paper === 'none' ? '#262A34' : 'transparent' }}>
                     <Image source={{ uri: item.printUri }} style={{ flex: 1 }} resizeMode={item.paper === 'none' ? 'cover' : 'contain'}/>
                     {!!item.motionUri && <View style={s.live}><Ionicons name="play" size={14} color="#fff"/></View>}
                     {item.favorite && <Ionicons name="heart" size={16} color="#fff" style={s.heart}/>}
@@ -130,11 +130,11 @@ const s = StyleSheet.create({
     none: { alignItems: 'center', gap: 10, paddingTop: 110, paddingHorizontal: 34 },
     chosen: { ...StyleSheet.absoluteFillObject, borderWidth: 4, borderColor: table.red, alignItems: 'flex-end', padding: 6 },
     number: { minWidth: 26, height: 26, backgroundColor: table.red, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-    dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#E8E3D7F5', borderTopWidth: 1, borderTopColor: table.line },
-    card: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginTop: 8, padding: 12, borderRadius: 8, backgroundColor: table.card },
-    secret: { backgroundColor: '#241B17', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 3 },
+    dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#0E1016F2', borderTopWidth: 1, borderTopColor: table.line },
+    card: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 12, marginTop: 8, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: '#FFFFFF24', backgroundColor: '#FFFFFF14' },
+    secret: { backgroundColor: '#1A1E28', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 14 },
     live: { position: 'absolute', left: 5, bottom: 5, width: 24, height: 24, borderRadius: 12, backgroundColor: '#0009', alignItems: 'center', justifyContent: 'center' },
     heart: { position: 'absolute', right: 6, bottom: 6, textShadowColor: '#000', textShadowRadius: 5 },
     big: { flex: 1, width: '100%' },
-    input: { marginTop: 10, minHeight: 48, borderWidth: 1.5, borderColor: table.line, borderRadius: 6, paddingHorizontal: 14, fontFamily: 'hand', fontSize: 22, color: table.ink, backgroundColor: table.card },
+    input: { marginTop: 10, minHeight: 48, borderWidth: 1, borderColor: '#FFFFFF33', borderRadius: 16, paddingHorizontal: 14, fontFamily: 'hand', fontSize: 22, color: table.ink, backgroundColor: table.card },
 });

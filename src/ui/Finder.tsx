@@ -2,12 +2,12 @@ import React, { useRef, useState } from 'react';
 import { Image, LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { CameraProfile } from '../cameras';
-import { StampLines, isQuartzDate } from '../engine/stampText';
+import { counterText, StampLines, isQuartzDate } from '../engine/stampText';
 import { T } from './kit';
 
 /** What sits on the ground glass: date, grid, ghost picture, countdown, exposure. */
-export function FinderGlass({ prompt, camera, stamp, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus }: {
-    prompt?: string; camera: CameraProfile; stamp: StampLines | null; grid: boolean; ghost: string; ghostOpacity: number; countdown: number; zoom: number; exposure: number; recording: boolean;
+export function FinderGlass({ prompt, camera, stamp, tapeMs, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus }: {
+    prompt?: string; camera: CameraProfile; stamp: StampLines | null; tapeMs: number; grid: boolean; ghost: string; ghostOpacity: number; countdown: number; zoom: number; exposure: number; recording: boolean;
     minZoom: number; maxZoom: number; onZoom: (z: number) => void; onExposure: (ev: number) => void; onFocus: (x: number, y: number) => void;
 }) {
     const [size, setSize] = useState({ w: 1, h: 1 });
@@ -15,7 +15,7 @@ export function FinderGlass({ prompt, camera, stamp, grid, ghost, ghostOpacity, 
     const [dragging, setDragging] = useState(false);
     const start = useRef({ zoom: 1, exposure: 0 });
     const hide = useRef<ReturnType<typeof setTimeout>>();
-    const u = Math.min(size.w, size.h) / 1080;
+    const u = Math.min(size.w, size.h) / 1080, long = (stamp?.place?.length ?? 0) > 11;
     const pinch = Gesture.Pinch().runOnJS(true).onStart(() => { start.current.zoom = zoom; })
         .onUpdate(e => onZoom(Math.max(minZoom, Math.min(maxZoom, start.current.zoom * e.scale))));
     const drag = Gesture.Pan().runOnJS(true).maxPointers(1).activeOffsetY([-14, 14]).failOffsetX([-24, 24])
@@ -33,11 +33,18 @@ export function FinderGlass({ prompt, camera, stamp, grid, ghost, ghostOpacity, 
             {!!ghost && <Image source={{ uri: ghost }} style={[StyleSheet.absoluteFill, { opacity: ghostOpacity }]} resizeMode="cover"/>}
             {grid && <><View style={[s.line, { left: '33.3%', top: 0, bottom: 0, width: 1 }]}/><View style={[s.line, { left: '66.6%', top: 0, bottom: 0, width: 1 }]}/>
                 <View style={[s.line, { top: '33.3%', left: 0, right: 0, height: 1 }]}/><View style={[s.line, { top: '66.6%', left: 0, right: 0, height: 1 }]}/></>}
-            {stamp?.style === 'quartz' && <T face={isQuartzDate(stamp.main) ? 'segment' : 'label'} size={44 * u} color="#FF9A3D" style={[s.right, { right: 62 * u, bottom: 56 * u }]}>{stamp.main}</T>}
-            {stamp?.style === 'digicam' && <T face="label" size={46 * u} color="#FFB54A" style={[s.right, { right: 56 * u, bottom: 42 * u }]}>{stamp.main}</T>}
-            {stamp?.style === 'dv' && <View style={{ position: 'absolute', right: 62 * u, bottom: 42 * u, alignItems: 'flex-end' }}><T face="label" size={42 * u} color="#fff">{stamp.main}</T><T face="label" size={42 * u} color="#fff">{stamp.second}</T></View>}
-            {stamp?.style === 'tape' && <View style={{ position: 'absolute', left: 74 * u, bottom: 50 * u }}><T face="pixel" size={58 * u} color="#F4F6F2">{stamp.main}</T><T face="pixel" size={58 * u} color="#F4F6F2">{stamp.second}</T></View>}
-            {recording && <View style={s.rec}><View style={s.recDot}/><T face="label" size={15} color="#fff">REC</T></View>}
+            {stamp?.style === 'quartz' && <T face={isQuartzDate(stamp.main) ? 'segment' : 'stamp'} size={44 * u} color="#FF9A3D" style={[s.right, { right: 62 * u, bottom: 56 * u }]}>{stamp.main}</T>}
+            {stamp?.style === 'digicam' && <T face="stamp" size={46 * u} color="#FFB54A" style={[s.right, { right: 56 * u, bottom: 42 * u }]}>{stamp.main}</T>}
+            {(stamp?.style === 'quartz' || stamp?.style === 'digicam') && !!stamp.place && <T face="stamp" size={46 * u} color={stamp.style === 'quartz' ? '#FF9A3D' : '#FFB54A'} style={{ position: 'absolute', left: 60 * u, bottom: 46 * u }}>{[stamp.place, stamp.coords].filter(Boolean).join('  ')}</T>}
+            {stamp?.style === 'dv' && <View style={{ position: 'absolute', right: 62 * u, bottom: 42 * u, alignItems: 'flex-end' }}><T face="stamp" size={42 * u} color="#fff">{stamp.main}</T><T face="stamp" size={42 * u} color="#fff">{stamp.second}</T></View>}
+            {stamp?.style === 'dv' && !!stamp.place && <T face="stamp" size={42 * u} color="#fff" style={{ position: 'absolute', left: 62 * u, bottom: 42 * u }}>{[stamp.place, stamp.coords].filter(Boolean).join('   ')}</T>}
+            {stamp?.style === 'place' && <View style={{ position: 'absolute', left: 60 * u, bottom: 40 * u }}><T face="stamp" size={58 * u} color="#fff" style={s.shadow}>{stamp.main}</T><T face="stamp" size={34 * u} color="#fff" style={s.shadow}>{[stamp.second, stamp.coords].filter(Boolean).join('   ')}</T></View>}
+            {stamp?.style === 'tape' && <>
+                <View style={{ position: 'absolute', left: 74 * u, bottom: 50 * u }}>{long && <T face="pixel" size={58 * u} color="#F4F6F2">{stamp.place!.toUpperCase()}</T>}<T face="pixel" size={58 * u} color="#F4F6F2">{stamp.main}</T><T face="pixel" size={58 * u} color="#F4F6F2">{stamp.second}</T></View>
+                {!!stamp.place && <View style={{ position: 'absolute', right: 74 * u, bottom: 50 * u, alignItems: 'flex-end' }}>{!long && <T face="pixel" size={58 * u} color="#F4F6F2">{stamp.place.toUpperCase()}</T>}{!!stamp.coords && <T face="pixel" size={38 * u} color="#F4F6F2">{stamp.coords}</T>}</View>}
+                {stamp.screen && <View style={{ position: 'absolute', right: 74 * u, top: 60 * u, alignItems: 'flex-end' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 * u }}><View style={{ width: 76 * u, height: 36 * u, borderWidth: 5 * u, borderColor: '#F4F6F2', flexDirection: 'row', gap: 5 * u, padding: 4 * u }}><View style={s.cell}/><View style={s.cell}/><View style={{ flex: 1 }}/></View><T face="pixel" size={58 * u} color="#F4F6F2">SP</T></View><T face="pixel" size={58 * u} color="#F4F6F2">{counterText(tapeMs)}</T></View>}
+            </>}
+            {recording && <View style={[s.rec, stamp?.style === 'tape' ? { left: 74 * u, top: 60 * u } : { right: 14, top: 12 }]}>{stamp?.style === 'tape' ? <><T face="pixel" size={58 * u} color="#F4F6F2">REC</T><View style={[s.recDot, { width: 30 * u, height: 30 * u }]}/></> : <><View style={s.recDot}/><T face="label" size={15} color="#fff">REC</T></>}</View>}
             {mark && <View pointerEvents="none" style={[s.mark, { left: mark.x - 34, top: mark.y - 34, borderColor: camera.skin.accent }]}/>}
             {(dragging || exposure !== 0) && <View style={s.meter} pointerEvents="none"><T face="label" size={15} color={dragging ? camera.skin.accent : '#fff'}>{exposure > 0 ? '+' : exposure < 0 ? '−' : ''}{Math.abs(exposure).toFixed(1)}</T></View>}
             {!!prompt && <View style={s.prompt} pointerEvents="none"><T face="title" size={34} color="#fff" style={[s.shadow, { textAlign: 'center', lineHeight: 38 }]}>{prompt}</T></View>}
@@ -48,10 +55,11 @@ export function FinderGlass({ prompt, camera, stamp, grid, ghost, ghostOpacity, 
 const s = StyleSheet.create({
     line: { position: 'absolute', backgroundColor: '#FFFFFF55' },
     right: { position: 'absolute', textAlign: 'right' },
-    rec: { position: 'absolute', top: 12, right: 14, flexDirection: 'row', alignItems: 'center', gap: 6 },
+    cell: { flex: 1, backgroundColor: '#F4F6F2' },
+    rec: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 6 },
     recDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#FF3B30' },
     mark: { position: 'absolute', width: 68, height: 68, borderWidth: 1.5, borderRadius: 34 },
-    meter: { position: 'absolute', right: 10, top: '46%', backgroundColor: '#0007', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4 },
+    meter: { position: 'absolute', left: 10, top: '46%', backgroundColor: '#0007', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 },
     prompt: { position: 'absolute', left: 16, right: 16, bottom: '14%', alignItems: 'center' },
     count: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
     shadow: { textShadowColor: '#000A', textShadowRadius: 18 },

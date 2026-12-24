@@ -1,18 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Audio, ResizeMode, Video } from 'expo-av';
 import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RetroExport, SavedMedia } from '../../modules/retro-export';
-import { cameraById } from '../cameras';
 import { AppSettings } from '../features/settings';
 import { feel } from '../features/feel';
-import { preparePart, stopAhead, stopFilm } from '../features/filmExport';
+import { isRaw, preparePart, stopAhead, stopFilm } from '../features/filmExport';
 import { useRecorderSession } from '../recorder/useRecorderSession';
-import { Cut, ExportResult, Move, RecordedChunk, shownMs } from '../recorder/types';
-import { Busy, Button, Chip, clock, Page, plural, T, table } from './kit';
+import { Cut, ExportResult, Move, RecordedChunk, shownMs, splitChunk } from '../recorder/types';
+import { ClipBox, Reel } from './ClipBox';
+import { Busy, Button, Chip, clock, Glass, Page, plural, T, table, useRoom } from './kit';
 import { CameraStrip, LensPicker, MusicPicker, Row, Sliding } from './Tuning';
 
 const problem = (e: unknown) => Alert.alert('Не получилось', e instanceof Error ? e.message : String(e));
@@ -29,8 +29,8 @@ export function FilmPlayer({ uri, info, onMore, moreLabel, moreIcon }: { uri: st
     </View>;
 }
 /** Cutting table: order the clips, give each its own camera, join them into a film. */
-export function CutScreen({ visible, session, settings, progress, onClose }: { visible: boolean; progress: number; session: ReturnType<typeof useRecorderSession>; settings: AppSettings; onClose: () => void }) {
-    const insets = useSafeAreaInsets();
+export function CutScreen({ visible, session, settings, progress, onClose, onStill }: { visible: boolean; progress: number; /** Prints one moment of a clip as a photo. */ onStill: (uri: string, from: RecordedChunk) => Promise<void>; session: ReturnType<typeof useRecorderSession>; settings: AppSettings; onClose: () => void }) {
+    const insets = useSafeAreaInsets(), room = useRoom();
     const [selected, setSelected] = useState('');
     const [waiting, setWaiting] = useState(0);
     const [film, setFilm] = useState<Pick<ExportResult, 'outputUri' | 'durationMs' | 'width' | 'height'> | null>(null);
@@ -40,9 +40,9 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
     const refresh = useCallback(() => RetroExport.listMedia().then(list => setFilms(list.filter(x => x.type === 'video'))).catch(e => console.warn('films', e)), []);
     useEffect(() => { if (visible) { setFilm(null); void refresh(); } }, [visible, refresh]);
     // While the person arranges the clips, the darkroom already works: the final button then only glues.
-    const chunks = session.chunks, recipe = JSON.stringify([visible, chunks, settings]);
+    const chunks = session.film, recipe = JSON.stringify([visible, chunks, settings]);
     useEffect(() => {
-        if (!visible || exporting || busy) return;
+        if (!visible || exporting || busy || chunks.every(c => isRaw(c, settings))) { setWaiting(0); return; }
         let alive = true;
         const timer = setTimeout(() => { void (async () => {
             for (let i = 0; i < chunks.length && alive; i++) { setWaiting(chunks.length - i); try { await preparePart(chunks[i], settings, true); } catch (e) { if (alive) console.warn('prepare', e); } }
@@ -74,27 +74,34 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
         for (const asset of result.assets) { const file = await RetroExport.importMedia(asset.uri, 'photo'); items.push({ kind: 'image', uri: file.uri, thumbnailUri: file.uri, durationMs: 2000, fileSizeBytes: file.sizeBytes, createdAt: Date.now(), cameraId: settings.cameraId, strength: 1, move: items.length % 2 ? 'out' : 'in', seed: items.length }); }
         if (!await session.addItems(items)) throw new Error('Не удалось добавить фото');
     });
-    const clear = () => Alert.alert('Начать новый фильм?', 'Куски этого черновика будут удалены. Собранные фильмы останутся в галерее.', [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить куски', style: 'destructive', onPress: () => { void run('Очищаем', async () => { await session.clear(); setFilm(null); }); } }]);
-    const chunk = session.chunks.find(c => c.id === selected);
+    /** The box keeps everything; a new film starts from an empty strip. */
+    const fresh = () => { setFilm(null); setSelected(''); void run('Готовим стол', async () => { await session.arrange([]); await session.setPlan({ music: '', musicName: '', voice: '', title: '', finale: '' }); }); };
+    const remove = (ids: string[]) => Alert.alert(ids.length === 1 ? 'Удалить клип?' : `Удалить ${plural(ids.length, 'клип', 'клипа', 'клипов')}?`, 'Исходники исчезнут с телефона, вернуть их нельзя. Собранные фильмы останутся в галерее.', [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить', style: 'destructive', onPress: () => { setSelected(''); void run('Удаляем', () => session.remove(ids)); } }]);
+    /** Cuts at a moment of the source; with [hold] the picture freezes there. */
+    const cutAt = (c: RecordedChunk, at: number, hold: number) => run(hold ? 'Останавливаем кадр' : 'Режем', async () => {
+        const [still] = hold ? await RetroExport.frames(c.uri, [Math.min(at, c.durationMs - 40)]) : [];
+        const items = splitChunk(c, at, still && { uri: still.uri, sizeBytes: still.sizeBytes, holdMs: hold });
+        if (!await session.replace(c.id, items)) throw new Error('Не удалось изменить клип');
+        setSelected('');
+    });
+    const chunk = session.film.find(c => c.id === selected);
     const edit = (patch: Parameters<typeof session.restyle>[1]) => { if (chunk) void session.restyle(chunk.id, patch); };
     return <Page visible={visible} title={film ? 'Фильм готов' : 'Монтаж'} onClose={film ? () => setFilm(null) : onClose}>
-        {film ? <FilmPlayer uri={film.outputUri} info={film.width ? `, ${film.width} × ${film.height}` : ''} moreIcon="add" moreLabel="Новый фильм" onMore={clear}/> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
-            <View style={s.line}><T face="label" size={17}>{session.chunks.length ? `${plural(session.chunks.length, 'кусок', 'куска', 'кусков')}, ${clock(session.totalDurationMs)}` : 'Куски фильма'}</T>
-                {!!session.chunks.length && <Pressable accessibilityRole="button" hitSlop={10} onPress={clear}><T face="label" size={16} color={table.red}>Начать заново</T></Pressable>}</View>
-            {session.chunks.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.strip} contentContainerStyle={{ paddingHorizontal: 14, gap: 6 }}>{session.chunks.map((c, i) => { const camera = cameraById(c.cameraId ?? settings.cameraId), on = c.id === selected; return <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Кусок ${i + 1}, ${camera.name}`} accessibilityState={{ selected: on }}
-                onPress={() => setSelected(on ? '' : c.id)} style={{ width: Math.max(96, Math.min(180, 70 + shownMs(c) / 90)) }}>
-                <View style={[s.frame, on && { borderColor: '#F0A33A' }]}>{c.thumbnailUri ? <Image source={{ uri: c.thumbnailUri }} style={StyleSheet.absoluteFill} resizeMode="cover"/> : null}
-                    {c.kind === 'image' && <Ionicons name="image" size={15} color="#fff" style={s.kind}/>}<View style={s.badge}><T face="label" size={13} color="#fff">{(shownMs(c) / 1000).toFixed(1)} с</T></View></View>
-                <T face="label" size={13} color="#E9DEC9" numberOfLines={1} style={{ marginTop: 3 }}>{i + 1}. {camera.name}</T></Pressable>; })}</ScrollView>
-                : <View style={s.none}><T size={17} color={table.soft} style={{ textAlign: 'center', lineHeight: 23 }}>Снимай видео кусками: пауза заканчивает кусок, следующая запись начинает новый. Здесь ты расставишь их по порядку и дашь каждому свою камеру.</T></View>}
+        {film ? <FilmPlayer uri={film.outputUri} info={film.width ? `, ${film.width} × ${film.height}` : ''} moreIcon="add" moreLabel="Новый фильм" onMore={fresh}/> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
+            {chunks.length ? <Glass radius={24} style={{ marginHorizontal: 8 }}>
+                <View style={s.line}><View style={{ flex: 1 }}><T face="label" size={18}>Фильм: {plural(chunks.length, 'клип', 'клипа', 'клипов')}, {clock(session.totalDurationMs)}</T><T size={14} color={table.soft}>Удержи клип и передвинь, чтобы поменять порядок</T></View>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Убрать все из фильма" hitSlop={10} onPress={fresh}><T face="label" size={15.5} color="#FFB478">Очистить</T></Pressable></View>
+                <Reel film={chunks} selected={selected} fallback={settings.cameraId} onSelect={setSelected} onOrder={ids => { void session.arrange(ids); }}/></Glass>
+                : <Glass radius={24} style={s.none}><Ionicons name="film-outline" size={32} color={table.soft}/><T face="label" size={19} style={{ textAlign: 'center' }}>{session.chunks.length ? 'Отметь клипы для фильма' : 'Здесь соберётся фильм'}</T><T size={16} color={table.soft} style={{ textAlign: 'center', lineHeight: 20 }}>{session.chunks.length ? 'Нажимай на них ниже в том порядке, в каком они пойдут.' : 'Снимай видео кусками. Каждая пауза заканчивает клип, следующая запись начинает новый.'}</T></Glass>}
             {chunk && <View style={s.edit}>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Button tone="line" icon="arrow-back" label="" disabled={session.chunks[0].id === chunk.id} onPress={() => { void session.moveChunk(chunk.id, -1); }}/>
-                    <Button tone="line" icon="arrow-forward" label="" disabled={session.chunks[session.chunks.length - 1].id === chunk.id} onPress={() => { void session.moveChunk(chunk.id, 1); }}/>
-                    <Button style={{ flex: 1 }} tone="line" icon={chunk.kind ? 'image-outline' : 'play'} label="Исходник" onPress={() => { void RetroExport.openVideo(chunk.uri).catch(problem); }}/>
-                    <Button tone="danger" icon="trash-outline" label="" onPress={() => Alert.alert('Удалить кусок?', 'Вернуть его будет нельзя.', [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить', style: 'destructive', onPress: () => { void session.deleteChunk(chunk.id); setSelected(''); } }])}/>
+                    <Button tone="line" icon="arrow-back" label="" disabled={chunks[0].id === chunk.id} name="Раньше" onPress={() => { void session.moveChunk(chunk.id, -1); }}/>
+                    <Button tone="line" icon="arrow-forward" label="" disabled={chunks[chunks.length - 1].id === chunk.id} name="Позже" onPress={() => { void session.moveChunk(chunk.id, 1); }}/>
+                    <Button style={{ flex: 1 }} tone="line" icon="remove-circle-outline" label="Убрать из фильма" onPress={() => { setSelected(''); void session.arrange(chunks.map(c => c.id).filter(x => x !== chunk.id)); }}/>
                 </View>
-                <T face="label" size={17} style={s.head}>Камера этого куска</T>
+                {chunk.kind !== 'image' && <Moment key={chunk.id} chunk={chunk} onCut={at => { void cutAt(chunk, at, 0); }} onFreeze={at => { void cutAt(chunk, at, 1500); }} onPhoto={at => { void run('Печатаем кадр', async () => { const [still] = await RetroExport.frames(chunk.uri, [Math.min(at, chunk.durationMs - 40)]); await onStill(still.uri, chunk); }); }}/>}
+                <T face="label" size={17} style={s.head}>Фильтр этого клипа</T>
+                <Sliding><Chip label="Как снято, без фильтра" on={!!chunk.plain} onPress={() => edit({ plain: !chunk.plain })}/></Sliding>
                 <View style={{ marginHorizontal: -14 }}><CameraStrip value={chunk.plain ? '' : chunk.cameraId ?? settings.cameraId} prefix="Кусок на" onPick={cameraId => edit({ cameraId, plain: false })}/></View>
                 {chunk.kind === 'image' ? <>
                     <T face="label" size={17} style={s.head}>Сколько показывать</T>
@@ -110,13 +117,19 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
                 </>}
                 <T face="label" size={17} style={s.head}>Переход к этому куску</T>
                 <Sliding>{cutNames.map(c => <Chip key={c.id} label={c.label} on={(chunk.enter ?? 'none') === c.id} onPress={() => { const i = chunks.findIndex(x => x.id === chunk.id); void (async () => { await session.restyle(chunk.id, { enter: c.id }); if (i > 0) await session.restyle(chunks[i - 1].id, { leave: c.id }); })(); }}/>)}</Sliding>
+                <T face="label" size={17} style={s.head}>Город на этом клипе</T>
+                <Words label="Например: Берлин" value={chunk.place ?? ''} onDone={place => edit({ place, coords: place ? chunk.coords : undefined })}/>
                 <T face="label" size={17} style={s.head}>Надпись на куске</T>
                 <Words label="Например: Берлин, 1988" value={chunk.label ?? ''} onDone={label => edit({ label })}/>
                 <T face="label" size={17} style={s.head}>Объектив</T>
                 <LensPicker value={chunk.lens ?? 'none'} onChange={lens => edit({ lens })}/>
             </View>}
+            <View style={{ paddingHorizontal: 14 }}>
+                {!!session.chunks.length && <T face="title" size={22} style={{ marginTop: 24 }}>Мои клипы</T>}
+                <ClipBox chunks={session.chunks} film={chunks} room={room} onFilm={ids => { void session.arrange(ids); }} onRemove={remove}/></View>
             <View style={{ paddingHorizontal: 14, marginTop: 16, flexDirection: 'row', gap: 8 }}><Button style={{ flex: 1 }} tone="line" icon="videocam-outline" label="Видео" onPress={() => { void bring(); }}/><Button style={{ flex: 1 }} tone="line" icon="image-outline" label="Фото" onPress={() => { void bringPhotos(); }}/></View>
-            {!!session.chunks.length && <View style={{ paddingHorizontal: 18 }}>
+            {!!chunks.length && <View style={{ paddingHorizontal: 18 }}>
+                <T face="title" size={22} style={{ marginTop: 26 }}>Музыка и титры</T>
                 <T face="label" size={17} style={s.head}>Музыка</T>
                 <MusicPicker plan={session.plan} onChange={patch => { void session.setPlan(patch); }}/>
                 {!!session.plan.music && settings.audioMode !== 'mute' && <Row label="Звук кусков" value={session.plan.ownVolume ?? 1} min={0} max={1} show={v => `${Math.round(v * 100)}%`} onChange={ownVolume => { void session.setPlan({ ownVolume }); }}/>}
@@ -126,17 +139,31 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
                 <Words label="Название в начале" value={session.plan.title ?? ''} onDone={title => { void session.setPlan({ title }); }}/>
                 <Words label="Надпись в конце" value={session.plan.finale ?? ''} onDone={finale => { void session.setPlan({ finale }); }}/>
             </View>}
-            {!!films.length && <><T face="label" size={17} style={{ paddingHorizontal: 14, marginTop: 26, marginBottom: 4 }}>Готовые фильмы</T>{films.map(f => <View key={f.uri} style={s.film}>
+            {!!films.length && <><T face="title" size={22} style={{ paddingHorizontal: 14, marginTop: 28, marginBottom: 4 }}>Готовые фильмы</T>{films.map(f => <View key={f.uri} style={s.film}>
                 <Pressable accessibilityRole="button" accessibilityLabel="Посмотреть фильм" onPress={() => setFilm({ outputUri: f.uri, durationMs: 0 })} style={{ flex: 1, flexDirection: 'row', gap: 12, alignItems: 'center', minHeight: 52 }}><Ionicons name="play-circle" size={34} color={table.ink}/>
                     <View><T face="label" size={16}>{new Date(f.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</T><T size={14} color={table.soft}>{(f.sizeBytes / 1e6).toFixed(1)} МБ</T></View></Pressable>
                 <Pressable accessibilityRole="button" accessibilityLabel="Удалить фильм" hitSlop={10} onPress={() => Alert.alert('Удалить фильм?', 'Он исчезнет и из галереи телефона.', [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить', style: 'destructive', onPress: () => { void run('Удаляем', async () => { await RetroExport.deleteMedia(f.uri); await refresh(); }); } }])}><Ionicons name="trash-outline" size={22} color={table.red}/></Pressable>
             </View>)}</>}
         </ScrollView>}
-        {!film && !!session.chunks.length && <View style={[s.dock, { paddingBottom: insets.bottom + 12 }]}>{waiting > 0 && !exporting && <T size={14} color={table.soft} style={{ textAlign: 'center', marginBottom: 6 }}>Плёнка уже проявляется, осталось {plural(waiting, 'кусок', 'куска', 'кусков')}. Можно не ждать.</T>}<Button icon="film-outline" label="Собрать фильм" disabled={exporting || !!busy} onPress={() => { void build(); }}/></View>}
+        {!film && !!chunks.length && <View style={[s.dock, { paddingBottom: insets.bottom + 12 }]}>{waiting > 0 && !exporting && <T size={14} color={table.soft} style={{ textAlign: 'center', marginBottom: 6 }}>Плёнка уже проявляется, осталось {plural(waiting, 'кусок', 'куска', 'кусков')}. Можно не ждать.</T>}<Button icon="film-outline" label={`Собрать фильм · ${clock(session.totalDurationMs)}`} name="Собрать фильм" disabled={exporting || !!busy} onPress={() => { void build(); }}/></View>}
         {exporting && <Busy label="Печатаем фильм" value={progress} onCancel={() => { void stopFilm(); }}/>}
         {exporting && <Awake/>}
         {!!busy && <Busy label={busy}/>}
     </Page>;
+}
+/** One clip under the finger: find a moment, then cut there, freeze it or print it. */
+function Moment({ chunk, onCut, onFreeze, onPhoto }: { chunk: RecordedChunk; onCut: (at: number) => void; onFreeze: (at: number) => void; onPhoto: (at: number) => void }) {
+    const start = chunk.trimStartMs ?? 0, end = chunk.trimEndMs || chunk.durationMs;
+    const player = useRef<Video>(null), [at, setAt] = useState(start), [playing, setPlaying] = useState(false), asked = useRef(0);
+    const seek = (seconds: number) => { const ms = seconds * 1000; setAt(ms); setPlaying(false); const now = Date.now(); if (now - asked.current < 90) return; asked.current = now; player.current?.setStatusAsync({ positionMillis: ms, shouldPlay: false, seekMillisToleranceBefore: 0, seekMillisToleranceAfter: 0 }).catch(() => undefined); };
+    return <View style={{ marginTop: 12 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={playing ? 'Остановить просмотр' : 'Посмотреть клип'} onPress={() => { const next = !playing; setPlaying(next); player.current?.setStatusAsync({ shouldPlay: next, ...next && at > end - 150 ? { positionMillis: start } : {} }).catch(() => undefined); }} style={s.screen}>
+            <Video ref={player} source={{ uri: chunk.uri }} style={StyleSheet.absoluteFill} resizeMode={ResizeMode.CONTAIN} progressUpdateIntervalMillis={120}
+                onPlaybackStatusUpdate={v => { if (v.isLoaded && v.isPlaying) { setAt(v.positionMillis); if (v.positionMillis >= end - 40) { setPlaying(false); player.current?.pauseAsync().catch(() => undefined); } } }}/>
+            {!playing && <Glass dark radius={27} style={s.playMark}><Ionicons name="play" size={25} color="#fff"/></Glass>}</Pressable>
+        <Row label="Момент" value={at / 1000} min={start / 1000} max={Math.max(start + 100, end) / 1000} show={v => v.toFixed(1)} onSlide={seek} onChange={v => { asked.current = 0; seek(v); }}/>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}><Button style={{ flex: 1 }} tone="line" label="Стоп-кадр" onPress={() => onFreeze(at)}/><Button style={{ flex: 1 }} tone="line" label="Разрезать" onPress={() => onCut(at)}/><Button style={{ flex: 1 }} tone="line" label="В фото" onPress={() => onPhoto(at)}/></View>
+    </View>;
 }
 /** Speak over the finished cut; the music steps back by itself. */
 function Voice({ value, limitMs, onChange }: { value: string; limitMs: number; onChange: (uri: string) => void }) {
@@ -176,15 +203,13 @@ export function Words({ label, value, onDone }: { label: string; value: string; 
 }
 const s = StyleSheet.create({
     head: { marginTop: 16, marginBottom: 8 },
-    kind: { position: 'absolute', left: 6, top: 5 },
-    input: { minHeight: 46, marginBottom: 8, borderWidth: 1.5, borderColor: table.line, borderRadius: 6, paddingHorizontal: 14, fontFamily: 'body', fontSize: 17, color: table.ink, backgroundColor: table.card },
-    line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10 },
-    strip: { backgroundColor: '#1A1614', paddingVertical: 14, flexGrow: 0 },
-    frame: { height: 108, borderRadius: 4, borderWidth: 3, borderColor: '#F3EEE2', backgroundColor: '#39312C', overflow: 'hidden' },
-    badge: { position: 'absolute', right: 4, bottom: 4, backgroundColor: '#000A', borderRadius: 3, paddingHorizontal: 6 },
-    none: { marginHorizontal: 14, padding: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#B9AF9C', borderRadius: 8 },
+    input: { minHeight: 46, marginBottom: 8, borderWidth: 1, borderColor: '#FFFFFF33', borderRadius: 16, paddingHorizontal: 14, fontFamily: 'ui', fontSize: 16, color: table.ink, backgroundColor: table.card },
+    line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 13 },
+    none: { marginHorizontal: 8, padding: 26, alignItems: 'center', gap: 8 },
+    screen: { height: 250, borderRadius: 20, overflow: 'hidden', backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
+    playMark: { width: 54, height: 54, alignItems: 'center', justifyContent: 'center' },
     edit: { padding: 14 },
     film: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 14, borderBottomWidth: 1, borderBottomColor: table.line, paddingVertical: 4 },
-    dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#E8E3D7F5', borderTopWidth: 1, borderTopColor: table.line },
-    player: { flex: 1, backgroundColor: '#14110F' },
+    dock: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 12, backgroundColor: '#0E1016F2', borderTopWidth: 1, borderTopColor: table.line },
+    player: { flex: 1, backgroundColor: '#000' },
 });

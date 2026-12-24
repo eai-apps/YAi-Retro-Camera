@@ -45,6 +45,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     private val fast = FastFilm()
     /** Which engine made the last part; tests look at it. */
     @Volatile internal var road = ""
+    @Volatile internal var why = ""
     /** Returned by a finished step that has started another one instead of ending the work. */
     private object Later
     @Volatile private var destroyed = false
@@ -97,9 +98,9 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             info
         }
         // The long road through Media3: slower, but it digests everything.
-        val long = { why: Throwable? ->
-            road = "long"
-            if (why != null) android.util.Log.w("RetroExport", "long road for ${key.take(8)}: ${why.message}")
+        val long = { reason: Throwable? ->
+            road = "long"; why = reason?.stackTraceToString()?.take(700) ?: ""
+            if (reason != null) android.util.Log.w("RetroExport", "long road for ${key.take(8)}: ${reason.message}")
             run({ composePart(options, source, image, w, h, fps, speed, audio, look, title()) }, temp, promise, bitrate, 1, keep)
             Later
         }
@@ -119,7 +120,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
                 if (problem != null) { sound.delete(); long(problem) } else {
                     if (makeSound) Silence.write(sound, AudioTools.length(silent) * 1000 + 30_000)
                     FilmGlue.join(listOf(silent), sound, temp)
-                    road = "short"
+                    road = "short"; why = ""
                     android.util.Log.i("RetroExport", "short road: ${key.take(8)} in ${android.os.SystemClock.elapsedRealtime() - began} ms")
                     keep()
                 }

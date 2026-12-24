@@ -23,7 +23,7 @@ export function UpdateBox({ update }: { update: AppUpdate }) {
 }
 export function AboutPage({ update }: { update: AppUpdate }) {
     const insets = useSafeAreaInsets();
-    const invite = () => Share.share({ message: `Снимаю на YAi Retro Camera: ${cameras.length} старых камер, фильм из кусков и живые фото. Для Android: ${DOWNLOAD}` });
+    const invite = () => Share.share({ message: `Снимаю на YAi Retro Camera: ${cameras.length} камеры, фильм из кусков и живые фото. Для Android: ${DOWNLOAD}` });
     const head = (label: string) => <T face="title" size={22} style={{ marginTop: 28, marginBottom: 6 }}>{label}</T>;
     const line = (text: string) => <T key={text} size={16} color={table.soft} style={{ lineHeight: 22, marginBottom: 6 }}>{text}</T>;
     return <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 30 }}>
@@ -34,16 +34,17 @@ export function AboutPage({ update }: { update: AppUpdate }) {
         <UpdateBox update={update}/>
         {head('Что нового')}{update.notes.map(line)}
         {head('Что умеет')}
-        {line(`${cameras.length} камер от стеклянных пластин до раскладушки. Каждая снимает и фото, и видео.`)}
+        {line(`${cameras.length} камеры от стеклянных пластин до раскладушки и обычная съёмка без фильтра. Каждая снимает и фото, и видео.`)}
         {line('Фильм из кусков: снял, поставил на паузу, убрал телефон, продолжил на следующий день.')}
         {line('Каждый снимок хранится с негативом, поэтому камеру, рамку и фон можно менять сколько угодно раз.')}
         {Platform.OS === 'android' && <Button icon="gift-outline" tone="line" label="Отправить приложение другу" style={{ marginTop: 12 }} onPress={() => { invite().catch(problem); }}/>}
         {head('Твои данные')}
         {line('Снимки, видео, голос и музыка обрабатываются на телефоне и никуда не отправляются. Нет аккаунтов, рекламы и слежки.')}
         {line('Интернет нужен только для проверки и загрузки новой версии с GitHub. GitHub при этом видит адрес подключения, как любой сайт.')}
+        {line('Местоположение нужно, только если ты включишь город по GPS. Берётся примерное место. Название города подсказывает служба карт телефона, для этого она получает координаты.')}
         {line('Камера нужна для съёмки, микрофон для звука и голоса за кадром. Удалишь приложение, удалятся и черновики. Сохранённое в галерею останется.')}
         {head('Лицензии')}
-        {line('Плёнки, рисунки камер, звуки и мелодии сделаны для этого приложения. Открытые библиотеки: React Native, Expo, VisionCamera (MIT), Skia (BSD), AndroidX Media3, TensorFlow Lite и модель MediaPipe Selfie Segmentation (Apache 2.0). Шрифты: Fira Sans, Caveat, Pixelify Sans, DSEG (OFL).')}
+        {line('Плёнки, рисунки камер, звуки и мелодии сделаны для этого приложения. Открытые библиотеки: React Native, Expo, VisionCamera (MIT), Skia (BSD), AndroidX Media3, TensorFlow Lite и модель MediaPipe Selfie Segmentation (Apache 2.0). Шрифты: Onest, Fira Sans, Caveat, Pixelify Sans, DSEG (OFL).')}
         <Button tone="line" icon="open-outline" label="Полный список" onPress={() => { Linking.openURL('https://github.com/eai-apps/YAi-Retro-Camera/blob/beta/assets/LICENSES.md').catch(problem); }}/>
     </ScrollView>;
 }

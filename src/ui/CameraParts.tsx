@@ -1,0 +1,114 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { FlatList, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import Slider from '@react-native-community/slider';
+import { Canvas, Path, Skia } from '@shopify/react-native-skia';
+import { CameraProfile, cameras } from '../cameras';
+import { drives, Scene, scenes } from '../features/drive';
+import { feel } from '../features/feel';
+import { AppSettings, Drive, Quality } from '../features/settings';
+import { art } from './art';
+import { Chip, Chips, Field, Glass, T, table, useRoom } from './kit';
+import { taskOf } from '../features/extras';
+
+const ITEM = 68;
+/** All looks in one row under the picture: a tap changes the camera at once. The ordinary camera is always first. */
+export function LookStrip({ value, favorites, accent, disabled, onPick, onAll }: { value: string; favorites: string[]; accent: string; disabled: boolean; onPick: (id: string) => void; onAll: () => void }) {
+    const list = useRef<FlatList<CameraProfile>>(null), room = useRoom();
+    const row = useMemo(() => { const first = cameras.filter(c => c.id === 'clean'), liked = cameras.filter(c => c.id !== 'clean' && favorites.includes(c.id)); return [...first, ...liked, ...cameras.filter(c => c.id !== 'clean' && !favorites.includes(c.id))]; }, [favorites]);
+    const at = row.findIndex(c => c.id === value);
+    useEffect(() => { if (at >= 0) list.current?.scrollToOffset({ offset: Math.max(0, at * ITEM + ITEM / 2 + 8 - room / 2), animated: true }); }, [at, room]);
+    return <FlatList ref={list} horizontal data={row} keyExtractor={c => c.id} showsHorizontalScrollIndicator={false} extraData={value} style={{ flexGrow: 0, opacity: disabled ? .3 : 1 }} contentContainerStyle={{ paddingHorizontal: 8 }}
+        initialNumToRender={9} getItemLayout={(_, i) => ({ length: ITEM, offset: 8 + ITEM * i, index: i })}
+        ListFooterComponent={<Pressable accessibilityRole="button" accessibilityLabel="Все камеры" disabled={disabled} onPress={onAll} style={[s.look, { justifyContent: 'center' }]}><T face="label" size={14}>Все камеры</T></Pressable>}
+        renderItem={({ item }) => { const on = item.id === value; return <Pressable accessibilityRole="button" accessibilityLabel={`Фильтр ${item.name}`} accessibilityState={{ selected: on }} disabled={disabled} onPress={() => onPick(item.id)} style={s.look}>
+            <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={art[item.id]} style={{ width: 46, height: 36 }} resizeMode="contain"/></View>
+            <T face="label" size={12.5} numberOfLines={1} color={on ? accent : '#C6CCD8'} style={{ maxWidth: ITEM - 4 }}>{item.name}</T></Pressable>; }}/>;
+}
+/** Zoom like on a camcorder: marks for a jump, + and − for a smooth move. Works while filming. */
+export function ZoomBar({ zoom, neutral, min, max, onZoom }: { zoom: number; neutral: number; min: number; max: number; onZoom: (z: number) => void }) {
+    const now = useRef(zoom), timer = useRef<ReturnType<typeof setInterval>>();
+    now.current = zoom;
+    const stop = () => { clearInterval(timer.current); timer.current = undefined; };
+    useEffect(() => stop, []);
+    const go = (side: 1 | -1) => { stop(); const step = () => { const z = Math.max(min, Math.min(max, now.current * (side > 0 ? 1.035 : 1 / 1.035))); if (Math.abs(z - now.current) < .001) stop(); else { now.current = z; onZoom(z); } }; step(); timer.current = setInterval(step, 50); };
+    const marks = [min < neutral ? min : 0, neutral, neutral * 2, neutral * 5].filter(z => z && z <= max);
+    if (max / min < 1.2) return null;
+    const near = marks.reduce((a, b) => Math.abs(Math.log(b / zoom)) < Math.abs(Math.log(a / zoom)) ? b : a);
+    const name = (z: number) => { const v = z / neutral; return v < 1 || v % 1 > .05 && v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v)); };
+    const end = (side: 1 | -1) => <Pressable accessibilityRole="button" accessibilityLabel={side > 0 ? 'Приблизить' : 'Отдалить'} onPressIn={() => go(side)} onPressOut={stop} hitSlop={4} style={s.zoomEnd}><T face="label" size={24} color="#fff">{side > 0 ? '+' : '−'}</T></Pressable>;
+    return <Glass dark radius={21} style={s.zoom}>{end(1)}
+        {[...marks].reverse().map(z => { const on = z === near; return <Pressable key={z} accessibilityRole="button" accessibilityLabel={`Увеличение ${name(z)}`} onPress={() => { feel('dial'); onZoom(z); }} style={[s.zoomMark, on && { backgroundColor: '#F5F6F8' }]}><T face="label" size={14} color={on ? table.onInk : '#fff'}>{on ? name(zoom) : name(z)}×</T></Pressable>; })}
+        {end(-1)}</Glass>;
+}
+/** Shutter with a ring that fills up while a clip of a set length is being filmed. */
+export function Shutter({ mode, recording, share, accent }: { mode: 'photo' | 'video'; recording: boolean; share: number; accent: string }) {
+    const ring = useMemo(() => { const p = Skia.Path.Make(); p.addArc(Skia.XYWHRect(4, 4, 70, 70), -90, 359.9); return p; }, []);
+    return <View style={{ width: 78, height: 78, alignItems: 'center', justifyContent: 'center' }}>
+        <Glass radius={39} style={StyleSheet.absoluteFill}/>
+        {recording && share > 0 && <Canvas style={StyleSheet.absoluteFill}><Path path={ring} style="stroke" strokeWidth={4} strokeCap="round" color="#FF4D42" start={0} end={Math.min(1, share)}/></Canvas>}
+        {recording ? <View style={s.pause}><View style={s.pauseBar}/><View style={s.pauseBar}/></View>
+            : <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: mode === 'photo' ? '#FFFFFF' : '#FF4438', borderWidth: 3, borderColor: mode === 'photo' ? accent : '#FF8379' }}/>}
+    </View>;
+}
+const lengths = [0, 5, 10, 15, 30, 60];
+/** Everything about the next recording in one place. */
+export function ClipDrawer({ settings, update, qualities, steadyPossible, fastPossible, free }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; qualities: Quality[]; steadyPossible: boolean; fastPossible: boolean; free: number }) {
+    const own = settings.clipLimit > 0 && !lengths.includes(settings.clipLimit);
+    // Camera files: about 20, 9 and 45 megabits a second plus sound.
+    const minutes = free > 0 ? Math.floor(free / ({ '720': 9, '1080': 20, '4k': 45 }[settings.quality] * 1e6 / 8 * 60)) : 0;
+    return <View>
+        <Field label="Длина клипа" hint={settings.clipLimit ? `Запись сама остановится через ${settings.clipLimit} секунд. Остановить раньше тоже можно.` : `Запись идёт, пока не остановишь.${minutes ? ` Места на телефоне примерно на ${minutes} минут.` : ''}`}>
+            <Chips>{lengths.map(n => <Chip key={n} label={n === 0 ? 'Без ограничения' : n === 60 ? '1 минута' : `${n} секунд`} on={settings.clipLimit === n} onPress={() => update({ clipLimit: n })}/>)}<Chip label={own ? `Своя: ${settings.clipLimit} с` : 'Своя'} on={own} onPress={() => update({ clipLimit: 20 })}/></Chips>
+            {own && <Slider accessibilityLabel="Своя длина" style={{ height: 40, marginTop: 6 }} minimumValue={3} maximumValue={180} step={1} value={settings.clipLimit} onSlidingComplete={v => update({ clipLimit: lengths.includes(v) ? v + 1 : v })} minimumTrackTintColor={table.ink} maximumTrackTintColor="#FFFFFF40" thumbTintColor="#FFFFFF"/>}</Field>
+        <Field label="Отсчёт перед записью"><Chips>{([0, 3, 10] as const).map(n => <Chip key={n} label={n ? `${n} секунд` : 'Сразу'} on={settings.timer === n} onPress={() => update({ timer: n })}/>)}</Chips></Field>
+        <Field label="Звук" hint={{ auto: 'Кассетные камеры шипят, как настоящие. Остальные пишут чистый звук.', live: 'Чистый звук телефона на любой камере.', vintage: 'Старый звук на любой камере: шипение, мотор, узкий голос.', mute: 'Фильм без звука.' }[settings.audioMode]}>
+            <Chips>{([['auto', 'Как у камеры'], ['live', 'Чистый'], ['vintage', 'Старый'], ['mute', 'Без звука']] as const).map(([id, label]) => <Chip key={id} label={label} on={settings.audioMode === id} onPress={() => update({ audioMode: id })}/>)}</Chips></Field>
+        <Field label="Качество"><Chips>{(['720', '1080', '4k'] as Quality[]).map(q => <Chip key={q} label={{ '720': 'HD', '1080': 'Full HD', '4k': '4K' }[q]} disabled={!qualities.includes(q)} on={settings.quality === q} onPress={() => update({ quality: q })}/>)}</Chips></Field>
+        {steadyPossible && <Field label="Стабилизация" hint="Сглаживает ходьбу, но немного обрезает края."><Chips><Chip label="Выключена" on={!settings.steady} onPress={() => update({ steady: false })}/><Chip label="Включена" on={settings.steady} onPress={() => update({ steady: true })}/></Chips></Field>}
+        {fastPossible && <Field label="Плавность" hint="60 кадров нужны для красивого замедления. Плёночные камеры всё равно покажут свои 16–24."><Chips><Chip label="30 кадров" on={!settings.fps60} onPress={() => update({ fps60: false })}/><Chip label="60 кадров" on={settings.fps60} onPress={() => update({ fps60: true })}/></Chips></Field>}
+    </View>;
+}
+/** Date, city and the camcorder screen: everything that is written on the picture. */
+export function WordsDrawer({ settings, update, camera, looking, onFind }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; camera: CameraProfile; looking: boolean; onFind: () => void }) {
+    const { place } = settings;
+    return <View>
+        <Field label="Город на записи" hint={place.mode === 'gps' ? place.found ? 'Обновляется сам, когда ты переезжаешь. Город по координатам называет служба карт телефона.' : place.coords ? 'Служба карт телефона не назвала город. Можно вписать его самому.' : undefined : undefined}>
+            <Chips><Chip label="Нет" on={place.mode === 'off'} onPress={() => update({ place: { ...place, mode: 'off' } })}/>
+                <Chip icon="navigate" label={looking ? 'Ищем место' : place.mode === 'gps' ? place.found || place.coords || 'По GPS' : 'По GPS'} on={place.mode === 'gps'} disabled={looking} onPress={onFind}/>
+                <Chip icon="pencil" label="Свой текст" on={place.mode === 'text'} onPress={() => update({ place: { ...place, mode: 'text' } })}/></Chips>
+            {place.mode === 'text' && <TextInput accessibilityLabel="Город или место" value={place.text} onChangeText={text => update({ place: { ...place, text } })} maxLength={28} placeholder="Например: Берлин" placeholderTextColor={table.soft} style={s.input}/>}
+            {place.mode === 'gps' && !!place.coords && <View style={{ marginTop: 8 }}><Chips><Chip label="Показывать координаты" on={place.showCoords} onPress={() => update({ place: { ...place, showCoords: !place.showCoords } })}/></Chips></View>}</Field>
+        <Field label="Экран видеокамеры" hint="REC, батарея и счётчик ленты прямо на записи. Часы и счётчик идут вместе с фильмом."><Chips>{([['auto', 'Как у камеры'], ['on', 'На любой'], ['off', 'Убрать']] as const).map(([id, label]) => <Chip key={id} label={label} on={settings.tapeScreen === id} onPress={() => update({ tapeScreen: id })}/>)}</Chips></Field>
+        <Field label="Дата и время" hint={settings.stampMode === 'off' ? 'Город и экран камеры тоже не печатаются.' : undefined}>
+            <Chips><Chip label="Как у камеры" on={settings.stampMode === 'auto'} onPress={() => update({ stampMode: 'auto' })}/><Chip label="Всегда" on={settings.stampMode === 'on'} onPress={() => update({ stampMode: 'on' })}/><Chip label="Чистый кадр" on={settings.stampMode === 'off'} onPress={() => update({ stampMode: 'off' })}/></Chips>
+            {settings.stampMode !== 'off' && <><View style={{ height: 8 }}/><Chips>{camera.year !== 'сейчас' && <Chip label={`Год камеры, ${camera.year}`} on={settings.stampYear === 'camera'} onPress={() => update({ stampYear: 'camera' })}/>}<Chip label="Настоящий год" on={settings.stampYear === 'now' || camera.year === 'сейчас'} onPress={() => update({ stampYear: 'now' })}/></Chips>
+                <TextInput accessibilityLabel="Свой текст вместо даты" value={settings.stampText} onChangeText={stampText => update({ stampText })} maxLength={32} placeholder="Свой текст вместо даты" placeholderTextColor={table.soft} style={s.input}/></>}</Field>
+    </View>;
+}
+const boothSheets = [['booth', 'Лента из 4'], ['booth3', 'Лента из 3'], ['grid', 'Открытка 2 × 2'], ['duo', 'Я и вид']] as const;
+/** What one press of the shutter does. */
+export function DriveDrawer({ settings, update, scene, setScene, today, onTask, onPick, onPose, posed }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; scene: Scene; setScene: (s: Scene) => void; today: number; onTask: () => void; onPick: (d: Drive) => void; onPose: () => void; posed: boolean }) {
+    const { drive, booth, daily } = settings;
+    return <View style={{ paddingTop: 8 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Задание дня" onPress={onTask} style={[s.drive, { backgroundColor: '#FFC65C', marginBottom: 8 }]}>
+            <T face="label" size={18} color={table.onInk}>Задание дня: {taskOf(today)}</T><T size={15} color="#4A3510" style={{ lineHeight: 18 }}>{daily.day === today ? `Сегодня сделано. Подряд дней: ${daily.streak}` : daily.day === today - 1 ? `Не прерви серию: уже ${daily.streak}` : 'Одно задание в день, чтобы было что снять'}</T></Pressable>
+        {drives.map(d => { const on = d.id === drive; return <View key={d.id}><Pressable accessibilityRole="button" accessibilityLabel={`Режим ${d.label}`} accessibilityState={{ selected: on }} onPress={() => { feel('dial'); onPick(d.id); }} style={[s.drive, on && { borderColor: '#FFFFFF66', backgroundColor: '#FFFFFF1C' }]}>
+            <T face="label" size={18}>{d.label}</T><T size={15} color={table.soft} style={{ lineHeight: 18 }}>{d.hint}</T></Pressable>
+            {on && d.id === 'session' && <View style={s.inner}><Chips>{scenes.map(x => <Chip key={x.id} label={x.label} on={scene === x.id} onPress={() => setScene(x.id)}/>)}</Chips></View>}
+            {on && d.id === 'booth' && <View style={s.inner}><Chips>{boothSheets.map(([id, label]) => <Chip key={id} label={label} on={booth.sheet === id} onPress={() => update({ booth: { sheet: id, faces: id === 'duo' ? 'turn' : booth.faces } })}/>)}</Chips>
+                {booth.sheet !== 'duo' && <><View style={{ height: 8 }}/><Chips><Chip label="Одна камера" on={booth.faces === 'same'} onPress={() => update({ booth: { ...booth, faces: 'same' } })}/><Chip label="Селфи и вид по очереди" on={booth.faces === 'turn'} onPress={() => update({ booth: { ...booth, faces: 'turn' } })}/></Chips></>}</View>}</View>; })}
+        <Field label="Ещё"><Chips><Chip icon="shuffle" label="Сюрприз: каждый кадр на новой камере" on={settings.surprise} onPress={() => update({ surprise: !settings.surprise })}/><Chip icon="body" label={posed ? 'Убрать позу' : 'Поза с картинки'} on={posed} onPress={onPose}/></Chips></Field>
+    </View>;
+}
+const s = StyleSheet.create({
+    look: { width: ITEM, height: 62, alignItems: 'center', gap: 3 },
+    lookArt: { width: 56, height: 42, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: '#FFFFFF0F', alignItems: 'center', justifyContent: 'center' },
+    zoom: { position: 'absolute', right: 6, top: '26%', width: 42, alignItems: 'center', paddingVertical: 2 },
+    zoomEnd: { width: 42, height: 38, alignItems: 'center', justifyContent: 'center' },
+    zoomMark: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginVertical: 1 },
+    pause: { flexDirection: 'row', gap: 8 },
+    pauseBar: { width: 9, height: 28, borderRadius: 3, backgroundColor: '#FF4D42' },
+    input: { marginTop: 10, minHeight: 48, borderWidth: 1, borderColor: '#FFFFFF33', borderRadius: 16, paddingHorizontal: 14, fontFamily: 'ui', fontSize: 16, color: table.ink, backgroundColor: '#FFFFFF12' },
+    drive: { borderWidth: 1, borderColor: 'transparent', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9, gap: 2 },
+    inner: { paddingHorizontal: 10, paddingVertical: 8 },
+});

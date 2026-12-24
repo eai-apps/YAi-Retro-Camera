@@ -249,7 +249,7 @@ export const cameras: CameraProfile[] = [
         note: 'Ночной город из фантастики: розовое и голубое, дымка, длинные блики. Снимай витрины и фонари.',
         skin: skin(['#3A2350', '#170E24'], '#F6D8FF', ['#22183A', '#0E0A1A'], '#EADCFF', '#FF5FC4'),
         sound: { lowpass: .6, highpass: .01, hiss: .001, motor: 0 },
-        filterConfig: { exposure: .1, warmth: -.18, tint: .2, contrast: 1.16, saturation: 1.34, lut0: .02, lut1: .21, lut2: .52, lut3: .82, lut4: .98, shR: .03, shG: -.035, shB: .13, hiR: .045, hiG: -.012, hiB: .03, skin: .15,
+        filterConfig: { exposure: .12, warmth: -.1, tint: .16, contrast: 1.14, saturation: 1.16, lut0: .03, lut1: .225, lut2: .53, lut3: .82, lut4: .98, shR: .065, shG: -.01, shB: .085, hiR: .05, hiG: -.012, hiB: .04, skin: .15,
             soft: .18, halation: .55, bloom: .55, grain: .2, grainScale: 1.7, grainColor: .4, vignette: .3, streak: .55, aberration: .35 },
     },
     {

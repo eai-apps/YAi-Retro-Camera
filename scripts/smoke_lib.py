@@ -51,9 +51,9 @@ def wait_text(label, timeout=40, contains=False):
         time.sleep(1)
     raise AssertionError(f'Missing UI: {label}')
 
-def tap(label, last=False):
+def tap(label, last=False, begins=False):
     for _ in range(8):
-        found = [n for n in nodes(label) if n.get('enabled') == 'true']
+        found = [n for n in (window().iter('node') if begins else nodes(label)) if n.get('enabled') == 'true' and (not begins or (n.get('content-desc') or '').startswith(label))]
         for n in reversed(found) if last else found:
             coords = list(map(int, re.findall(r'-?\d+', n.get('bounds', ''))))
             if len(coords) == 4 and coords[2] > coords[0] and coords[3] > coords[1]:

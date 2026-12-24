@@ -7,6 +7,7 @@
 | Компонент | Лицензия | Источник |
 |---|---|---|
 | Шрифты Fira Sans Condensed, Fira Sans Extra Condensed | SIL OFL 1.1 | https://github.com/mozilla/Fira |
+| Шрифт Onest | SIL OFL 1.1 | https://github.com/googlefonts/onest |
 | Шрифт Caveat | SIL OFL 1.1 | https://github.com/googlefonts/caveat |
 | Шрифт Pixelify Sans | SIL OFL 1.1 | https://github.com/eifetx/Pixelify-Sans |
 | Шрифт DSEG7 | SIL OFL 1.1 | https://github.com/keshikan/DSEG |
