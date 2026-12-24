@@ -1,6 +1,6 @@
 # YAi Retro Camera
 
-Четырнадцать старых камер для фото и видео. Обработка только на телефоне: без аккаунта, водяных знаков, платных сервисов и ограничения длины. Android 10+, код рассчитан и на iPhone.
+Двадцать восемь камер для фото и видео, монтаж с музыкой, мини-фильм из фотографий, живые фото. Обработка только на телефоне: без аккаунта, водяных знаков, платных сервисов и ограничения длины. Android 10+, код рассчитан и на iPhone.
 
 - **Скачать бету:** [Releases](https://github.com/eai-apps/YAi-Retro-Camera/releases) → верхний релиз «Бета …» → `YAi-Retro-Camera-beta.apk`. Ставится поверх старой версии, удалять ничего не нужно.
 - **Дальше обновления приходят по воздуху:** приложение само скачивает новую версию и показывает кнопку «Обновление готово. Перезапустить».
@@ -16,7 +16,7 @@
 | Лаборатория (негативы и отпечатки) | `src/features/useLab.ts`, `src/ui/LabScreen.tsx` |
 | Куски и сборка фильма | `src/recorder/*`, `src/features/filmExport.ts`, `src/ui/CutScreen.tsx` |
 | Нативная часть | `modules/retro-export/android` (Kotlin, Media3), `modules/retro-export/ios` (Swift, Metal) |
-| Рисунки камер, кожа, иконка, звуки | `scripts/make-art.py`, `scripts/make-sounds.py` |
+| Рисунки камер, кожа, иконка, звуки | `scripts/make-art.py`, `scripts/make-sounds.py`, `scripts/make-music.py` |
 
 ## Как выпустить обновление
 

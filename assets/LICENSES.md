@@ -2,7 +2,7 @@
 
 ## Версия 1.0 (действует сейчас)
 
-Собственная работа проекта: эффект `effects/film.glsl`, 14 рисунков камер, фактура кожи, иконка (`scripts/make-art.py`), звуки (`scripts/make-sounds.py`). Чужих фото, LUT, текстур и записей нет. Названия и рисунки камер придуманы и не повторяют конкретные модели и марки.
+Собственная работа проекта: эффект `effects/film.glsl`, 28 рисунков камер, фактура кожи, иконка (`scripts/make-art.py`), звуки (`scripts/make-sounds.py`), шесть мелодий (`scripts/make-music.py`, синтез с нуля). Чужих фото, LUT, текстур и записей нет. Названия и рисунки камер придуманы и не повторяют конкретные модели и марки.
 
 | Компонент | Лицензия | Источник |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Шрифт Caveat | SIL OFL 1.1 | https://github.com/googlefonts/caveat |
 | Шрифт Pixelify Sans | SIL OFL 1.1 | https://github.com/eifetx/Pixelify-Sans |
 | Шрифт DSEG7 | SIL OFL 1.1 | https://github.com/keshikan/DSEG |
-| expo-updates 0.27.5, expo-av 15.0.2, expo-haptics 14.0.1, expo-font 13.0.4, expo-linear-gradient 14.0.2, expo-sensors 14.0.2, expo-splash-screen 0.29.24, @expo/vector-icons 14.0.4 (Ionicons) | MIT | https://github.com/expo/expo |
+| expo-updates 0.27.5, expo-av 15.0.2, expo-haptics 14.0.1, expo-font 13.0.4, expo-linear-gradient 14.0.2, expo-sensors 14.0.2, expo-splash-screen 0.29.24, expo-document-picker 13.0.3, expo-keep-awake 14.0.3, @expo/vector-icons 14.0.4 (Ionicons) | MIT | https://github.com/expo/expo |
 | react-native-gesture-handler 2.20.2, react-native-safe-area-context 4.12.0 | MIT | https://github.com/software-mansion, https://github.com/th3rdwave |
 
 `scripts/patch-native-libraries.cjs` меняет expo-updates (MIT): манифест без заголовка протокола читается как протокол 0, чтобы обновления лежали на GitHub без сервера. Проверка SHA-256 каждого файла и откат после неудачного запуска сохранены. Там же правка VisionCamera (MIT): кадр поворачивает наш шейдер.
