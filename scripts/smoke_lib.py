@@ -58,16 +58,26 @@ def shot(name):
     (OUT / f'{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
     ET.ElementTree(window()).write(OUT / f'{name}.xml', encoding='utf-8')
 
-def grant_permission(label):
-    for _ in range(20):
-        buttons=[n for n in window().iter('node') if n.get('enabled')=='true' and n.get('resource-id','').split('/')[-1]
-                 in ('permission_allow_foreground_only_button','permission_allow_button')]
-        if buttons:
-            coords=list(map(int,re.findall(r'-?\d+',buttons[0].get('bounds',''))))
-            assert len(coords)==4, f'{label} permission control has no bounds'
-            adb('shell','input','tap',str((coords[0]+coords[2])//2),str((coords[1]+coords[3])//2))
-            break
-        time.sleep(.5)
-    else:
-        raise AssertionError(f'No first-use Android permission dialog: {label}')
+def permission_buttons():
+    return [n for n in window().iter('node') if n.get('enabled') == 'true' and n.get('resource-id', '').split('/')[-1]
+            in ('permission_allow_foreground_only_button', 'permission_allow_button')]
 
+def grant_permission(label):
+    """The dialog slides in, so an early tap can miss it: repeat until it is gone."""
+    seen = False
+    for _ in range(24):
+        buttons = permission_buttons()
+        if buttons:
+            seen = True
+            time.sleep(1.2)
+            buttons = permission_buttons()
+        if not buttons:
+            if seen:
+                return
+            time.sleep(.5)
+            continue
+        c = list(map(int, re.findall(r'-?\d+', buttons[0].get('bounds', ''))))
+        assert len(c) == 4, f'{label} permission control has no bounds'
+        adb('shell', 'input', 'tap', str((c[0] + c[2]) // 2), str((c[1] + c[3]) // 2))
+        time.sleep(1.5)
+    raise AssertionError(f'Android permission dialog not granted: {label}')
