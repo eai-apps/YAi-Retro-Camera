@@ -45,8 +45,14 @@ jobs:
           runtime=$(node -p "require('./app.json').expo.runtimeVersion")
           echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
           echo "version=$(node -p "require('./src/release.json').version")" >> "$GITHUB_OUTPUT"
+          # The owner's download link must never change, so the tag is fixed; runtime.txt says which generation lies there.
+          # The first release has no such file: it is retro-1.
+          published=none
+          if gh release view beta-retro-1 >/dev/null 2>&1; then
+            published=$(gh release download beta-retro-1 --pattern runtime.txt --output - 2>/dev/null || echo retro-1)
+          fi
           # "[apk]" in the commit message also rebuilds the APK so that a first install starts with the newest version.
-          if [ "${{ inputs.apk }}" = "true" ] || git log -1 --format=%B | grep -q '\[apk\]' || ! gh release view "beta-$runtime" >/dev/null 2>&1; then echo "apk=true" >> "$GITHUB_OUTPUT"; else echo "apk=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ inputs.apk }}" = "true" ] || git log -1 --format=%B | grep -q '\[apk\]' || [ "$published" != "$runtime" ]; then echo "apk=true" >> "$GITHUB_OUTPUT"; else echo "apk=false" >> "$GITHUB_OUTPUT"; fi
 
   build:
     needs: check
@@ -194,7 +200,8 @@ jobs:
         with: { name: ui-dump-helper-29, path: ui-dump-helper }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          tag="beta-${{ needs.check.outputs.runtime }}"
+          tag="beta-retro-1"
+          echo "${{ needs.check.outputs.runtime }}" > release-apk/runtime.txt
           cp "$(find ui-dump-helper -name '*.apk' -print -quit)" release-apk/test-helper.apk
           node -e "const r=require('./src/release.json');console.log('# YAi Retro Camera '+r.version+'\n\n'+r.notes.map(n=>'- '+n).join('\n')+'\n\nAndroid 10 и новее. Ставится поверх прежней версии. Следующие версии приходят по воздуху.')" > /tmp/notes.md
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
@@ -232,7 +239,7 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           pip3 install -q pillow
-          gh release download "beta-${{ needs.check.outputs.runtime }}" --dir release-apk
+          gh release download beta-retro-1 --dir release-apk
           sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         env: { EXPECTED_VERSION: '${{ needs.check.outputs.version }}' }
