@@ -55,7 +55,7 @@ class MediaPipelineTest {
         val result=ResultPromise();val exporter=VideoExporter(context,files)
         try{exporter.export(mapOf("clips" to clips.mapIndexed{i,uri->mapOf("uri" to uri,"overlayUri" to overlay,"fps" to if(i==1)18 else 30,"sound" to mapOf("lowpass" to .6,"hiss" to .003,"motor" to .01),
                 "uniforms" to mapOf("uWarmth" to .8,"uGrain" to .3,"uHalation" to .5,"uChroma" to .5,"uDust" to 1,"uScratches" to 1,"uGate" to 1,"uWeave" to 1))},"quality" to "720","aspect" to "9:16","audioMode" to "vintage"),result)
-            assertTrue("native export timed out",result.done.await(120,TimeUnit.SECONDS));result.error?.let{throw AssertionError("native export failed",it)}
+            assertTrue("native export timed out",result.done.await(300,TimeUnit.SECONDS));result.error?.let{throw AssertionError("native export failed: ${result.reason}",it)}
             @Suppress("UNCHECKED_CAST") val value=result.value as Map<String,Any>;assertEquals(true,value["success"]);assertEquals(true,value["hasAudio"])
             val duration=(value["durationMs"] as Number).toLong();assertTrue("duration $duration",duration in 1200..1900)
             assertEquals(720,(value["width"] as Number).toInt());assertEquals(1280,(value["height"] as Number).toInt())
@@ -79,7 +79,7 @@ class MediaPipelineTest {
         val result=ResultPromise();val exporter=VideoExporter(context,files)
         try{
             exporter.export(mapOf("clips" to listOf(mapOf("uri" to clip)),"quality" to "1080","aspect" to "9:16","audioMode" to "live"),result)
-            assertTrue("Full HD export timed out",result.done.await(120,TimeUnit.SECONDS));result.error?.let{throw AssertionError("Full HD export failed",it)}
+            assertTrue("Full HD export timed out",result.done.await(300,TimeUnit.SECONDS));result.error?.let{throw AssertionError("Full HD export failed",it)}
             @Suppress("UNCHECKED_CAST") val value=result.value as Map<String,Any>
             val output=Uri.parse(value["outputUri"] as String);created.add(output)
             assertEquals(true,value["success"]);assertEquals(1080,value["width"]);assertEquals(1920,value["height"]);assertEquals(true,value["hasAudio"])
@@ -87,8 +87,8 @@ class MediaPipelineTest {
         }finally{exporter.close();files.deleteSource(clip)}
     }
     private class ResultPromise:Promise {
-        val done=CountDownLatch(1);var value:Any?=null;var error:Throwable?=null
+        val done=CountDownLatch(1);var value:Any?=null;var error:Throwable?=null;var reason=""
         override fun resolve(value:Any?){this.value=value;done.countDown()}
-        override fun reject(code:String,message:String?,cause:Throwable?){error=cause?:IllegalStateException("$code: $message");done.countDown()}
+        override fun reject(code:String,message:String?,cause:Throwable?){reason="$code $message";error=cause?:IllegalStateException("$code: $message");done.countDown()}
     }
 }

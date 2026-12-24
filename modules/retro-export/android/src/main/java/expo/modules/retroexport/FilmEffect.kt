@@ -2,6 +2,8 @@ package expo.modules.retroexport
 
 import android.content.Context
 import android.opengl.GLES20
+import androidx.media3.common.GlObjectsProvider
+import androidx.media3.common.GlTextureInfo
 import androidx.media3.common.VideoFrameProcessingException
 import androidx.media3.common.util.GlProgram
 import androidx.media3.common.util.GlUtil
@@ -10,6 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BaseGlShaderProgram
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.GlShaderProgram
+import kotlin.math.floor
 
 /** Look of one clip. The shader text may come from JS, so new looks arrive with over-the-air updates. */
 class FilmLook(uniforms: Map<*, *>, val fragment: String) {
@@ -27,18 +30,35 @@ class FilmLook(uniforms: Map<*, *>, val fragment: String) {
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-class FilmGlEffect(private val look: FilmLook) : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = FilmShaderProgram(useHdr, look)
+class FilmGlEffect(private val look: FilmLook, private val fps: Float) : GlEffect {
+    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = FilmShaderProgram(useHdr, look, fps)
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook) : BaseGlShaderProgram(useHdr, 1) {
+private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, private val fps: Float) : BaseGlShaderProgram(useHdr, 1) {
     private val program = GlProgram(FilmShaderSource.VERTEX, look.fragment)
     private var size = floatArrayOf(1f, 1f)
     init {
         require(!useHdr) { "Для HDR сначала требуется преобразование в SDR" }
         program.setBufferAttribute("aFramePosition", GlUtil.getNormalizedCoordinateBounds(), GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE)
     }
+    /**
+     * Exposes exactly [fps] frames per second. Media3's own frame dropper turns 30 fps into 15 instead of 18
+     * and leaves 30 instead of 24, and keeps an extra full-size texture.
+     */
+    private var exposed = Long.MIN_VALUE
+    override fun queueInputFrame(glObjectsProvider: GlObjectsProvider, inputTexture: GlTextureInfo, presentationTimeUs: Long) {
+        val step = floor(presentationTimeUs * fps / 1_000_000.0 + 0.02).toLong()
+        if (fps < 29f && step == exposed) {
+            inputListener.onInputFrameProcessed(inputTexture)
+            inputListener.onReadyToAcceptInputFrame()
+            return
+        }
+        exposed = step
+        super.queueInputFrame(glObjectsProvider, inputTexture, presentationTimeUs)
+    }
+    override fun signalEndOfCurrentInputStream() { exposed = Long.MIN_VALUE; super.signalEndOfCurrentInputStream() }
+    override fun flush() { exposed = Long.MIN_VALUE; super.flush() }
     override fun configure(inputWidth: Int, inputHeight: Int): Size {
         size = floatArrayOf(inputWidth.toFloat(), inputHeight.toFloat())
         return Size(inputWidth, inputHeight)

@@ -15,7 +15,6 @@ import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BitmapOverlay
-import androidx.media3.effect.FrameDropEffect
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.OverlaySettings
 import androidx.media3.effect.Presentation
@@ -88,15 +87,13 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
                     if (audio == "vintage") processors.add(CharacterAudioProcessor(clip.sound, clip.fps))
                 }
                 val video = mutableListOf<Effect>()
-                // Real cine cameras expose 16-24 frames; dropping the rest gives the motion its period feel.
-                if (clip.fps < 29f) video.add(FrameDropEffect.createDefaultFrameDropEffect(clip.fps))
                 video.add(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
                 clip.overlay?.let {
                     val placed = OverlaySettings.Builder().setScale(w.toFloat() / it.width, h.toFloat() / it.height).build()
                     // Below the film effect: the date is exposed on the film and gets its grain and weave.
                     video.add(OverlayEffect(listOf<androidx.media3.effect.TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(it, placed))))
                 }
-                video.add(FilmGlEffect(clip.look))
+                video.add(FilmGlEffect(clip.look, clip.fps))
                 EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(clip.file))).setRemoveAudio(audio == "mute")
                     .setEffects(Effects(processors, video)).build()
             }
@@ -106,6 +103,8 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
                 .setRequestedAudioEncoderSettings(AudioEncoderSettings.Builder().setBitrate(192000).build())
                 .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(if (edge >= 3840) 45000000 else if (edge >= 1920) 20000000 else 9000000).build()).build()
             transformer = Transformer.Builder(context).setLooper(Looper.getMainLooper()).setEncoderFactory(encoders)
+                // A 4K frame on an old phone may take a while; slow is not broken.
+                .setMaxDelayBetweenMuxerSamplesMs(120_000)
                 .setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, result: ExportResult) {
                         transformer = null; pending = null; output = null
@@ -142,7 +141,9 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     private fun release() { overlays.forEach { it.recycle() }; overlays = emptyList(); busy.set(false) }
     private fun fail(file: File, promise: Promise, e: Exception) {
         transformer?.cancel(); transformer = null; pending = null; output = null
-        file.delete(); release(); promise.reject("EXPORT", e.message, e)
+        file.delete(); release()
+        val reason = generateSequence<Throwable>(e) { it.cause }.mapNotNull { it.message }.distinct().joinToString(": ")
+        promise.reject("EXPORT", (e as? ExportException)?.let { "${it.errorCodeName}: $reason" } ?: reason, e)
     }
     fun close() {
         destroyed = true

@@ -116,6 +116,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'ui-dump-helper-${{ matrix.api }}', path: 'modules/retro-export/android/build/outputs/apk/androidTest/debug/*.apk' }
+      - name: Print the cause of failed tests
+        if: failure()
+        run: find modules/retro-export/android/build/outputs/androidTest-results -name '*.xml' -exec grep -hE -A3 'Caused by|Exception|AssertionError' {} \; | cut -c1-400 | head -80
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -127,6 +130,7 @@ jobs:
   smoke:
     name: Whole app · Android API ${{ matrix.api }}
     needs: [build, native]
+    permissions: { contents: write }
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     strategy:
@@ -155,6 +159,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'smoke-${{ matrix.api }}', path: 'smoke-output/*' }
+      - name: Keep the screenshots in the ci-shots branch
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: bash scripts/keep-shots.sh android-${{ matrix.api }}
 
   release:
     needs: [check, build, native, smoke]
@@ -194,6 +202,7 @@ jobs:
   ota-proof:
     name: Installed APK takes the update
     needs: [check, ota]
+    permissions: { contents: write }
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
@@ -219,3 +228,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ota-proof, path: 'smoke-output/*' }
+      - name: Keep the screenshots in the ci-shots branch
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: bash scripts/keep-shots.sh ota
