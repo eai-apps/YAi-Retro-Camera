@@ -1,0 +1,1557 @@
+12-24 04:04:16.322  2630  2630 I eai.retrocamera: Using CollectorTypeCMC GC.
+12-24 04:04:16.323  2630  2630 W eai.retrocamera: Unexpected CPU variant for x86: x86_64.
+12-24 04:04:16.323  2630  2630 W eai.retrocamera: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-24 04:04:16.327  2630  2630 E eai.retrocamera: Not starting debugger since process cannot load the jdwp agent.
+12-24 04:04:16.376  2630  2630 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-24 04:04:16.417  2630  2630 D CompatChangeReporter: Compat change id reported: 242716250; UID 10209; state: ENABLED
+12-24 04:04:16.423  2630  2630 D nativeloader: Configuring clns-7 for other apk /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkE
+12-24 04:04:16.458  2630  2630 V GraphicsEnvironment: Currently set values for:
+12-24 04:04:16.458  2630  2630 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-24 04:04:16.458  2630  2630 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-24 04:04:16.458  2630  2630 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-24 04:04:16.460  2630  2630 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-24 04:04:16.592  2630  2630 W SoLoader: Initializing SoLoader: 0
+12-24 04:04:16.592  2630  2630 W SoLoader: Recording new base apk path: /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk
+12-24 04:04:16.592  2630  2630 W SoLoader: Previously recorded 0 base apk paths.
+12-24 04:04:16.593  2630  2630 I SoLoader: Preparing SO source: DirectorySoSource[root = /vendor/lib64 flags = 2]
+12-24 04:04:16.594  2630  2630 I SoLoader: Preparing SO source: DirectorySoSource[root = /system/lib64 flags = 2]
+12-24 04:04:16.594  2630  2630 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64]]
+12-24 04:04:16.595  2630  2630 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/lib/x86_64 flags = 0]]
+12-24 04:04:16.595  2630  2630 I SoLoader: init finish: 4 SO sources prepared
+12-24 04:04:16.595  2630  2630 W SoLoader: SoLoader initialized: 8
+12-24 04:04:16.617  2630  2630 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.eai.retrocamera
+12-24 04:04:16.631  2630  2630 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-24 04:04:16.654  2630  2630 W SoLoader: SoLoader already initialized
+12-24 04:04:16.668  2630  2630 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libc++_shared.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base
+12-24 04:04:16.682  2630  2630 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libjsi.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!cl
+12-24 04:04:16.684  2630  2630 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libfbjni.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!
+12-24 04:04:16.685  2630  2630 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libhermes.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk
+12-24 04:04:16.698  2630  2630 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libreactnative.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/bas
+12-24 04:04:16.701  2630  2630 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x7430014ac360
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libmapbufferjni_so.  onload_func: 0x7430014fc130
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x743001573a80
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x74300157a880
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x74300159f690
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x743001637ad0
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x743001656700
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x743001671800
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x7430016d7a10
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x7430016df9e0
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x7430016e4eb0
+12-24 04:04:16.702  2630  2630 D jni_lib_merge: About to register 11 actual methods.
+12-24 04:04:16.703  2630  2630 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libhermestooling.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/b
+12-24 04:04:16.703  2630  2630 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-24 04:04:16.703  2630  2630 D jni_lib_merge: Preparing 4 pre-merged libs (including stub)
+12-24 04:04:16.703  2630  2630 D jni_lib_merge: Preparing to register libhermes_executor_so.  onload_func: 0x74308b81d280
+12-24 04:04:16.703  2630  2630 D jni_lib_merge: Preparing to register libhermesinstancejni_so.  onload_func: 0x74308b823910
+12-24 04:04:16.703  2630  2630 D jni_lib_merge: Preparing to register libjsijniprofiler_so.  onload_func: 0x74308b824000
+12-24 04:04:16.703  2630  2630 D jni_lib_merge: About to register 3 actual methods.
+12-24 04:04:16.704  2630  2630 W SoLoader: SoLoader already initialized
+12-24 04:04:16.720  2630  2630 W HWUI    : Unknown dataspace 0
+12-24 04:04:16.802  2630  2679 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-24 04:04:16.803  2630  2679 I EGL_emulation: Opening libGLESv2_emulation.so
+12-24 04:04:16.882  2630  2679 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 04:04:16.947  2630  2679 I Gralloc4: mapper 4.x is not supported
+12-24 04:04:17.037  2630  2687 I ExpoModulesCore: ✅ AppContext was initialized
+12-24 04:04:17.056  2630  2687 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libVisionCamera.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/ba
+12-24 04:04:17.078  2630  2687 I CameraManagerGlobal: Connecting to camera service
+12-24 04:04:17.142  2630  2719 I CameraDevices: Initializing ProcessCameraProvider...
+12-24 04:04:17.156  2630  2719 D QuirkSettingsLoader: QuirkSettings$MetadataHolderService is not found.
+12-24 04:04:17.156  2630  2719 D CameraX : QuirkSettings from app metadata: null
+12-24 04:04:17.156  2630  2719 D CameraX : QuirkSettings by default: QuirkSettings{enabledWhenDeviceHasQuirk=true, forceEnabledQuirks=[], forceDisabledQuirks=[]}
+12-24 04:04:17.166  2630  2726 D DeviceQuirks: camera2 DeviceQuirks = 
+12-24 04:04:17.227  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.drawer.ReactDrawerLayoutManager
+12-24 04:04:17.229  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.uimanager.LayoutShadowNode
+12-24 04:04:17.232  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-24 04:04:17.234  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-24 04:04:17.234  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ReactProgressBarViewManager
+12-24 04:04:17.235  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ProgressBarShadowNode
+12-24 04:04:17.235  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-24 04:04:17.238  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager
+12-24 04:04:17.238  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager$ReactSwitchShadowNode
+12-24 04:04:17.239  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewManager
+12-24 04:04:17.239  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewShadowNode
+12-24 04:04:17.239  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.swiperefresh.SwipeRefreshLayoutManager
+12-24 04:04:17.240  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageViewManager
+12-24 04:04:17.240  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageShadowNode
+12-24 04:04:17.240  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-24 04:04:17.244  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.modal.ReactModalHostManager
+12-24 04:04:17.245  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextManager
+12-24 04:04:17.245  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextShadowNode
+12-24 04:04:17.246  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputManager
+12-24 04:04:17.247  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputShadowNode
+12-24 04:04:17.248  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextViewManager
+12-24 04:04:17.248  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextShadowNode
+12-24 04:04:17.248  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.view.ReactViewManager
+12-24 04:04:17.250  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextViewManager
+12-24 04:04:17.250  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextShadowNode
+12-24 04:04:17.251  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.unimplementedview.ReactUnimplementedViewManager
+12-24 04:04:17.251  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativecommunity.slider.ReactSliderManager
+12-24 04:04:17.252  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativecommunity.slider.ReactSliderManager$ReactSliderShadowNode
+12-24 04:04:17.252  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.shopify.reactnative.skia.SkiaPictureViewManager
+12-24 04:04:17.252  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.shopify.reactnative.skia.SkiaDomViewManager
+12-24 04:04:17.254  2630  2723 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.mrousavy.camera.react.CameraViewManager
+12-24 04:04:17.336  2630  2722 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libexpo-modules-core.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg
+12-24 04:04:17.348  2630  2723 I CameraDevices: Camera #10 is now available.
+12-24 04:04:17.377  2630  2722 I ExpoModulesCore: ✅ JSI interop was installed
+12-24 04:04:17.377  2630  2722 W ExpoModulesCore: ⚠️ JSI interop was already installed
+12-24 04:04:17.386  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:17.394  2630  2722 I ExpoModulesCore: ✅ Constants were exported
+12-24 04:04:17.401  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:17.405  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:17.415  2630  2722 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/librnworklets.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base
+12-24 04:04:17.416  2630  2722 I ReactNativeJS: Loading react-native-worklets-core...
+12-24 04:04:17.426  2630  2722 I ReactNativeJS: Worklets loaded successfully
+12-24 04:04:17.426  2630  2722 I VisionCameraProxy: Initializing VisionCameraProxy...
+12-24 04:04:17.426  2630  2722 I VisionCameraProxy: Creating Worklet Context...
+12-24 04:04:17.431  2630  2722 I VisionCameraProxy: Worklet Context created!
+12-24 04:04:17.432  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:17.432  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:17.432  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:17.432  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:17.432  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:17.432  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:17.432  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:17.432  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:17.432  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:17.432  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:17.432  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@59d0440[id=10]]
+12-24 04:04:17.433  2630  2726 W CameraX : Retry init. Start time 43923 current time 44198
+12-24 04:04:17.433  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:17.433  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:17.433  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:17.433  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:17.433  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:17.433  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:17.433  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:17.433  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:17.433  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:17.433  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:17.433  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:17.456  2630  2722 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/librnskia.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk
+12-24 04:04:17.746  2630  2722 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libworklets.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.a
+12-24 04:04:17.749  2630  2722 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libreanimated.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base
+12-24 04:04:18.113  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:18.141  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:18.143  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:18.170  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:18.190  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:18.190  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:18.190  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:18.190  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:18.190  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:18.190  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:18.190  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:18.190  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:18.190  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:18.190  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@418e564[id=10]]
+12-24 04:04:18.190  2630  2726 W CameraX : Retry init. Start time 43923 current time 44956
+12-24 04:04:18.190  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:18.190  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:18.190  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:18.190  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:18.190  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:18.190  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:18.190  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:18.190  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:18.190  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:18.190  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:18.190  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:18.568  2630  2722 I ReactNativeJS: Running "main"
+12-24 04:04:18.717  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:18.727  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:18.731  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:18.731  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:18.731  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:18.731  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:18.731  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:18.731  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:18.731  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:18.731  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:18.731  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:18.731  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:18.731  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:18.732  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@f48ef7e[id=10]]
+12-24 04:04:18.732  2630  2726 W CameraX : Retry init. Start time 43923 current time 45498
+12-24 04:04:18.732  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:18.732  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:18.732  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:18.732  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:18.732  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:18.732  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:18.732  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:18.732  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:18.732  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:18.732  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:18.732  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:19.447  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:19.452  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:19.456  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:19.456  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:19.456  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:19.456  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:19.456  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:19.456  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:19.456  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:19.456  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:19.456  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:19.456  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:19.456  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:19.456  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@deb9c8d[id=10]]
+12-24 04:04:19.456  2630  2726 W CameraX : Retry init. Start time 43923 current time 46222
+12-24 04:04:19.456  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:19.456  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:19.456  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:19.456  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:19.456  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:19.456  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:19.456  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:19.456  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:19.456  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:19.456  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:19.456  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:19.611  2630  2723 D CompatChangeReporter: Compat change id reported: 289878283; UID 10209; state: ENABLED
+12-24 04:04:19.616  2630  2895 D nativeloader: Load /data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/base.apk!/lib/x86_64/libimagepipeline.so using ns clns-7 from class loader (caller=/data/app/~~0V9wVECz8BMdpQt_N9puAQ==/com.eai.retrocamera-Sgzmw_nxdqz8ETCCkEBteg==/b
+12-24 04:04:19.991  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:19.991  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:19.991  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:19.991  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:19.992  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:19.992  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:19.992  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:19.992  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:19.992  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:19.992  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:19.992  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:19.992  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:19.992  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:19.992  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@6694233[id=10]]
+12-24 04:04:19.992  2630  2726 W CameraX : Retry init. Start time 43923 current time 46758
+12-24 04:04:19.992  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:19.992  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:19.992  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:19.992  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:19.992  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:19.992  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:19.992  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:19.992  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:19.992  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:19.992  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:19.992  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:20.496  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:20.497  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:20.497  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:20.502  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:20.502  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:20.502  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:20.502  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:20.502  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:20.502  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:20.502  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:20.502  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:20.502  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:20.502  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:20.502  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@4c136fa[id=10]]
+12-24 04:04:20.502  2630  2726 W CameraX : Retry init. Start time 43923 current time 47268
+12-24 04:04:20.502  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:20.502  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:20.502  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:20.502  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:20.502  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:20.502  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:20.502  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:20.502  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:20.502  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:20.502  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:20.502  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:20.814  2630  2679 D EGL_emulation: app_time_stats: avg=1721.86ms min=1533.99ms max=1909.73ms count=2
+12-24 04:04:21.010  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:21.011  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:21.011  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:21.011  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:21.011  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:21.011  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:21.011  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:21.011  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:21.011  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:21.011  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:21.011  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:21.011  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:21.011  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:21.011  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@8571e4d[id=10]]
+12-24 04:04:21.011  2630  2726 W CameraX : Retry init. Start time 43923 current time 47777
+12-24 04:04:21.011  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:21.011  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:21.011  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:21.011  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:21.011  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:21.011  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:21.011  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:21.011  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:21.011  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:21.011  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:21.011  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:21.521  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:21.521  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:21.522  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:21.522  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:21.522  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:21.522  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:21.522  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:21.522  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:21.522  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:21.522  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:21.522  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:21.522  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:21.522  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:21.522  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@805f48b[id=10]]
+12-24 04:04:21.522  2630  2726 W CameraX : Retry init. Start time 43923 current time 48288
+12-24 04:04:21.522  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:21.522  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:21.522  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:21.522  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:21.522  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:21.522  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:21.522  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:21.522  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:21.522  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:21.522  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:21.522  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:21.911  2630  2679 D EGL_emulation: app_time_stats: avg=219.36ms min=24.73ms max=586.68ms count=5
+12-24 04:04:22.029  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:22.029  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:22.029  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:22.029  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:22.030  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:22.030  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:22.030  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:22.030  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:22.030  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:22.030  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:22.030  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:22.030  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:22.030  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:22.030  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@13e4ffe[id=10]]
+12-24 04:04:22.031  2630  2726 W CameraX : Retry init. Start time 43923 current time 48797
+12-24 04:04:22.031  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:22.031  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:22.031  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:22.031  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:22.031  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:22.031  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:22.031  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:22.031  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:22.031  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:22.031  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:22.031  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:22.176  2630  3132 D ProfileInstaller: Installing profile for com.eai.retrocamera
+12-24 04:04:22.537  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:22.537  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:22.537  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:22.538  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:22.538  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:22.538  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:22.538  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:22.538  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:22.538  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:22.538  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:22.538  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:22.538  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:22.538  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:22.538  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@533b462[id=10]]
+12-24 04:04:22.538  2630  2726 W CameraX : Retry init. Start time 43923 current time 49304
+12-24 04:04:22.538  2630  2726 W CameraX : androidx.camera.core.impl.CameraValidator$CameraIdListIncorrectException: Expected camera missing from device.
+12-24 04:04:22.538  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:142)
+12-24 04:04:22.538  2630  2726 W CameraX : 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:22.538  2630  2726 W CameraX : 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:22.538  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:22.538  2630  2726 W CameraX : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:22.538  2630  2726 W CameraX : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:22.538  2630  2726 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:22.538  2630  2726 W CameraX : 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:22.538  2630  2726 W CameraX : 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:22.538  2630  2726 W CameraX : 	... 5 more
+12-24 04:04:23.059  2630  2726 D CameraRepository: Added camera: 10
+12-24 04:04:23.059  2630  2726 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:23.060  2630  2726 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 04:04:23.060  2630  2726 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 04:04:23.060  2630  2726 W CameraValidator: Camera LENS_FACING_FRONT verification failed
+12-24 04:04:23.060  2630  2726 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found
+12-24 04:04:23.060  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraSelector.select(CameraSelector.java:107)
+12-24 04:04:23.060  2630  2726 W CameraValidator: 	at androidx.camera.core.impl.CameraValidator.validateCameras(CameraValidator.java:123)
+12-24 04:04:23.060  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX.lambda$initAndRetryRecursively$2$androidx-camera-core-CameraX(CameraX.java:393)
+12-24 04:04:23.060  2630  2726 W CameraValidator: 	at androidx.camera.core.CameraX$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+12-24 04:04:23.060  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:23.060  2630  2726 W CameraValidator: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:23.060  2630  2726 W CameraValidator: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:23.061  2630  2726 E CameraValidator: Camera LensFacing verification failed, existing cameras: [Camera@335fa12[id=10]]
+12-24 04:04:23.061  2630  2726 E CameraX : The device might underreport the amount of the cameras. Finish the initialize task since we are already reaching the maximum number of retries.
+12-24 04:04:23.072  2630  2904 I CameraDevices: Initializing ExtensionsManager...
+12-24 04:04:23.073  2630  2904 D ExtenderVersion: No versioning extender found. Falling back to default.
+12-24 04:04:23.073  2630  2904 I CameraDevices: Successfully initialized!
+12-24 04:04:23.075  2630  2904 D DeviceQuirks: video DeviceQuirks = 
+12-24 04:04:23.079  2630  2904 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 04:04:23.180  2630  2630 I CameraSession: Camera Lifecycle changed to CREATED!
+12-24 04:04:23.181  2630  2630 I CameraView: Updating CameraSession...
+12-24 04:04:23.183  2630  2630 I CameraView: Updating CameraSession...
+12-24 04:04:23.183  2630  2630 I CameraView: Updating CameraSession...
+12-24 04:04:23.183  2630  2630 I CameraView: Updating CameraSession...
+12-24 04:04:23.183  2630  2630 I CameraSession: configure { ... }: Waiting for lock...
+12-24 04:04:23.183  2630  2630 I CameraView: A new configure { ... } call arrived, aborting this one...
+12-24 04:04:23.184  2630  2630 I CameraSession: configure { ... }: Waiting for lock...
+12-24 04:04:23.184  2630  2630 I CameraSession: configure { ... }: Updating CameraSession Configuration... Difference(deviceChanged=true, outputsChanged=true, sidePropsChanged=true, isActiveChanged=true, orientationChanged=true, locationChanged=true)
+12-24 04:04:23.184  2630  2630 I CameraSession: Creating new Outputs for Camera #10...
+12-24 04:04:23.184  2630  2630 I CameraSession: Using FPS Range: [30, 30]
+12-24 04:04:23.184  2630  2630 I CameraSession: Creating Photo output...
+12-24 04:04:23.185  2630  2630 I CameraSession: Photo size: 1280x960
+12-24 04:04:23.186  2630  2630 I CameraSession: Creating YUV Frame Processor output...
+12-24 04:04:23.187  2630  2630 I CameraSession: Frame Processor preview pixel budget: 307200
+12-24 04:04:23.189  2630  2630 I CameraSession: Successfully created new Outputs for Camera #10!
+12-24 04:04:23.189  2630  2630 I CameraSession: Binding Camera #10...
+12-24 04:04:23.190  2630  2630 I CameraSession: Binding 2 use-cases...
+12-24 04:04:23.191  2630  2630 D DeviceQuirks: core DeviceQuirks = SurfaceOrderQuirk
+12-24 04:04:23.202  2630  2630 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:23.202  2630  2630 D CameraQuirks: camera2 CameraQuirks = 
+12-24 04:04:23.205  2630  2630 D ImageCapture: createPipeline(cameraId: 10, streamSpec: StreamSpec{resolution=1280x960, dynamicRange=DynamicRange@1424158{encoding=SDR, bitDepth=8}, expectedFrameRateRange=[0, 0], implementationOptions=androidx.camera.camera2.impl.Camera2ImplConfig@2461b04, zslDisable
+12-24 04:04:23.216  2630  2630 D CompatChangeReporter: Compat change id reported: 236825255; UID 10209; state: ENABLED
+12-24 04:04:23.217  2630  2630 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@d2ce8ed}
+12-24 04:04:23.234  2630  2630 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@f6031b3}
+12-24 04:04:23.235  2630  2630 I CameraView: invokeOnInitialized()
+12-24 04:04:23.235  2630  2630 I CameraSession: Successfully bound Camera #10!
+12-24 04:04:23.235  2630  2630 I CameraSession: Camera Lifecycle changed to STARTED!
+12-24 04:04:23.236  2630  2630 D ImageCapture: onCameraControlReady
+12-24 04:04:23.236  2630  2630 D Camera2CameraControlImp: setFlashMode: mFlashMode = 2
+12-24 04:04:23.236  2630  2630 I CameraSession: Camera State: CLOSED (has error: false)
+12-24 04:04:23.236  2630  2630 I CameraSession: Camera Lifecycle changed to RESUMED!
+12-24 04:04:23.236  2630  2630 I OrientationManager: Target Orientation changed DEVICE -> PREVIEW!
+12-24 04:04:23.236  2630  2630 I OrientationManager: Starting streaming device and screen orientation updates...
+12-24 04:04:23.236  2630  2630 I MetadataProvider: Stopping location updates...
+12-24 04:04:23.236  2630  2630 I CameraSession: configure { ... }: Completed CameraSession Configuration! (State: RESUMED)
+12-24 04:04:23.237  2630  2630 I CameraSession: configure { ... }: Waiting for lock...
+12-24 04:04:23.237  2630  2630 I CameraSession: Nothing changed, aborting configure { ... }
+12-24 04:04:23.237  2630  2630 I CameraSession: configure { ... }: Waiting for lock...
+12-24 04:04:23.237  2630  2630 I CameraSession: Nothing changed, aborting configure { ... }
+12-24 04:04:23.237  2630  2630 I CameraView: CameraView attached to window!
+12-24 04:04:23.237  2630  2630 I SkiaView: Create SurfaceTexture
+12-24 04:04:23.238  2630  2630 I SkiaView: onSurfaceTextureAvailable 0/0
+12-24 04:04:23.245  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Use case androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116 ACTIVE
+12-24 04:04:23.245  2630  2726 D UseCaseAttachState: Active and attached use case: [] for camera: 10
+12-24 04:04:23.245  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Use case androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116 ACTIVE
+12-24 04:04:23.245  2630  2726 D UseCaseAttachState: Active and attached use case: [] for camera: 10
+12-24 04:04:23.245  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Use case androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509 ACTIVE
+12-24 04:04:23.245  2630  2726 D UseCaseAttachState: Active and attached use case: [] for camera: 10
+12-24 04:04:23.246  2630  2726 D UseCaseAttachState: Active and attached use case: [] for camera: 10
+12-24 04:04:23.246  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Use cases [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] now ATTACHED
+12-24 04:04:23.246  2630  2726 D Camera2CameraControlImp: setActive: isActive = true
+12-24 04:04:23.246  2630  2726 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] for camera: 10
+12-24 04:04:23.247  2630  2726 D Camera2CameraImpl: No need to remove a previous mMeteringRepeating, SessionConfig Surfaces: 2, CaptureConfig Surfaces: 1
+12-24 04:04:23.247  2630  2726 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] for camera: 10
+12-24 04:04:23.247  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Resetting Capture Session
+12-24 04:04:23.247  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Skipping Capture Session state check due to current camera state: INITIALIZED and previous session status: false
+12-24 04:04:23.247  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Releasing session in state INITIALIZED
+12-24 04:04:23.247  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Attempting to force open the camera.
+12-24 04:04:23.247  2630  2726 D CameraStateRegistry: tryOpenCamera(Camera@335fa12[id=10]) [Available Cameras: 1, Already Open: false (Previous state: null)] --> SUCCESS
+12-24 04:04:23.248  2630  2726 D CameraStateRegistry: Recalculating open cameras:
+12-24 04:04:23.248  2630  2726 D CameraStateRegistry: Camera                                       State                 
+12-24 04:04:23.248  2630  2726 D CameraStateRegistry: -------------------------------------------------------------------
+12-24 04:04:23.248  2630  2726 D CameraStateRegistry: Camera@335fa12[id=10]                        OPENING               
+12-24 04:04:23.248  2630  2726 D CameraStateRegistry: -------------------------------------------------------------------
+12-24 04:04:23.248  2630  2726 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-24 04:04:23.248  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Opening camera.
+12-24 04:04:23.248  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-24 04:04:23.248  2630  2726 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-24 04:04:23.248  2630  2726 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-24 04:04:23.248  2630  2726 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] for camera: 10
+12-24 04:04:23.379  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Use case androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116 ACTIVE
+12-24 04:04:23.381  2630  2726 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] for camera: 10
+12-24 04:04:23.386  2630  2630 I SkiaView: onLayout 296/180
+12-24 04:04:23.386  2630  2630 I SkiaView: onSurfaceTextureSizeChanged 296/180
+12-24 04:04:23.416  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Use case androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509 ACTIVE
+12-24 04:04:23.417  2630  2726 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] for camera: 10
+12-24 04:04:23.417  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} CameraDevice.onOpened()
+12-24 04:04:23.417  2630  2726 D Camera2CameraImpl: {Camera@335fa12[id=10]} Transitioning camera internal state: OPENING --> OPENED
+12-24 04:04:23.417  2630  2726 D CameraStateRegistry: Recalculating open cameras:
+12-24 04:04:23.417  2630  2726 D CameraStateRegistry: Camera                                       State                 
+12-24 04:04:23.417  2630  2726 D CameraStateRegistry: -------------------------------------------------------------------
+12-24 04:04:23.417  2630  2726 D CameraStateRegistry: Camera@335fa12[id=10]                        OPEN                  
+12-24 04:04:23.417  2630  2726 D CameraStateRegistry: -------------------------------------------------------------------
+12-24 04:04:23.417  2630  2726 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-24 04:04:23.418  2630  2726 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-24 04:04:23.418  2630  2726 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-24 04:04:23.418  2630  2726 D UseCaseAttachState: All use case: [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] for camera: 10
+12-24 04:04:23.419  2630  2726 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.ImageCapture-c3df53a8-65fe-4654-be82-5c8390d7a23b73067116, androidx.camera.core.ImageAnalysis-92256628-474b-4aca-b4e0-d1ffcaf3157c162195509] for camera: 10
+12-24 04:04:23.419  2630  2726 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionImpl@898d4f6] getSurface done with results: [Surface(name=null mNativeObject=127758498266480)/@0x9794bb8, Surface(name=null mNativeObject=127758498257760)/@0x6077d91]
+12-24 04:04:23.419  2630  2726 D CaptureSession: Opening capture session.
+12-24 04:04:23.420  2630  2726 D Camera2CaptureRequestBuilder: template type = 1
+12-24 04:04:23.426  2630  2723 I CameraDevices: Camera #10 is now unavailable.
+12-24 04:04:23.434  2630  2630 I CameraSession: Camera State: OPEN (has error: false)
+12-24 04:04:23.434  2630  2630 I CameraView: invokeOnStarted()
+12-24 04:04:23.439  2630  2726 D SyncCaptureSessionImpl: [androidx.camera.camera2.internal.SynchronizedCaptureSessionImpl@898d4f6] start openCaptureSession
+12-24 04:04:23.440  2630  2726 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@d2ce8ed}
+12-24 04:04:23.440  2630  2726 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@d2ce8ed
+12-24 04:04:23.440  2630  2726 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@f6031b3}
+12-24 04:04:23.440  2630  2726 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@f6031b3
+12-24 04:04:23.476  2630  2630 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-24 04:04:23.476  2630  2630 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-24 04:04:23.541  2630  2679 D EGL_emulation: app_time_stats: avg=814.93ms min=711.38ms max=918.49ms count=2
+12-24 04:04:23.551  2630  2630 I CameraView: Updating CameraSession...
+12-24 04:04:23.938  2630  2630 D VisionCameraProxy: Finding view 307...
+12-24 04:04:23.938  2630  2630 D VisionCameraProxy: Found view 307!
+12-24 04:04:23.941  2630  2904 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 04:04:23.945  2630  2726 D SyncCaptureSessionImpl: [androidx.camera.camera2.internal.SynchronizedCaptureSessionImpl@898d4f6] Session onConfigured()
+12-24 04:04:23.945  2630  2726 D CaptureSession: Attempting to send capture request onConfigured
+12-24 04:04:23.945  2630  2726 D CaptureSession: Issuing request for session.
+12-24 04:04:23.945  2630  2726 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-24 04:04:23.946  2630  2726 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-24 04:04:23.951  2630  3217 W eai.retrocamera: Long monitor contention with owner CameraX-core_camera_0 (2726) at boolean android.hardware.camera2.impl.CameraDeviceImpl.configureStreamsChecked(android.hardware.camera2.params.InputConfiguration, java.util.List, int, android.hardware.camera2.Captur
+12-24 04:04:23.952  2630  2726 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-24 04:04:23.958  2630  2719 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 04:04:24.078  2630  2630 I CameraSession: configure { ... }: Waiting for lock...
+12-24 04:04:24.078  2630  2630 I CameraSession: Nothing changed, aborting configure { ... }
+12-24 04:04:24.404  2630  3257 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: Failed to acquire image.
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: java.lang.IllegalStateException: maxImages (6) has already been acquired, call #close before acquiring more.
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at android.media.ImageReader.acquireNextImage(ImageReader.java:662)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.acquireNextImage(AndroidImageReaderProxy.java:86)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.acquireNextImage(SafeCloseImageReaderProxy.java:86)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisBlockingAnalyzer.acquireImage(ImageAnalysisBlockingAnalyzer.java:39)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisAbstractAnalyzer.onImageAvailable(ImageAnalysisAbstractAnalyzer.java:126)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.lambda$setOnImageAvailableListener$1$androidx-camera-core-SafeCloseImageReaderProxy(SafeCloseImageReaderProxy.java:211)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy$$ExternalSyntheticLambda0.onImageAvailable(D8$$SyntheticClass:0)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.lambda$setOnImageAvailableListener$0$androidx-camera-core-AndroidImageReaderProxy(AndroidImageReaderProxy.java:167)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:24.407  2630  3257 E ImageAnalysisAnalyzer: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:24.426  2630  3257 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: Failed to acquire image.
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: java.lang.IllegalStateException: maxImages (6) has already been acquired, call #close before acquiring more.
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at android.media.ImageReader.acquireNextImage(ImageReader.java:662)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.acquireNextImage(AndroidImageReaderProxy.java:86)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.acquireNextImage(SafeCloseImageReaderProxy.java:86)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisBlockingAnalyzer.acquireImage(ImageAnalysisBlockingAnalyzer.java:39)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisAbstractAnalyzer.onImageAvailable(ImageAnalysisAbstractAnalyzer.java:126)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.lambda$setOnImageAvailableListener$1$androidx-camera-core-SafeCloseImageReaderProxy(SafeCloseImageReaderProxy.java:211)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy$$ExternalSyntheticLambda0.onImageAvailable(D8$$SyntheticClass:0)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.lambda$setOnImageAvailableListener$0$androidx-camera-core-AndroidImageReaderProxy(AndroidImageReaderProxy.java:167)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:24.426  2630  3257 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: Failed to acquire image.
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: java.lang.IllegalStateException: maxImages (6) has already been acquired, call #close before acquiring more.
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at android.media.ImageReader.acquireNextImage(ImageReader.java:662)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.acquireNextImage(AndroidImageReaderProxy.java:86)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.acquireNextImage(SafeCloseImageReaderProxy.java:86)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisBlockingAnalyzer.acquireImage(ImageAnalysisBlockingAnalyzer.java:39)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisAbstractAnalyzer.onImageAvailable(ImageAnalysisAbstractAnalyzer.java:126)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.lambda$setOnImageAvailableListener$1$androidx-camera-core-SafeCloseImageReaderProxy(SafeCloseImageReaderProxy.java:211)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy$$ExternalSyntheticLambda0.onImageAvailable(D8$$SyntheticClass:0)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.lambda$setOnImageAvailableListener$0$androidx-camera-core-AndroidImageReaderProxy(AndroidImageReaderProxy.java:167)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:24.426  2630  3257 E ImageAnalysisAnalyzer: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:24.465  2630  3257 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: Failed to acquire image.
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: java.lang.IllegalStateException: maxImages (6) has already been acquired, call #close before acquiring more.
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at android.media.ImageReader.acquireNextImage(ImageReader.java:662)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.acquireNextImage(AndroidImageReaderProxy.java:86)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.acquireNextImage(SafeCloseImageReaderProxy.java:86)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisBlockingAnalyzer.acquireImage(ImageAnalysisBlockingAnalyzer.java:39)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.ImageAnalysisAbstractAnalyzer.onImageAvailable(ImageAnalysisAbstractAnalyzer.java:126)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy.lambda$setOnImageAvailableListener$1$androidx-camera-core-SafeCloseImageReaderProxy(SafeCloseImageReaderProxy.java:211)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.SafeCloseImageReaderProxy$$ExternalSyntheticLambda0.onImageAvailable(D8$$SyntheticClass:0)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy.lambda$setOnImageAvailableListener$0$androidx-camera-core-AndroidImageReaderProxy(AndroidImageReaderProxy.java:167)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at androidx.camera.core.AndroidImageReaderProxy$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 04:04:24.465  2630  3257 E ImageAnalysisAnalyzer: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 04:04:24.759  2630  2630 D EGL_emulation: app_time_stats: avg=480.38ms min=137.76ms max=823.01ms count=2
+12-24 04:04:24.948  2630  2679 D EGL_emulation: app_time_stats: avg=350.46ms min=11.30ms max=859.96ms count=4
+12-24 04:04:25.681  2630  2679 D EGL_emulation: app_time_stats: avg=338.59ms min=9.35ms max=1207.20ms count=4
+12-24 04:04:25.854  2630  2630 D EGL_emulation: app_time_stats: avg=90.72ms min=3.79ms max=256.22ms count=12
+12-24 04:04:26.001  2630  2679 D EGL_emulation: app_time_stats: avg=79.66ms min=10.58ms max=207.03ms count=13
+12-24 04:04:26.509  2630  2667 I eai.retrocamera: Background concurrent mark compact GC freed 17MB AllocSpace bytes, 21(1052KB) LOS objects, 49% free, 8281KB/16MB, paused 714us,1.039ms total 180.636ms
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call Surface.release. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.510  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:26.886  2630  2630 D EGL_emulation: app_time_stats: avg=39.70ms min=6.44ms max=103.45ms count=26
+12-24 04:04:27.006  2630  2679 D EGL_emulation: app_time_stats: avg=32.11ms min=2.75ms max=61.78ms count=27
+12-24 04:04:27.934  2630  2630 D EGL_emulation: app_time_stats: avg=45.46ms min=4.10ms max=114.77ms count=23
+12-24 04:04:28.041  2630  2679 D EGL_emulation: app_time_stats: avg=47.69ms min=4.69ms max=94.43ms count=20
+12-24 04:04:28.936  2630  2630 D EGL_emulation: app_time_stats: avg=43.59ms min=9.12ms max=213.23ms count=23
+12-24 04:04:29.057  2630  2679 D EGL_emulation: app_time_stats: avg=38.94ms min=3.06ms max=187.13ms count=23
+12-24 04:04:29.942  2630  2630 D EGL_emulation: app_time_stats: avg=45.67ms min=4.58ms max=100.43ms count=22
+12-24 04:04:30.097  2630  2679 D EGL_emulation: app_time_stats: avg=37.42ms min=2.90ms max=82.54ms count=24
+12-24 04:04:30.975  2630  2630 D EGL_emulation: app_time_stats: avg=46.95ms min=14.34ms max=152.70ms count=22
+12-24 04:04:31.117  2630  2679 D EGL_emulation: app_time_stats: avg=45.75ms min=4.05ms max=139.39ms count=21
+12-24 04:04:31.983  2630  2667 I eai.retrocamera: NativeAlloc concurrent mark compact GC freed 2655KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8377KB/16MB, paused 2.073ms,5.894ms total 390.339ms
+12-24 04:04:32.018  2630  2630 D EGL_emulation: app_time_stats: avg=45.34ms min=11.03ms max=88.60ms count=23
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.030  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.031  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:32.130  2630  2679 D EGL_emulation: app_time_stats: avg=42.50ms min=4.33ms max=147.35ms count=22
+12-24 04:04:33.019  2630  2630 D EGL_emulation: app_time_stats: avg=45.24ms min=4.85ms max=111.70ms count=22
+12-24 04:04:33.151  2630  2679 D EGL_emulation: app_time_stats: avg=44.20ms min=6.01ms max=81.33ms count=22
+12-24 04:04:34.123  2630  2630 D EGL_emulation: app_time_stats: avg=52.51ms min=8.47ms max=134.21ms count=21
+12-24 04:04:34.183  2630  2679 D EGL_emulation: app_time_stats: avg=55.02ms min=8.90ms max=123.41ms count=18
+12-24 04:04:35.141  2630  2630 D EGL_emulation: app_time_stats: avg=50.92ms min=5.16ms max=168.14ms count=20
+12-24 04:04:35.237  2630  2679 D EGL_emulation: app_time_stats: avg=59.73ms min=6.80ms max=166.95ms count=17
+12-24 04:04:36.321  2630  2679 D EGL_emulation: app_time_stats: avg=61.79ms min=6.02ms max=271.85ms count=17
+12-24 04:04:36.331  2630  2630 D EGL_emulation: app_time_stats: avg=54.02ms min=6.01ms max=215.11ms count=22
+12-24 04:04:37.340  2630  2679 D EGL_emulation: app_time_stats: avg=39.21ms min=7.35ms max=95.12ms count=23
+12-24 04:04:37.371  2630  2630 D EGL_emulation: app_time_stats: avg=44.45ms min=4.94ms max=86.13ms count=23
+12-24 04:04:37.695  2630  2667 I eai.retrocamera: NativeAlloc concurrent mark compact GC freed 2862KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8437KB/16MB, paused 1.059ms,765us total 225.841ms
+12-24 04:04:37.695  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.695  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.695  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.696  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:37.697  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:38.398  2630  2630 D EGL_emulation: app_time_stats: avg=48.85ms min=9.00ms max=126.92ms count=21
+12-24 04:04:38.428  2630  2679 D EGL_emulation: app_time_stats: avg=49.89ms min=3.79ms max=144.13ms count=21
+12-24 04:04:39.416  2630  2630 D EGL_emulation: app_time_stats: avg=40.69ms min=14.37ms max=126.52ms count=25
+12-24 04:04:39.429  2630  2679 D EGL_emulation: app_time_stats: avg=35.97ms min=4.66ms max=117.88ms count=26
+12-24 04:04:40.445  2630  2679 D EGL_emulation: app_time_stats: avg=40.54ms min=4.51ms max=124.07ms count=23
+12-24 04:04:40.445  2630  2630 D EGL_emulation: app_time_stats: avg=44.72ms min=3.73ms max=110.33ms count=23
+12-24 04:04:41.462  2630  2679 D EGL_emulation: app_time_stats: avg=41.35ms min=4.06ms max=114.71ms count=23
+12-24 04:04:41.501  2630  2630 D EGL_emulation: app_time_stats: avg=47.99ms min=10.95ms max=102.28ms count=22
+12-24 04:04:42.510  2630  2679 D EGL_emulation: app_time_stats: avg=60.10ms min=11.56ms max=178.31ms count=17
+12-24 04:04:42.511  2630  2630 D EGL_emulation: app_time_stats: avg=50.49ms min=5.13ms max=221.19ms count=20
+12-24 04:04:43.001  2630  2667 W eai.retrocamera: Suspending all threads took: 24.525ms
+12-24 04:04:43.161  2630  2667 I eai.retrocamera: NativeAlloc concurrent mark compact GC freed 2723KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8733KB/17MB, paused 26.472ms,1.540ms total 376.489ms
+12-24 04:04:43.165  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.165  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.165  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.166  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.167  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.167  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.167  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.167  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.167  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.168  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.190  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.190  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.190  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.190  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.190  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.190  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.192  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.192  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.192  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.193  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.193  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.193  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.193  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.193  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.194  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.194  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.197  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.197  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.197  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.197  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.198  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.198  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.198  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.198  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.198  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.198  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.202  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.231  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.232  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.233  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:43.512  2630  2679 D EGL_emulation: app_time_stats: avg=44.86ms min=5.73ms max=119.04ms count=21
+12-24 04:04:43.569  2630  2630 D EGL_emulation: app_time_stats: avg=45.94ms min=4.00ms max=106.16ms count=23
+12-24 04:04:44.549  2630  2679 D EGL_emulation: app_time_stats: avg=41.72ms min=5.58ms max=103.23ms count=23
+12-24 04:04:44.602  2630  2630 D EGL_emulation: app_time_stats: avg=41.30ms min=7.65ms max=115.80ms count=25
+12-24 04:04:45.556  2630  2679 D EGL_emulation: app_time_stats: avg=40.70ms min=4.88ms max=90.68ms count=22
+12-24 04:04:45.668  2630  2630 D EGL_emulation: app_time_stats: avg=44.39ms min=6.36ms max=76.65ms count=24
+12-24 04:04:46.670  2630  2630 D EGL_emulation: app_time_stats: avg=58.96ms min=4.96ms max=293.93ms count=17
+12-24 04:04:46.685  2630  2679 D EGL_emulation: app_time_stats: avg=58.98ms min=6.31ms max=304.15ms count=18
+12-24 04:04:47.677  2630  2630 D EGL_emulation: app_time_stats: avg=59.20ms min=5.13ms max=159.69ms count=17
+12-24 04:04:47.686  2630  2679 D EGL_emulation: app_time_stats: avg=83.05ms min=8.35ms max=166.07ms count=12
+12-24 04:04:48.569  2630  2667 W eai.retrocamera: Suspending all threads took: 10.138ms
+12-24 04:04:48.626  2630  2667 I eai.retrocamera: NativeAlloc concurrent mark compact GC freed 2523KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8737KB/17MB, paused 10.711ms,1.013ms total 193.822ms
+12-24 04:04:48.643  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.646  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.646  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.646  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.646  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.646  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.646  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.646  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.648  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.654  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.660  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.661  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.662  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.662  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.662  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.662  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.662  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.663  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.666  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.666  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.666  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:48.763  2630  2630 D EGL_emulation: app_time_stats: avg=77.39ms min=19.96ms max=168.28ms count=14
+12-24 04:04:48.783  2630  2679 D EGL_emulation: app_time_stats: avg=64.39ms min=5.54ms max=265.91ms count=16
+12-24 04:04:49.791  2630  2630 D EGL_emulation: app_time_stats: avg=41.13ms min=3.98ms max=196.21ms count=25
+12-24 04:04:49.869  2630  2679 D EGL_emulation: app_time_stats: avg=42.15ms min=5.87ms max=186.19ms count=24
+12-24 04:04:50.810  2630  2630 D EGL_emulation: app_time_stats: avg=59.92ms min=6.72ms max=126.04ms count=17
+12-24 04:04:50.918  2630  2679 D EGL_emulation: app_time_stats: avg=57.52ms min=12.42ms max=224.98ms count=18
+12-24 04:04:51.853  2630  2630 D EGL_emulation: app_time_stats: avg=38.60ms min=14.73ms max=94.00ms count=27
+12-24 04:04:51.975  2630  2679 D EGL_emulation: app_time_stats: avg=36.51ms min=3.64ms max=102.33ms count=27
+12-24 04:04:52.888  2630  2630 D EGL_emulation: app_time_stats: avg=43.10ms min=14.49ms max=83.18ms count=24
+12-24 04:04:53.009  2630  2679 D EGL_emulation: app_time_stats: avg=41.35ms min=7.07ms max=91.00ms count=23
+12-24 04:04:53.747  2630  2667 I eai.retrocamera: NativeAlloc concurrent mark compact GC freed 2567KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8697KB/16MB, paused 437us,971us total 186.432ms
+12-24 04:04:53.756  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.756  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.778  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.779  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.803  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:53.910  2630  2630 D EGL_emulation: app_time_stats: avg=39.56ms min=5.14ms max=105.06ms count=25
+12-24 04:04:54.048  2630  2679 D EGL_emulation: app_time_stats: avg=37.05ms min=3.33ms max=96.46ms count=24
+12-24 04:04:54.948  2630  2630 D EGL_emulation: app_time_stats: avg=39.93ms min=9.25ms max=90.88ms count=26
+12-24 04:04:55.067  2630  2679 D EGL_emulation: app_time_stats: avg=36.80ms min=3.84ms max=82.93ms count=26
+12-24 04:04:56.007  2630  2630 D EGL_emulation: app_time_stats: avg=45.77ms min=5.49ms max=101.47ms count=23
+12-24 04:04:56.069  2630  2679 D EGL_emulation: app_time_stats: avg=44.76ms min=2.50ms max=135.12ms count=21
+12-24 04:04:57.010  2630  2630 D EGL_emulation: app_time_stats: avg=52.73ms min=10.19ms max=150.95ms count=19
+12-24 04:04:57.091  2630  2679 D EGL_emulation: app_time_stats: avg=63.15ms min=6.43ms max=183.22ms count=16
+12-24 04:04:58.022  2630  2630 D EGL_emulation: app_time_stats: avg=48.18ms min=6.33ms max=101.55ms count=21
+12-24 04:04:58.130  2630  2679 D EGL_emulation: app_time_stats: avg=46.61ms min=10.08ms max=155.47ms count=21
+12-24 04:04:59.034  2630  2630 D EGL_emulation: app_time_stats: avg=63.19ms min=5.05ms max=186.09ms count=16
+12-24 04:04:59.142  2630  2679 D EGL_emulation: app_time_stats: avg=69.34ms min=7.07ms max=161.35ms count=14
+12-24 04:04:59.221  2630  2676 I eai.retrocamera: Waiting for a blocking GC ProfileSaver
+12-24 04:04:59.463  2630  2667 I eai.retrocamera: NativeAlloc concurrent mark compact GC freed 2847KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8997KB/17MB, paused 4.691ms,2.476ms total 442.577ms
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.465  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.466  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.467  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.468  2630  2671 W System  : A resource failed to call HardwareBuffer.close. 
+12-24 04:04:59.469  2630  2676 I eai.retrocamera: WaitForGcToComplete blocked ProfileSaver on NativeAlloc for 247.693ms
+12-24 04:05:00.084  2630  2630 D EGL_emulation: app_time_stats: avg=57.78ms min=11.67ms max=187.47ms count=18
+12-24 04:05:00.181  2630  2679 D EGL_emulation: app_time_stats: avg=57.36ms min=13.08ms max=165.74ms count=18
+12-24 04:05:01.107  2630  2630 D EGL_emulation: app_time_stats: avg=44.47ms min=7.26ms max=142.01ms count=23
+12-24 04:05:01.246  2630  2679 D EGL_emulation: app_time_stats: avg=45.45ms min=2.85ms max=152.00ms count=22
+12-24 04:05:02.137  2630  2630 D EGL_emulation: app_time_stats: avg=57.20ms min=14.42ms max=114.96ms count=18
+12-24 04:05:02.266  2630  2679 D EGL_emulation: app_time_stats: avg=54.20ms min=11.02ms max=213.28ms count=18
+12-24 04:05:03.199  2630  2630 D EGL_emulation: app_time_stats: avg=66.31ms min=12.73ms max=133.90ms count=16
+12-24 04:05:03.340  2630  2679 D EGL_emulation: app_time_stats: avg=61.63ms min=9.14ms max=209.15ms count=15
