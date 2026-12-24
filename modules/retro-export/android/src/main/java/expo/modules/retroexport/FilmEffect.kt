@@ -30,12 +30,12 @@ class FilmLook(uniforms: Map<*, *>, val fragment: String) {
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-class FilmGlEffect(private val look: FilmLook, private val fps: Float) : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = FilmShaderProgram(useHdr, look, fps)
+class FilmGlEffect(private val look: FilmLook, private val fps: Float, private val onFrame: () -> Unit = {}) : GlEffect {
+    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = FilmShaderProgram(useHdr, look, fps, onFrame)
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, private val fps: Float) : BaseGlShaderProgram(useHdr, 1) {
+private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, private val fps: Float, private val onFrame: () -> Unit) : BaseGlShaderProgram(useHdr, 1) {
     private val program = GlProgram(FilmShaderSource.VERTEX, look.fragment)
     private var size = floatArrayOf(1f, 1f)
     init {
@@ -48,6 +48,7 @@ private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, pri
      */
     private var exposed = Long.MIN_VALUE
     override fun queueInputFrame(glObjectsProvider: GlObjectsProvider, inputTexture: GlTextureInfo, presentationTimeUs: Long) {
+        onFrame()
         val step = floor(presentationTimeUs * fps / 1_000_000.0 + 0.02).toLong()
         if (fps < 29f && step == exposed) {
             getInputListener().onInputFrameProcessed(inputTexture)
@@ -74,6 +75,7 @@ private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, pri
             program.bindAttributesAndUniforms()
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
             GlUtil.checkGlError()
+            onFrame()
         } catch (e: GlUtil.GlException) { throw VideoFrameProcessingException(e, presentationTimeUs) }
     }
     override fun release() {

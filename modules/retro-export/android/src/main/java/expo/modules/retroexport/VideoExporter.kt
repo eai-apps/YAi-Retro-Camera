@@ -43,6 +43,9 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     private var output: File? = null
     private var overlay: Bitmap? = null
     @Volatile private var destroyed = false
+    @Volatile private var lastFrame = 0L
+    private var guard: Runnable? = null
+    private fun alive() { lastFrame = android.os.SystemClock.elapsedRealtime() }
 
     private fun number(map: Map<*, *>, key: String, default: Double) = (map[key] as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: default
     private fun text(map: Map<*, *>, key: String) = (map[key] as? String)?.takeIf { it.isNotBlank() }
@@ -76,6 +79,18 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
         val look = FilmLook(options["uniforms"] as? Map<*, *> ?: emptyMap<String, Any>(), text(options, "fragmentShader") ?: FilmShaderSource.FRAGMENT)
         overlay = text(options, "overlayUri")?.let { BitmapFactory.decodeFile(files.privateFile(it).path) ?: error("Не удалось прочитать титры") }
 
+        val compose = { -> composePart(options, source, image, w, h, fps, speed, audio, look, overlay) }
+        val temp = File(target.parentFile, "$key.tmp")
+        run(compose, temp, promise, number(options, "bitrate", 0.0).toInt().takeIf { it in 1_000_000..80_000_000 } ?: if (maxOf(w, h) >= 3840) 45_000_000 else if (maxOf(w, h) >= 1920) 20_000_000 else 9_000_000) {
+            check(temp.renameTo(target)) { "Не удалось сохранить кусок" }
+            val info = files.inspect(target)
+            if (info["width"] != w || info["height"] != h) { target.delete(); error("Кодек изменил разрешение: ожидалось $w × $h, получено ${info["width"]} × ${info["height"]}. Исходники сохранены.") }
+            info
+        }
+    }
+
+    /** Built anew for every attempt: effects and sound processors keep state and cannot be started twice. */
+    private fun composePart(options: Map<String, Any?>, source: File, image: Boolean, w: Int, h: Int, fps: Float, speed: Float, audio: String, look: FilmLook, overlay: Bitmap?): Composition {
         val processors = mutableListOf<AudioProcessor>(stereo(1f), SonicAudioProcessor().apply { setOutputSampleRateHz(48000); if (speed != 1f) setSpeed(speed) })
         if (audio == "vintage") processors.add(CharacterAudioProcessor(options["sound"] as? Map<*, *> ?: emptyMap<String, Any>(), fps))
         val video = mutableListOf<Effect>()
@@ -86,7 +101,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             // Below the film effect: the date is exposed on the film and gets its grain and weave.
             video.add(OverlayEffect(listOf<androidx.media3.effect.TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(it, placed))))
         }
-        video.add(FilmGlEffect(look, fps))
+        video.add(FilmGlEffect(look, fps) { alive() })
 
         val media = MediaItem.Builder().setUri(Uri.fromFile(source))
         val length = number(options, "durationMs", 2000.0).toLong().coerceIn(40, 60_000)
@@ -99,15 +114,8 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
         val item = EditedMediaItem.Builder(media.build()).setRemoveAudio(audio == "mute" || image).setEffects(Effects(processors, video))
         if (image) item.setDurationUs(length * 1000).setFrameRate(30)
         // Every part gets a sound track, silent if needed: only equal parts can be glued without encoding.
-        val composition = Composition.Builder(EditedMediaItemSequence(listOf(item.build()))).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
+        return Composition.Builder(EditedMediaItemSequence(listOf(item.build()))).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
             .experimentalSetForceAudioTrack(true).build()
-        val temp = File(target.parentFile, "$key.tmp")
-        run(composition, temp, promise, number(options, "bitrate", 0.0).toInt().takeIf { it in 1_000_000..80_000_000 } ?: if (maxOf(w, h) >= 3840) 45_000_000 else if (maxOf(w, h) >= 1920) 20_000_000 else 9_000_000) {
-            check(temp.renameTo(target)) { "Не удалось сохранить кусок" }
-            val info = files.inspect(target)
-            if (info["width"] != w || info["height"] != h) { target.delete(); error("Кодек изменил разрешение: ожидалось $w × $h, получено ${info["width"]} × ${info["height"]}. Исходники сохранены.") }
-            info
-        }
     }
 
     fun join(options: Map<String, Any?>, promise: Promise) = begin(promise) {
@@ -129,7 +137,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
         val composition = Composition.Builder(sequences).setTransmuxVideo(sameCodec(parts)).build()
         val temp = File(context.cacheDir, "retro_film_${UUID.randomUUID()}.mp4")
         val private = options["private"] == true
-        run(composition, temp, promise, 0) {
+        run({ composition }, temp, promise, 0) {
             val info = files.inspect(temp)
             val saved = if (private) File(File(files.root, "parts"), "film_${UUID.randomUUID()}.mp4").let { check(temp.renameTo(it)); Uri.fromFile(it) } else files.save(temp, true)
             val length = if (private) File(saved.path!!).length() else temp.length()
@@ -157,7 +165,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     }
     private fun finish(promise: Promise, value: Any?) { release(); promise.resolve(value) }
 
-    private fun run(composition: Composition, target: File, promise: Promise, bitrate: Int, done: () -> Any?) = main.post {
+    private fun run(compose: () -> Composition, target: File, promise: Promise, bitrate: Int, attempt: Int = 1, done: () -> Any?): Boolean = main.post {
         output = target; pending = promise
         try {
             val video = VideoEncoderSettings.Builder().apply { if (bitrate > 0) setBitrate(bitrate) }.build()
@@ -170,14 +178,33 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
                 .setMaxDelayBetweenMuxerSamplesMs(120_000)
                 .setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, result: ExportResult) {
-                        transformer = null; pending = null; output = null
+                        unwatch(); transformer = null; pending = null; output = null
                         io.execute { try { finish(promise, done()) } catch (e: Exception) { release(); promise.reject("SAVE", e.message, e) } finally { target.delete() } }
                     }
                     override fun onError(composition: Composition, result: ExportResult, exception: ExportException) = fail(target, promise, exception)
                 }).build()
-            transformer!!.start(composition, target.path)
+            alive()
+            transformer!!.start(compose(), target.path)
+            if (bitrate > 0) watch(transformer!!, STALL_MS * attempt) {
+                // Rarely the phone's codec simply stops giving frames (seen on Android 10 and 15). Waiting does not help, starting again does.
+                android.util.Log.w("RetroExport", "no frames, attempt $attempt")
+                transformer?.cancel(); transformer = null; target.delete()
+                if (attempt < 3) run(compose, target, promise, bitrate, attempt + 1, done)
+                else fail(target, promise, IllegalStateException("Видеокодек телефона не отвечает. Куски на месте, попробуй ещё раз."))
+            }
         } catch (e: Exception) { fail(target, promise, e) }
     }
+
+    private fun watch(job: Transformer, limit: Long, stalled: () -> Unit) {
+        guard = object : Runnable {
+            override fun run() {
+                if (transformer !== job) return
+                if (android.os.SystemClock.elapsedRealtime() - lastFrame > limit) stalled() else main.postDelayed(this, 1000)
+            }
+        }.also { main.postDelayed(it, 1000) }
+    }
+    private fun unwatch() { guard?.let { main.removeCallbacks(it) }; guard = null }
+    private companion object { const val STALL_MS = 20_000L }
 
     /** 0..100, or -1 while the length is not known yet. Main thread only. */
     fun progress(): Int {
@@ -192,7 +219,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     }
     private fun release() { overlay?.recycle(); overlay = null; busy.set(false) }
     private fun fail(file: File, promise: Promise, e: Exception) {
-        transformer?.cancel(); transformer = null; pending = null; output = null
+        unwatch(); transformer?.cancel(); transformer = null; pending = null; output = null
         file.delete(); release()
         val reason = generateSequence<Throwable>(e) { it.cause }.mapNotNull { it.message }.distinct().joinToString(": ")
         promise.reject("EXPORT", (e as? ExportException)?.let { "${it.errorCodeName}: $reason" } ?: reason, e)
@@ -200,7 +227,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     fun close() {
         destroyed = true
         main.post {
-            transformer?.cancel(); transformer = null; output?.delete()
+            unwatch(); transformer?.cancel(); transformer = null; output?.delete()
             pending?.reject("CLOSED", "Обработка прервана; исходники сохранены", null)
             output = null; pending = null; io.shutdown()
         }
