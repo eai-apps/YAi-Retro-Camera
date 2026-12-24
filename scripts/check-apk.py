@@ -9,6 +9,7 @@ required = {'libVisionCamera.so', 'librnskia.so', 'libexpo-modules-core.so',
             'libreactnative.so', 'libhermes.so', 'libreanimated.so',
             'libworklets.so', 'librnworklets.so'}
 with zipfile.ZipFile(sys.argv[1]) as apk:
+    assert 'assets/app.manifest' in apk.namelist(), 'APK must embed its update manifest, otherwise it cannot compare versions'
     libraries = {}
     for name in apk.namelist():
         parts = name.split('/')
