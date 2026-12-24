@@ -33,4 +33,8 @@ edit(path.join(camera, 'src/skia/useSkiaFrameProcessor.ts'), [
         frameProcessor(drawableFrame)
 `],
 ]);
+// A slow preview frame must never hold back the photo or the recorded video.
+edit(path.join(camera, 'android/src/main/java/com/mrousavy/camera/core/CameraSession+Configuration.kt'), [
+  ['analysis.setBackpressureStrategy(ImageAnalysis.STRATEGY_BLOCK_PRODUCER)', 'analysis.setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST) // YAi'],
+]);
 console.log('Applied static update manifest and upright frame patches.');

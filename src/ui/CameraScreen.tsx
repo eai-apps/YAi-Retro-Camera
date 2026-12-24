@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -185,7 +185,10 @@ export function CameraScreen() {
 
     if (!loaded) return <View style={{ flex: 1, backgroundColor: '#241B17' }}/>;
     if (!settings.welcomed) return <Welcome onStart={() => { void start().catch(problem); }}/>;
+    // Dark clock on silver plates and light tables, light clock on black cameras and the shelf.
+    const darkInk = view === 'camera' ? parseInt(skin.plateInk.slice(1, 3), 16) < 128 : view !== 'shelf';
     return <View style={{ flex: 1, backgroundColor: '#0B0A09' }}>
+        <StatusBar translucent backgroundColor="transparent" barStyle={darkInk ? 'dark-content' : 'light-content'}/>
         <Plate skin={skin} style={{ paddingTop: insets.top, paddingHorizontal: 12 }}>
             <View style={s.top}>
                 <View style={s.window} accessibilityLabel={mode === 'photo' ? `Снято кадров ${lab.shots.length}` : `Снято ${clock(session.totalDurationMs)}`}>
