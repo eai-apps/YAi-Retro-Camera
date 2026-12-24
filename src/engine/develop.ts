@@ -206,7 +206,7 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         const code = band * .2;
         text(c, note || 'YAI RETRO 400', pad * 1.4, h - band * .8, code, 'label', '#F0A33A');
         text(c, '12A', w - pad * 1.4, h - band * .8, code, 'label', '#F0A33A', 'right');
-        text(c, '▸ 12', pad * 1.4, band * .92, code, 'label', '#F0A33A');
+        text(c, '12', pad * 1.4, band * .92, code, 'label', '#F0A33A');
     } else if (paper === 'slide') {
         const size = longSide, m = size * .13, wide = first.width() >= first.height();
         const pw = wide ? size - m * 2 : (size - m * 2) * .68, ph = wide ? (size - m * 2) * .68 : size - m * 2;

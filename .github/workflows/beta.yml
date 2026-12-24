@@ -45,7 +45,8 @@ jobs:
           runtime=$(node -p "require('./app.json').expo.runtimeVersion")
           echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
           echo "version=$(node -p "require('./src/release.json').version")" >> "$GITHUB_OUTPUT"
-          if [ "${{ inputs.apk }}" = "true" ] || ! gh release view "beta-$runtime" >/dev/null 2>&1; then echo "apk=true" >> "$GITHUB_OUTPUT"; else echo "apk=false" >> "$GITHUB_OUTPUT"; fi
+          # "[apk]" in the commit message also rebuilds the APK so that a first install starts with the newest version.
+          if [ "${{ inputs.apk }}" = "true" ] || git log -1 --format=%B | grep -q '\[apk\]' || ! gh release view "beta-$runtime" >/dev/null 2>&1; then echo "apk=true" >> "$GITHUB_OUTPUT"; else echo "apk=false" >> "$GITHUB_OUTPUT"; fi
 
   build:
     needs: check
@@ -147,7 +148,7 @@ jobs:
         with: { name: apk, path: release-apk }
       - uses: actions/download-artifact@v4
         with: { name: ui-dump-helper-29, path: ui-dump-helper }
-      - run: sudo chmod 666 /dev/kvm
+      - run: sudo chmod 666 /dev/kvm && pip3 install -q pillow
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -215,6 +216,7 @@ jobs:
         with: { cmdline-tools-version: '12266719', log-accepted-android-sdk-licenses: false }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          pip3 install -q pillow
           gh release download "beta-${{ needs.check.outputs.runtime }}" --dir release-apk
           sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2

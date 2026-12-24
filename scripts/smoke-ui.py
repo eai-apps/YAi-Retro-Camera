@@ -11,6 +11,14 @@ def ready(label, seconds=60):
         time.sleep(1)
     raise AssertionError(f'Not ready: {label}')
 
+def live_picture():
+    """Middle of the viewfinder: average colour distance and brightness."""
+    from PIL import Image
+    image = Image.open(OUT / '06-noir.png').convert('RGB')
+    w, h = image.size
+    pixels = list(image.crop((w // 4, h * 2 // 10, w * 3 // 4, h * 6 // 10)).resize((60, 60)).getdata())
+    return sum(max(p) - min(p) for p in pixels) / len(pixels), sum(map(sum, pixels)) / len(pixels) / 3
+
 def pick(camera):
     tap('Полка камер')
     wait_text('Кино')
@@ -51,6 +59,10 @@ try:
         ready('Сделать фото')
         time.sleep(3)
         shot(f'06-{tag}')
+        if tag == 'noir':
+            colour, light = live_picture()
+            print(f'live noir: colour {colour:.1f}, light {light:.1f}')
+            assert colour < 14, 'the film must be visible in the live viewfinder, not only on prints'
     tap('Сделать фото')
     wait_text('Снято кадров 2', timeout=120)
     tap('Плёнка')

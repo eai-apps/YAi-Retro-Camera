@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Camera, CameraDevice, useCameraFormat, useSkiaFrameProcessor } from 'react-native-vision-camera';
-import { Skia } from '@shopify/react-native-skia';
+import { FilterMode, MipmapMode, Skia, SkImage, TileMode } from '@shopify/react-native-skia';
 import { CameraFilterConfig } from '../cameras/types';
 import { Quality } from '../features/settings';
-import { effectValues, uniformNames } from './effect';
+import { effectValues } from './effect';
 import { FILM_SKSL } from './shaders.generated';
 
 interface Props {
@@ -36,36 +36,32 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
     const film = useMemo(() => {
         const effect = Skia.RuntimeEffect.Make(FILM_SKSL);
         if (!effect) throw new Error('Не удалось создать эффект камеры');
-        const builder = Skia.RuntimeShaderBuilder(effect);
-        effectValues(look).forEach((value, i) => builder.setUniform(uniformNames[i], [value]));
-        builder.setUniform('uTurn', [0]);
-        builder.setUniform('uMirror', [0]);
-        return { builder, paint: Skia.Paint() };
-    }, [look]);
+        return { effect, paint: Skia.Paint() };
+    }, []);
+    const values = useMemo(() => effectValues(look), [look]);
     const front = device.position === 'front';
-    const { builder, paint } = film;
+    const { effect, paint } = film;
+    const clamp = TileMode.Clamp, linear = FilterMode.Linear, noMips = MipmapMode.None;
+    // One pass on purpose: a saveLayer with a runtime filter silently shows the bare picture (seen on Android 10, run 6).
     const processor = useSkiaFrameProcessor(frame => {
         'worklet';
-        const side = frame.orientation === 'landscape-right' ? 90 : frame.orientation === 'portrait-upside-down' ? 180 : frame.orientation === 'landscape-left' ? 270 : 0;
-        const turned = side === 90 || side === 270;
-        const w = turned ? frame.height : frame.width, h = turned ? frame.width : frame.height;
+        const turn = frame.orientation === 'landscape-right' ? 1 : frame.orientation === 'portrait-upside-down' ? 2 : frame.orientation === 'landscape-left' ? 3 : 0;
+        const upright = turn === 1 || turn === 3;
+        const w = upright ? frame.height : frame.width, h = upright ? frame.width : frame.height;
         const own = w / h;
         const cw = own > ratio ? ratio / own : 1, ch = own > ratio ? 1 : own / ratio;
-        builder.setUniform('uCanvas', [w, h]);
-        builder.setUniform('uSensor', [w, h]);
-        builder.setUniform('uCrop', [(1 - cw) / 2, (1 - ch) / 2, cw, ch]);
-        builder.setUniform('uTime', [(frame.timestamp / 1e9) % 600]);
-        // First pass puts the sensor picture upright into an ordinary texture, second pass is the film.
-        // The shader reads the picture two dozen times: from the camera's own YUV buffer that is slow, on some phones black.
-        paint.setImageFilter(Skia.ImageFilter.MakeRuntimeShader(builder, 'image', null));
-        frame.saveLayer(paint, Skia.XYWHRect(0, 0, w, h));
-        if (front && !frame.isMirrored) { frame.translate(w, 0); frame.scale(-1, 1); }
-        if (side === 90) { frame.translate(w, 0); frame.rotate(90, 0, 0); }
-        else if (side === 180) { frame.translate(w, h); frame.rotate(180, 0, 0); }
-        else if (side === 270) { frame.translate(0, h); frame.rotate(270, 0, 0); }
-        frame.render();
-        frame.restore();
-    }, [builder, paint, ratio, front]);
+        const uniforms = [w, h, frame.width, frame.height, (1 - cw) / 2, (1 - ch) / 2, cw, ch, turn, front && !frame.isMirrored ? 1 : 0, (frame.timestamp / 1e9) % 600];
+        for (let i = 0; i < values.length; i++) uniforms.push(values[i]);
+        const image = (frame as unknown as { __skImage: SkImage }).__skImage;
+        const picture = image.makeShaderOptions(clamp, clamp, linear, noMips);
+        const shader = effect.makeShaderWithChildren(uniforms, [picture]);
+        paint.setShader(shader);
+        frame.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
+        // The shader holds the camera's hardware buffer; let it go right after drawing.
+        paint.setShader(null);
+        shader.dispose();
+        picture.dispose();
+    }, [effect, paint, values, ratio, front]);
     useEffect(() => {
         if (!format) onFormat(0, 0);
         else onFormat(mode === 'photo' ? format.photoWidth : format.videoWidth, mode === 'photo' ? format.photoHeight : format.videoHeight);
@@ -90,6 +86,6 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
 const s = StyleSheet.create({
     centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     text: { color: '#EDE8DD', textAlign: 'center', fontFamily: 'body', fontSize: 16 },
-    plain: { position: 'absolute', top: 10, left: 10, right: 10, backgroundColor: '#000A', borderRadius: 8, padding: 8 },
+    plain: { position: 'absolute', top: 44, left: 10, right: 10, backgroundColor: '#000A', borderRadius: 8, padding: 8 },
     plainText: { color: '#F3E2C2', fontSize: 13, textAlign: 'center', fontFamily: 'body' },
 });
