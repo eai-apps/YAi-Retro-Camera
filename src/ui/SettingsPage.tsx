@@ -14,6 +14,8 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint: string;
 export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout: () => void; settings: AppSettings; update: (p: Partial<AppSettings>) => void; appUpdate: AppUpdate }) {
     const insets = useSafeAreaInsets();
     return <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 30 }}>
+        <Button tone={appUpdate.apk || appUpdate.ready ? 'ink' : 'line'} icon="information-circle-outline" label={appUpdate.apk ? `О приложении: вышла ${appUpdate.apk.version}` : 'О приложении'} style={{ marginTop: 6 }} onPress={onAbout}/>
+        <T size={15} color={table.soft} style={{ marginTop: 8, marginBottom: 6, textAlign: 'center' }}>Версия {appUpdate.version}</T>
         <Toggle label="Сразу сохранять фото" hint="Готовый снимок попадает в галерею телефона без лишних нажатий." value={settings.autoSave} onChange={autoSave => update({ autoSave })}/>
         <Toggle label="Звуки камеры" hint="Затвор, перемотка и щелчки. В запись видео они не попадают." value={settings.sounds} onChange={sounds => update({ sounds })}/>
         <Toggle label="Сетка" hint="Помогает держать горизонт. На снимке её не будет." value={settings.grid} onChange={grid => update({ grid })}/>
@@ -22,7 +24,5 @@ export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout
         <T face="title" size={22} style={{ marginTop: 26 }}>Проявка</T>
         <T size={15} color={table.soft} style={{ lineHeight: 20, marginBottom: 10 }}>{{ off: 'Снимок виден сразу.', hour: 'Снимок откроется через час, как у срочной лаборатории.', morning: 'Всё снятое сегодня откроется завтра в девять утра.', roll: 'Плёнка на 24 кадра. Снимки откроются, когда она закончится или когда ты сам её проявишь.' }[settings.darkroom]}</T>
         <Chips>{([['off', 'Сразу'], ['hour', 'Через час'], ['morning', 'Утром'], ['roll', 'Плёнка 24 кадра']] as const).map(([id, label]) => <Chip key={id} label={label} on={settings.darkroom === id} onPress={() => update({ darkroom: id })}/>)}</Chips>
-        <Button tone={appUpdate.apk || appUpdate.ready ? 'ink' : 'line'} icon="information-circle-outline" label={appUpdate.apk ? `О приложении: вышла ${appUpdate.apk.version}` : 'О приложении'} style={{ marginTop: 28 }} onPress={onAbout}/>
-        <T size={15} color={table.soft} style={{ marginTop: 10, textAlign: 'center' }}>Версия {appUpdate.version}</T>
     </ScrollView>;
 }

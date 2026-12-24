@@ -4,7 +4,7 @@ import { Camera, CameraDevice, useCameraFormat, useSkiaFrameProcessor } from 're
 import { FilterMode, MipmapMode, Skia, SkImage, TileMode } from '@shopify/react-native-skia';
 import { CameraFilterConfig } from '../cameras/types';
 import { Quality } from '../features/settings';
-import { effectValues } from './effect';
+import { effectValues, isNeutral } from './effect';
 import { filmProgram } from './films';
 
 interface Props {
@@ -82,12 +82,12 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
                 if (/can recover/i.test(error.message)) { console.warn('camera', error.message); onLost(); return; }
                 onError(error);
             }}/>
-        {plain && <View pointerEvents="none" style={s.plain}><Text style={s.plainText}>Плёнка появится при сборке фильма: эта камера телефона не умеет показывать её во время записи</Text></View>}
+        {plain && !isNeutral(look) && <View pointerEvents="none" style={s.plain}><Text style={s.plainText}>Плёнка появится при сборке фильма: эта камера телефона не умеет показывать её во время записи</Text></View>}
     </>;
 }
 const s = StyleSheet.create({
     centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     text: { color: '#EDE8DD', textAlign: 'center', fontFamily: 'body', fontSize: 16 },
     plain: { position: 'absolute', top: 44, left: 10, right: 10, backgroundColor: '#000A', borderRadius: 8, padding: 8 },
-    plainText: { color: '#F3E2C2', fontSize: 13, textAlign: 'center', fontFamily: 'body' },
+    plainText: { color: '#F3E2C2', fontSize: 13, textAlign: 'center', fontFamily: 'ui' },
 });
