@@ -13,7 +13,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
   const [ready, setReady] = useState(false);
   const [restored, setRestored] = useState(false);
   const [foreground, setForeground] = useState(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
-  const [currentRecordingTimeMs, setTime] = useState(0);
+  const [since, setSince] = useState(0);
   const readyRef = useRef(false);
   const mounted = useRef(true);
   const managerRef = useRef<SessionManager | null>(null);
@@ -53,14 +53,13 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
   const state=manager.getState();
   useEffect(()=>{manager.configure(profile,look)},[manager,profile,state,look.strength,look.exposure,look.adjust,look.lens,look.place,look.coords]);
   useEffect(()=>{
-    if(state!=='recording') {setTime(0); return;}
-    const start=Date.now(); const timer=setInterval(()=>setTime(Date.now()-start),100);
-    return()=>clearInterval(timer);
+    // Only the start is kept here: clocks on the screen tick by themselves, so filming does not redraw everything.
+    setSince(state==='recording'?Date.now():0);
   },[state]);
   const onCameraReady=useCallback((value:boolean)=>{readyRef.current=value; setReady(value);},[]);
   const onCameraError=useCallback((error:Error)=>{readyRef.current=false; setReady(false); manager.recordingFailed(error); sync();},[manager,sync]);
   const invoke=useCallback(async(action:()=>Promise<boolean>)=>{const ok=await action(); sync(); return ok;},[sync]);
-  return {state, latest:()=>{const all=manager.getChunks();return all[all.length-1]}, chunks:manager.getChunks(), film:manager.getFilm(), plan:manager.getPlan(), currentRecordingTimeMs, totalDurationMs:manager.getTotalDurationMs(),
+  return {state, latest:()=>{const all=manager.getChunks();return all[all.length-1]}, chunks:manager.getChunks(), film:manager.getFilm(), plan:manager.getPlan(), recordingSince:since, totalDurationMs:manager.getTotalDurationMs(),
     errorMessage:manager.getErrorMessage(), ready:ready&&restored, restored, foreground, initialize, onCameraReady, onCameraError,
     start:()=>invoke(()=>manager.startRecording()), pause:()=>invoke(()=>manager.pauseRecording()),
     continueRec:()=>invoke(()=>manager.continueRecording()), stop:()=>invoke(()=>manager.stopRecording()),

@@ -23,7 +23,7 @@ import { useLab } from '../features/useLab';
 import { VideoRecordingDriver } from '../recorder/VideoRecordingDriver';
 import { useRecorderSession } from '../recorder/useRecorderSession';
 import { AboutPage } from './AboutPage';
-import { ClipDrawer, DriveDrawer, LookStrip, Shutter, WordsDrawer, ZoomBar } from './CameraParts';
+import { ClipDrawer, DriveDrawer, FilmTime, Hint, LookStrip, RecordTime, Shutter, StoryLeft, WordsDrawer, ZoomBar } from './CameraParts';
 import { Awake, CutScreen } from './CutScreen';
 import { Developing } from './Developing';
 import { FilmDrawer } from './FilmDrawer';
@@ -359,12 +359,15 @@ export function CameraScreen() {
     useEffect(() => { const sub = RetroExport.onShutter(e => pressRef.current(e.key)); return () => sub.remove(); }, []);
     const placeFinder = usePlace(settings.place, update, session.foreground && loaded);
     useEffect(() => { if (drawer === 'clip') RetroExport.freeSpace().then(setFree).catch(() => setFree(0)); }, [drawer]);
+    const pickRef = useRef<(id: string) => void>(() => undefined);
+    const stripPick = useCallback((id: string) => pickRef.current(id), []), openShelf = useCallback(() => setView('shelf'), []);
     const lastFilm = useRef('film-8');
     if (camera.id !== 'clean') lastFilm.current = camera.id;
     const running = shooting && (drive === 'session' || drive === 'burst' || drive === 'lapse') && mode === 'photo';
     const steadyPossible = !!device?.formats.some(f => f.videoStabilizationModes.some(m => m === 'cinematic' || m === 'standard'));
     const fastPossible = !!device?.formats.some(f => f.maxFps >= 60 && Math.max(f.videoWidth, f.videoHeight) >= (settings.quality === '4k' ? 3840 : 1920));
     const pickCamera = (id: string) => { if (id !== camera.id) feel('load', 'medium'); change({ cameraId: id }); setView('camera'); };
+    pickRef.current = pickCamera;
     const box = useMemo(() => {
         if (!area.w || !area.h) return { width: 0, height: 0 };
         const width = Math.min(area.w, area.h * ratio);
@@ -377,7 +380,7 @@ export function CameraScreen() {
 
     if (!loaded) return <View style={{ flex: 1, backgroundColor: '#0B0D12' }}/>;
     if (!settings.welcomed) return <Welcome onStart={() => { void start().catch(problem); }}/>;
-    const filmMs = session.totalDurationMs, share = recording && seconds ? session.currentRecordingTimeMs / (seconds * 1000) : 0, pieces = session.film.length;
+    const filmMs = session.totalDurationMs, pieces = session.film.length;
     const press = () => { if (running) { cancel.current = true; return; } void (mode === 'photo' ? shoot() : roll()); };
     const aspects = mode === 'photo' ? ['3:4', '1:1', '9:16'] as const : ['9:16', '3:4', '1:1', '16:9'] as const;
     const nextAspect = () => { const next = aspects[(aspects.indexOf(aspect as never) + 1) % aspects.length]; change(mode === 'photo' ? { photoAspect: next } : { videoAspect: next }); };
@@ -387,15 +390,15 @@ export function CameraScreen() {
         <View style={{ flex: 1, paddingTop: insets.top + 2 }}>
             <View style={[s.top, { width: room }]}>
                 <Round icon="settings-outline" label="Настройки" size={40} disabled={locked} onPress={() => setView('settings')}/>
-                <View style={{ flex: 1, alignItems: 'center' }}>{recording ? <View style={s.time}><View style={s.dot}/><T face="label" size={20} color="#fff" style={{ fontVariant: ['tabular-nums'] }}>{clock(session.currentRecordingTimeMs)}{seconds ? ` из ${clock(seconds * 1000)}` : ''}</T></View>
+                <View style={{ flex: 1, alignItems: 'center' }}>{recording ? <RecordTime since={session.recordingSince} limitMs={(seconds ?? 0) * 1000}/>
                     : <Pressable accessibilityRole="button" accessibilityLabel="Полка камер" disabled={locked} onPress={() => setView('shelf')}><Glass radius={20} style={s.name}><T face="title" size={19} numberOfLines={1} style={{ flexShrink: 1 }}>{camera.name}</T>{camera.id !== 'clean' && camera.year !== 'сейчас' && <T face="label" size={15} color={table.soft}>{camera.year}</T>}<Ionicons name="chevron-down" size={15} color={table.soft}/></Glass></Pressable>}</View>
-                <Glass radius={20} style={s.count}><View accessible accessibilityLabel={mode === 'photo' ? `Снято кадров ${lab.shots.length}` : `Снято ${clock(filmMs)}`}><T face="label" size={16} style={{ fontVariant: ['tabular-nums'] }}>{mode === 'photo' ? String(lab.shots.length) : clock(filmMs + (recording ? session.currentRecordingTimeMs : 0))}</T></View></Glass>
+                <Glass radius={20} style={s.count}><View accessible accessibilityLabel={mode === 'photo' ? `Снято кадров ${lab.shots.length}` : `Снято ${clock(filmMs)}`}>{mode === 'photo' ? <T face="label" size={16}>{lab.shots.length}</T> : <FilmTime since={session.recordingSince} baseMs={filmMs}/>}</View></Glass>
             </View>
             <View style={s.finder} onLayout={e => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
                 <View style={[box, { overflow: 'hidden', borderRadius: 18, backgroundColor: '#000' }]}>
                     {permission.camera && device && box.width > 0 && <RetroCameraPreview key={restart} look={look} ratio={ratio} device={device} cameraRef={cameraRef} isActive={active} mode={live ? 'video' : mode} audio={audio} quality={live ? '1080' : settings.quality} steady={settings.steady} fast={settings.fps60 && mode === 'video'}
                         zoom={zoom} torch={(mode === 'video' || live) && flash === 'on'} onLost={reopen} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
-                    <FinderGlass prompt={prompt || (task && mode === 'photo' ? taskOf(today) : '') || (story && mode === 'video' && !recording ? story.story.shots[story.step].text : '')} camera={camera} stamp={stamp} tapeMs={mode === 'video' ? session.chunks.reduce((t, c) => t + (c.kind ? 0 : c.durationMs), 0) + (recording ? session.currentRecordingTimeMs : 0) : 0} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={Math.min(device?.maxZoom ?? 1, neutralZoom * 10)}
+                    <FinderGlass prompt={prompt || (task && mode === 'photo' ? taskOf(today) : '') || (story && mode === 'video' && !recording ? story.story.shots[story.step].text : '')} camera={camera} stamp={stamp} tapeMs={mode === 'video' ? session.chunks.reduce((t, c) => t + (c.kind ? 0 : c.durationMs), 0) : 0} since={mode === 'video' ? session.recordingSince : 0} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={Math.min(device?.maxZoom ?? 1, neutralZoom * 10)}
                         exposure={settings.exposure} recording={recording} onZoom={setZoom} onExposure={exposure => { if (!recording) update({ exposure }); }}
                         onFocus={(x, y) => { cameraRef.current?.focus({ x, y }).catch(() => undefined); }}/>
                     {blink > 0 && <Blink key={blink}/>}
@@ -405,7 +408,7 @@ export function CameraScreen() {
                 {session.errorMessage && <Pressable accessibilityRole="button" onPress={() => { setRestart(v => v + 1); void session.initialize(); }} style={s.error}><T size={15} color="#fff" style={{ textAlign: 'center' }}>{session.errorMessage}. Нажми, чтобы перезапустить камеру.</T></Pressable>}
                 <View style={s.hints} pointerEvents="none">
                     {!!notice && <Hint text={notice}/>}
-                    {story && mode === 'video' && <Hint text={recording ? `Ещё ${Math.max(0, Math.ceil((seconds ?? 0) - session.currentRecordingTimeMs / 1000))} с` : `${story.story.label}: кадр ${story.step + 1} из ${story.story.shots.length}, ${seconds} с`}/>}
+                    {story && mode === 'video' && (recording ? <StoryLeft since={session.recordingSince} seconds={seconds ?? 0}/> : <Hint text={`${story.story.label}: кадр ${story.step + 1} из ${story.story.shots.length}, ${seconds} с`}/>)}
                     {double && mode === 'photo' && <Hint text={firstExposure ? 'Теперь второй кадр' : 'Первый кадр двойной экспозиции'}/>}
                     {paper === 'half' && !!halfId && mode === 'photo' && <Hint text="Теперь вторая половина"/>}
                     {live && shooting && !countdown && <Hint text="Живой кадр, держи ровно"/>}
@@ -429,7 +432,7 @@ export function CameraScreen() {
                     <View style={s.divider}/>
                     <Tool icon="options-outline" label="Настроить" on={drawer === 'film'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('film')}/>
                 </View></Glass>
-                <View style={{ marginTop: 8, height: 62, opacity: recording ? 0 : 1 }} pointerEvents={recording ? 'none' : 'auto'}><LookStrip value={camera.id} favorites={settings.favorites} accent={skin.accent} disabled={locked && !recording} onPick={pickCamera} onAll={() => setView('shelf')}/></View>
+                <View style={{ marginTop: 8, height: 62, opacity: recording ? 0 : 1 }} pointerEvents={recording ? 'none' : 'auto'}><LookStrip value={camera.id} favorites={settings.favorites} accent={skin.accent} disabled={locked && !recording} onPick={stripPick} onAll={openShelf}/></View>
                 <View style={s.main}>
                     <View style={s.side}>{recording ? <><Round icon="camera" label="Фото во время записи" size={54} onPress={snap}/><T face="label" size={13}>{snapMarks.current.length ? `Фото · ${snapMarks.current.length}` : 'Фото'}</T></>
                         : <Pressable accessibilityRole="button" accessibilityLabel={mode === 'photo' ? 'Лаборатория' : 'Монтаж'} disabled={locked} onPress={() => { setOpenShot(''); setView(mode === 'photo' ? 'lab' : 'cut'); }} style={[{ alignItems: 'center', gap: 4 }, locked && { opacity: .4 }]}>
@@ -438,7 +441,7 @@ export function CameraScreen() {
                             <T face="label" size={13}>{mode === 'photo' ? 'Лаборатория' : session.chunks.length ? `Монтаж · ${pieces}` : 'Монтаж'}</T></Pressable>}</View>
                     <Pressable accessibilityRole="button" accessibilityLabel={running ? 'Остановить съёмку' : mode === 'photo' ? 'Сделать фото' : recording ? 'Пауза' : 'Начать запись'} accessibilityState={{ disabled: working || shooting && !running || !session.ready }}
                         disabled={working || !session.ready && !recording || shooting && !running} onPress={press} style={({ pressed }) => ({ opacity: session.ready || recording ? 1 : .5, transform: [{ scale: pressed ? .93 : 1 }] })}>
-                        <Shutter mode={mode} recording={recording} share={share} accent={skin.accent}/></Pressable>
+                        <Shutter mode={mode} recording={recording} since={session.recordingSince} limitMs={(seconds ?? 0) * 1000} accent={skin.accent}/></Pressable>
                     <View style={s.side}>{!recording && <><Round icon="camera-reverse-outline" label="Повернуть камеру" size={54} disabled={locked} onPress={() => { feel('dial'); change({ position: settings.position === 'back' ? 'front' : 'back' }); }}/><T face="label" size={13} style={{ opacity: locked ? .4 : 1 }}>{settings.position === 'back' ? 'Селфи' : 'Вид'}</T></>}</View>
                 </View>
                 <View style={[s.modes, { opacity: recording ? 0 : 1 }]} pointerEvents={recording ? 'none' : 'auto'}>
@@ -463,7 +466,6 @@ export function CameraScreen() {
         <Page visible={view === 'about'} title="О приложении" onClose={() => setView('settings')}><AboutPage update={appUpdate}/></Page>
     </View>;
 }
-const Hint = ({ text }: { text: string }) => <Glass dark radius={16} style={s.hint}><T face="label" size={15.5} color="#fff" style={{ textAlign: 'center' }}>{text}</T></Glass>;
 /** The finder blinks when a photo is taken in the middle of a recording. */
 function Blink() {
     const light = useRef(new Animated.Value(.85)).current;
@@ -473,15 +475,12 @@ function Blink() {
 const s = StyleSheet.create({
     top: { flexDirection: 'row', alignItems: 'center', height: 48, gap: 10, paddingHorizontal: 12, alignSelf: 'center' },
     name: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, paddingHorizontal: 16 },
-    time: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#E5372CE6' },
-    dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },
     count: { minWidth: 44, height: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
     finder: { flex: 1, alignItems: 'center', justifyContent: 'center', marginHorizontal: 6, marginVertical: 6 },
     notice: { position: 'absolute', padding: 26, gap: 16, alignItems: 'center' },
     noticeButton: { backgroundColor: table.ink, borderRadius: 16, paddingHorizontal: 18, minHeight: 48, justifyContent: 'center' },
     error: { position: 'absolute', left: 14, right: 14, top: 14, backgroundColor: '#A32A20EE', borderRadius: 16, padding: 12 },
     hints: { position: 'absolute', top: 12, left: 12, right: 12, alignItems: 'center', gap: 6 },
-    hint: { paddingHorizontal: 14, paddingVertical: 7 },
     update: { position: 'absolute', top: 10, flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FFC65C', borderRadius: 20, paddingHorizontal: 16, minHeight: 42 },
     tools: { flexDirection: 'row', alignItems: 'center', height: 50, paddingRight: 4 },
     divider: { width: 1, height: 26, backgroundColor: '#FFFFFF26' },

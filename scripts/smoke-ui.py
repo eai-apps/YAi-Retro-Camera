@@ -23,7 +23,7 @@ def pick(camera):
     tap('Полка камер')
     wait_text('Без эффектов')
     size = [int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x')]
-    for _ in range(9):
+    for _ in range(18):
         if nodes(f'Камера {camera}'):
             tap(f'Камера {camera}')
             return

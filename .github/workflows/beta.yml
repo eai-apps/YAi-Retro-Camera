@@ -91,7 +91,8 @@ jobs:
 
   native:
     needs: check
-    if: needs.check.outputs.apk == 'true'
+    # "[no media]" repeats only the robot on "next"; a release always needs every check.
+    if: needs.check.outputs.apk == 'true' && !(github.ref == 'refs/heads/next' && contains(github.event.head_commit.message, '[no media]'))
     name: Media tests · Android API ${{ matrix.api }}
     runs-on: ubuntu-22.04
     timeout-minutes: 45
@@ -129,7 +130,7 @@ jobs:
         run: find modules/retro-export/android/build/outputs/androidTest-results -name '*.xml' -exec grep -hE -A3 'Caused by|Exception|AssertionError' {} \; | cut -c1-400 | head -80
       - name: Speed of both engines
         if: always()
-        run: grep -rhoE '\{short=[^}]*\}|(short|long) road.*' modules/retro-export/android/build/outputs/androidTest-results modules/retro-export/android/build/reports 2>/dev/null | sort -u | head || true
+        run: grep -rhoE '\{short=[^}]*\}|(short|long) road.*' modules/retro-export/android/build/outputs/androidTest-results modules/retro-export/android/build/reports 2>/dev/null | sort -ur | head -40 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -141,6 +142,7 @@ jobs:
   smoke:
     name: Whole app · Android API ${{ matrix.api }}
     needs: [build, native]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.native.result == 'success' || needs.native.result == 'skipped' && github.ref == 'refs/heads/next') }}
     permissions: { contents: write }
     runs-on: ubuntu-22.04
     timeout-minutes: 70
@@ -157,7 +159,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: apk, path: release-apk }
       - uses: actions/download-artifact@v4
+        if: needs.native.result == 'success'
         with: { name: ui-dump-helper-29, path: ui-dump-helper }
+      - if: needs.native.result != 'success'
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: mkdir -p ui-dump-helper && gh release download beta-retro-1 --pattern test-helper.apk --dir ui-dump-helper
       - run: sudo chmod 666 /dev/kvm && pip3 install -q pillow
       - uses: reactivecircus/android-emulator-runner@v2
         id: first

@@ -7,12 +7,13 @@ import { drives, Scene, scenes } from '../features/drive';
 import { feel } from '../features/feel';
 import { AppSettings, Drive, Quality } from '../features/settings';
 import { art } from './art';
-import { Chip, Chips, Field, Glass, T, table, useRoom } from './kit';
+import { Chip, Chips, clock, Field, Glass, T, table, useRoom } from './kit';
 import { taskOf } from '../features/extras';
+import { useElapsed } from './ticking';
 
 const ITEM = 68;
 /** All looks in one row under the picture: a tap changes the camera at once. The ordinary camera is always first. */
-export function LookStrip({ value, favorites, accent, disabled, onPick, onAll }: { value: string; favorites: string[]; accent: string; disabled: boolean; onPick: (id: string) => void; onAll: () => void }) {
+export const LookStrip = React.memo(function LookStrip({ value, favorites, accent, disabled, onPick, onAll }: { value: string; favorites: string[]; accent: string; disabled: boolean; onPick: (id: string) => void; onAll: () => void }) {
     const list = useRef<FlatList<CameraProfile>>(null), room = useRoom();
     const row = useMemo(() => { const first = cameras.filter(c => c.id === 'clean'), liked = cameras.filter(c => c.id !== 'clean' && favorites.includes(c.id)); return [...first, ...liked, ...cameras.filter(c => c.id !== 'clean' && !favorites.includes(c.id))]; }, [favorites]);
     const at = row.findIndex(c => c.id === value);
@@ -23,7 +24,16 @@ export function LookStrip({ value, favorites, accent, disabled, onPick, onAll }:
         renderItem={({ item }) => { const on = item.id === value; return <Pressable accessibilityRole="button" accessibilityLabel={`Фильтр ${item.name}`} accessibilityState={{ selected: on }} disabled={disabled} onPress={() => onPick(item.id)} style={s.look}>
             <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={art[item.id]} style={{ width: 46, height: 36 }} resizeMode="contain"/></View>
             <T face="label" size={12.5} numberOfLines={1} color={on ? accent : '#C6CCD8'} style={{ maxWidth: ITEM - 4 }}>{item.name}</T></Pressable>; }}/>;
+});
+/** Red time of the running clip. */
+export function RecordTime({ since, limitMs }: { since: number; limitMs: number }) {
+    const ms = useElapsed(since);
+    return <View style={s.time}><View style={s.dot}/><T face="label" size={20} color="#fff" style={{ fontVariant: ['tabular-nums'] }}>{clock(ms)}{limitMs ? ` из ${clock(limitMs)}` : ''}</T></View>;
 }
+/** Length of the film together with the clip that is being filmed. */
+export function FilmTime({ since, baseMs }: { since: number; baseMs: number }) { return <T face="label" size={16} style={{ fontVariant: ['tabular-nums'] }}>{clock(baseMs + useElapsed(since, 500))}</T>; }
+export function StoryLeft({ since, seconds }: { since: number; seconds: number }) { return <Hint text={`Ещё ${Math.max(0, Math.ceil(seconds - useElapsed(since) / 1000))} с`}/>; }
+export const Hint = ({ text }: { text: string }) => <Glass dark radius={16} style={s.hint}><T face="label" size={15.5} color="#fff" style={{ textAlign: 'center' }}>{text}</T></Glass>;
 /** Zoom like on a camcorder: marks for a jump, + and − for a smooth move. Works while filming. */
 export function ZoomBar({ zoom, neutral, min, max, onZoom }: { zoom: number; neutral: number; min: number; max: number; onZoom: (z: number) => void }) {
     const now = useRef(zoom), timer = useRef<ReturnType<typeof setInterval>>();
@@ -41,7 +51,8 @@ export function ZoomBar({ zoom, neutral, min, max, onZoom }: { zoom: number; neu
         {end(-1)}</Glass>;
 }
 /** Shutter with a ring that fills up while a clip of a set length is being filmed. */
-export function Shutter({ mode, recording, share, accent }: { mode: 'photo' | 'video'; recording: boolean; share: number; accent: string }) {
+export function Shutter({ mode, recording, since, limitMs, accent }: { mode: 'photo' | 'video'; recording: boolean; since: number; limitMs: number; accent: string }) {
+    const share = useElapsed(limitMs ? since : 0, 100) / (limitMs || 1);
     const ring = useMemo(() => { const p = Skia.Path.Make(); p.addArc(Skia.XYWHRect(4, 4, 70, 70), -90, 359.9); return p; }, []);
     return <View style={{ width: 78, height: 78, alignItems: 'center', justifyContent: 'center' }}>
         <Glass radius={39} style={StyleSheet.absoluteFill}/>
@@ -103,6 +114,9 @@ export function DriveDrawer({ settings, update, scene, setScene, today, onTask, 
 const s = StyleSheet.create({
     look: { width: ITEM, height: 62, alignItems: 'center', gap: 3 },
     lookArt: { width: 56, height: 42, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: '#FFFFFF0F', alignItems: 'center', justifyContent: 'center' },
+    time: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#E5372CE6' },
+    dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },
+    hint: { paddingHorizontal: 14, paddingVertical: 7 },
     zoom: { position: 'absolute', right: 6, top: '26%', width: 42, alignItems: 'center', paddingVertical: 2 },
     zoomEnd: { width: 42, height: 38, alignItems: 'center', justifyContent: 'center' },
     zoomMark: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginVertical: 1 },

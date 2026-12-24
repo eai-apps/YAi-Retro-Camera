@@ -4,10 +4,13 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { CameraProfile } from '../cameras';
 import { counterText, StampLines, isQuartzDate } from '../engine/stampText';
 import { T } from './kit';
+import { useElapsed } from './ticking';
 
+/** Tape counter of the camcorder screen. */
+function Counter({ tapeMs, since, size }: { tapeMs: number; since: number; size: number }) { return <T face="pixel" size={size} color="#F4F6F2">{counterText(tapeMs + useElapsed(since))}</T>; }
 /** What sits on the ground glass: date, grid, ghost picture, countdown, exposure. */
-export function FinderGlass({ prompt, camera, stamp, tapeMs, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus }: {
-    prompt?: string; camera: CameraProfile; stamp: StampLines | null; tapeMs: number; grid: boolean; ghost: string; ghostOpacity: number; countdown: number; zoom: number; exposure: number; recording: boolean;
+export function FinderGlass({ prompt, camera, stamp, tapeMs, since, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus }: {
+    prompt?: string; camera: CameraProfile; stamp: StampLines | null; tapeMs: number; since: number; grid: boolean; ghost: string; ghostOpacity: number; countdown: number; zoom: number; exposure: number; recording: boolean;
     minZoom: number; maxZoom: number; onZoom: (z: number) => void; onExposure: (ev: number) => void; onFocus: (x: number, y: number) => void;
 }) {
     const [size, setSize] = useState({ w: 1, h: 1 });
@@ -42,7 +45,7 @@ export function FinderGlass({ prompt, camera, stamp, tapeMs, grid, ghost, ghostO
             {stamp?.style === 'tape' && <>
                 <View style={{ position: 'absolute', left: 74 * u, bottom: 50 * u }}>{long && <T face="pixel" size={58 * u} color="#F4F6F2">{stamp.place!.toUpperCase()}</T>}<T face="pixel" size={58 * u} color="#F4F6F2">{stamp.main}</T><T face="pixel" size={58 * u} color="#F4F6F2">{stamp.second}</T></View>
                 {!!stamp.place && <View style={{ position: 'absolute', right: 74 * u, bottom: 50 * u, alignItems: 'flex-end' }}>{!long && <T face="pixel" size={58 * u} color="#F4F6F2">{stamp.place.toUpperCase()}</T>}{!!stamp.coords && <T face="pixel" size={38 * u} color="#F4F6F2">{stamp.coords}</T>}</View>}
-                {stamp.screen && <View style={{ position: 'absolute', right: 74 * u, top: 60 * u, alignItems: 'flex-end' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 * u }}><View style={{ width: 76 * u, height: 36 * u, borderWidth: 5 * u, borderColor: '#F4F6F2', flexDirection: 'row', gap: 5 * u, padding: 4 * u }}><View style={s.cell}/><View style={s.cell}/><View style={{ flex: 1 }}/></View><T face="pixel" size={58 * u} color="#F4F6F2">SP</T></View><T face="pixel" size={58 * u} color="#F4F6F2">{counterText(tapeMs)}</T></View>}
+                {stamp.screen && <View style={{ position: 'absolute', right: 74 * u, top: 60 * u, alignItems: 'flex-end' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 * u }}><View style={{ width: 76 * u, height: 36 * u, borderWidth: 5 * u, borderColor: '#F4F6F2', flexDirection: 'row', gap: 5 * u, padding: 4 * u }}><View style={s.cell}/><View style={s.cell}/><View style={{ flex: 1 }}/></View><T face="pixel" size={58 * u} color="#F4F6F2">SP</T></View><Counter tapeMs={tapeMs} since={since} size={58 * u}/></View>}
             </>}
             {recording && <View style={[s.rec, stamp?.style === 'tape' ? { left: 74 * u, top: 60 * u } : { right: 14, top: 12 }]}>{stamp?.style === 'tape' ? <><T face="pixel" size={58 * u} color="#F4F6F2">REC</T><View style={[s.recDot, { width: 30 * u, height: 30 * u }]}/></> : <><View style={s.recDot}/><T face="label" size={15} color="#fff">REC</T></>}</View>}
             {mark && <View pointerEvents="none" style={[s.mark, { left: mark.x - 34, top: mark.y - 34, borderColor: camera.skin.accent }]}/>}
