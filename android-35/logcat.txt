@@ -1,0 +1,316 @@
+12-24 22:11:51.260  3334  3334 I eai.retrocamera: Using CollectorTypeCMC GC.
+12-24 22:11:51.261  3334  3334 W eai.retrocamera: Unexpected CPU variant for x86: x86_64.
+12-24 22:11:51.261  3334  3334 W eai.retrocamera: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-24 22:11:51.267  3334  3334 E eai.retrocamera: Not starting debugger since process cannot load the jdwp agent.
+12-24 22:11:51.268  3334  3334 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-24 22:11:51.278  3334  3334 D CompatChangeReporter: Compat change id reported: 242716250; UID 10209; state: ENABLED
+12-24 22:11:51.297  3334  3334 D nativeloader: Configuring clns-7 for other apk /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVH
+12-24 22:11:51.399  3334  3334 V GraphicsEnvironment: Currently set values for:
+12-24 22:11:51.399  3334  3334 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-24 22:11:51.399  3334  3334 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-24 22:11:51.400  3334  3334 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-24 22:11:51.400  3334  3334 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-24 22:11:51.429  3334  3334 W SoLoader: Initializing SoLoader: 0
+12-24 22:11:51.429  3334  3334 W SoLoader: Recording new base apk path: /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk
+12-24 22:11:51.429  3334  3334 W SoLoader: Previously recorded 0 base apk paths.
+12-24 22:11:51.429  3334  3334 I SoLoader: Preparing SO source: DirectorySoSource[root = /vendor/lib64 flags = 2]
+12-24 22:11:51.430  3334  3334 I SoLoader: Preparing SO source: DirectorySoSource[root = /system/lib64 flags = 2]
+12-24 22:11:51.430  3334  3334 I SoLoader: Preparing SO source: DirectApkSoSource[root = [/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64]]
+12-24 22:11:51.434  3334  3334 I SoLoader: Preparing SO source: ApplicationSoSource[DirectorySoSource[root = /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/lib/x86_64 flags = 0]]
+12-24 22:11:51.434  3334  3334 I SoLoader: init finish: 4 SO sources prepared
+12-24 22:11:51.434  3334  3334 W SoLoader: SoLoader initialized: 8
+12-24 22:11:51.482  3334  3334 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-24 22:11:51.572  3334  3334 W HWUI    : Unknown dataspace 0
+12-24 22:11:51.606  3334  3350 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-24 22:11:51.607  3334  3350 I EGL_emulation: Opening libGLESv2_emulation.so
+12-24 22:11:51.610  3334  3350 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 22:11:51.641  3334  3350 I Gralloc4: mapper 4.x is not supported
+12-24 22:11:51.683  3334  3365 D CompatChangeReporter: Compat change id reported: 263076149; UID 10209; state: ENABLED
+12-24 22:11:51.937  3334  3365 I dev.expo.updates: {"timestamp":1798150311937,"message":"embeddedAssetFileMap: embeddedAssets count = 58","code":"None","level":"info"}
+12-24 22:11:51.938  3334  3365 I dev.expo.updates: {"timestamp":1798150311938,"message":"embeddedAssetFileMap: 6148e7019854f3bde85b633cb88f3c25,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/6148e7019854f3bde85b633cb88f3c25.ttf","code":"None","level":"info"}
+12-24 22:11:51.938  3334  3365 I dev.expo.updates: {"timestamp":1798150311938,"message":"embeddedAssetFileMap: 3c44271138356c784408364b415443bf,wav => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/3c44271138356c784408364b415443bf.wav","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: 85c20097ef2f06a5e19a8ff99ade866b,wav => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/85c20097ef2f06a5e19a8ff99ade866b.wav","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: 25f687499655797fe3c82dae634f5774,wav => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/25f687499655797fe3c82dae634f5774.wav","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: ec29587b9a04fa61bd3104bc7d7acd2b,wav => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/ec29587b9a04fa61bd3104bc7d7acd2b.wav","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: d19972b25ec535b87ded0b6812ea3c9a,wav => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/d19972b25ec535b87ded0b6812ea3c9a.wav","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: 2b46b13fcdd2638c714059fba64fa96c,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/2b46b13fcdd2638c714059fba64fa96c.ttf","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: 7c2a254fa49aae3d89fe260f420497ef,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/7c2a254fa49aae3d89fe260f420497ef.ttf","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: a6ce9bccb82f51e03315b02254df017c,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/a6ce9bccb82f51e03315b02254df017c.ttf","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: e38f7fbad161202f869946a0c0d4d82f,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/e38f7fbad161202f869946a0c0d4d82f.ttf","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: b7abe24a80a8ac7e30d0e142874665d2,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/b7abe24a80a8ac7e30d0e142874665d2.ttf","code":"None","level":"info"}
+12-24 22:11:51.939  3334  3365 I dev.expo.updates: {"timestamp":1798150311939,"message":"embeddedAssetFileMap: 2e111f5d344b8f6cd99f6a338cf8513a,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/2e111f5d344b8f6cd99f6a338cf8513a.ttf","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: 9ffa35aad4420e1672a817e53f3e10dc,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/9ffa35aad4420e1672a817e53f3e10dc.ttf","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: fbdb0bdb189d1e102d0f37e09f6242e5,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/fbdb0bdb189d1e102d0f37e09f6242e5.ttf","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: 9374e82620e18946ef9cfcbfa0e46489,ttf => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/9374e82620e18946ef9cfcbfa0e46489.ttf","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: 060973e27b04d619774ca37784732343,m4a => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/060973e27b04d619774ca37784732343.m4a","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: c6ffddaaeac2a2be89eea05d3cdfb344,m4a => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/c6ffddaaeac2a2be89eea05d3cdfb344.m4a","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: a2671b256c8d078257ff314af0ebf124,m4a => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/a2671b256c8d078257ff314af0ebf124.m4a","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: ee9ebc6f35d629062e55c792e0b515cc,m4a => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/ee9ebc6f35d629062e55c792e0b515cc.m4a","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: 3eb26ae644254eb7e675c9b4c3121d99,m4a => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/3eb26ae644254eb7e675c9b4c3121d99.m4a","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: a44ce834cc5f58c5484116c912b7afea,m4a => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/a44ce834cc5f58c5484116c912b7afea.m4a","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: 295495d371160f4d79a5a50715333b62,png => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/295495d371160f4d79a5a50715333b62.png","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: be6b2db0ec3c9f62ee88d2c57288fd6b,png => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/be6b2db0ec3c9f62ee88d2c57288fd6b.png","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: 9c1d8a673f23e12948a58bf546d2688c,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/9c1d8a673f23e12948a58bf546d2688c.webp","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: af1aae99e3cb2f91821b24d17c0bfbe1,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/af1aae99e3cb2f91821b24d17c0bfbe1.webp","code":"None","level":"info"}
+12-24 22:11:51.940  3334  3365 I dev.expo.updates: {"timestamp":1798150311940,"message":"embeddedAssetFileMap: bc36a0f76a17d68324a7516f10970ab0,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/bc36a0f76a17d68324a7516f10970ab0.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: aea25762788711028fec820bd990ec12,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/aea25762788711028fec820bd990ec12.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: 0aa33cdcfd210885528cca43cee8d6d0,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/0aa33cdcfd210885528cca43cee8d6d0.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: 9f76f31bb6d1543615ebd9c674745632,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/9f76f31bb6d1543615ebd9c674745632.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: 628d0326532e8bbf6fabca28ebc00b76,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/628d0326532e8bbf6fabca28ebc00b76.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: 0774d8eff1123edabda74e17cab9fb9a,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/0774d8eff1123edabda74e17cab9fb9a.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: 9b0a90073a18fc0d60311071275ed5b5,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/9b0a90073a18fc0d60311071275ed5b5.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: 78826a8f9068d73234bd37242973eac4,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/78826a8f9068d73234bd37242973eac4.webp","code":"None","level":"info"}
+12-24 22:11:51.941  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: 6f2d63f7d4f1f051e9a8811f545b5b33,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/6f2d63f7d4f1f051e9a8811f545b5b33.webp","code":"None","level":"info"}
+12-24 22:11:51.942  3334  3365 I dev.expo.updates: {"timestamp":1798150311941,"message":"embeddedAssetFileMap: cb18f4c8a112965896bae16cad8ff1cf,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/cb18f4c8a112965896bae16cad8ff1cf.webp","code":"None","level":"info"}
+12-24 22:11:51.942  3334  3365 I dev.expo.updates: {"timestamp":1798150311942,"message":"embeddedAssetFileMap: 5f53fe32a47e4752289661f772ac70c1,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/5f53fe32a47e4752289661f772ac70c1.webp","code":"None","level":"info"}
+12-24 22:11:51.942  3334  3365 I dev.expo.updates: {"timestamp":1798150311942,"message":"embeddedAssetFileMap: 56fb5fee35d033ba9eb29c99e0162f97,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/56fb5fee35d033ba9eb29c99e0162f97.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311942,"message":"embeddedAssetFileMap: ba333a93fc309cd1e7b27621eeee76b1,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/ba333a93fc309cd1e7b27621eeee76b1.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: c13082e3838a53b6777682400fe453c3,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/c13082e3838a53b6777682400fe453c3.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: afdc1b930a3c86c3bbc2806e90464438,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/afdc1b930a3c86c3bbc2806e90464438.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: ba842000803537bb3742a20b33029c3c,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/ba842000803537bb3742a20b33029c3c.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: 966e37ef0936fbbbdf3e9f0f5ff58387,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/966e37ef0936fbbbdf3e9f0f5ff58387.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: 036ed717c5463838625d0bdea773393c,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/036ed717c5463838625d0bdea773393c.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: a9253da54cd4f46f582e11cc5e0329c3,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/a9253da54cd4f46f582e11cc5e0329c3.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: 9d27926469fd926d3ccd19d2b78cb9de,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/9d27926469fd926d3ccd19d2b78cb9de.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: 6ed6000239c3a625cfdb856bf7156128,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/6ed6000239c3a625cfdb856bf7156128.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: ee3ad6e288939247e549b3579f671721,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/ee3ad6e288939247e549b3579f671721.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: 5e473d8a447230209341787733253a77,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/5e473d8a447230209341787733253a77.webp","code":"None","level":"info"}
+12-24 22:11:51.943  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: 1ace76f3d696d30fb37d6fdad3f795a5,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/1ace76f3d696d30fb37d6fdad3f795a5.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311943,"message":"embeddedAssetFileMap: f42648ed4ef80de00b4796f5b95400c2,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/f42648ed4ef80de00b4796f5b95400c2.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311944,"message":"embeddedAssetFileMap: 40bbbcaa6c54288d2e6599cca0914849,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/40bbbcaa6c54288d2e6599cca0914849.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311944,"message":"embeddedAssetFileMap: 8b7465f42f813f7f47317377586d8a08,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/8b7465f42f813f7f47317377586d8a08.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311944,"message":"embeddedAssetFileMap: 8713ba0e1906eb9a2824c9a66f8dca18,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/8713ba0e1906eb9a2824c9a66f8dca18.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311944,"message":"embeddedAssetFileMap: 816b961fdfa898396d7388171c8d25b9,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/816b961fdfa898396d7388171c8d25b9.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311944,"message":"embeddedAssetFileMap: 0c1f8a26e3c1cb25e568301985f4dcab,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/0c1f8a26e3c1cb25e568301985f4dcab.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311944,"message":"embeddedAssetFileMap: f9e2635f6d60e7046ba119ff4d54aee3,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/f9e2635f6d60e7046ba119ff4d54aee3.webp","code":"None","level":"info"}
+12-24 22:11:51.944  3334  3365 I dev.expo.updates: {"timestamp":1798150311944,"message":"embeddedAssetFileMap: fd8c382f01315cf61ee52e85a54bf334,webp => file:\/\/\/data\/user\/0\/com.eai.retrocamera\/files\/.expo-internal\/fd8c382f01315cf61ee52e85a54bf334.webp","code":"None","level":"info"}
+12-24 22:11:51.947  3334  3381 I dev.expo.updates: {"timestamp":1798150311947,"message":"Updates state change: Check, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=true, isDownloading=false, isRestarting=false, sequenceNumber=1}","code":"None","level":"info"}
+12-24 22:11:51.953  3334  3334 W SoLoader: SoLoader already initialized
+12-24 22:11:51.960  3334  3334 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libc++_shared.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base
+12-24 22:11:51.978  3334  3334 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libjsi.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!cl
+12-24 22:11:51.981  3334  3334 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libfbjni.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!
+12-24 22:11:51.985  3334  3334 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libhermes.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk
+12-24 22:11:51.992  3334  3334 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libreactnative.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/bas
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing 12 pre-merged libs (including stub)
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libfabricjni_so.  onload_func: 0x708cc8bf3360
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libmapbufferjni_so.  onload_func: 0x708cc8c43130
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libreact_devsupportjni_so.  onload_func: 0x708cc8cbaa80
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libreact_featureflagsjni_so.  onload_func: 0x708cc8cc1880
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libreact_newarchdefaults_so.  onload_func: 0x708cc8ce6690
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libreactnativeblob_so.  onload_func: 0x708cc8d7ead0
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libreactnativejni_so.  onload_func: 0x708cc8d9d700
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register librninstance_so.  onload_func: 0x708cc8db8800
+12-24 22:11:51.992  3334  3334 D jni_lib_merge: Preparing to register libturbomodulejsijni_so.  onload_func: 0x708cc8e1ea10
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: Preparing to register libuimanagerjni_so.  onload_func: 0x708cc8e269e0
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: Preparing to register libyoga_so.  onload_func: 0x708cc8e2beb0
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: About to register 11 actual methods.
+12-24 22:11:51.993  3334  3334 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libhermestooling.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/b
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: Entering merged library JNI_OnLoad.
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: Preparing 4 pre-merged libs (including stub)
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: Preparing to register libhermes_executor_so.  onload_func: 0x708ccdf6a280
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: Preparing to register libhermesinstancejni_so.  onload_func: 0x708ccdf70910
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: Preparing to register libjsijniprofiler_so.  onload_func: 0x708ccdf71000
+12-24 22:11:51.993  3334  3334 D jni_lib_merge: About to register 3 actual methods.
+12-24 22:11:51.993  3334  3334 W SoLoader: SoLoader already initialized
+12-24 22:11:52.002  3334  3383 D TrafficStats: tagSocket(115) with statsTag=0xffffffff, statsUid=-1
+12-24 22:11:52.003  3334  3388 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libexpo-av.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.ap
+12-24 22:11:52.232  3334  3383 E dev.expo.updates: {"timestamp":1798150312232,"message":"Remote update request not successful","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader$downloadRemoteUpdate$1.onResponse(FileDownloader.kt:432)","expo.modules
+12-24 22:11:52.233  3334  3383 E dev.expo.updates: {"timestamp":1798150312233,"message":"Load error","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader$downloadRemoteUpdate$1.onResponse(FileDownloader.kt:434)","expo.modules.updates.loader.FileDownlo
+12-24 22:11:52.233  3334  3383 E dev.expo.updates: {"timestamp":1798150312233,"message":"UpdatesController onBackgroundUpdateFinished","code":"Unknown","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader$downloadRemoteUpdate$1.onResponse(FileDownloader.kt:434)","expo.modules.up
+12-24 22:11:52.236  3334  3383 I dev.expo.updates: {"timestamp":1798150312236,"message":"Updates state change: CheckError, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=false, isDownloading=false, isRestarting=false, sequenceNumber=2, checkError={message=Remote update request
+12-24 22:11:52.237  3334  3383 I dev.expo.updates: {"timestamp":1798150312237,"message":"ErrorRecovery: remote load status changed: IDLE","code":"None","level":"info"}
+12-24 22:11:52.237  3334  3383 E dev.expo.updates: {"timestamp":1798150312237,"message":"Failed to download remote update","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader$downloadRemoteUpdate$1.onResponse(FileDownloader.kt:434)","expo.modules.upd
+12-24 22:11:52.324  3334  3388 I ExpoModulesCore: ✅ AppContext was initialized
+12-24 22:11:52.328  3334  3388 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libVisionCamera.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/ba
+12-24 22:11:52.333  3334  3388 I CameraManagerGlobal: Connecting to camera service
+12-24 22:11:52.345  3334  3417 I CameraDevices: Initializing ProcessCameraProvider...
+12-24 22:11:52.357  3334  3417 D QuirkSettingsLoader: QuirkSettings$MetadataHolderService is not found.
+12-24 22:11:52.357  3334  3417 D CameraX : QuirkSettings from app metadata: null
+12-24 22:11:52.358  3334  3417 D CameraX : QuirkSettings by default: QuirkSettings{enabledWhenDeviceHasQuirk=true, forceEnabledQuirks=[], forceDisabledQuirks=[]}
+12-24 22:11:52.397  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.drawer.ReactDrawerLayoutManager
+12-24 22:11:52.399  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.uimanager.LayoutShadowNode
+12-24 22:11:52.399  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollViewManager
+12-24 22:11:52.401  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager
+12-24 22:11:52.402  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ReactProgressBarViewManager
+12-24 22:11:52.403  3334  3428 D DeviceQuirks: camera2 DeviceQuirks = 
+12-24 22:11:52.404  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.progressbar.ProgressBarShadowNode
+12-24 22:11:52.405  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.scroll.ReactScrollViewManager
+12-24 22:11:52.408  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager
+12-24 22:11:52.408  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.switchview.ReactSwitchManager$ReactSwitchShadowNode
+12-24 22:11:52.413  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewManager
+12-24 22:11:52.413  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.safeareaview.ReactSafeAreaViewShadowNode
+12-24 22:11:52.413  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.swiperefresh.SwipeRefreshLayoutManager
+12-24 22:11:52.414  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageViewManager
+12-24 22:11:52.414  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.frescosupport.FrescoBasedReactTextInlineImageShadowNode
+12-24 22:11:52.414  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.image.ReactImageManager
+12-24 22:11:52.415  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.modal.ReactModalHostManager
+12-24 22:11:52.415  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextManager
+12-24 22:11:52.416  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactRawTextShadowNode
+12-24 22:11:52.416  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputManager
+12-24 22:11:52.417  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.textinput.ReactTextInputShadowNode
+12-24 22:11:52.417  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextViewManager
+12-24 22:11:52.418  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactTextShadowNode
+12-24 22:11:52.418  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.view.ReactViewManager
+12-24 22:11:52.418  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextViewManager
+12-24 22:11:52.418  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.text.ReactVirtualTextShadowNode
+12-24 22:11:52.418  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.facebook.react.views.unimplementedview.ReactUnimplementedViewManager
+12-24 22:11:52.418  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativecommunity.slider.ReactSliderManager
+12-24 22:11:52.424  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.reactnativecommunity.slider.ReactSliderManager$ReactSliderShadowNode
+12-24 22:11:52.424  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.shopify.reactnative.skia.SkiaPictureViewManager
+12-24 22:11:52.424  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.shopify.reactnative.skia.SkiaDomViewManager
+12-24 22:11:52.425  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class expo.modules.kotlin.views.GroupViewManagerWrapper
+12-24 22:11:52.425  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class expo.modules.kotlin.views.SimpleViewManagerWrapper
+12-24 22:11:52.428  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.gesturehandler.react.RNGestureHandlerRootViewManager
+12-24 22:11:52.428  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.swmansion.gesturehandler.react.RNGestureHandlerButtonViewManager
+12-24 22:11:52.428  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaProviderManager
+12-24 22:11:52.429  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewManager
+12-24 22:11:52.431  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.th3rdwave.safeareacontext.SafeAreaViewShadowNode
+12-24 22:11:52.431  3334  3419 W unknown:ViewManagerPropertyUpdater: Could not find generated setter for class com.mrousavy.camera.react.CameraViewManager
+12-24 22:11:52.480  3334  3428 D CameraRepository: Added camera: 1
+12-24 22:11:52.481  3334  3428 D CameraQuirks: camera2 CameraQuirks = 
+12-24 22:11:52.504  3334  3428 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_FULL
+12-24 22:11:52.511  3334  3419 I CameraDevices: Camera #1 is now available.
+12-24 22:11:52.511  3334  3419 I CameraDevices: Camera #10 is now available.
+12-24 22:11:52.512  3334  3428 D CameraRepository: Added camera: 10
+12-24 22:11:52.512  3334  3428 D CameraQuirks: camera2 CameraQuirks = 
+12-24 22:11:52.512  3334  3428 I Camera2CameraInfo: Device Level: INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED
+12-24 22:11:52.516  3334  3428 D CameraValidator: Verifying camera lens facing on emu64xa, lensFacingInteger: null
+12-24 22:11:52.523  3334  3434 I CameraDevices: Initializing ExtensionsManager...
+12-24 22:11:52.524  3334  3434 D ExtenderVersion: No versioning extender found. Falling back to default.
+12-24 22:11:52.524  3334  3434 I CameraDevices: Successfully initialized!
+12-24 22:11:52.527  3334  3434 D DeviceQuirks: video DeviceQuirks = 
+12-24 22:11:52.528  3334  3434 D BackupHdrProfileEncoderProfilesProvider: Base Bitrate(1200000bps) * Bit Depth Ratio (10 / 8) = 1500000
+12-24 22:11:52.534  3334  3418 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libexpo-modules-core.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ
+12-24 22:11:52.543  3334  3418 I ExpoModulesCore: ✅ JSI interop was installed
+12-24 22:11:52.544  3334  3418 W ExpoModulesCore: ⚠️ JSI interop was already installed
+12-24 22:11:52.549  3334  3434 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-24 22:11:52.551  3334  3418 I ExpoModulesCore: ✅ Constants were exported
+12-24 22:11:52.553  3334  3436 D CCodec  : allocate(c2.android.hevc.encoder)
+12-24 22:11:52.553  3334  3418 I dev.expo.updates: {"timestamp":1798150312552,"message":"UpdatesModule: getConstants called","code":"None","level":"info"}
+12-24 22:11:52.566  3334  3436 I Codec2Client: Available Codec2 services: "default" "software"
+12-24 22:11:52.567  3334  3436 I CCodec  : setting up 'default' as default (vendor) store
+12-24 22:11:52.607  3334  3436 I CCodec  : Created component [c2.android.hevc.encoder]
+12-24 22:11:52.607  3334  3436 D CCodecConfig: read media type: video/hevc
+12-24 22:11:52.617  3334  3418 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libworklets.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.a
+12-24 22:11:52.618  3334  3418 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libreanimated.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base
+12-24 22:11:52.629  3334  3436 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-24 22:11:52.629  3334  3436 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-24 22:11:52.629  3334  3436 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-24 22:11:52.629  3334  3436 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-24 22:11:52.637  3334  3436 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-24 22:11:52.638  3334  3436 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-24 22:11:52.638  3334  3436 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-24 22:11:52.647  3334  3436 D ReflectedParamUpdater: ignored struct field coding.gop.values
+12-24 22:11:52.662  3334  3436 D ReflectedParamUpdater: ignored struct field coding.qp.values
+12-24 22:11:52.662  3334  3436 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-24 22:11:52.673  3334  3436 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-24 22:11:52.674  3334  3436 D CCodecConfig: c2 config diff is Dict {
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 algo.complexity.value = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 algo.quality.value = 80
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.pl.level = 24576
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.pl.profile = 24576
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   string output.media-type.value = "video/hevc"
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 raw.size.height = 64
+12-24 22:11:52.674  3334  3436 D CCodecConfig:   c2::u32 raw.size.width = 64
+12-24 22:11:52.674  3334  3436 D CCodecConfig: }
+12-24 22:11:52.674  3334  3436 W ColorUtils: expected specified color aspects (0:0:0:0)
+12-24 22:11:52.702  3334  3418 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/librnworklets.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base
+12-24 22:11:52.703  3334  3418 I ReactNativeJS: Loading react-native-worklets-core...
+12-24 22:11:52.704  3334  3418 I ReactNativeJS: Worklets loaded successfully
+12-24 22:11:52.705  3334  3418 I VisionCameraProxy: Initializing VisionCameraProxy...
+12-24 22:11:52.705  3334  3418 I VisionCameraProxy: Creating Worklet Context...
+12-24 22:11:52.711  3334  3418 I VisionCameraProxy: Worklet Context created!
+12-24 22:11:52.712  3334  3418 D BackupHdrProfileEncoderProfilesProvider: Base Bitrate(1200000bps) * Bit Depth Ratio (10 / 8) = 1500000
+12-24 22:11:52.712  3334  3418 E CapabilitiesByQuality: No supported EncoderProfiles
+12-24 22:11:52.713  3334  3418 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 22:11:52.713  3334  3459 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-24 22:11:52.714  3334  3434 E CapabilitiesByQuality: No supported EncoderProfiles
+12-24 22:11:52.714  3334  3434 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 22:11:52.716  3334  3434 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 22:11:52.718  3334  3418 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 22:11:52.730  3334  3418 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/librnskia.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk
+12-24 22:11:52.784  3334  3418 I ReactNativeJS: Running "main"
+12-24 22:11:52.790  3334  3418 E AVManager: Cannot install JSI bindings for AV module because JS context is not available
+12-24 22:11:52.799  3334  3334 I ReactNative: [GESTURE HANDLER] Initialize gesture handler for root view com.facebook.react.ReactRootView{1f9e54a V.E...... ......ID 0,0-540,1001 #b}
+12-24 22:11:52.987  3334  3334 D SplashScreenView: Building from parcel drawable: android.graphics.drawable.BitmapDrawable@52edb08
+12-24 22:11:52.988  3334  3334 D SplashScreenView: Build android.window.SplashScreenView{ee6bcc6 V.E...... ......ID 0,0-0,0}
+12-24 22:11:52.988  3334  3334 D SplashScreenView: Icon: view: androidx.appcompat.widget.AppCompatImageView{ce6e487 V.ED..... ......I. 0,0-0,0 #1020504 android:id/splashscreen_icon_view} drawable: android.graphics.drawable.BitmapDrawable@52edb08 size: 264
+12-24 22:11:52.988  3334  3334 D SplashScreenView: Branding: view: android.view.View{f5a9fb4 G.ED..... ......I. 0,0-0,0 #1020503 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-24 22:11:53.101  3334  3419 D CompatChangeReporter: Compat change id reported: 289878283; UID 10209; state: ENABLED
+12-24 22:11:53.126  3334  3434 D BackupHdrProfileEncoderProfilesProvider: Base Bitrate(1200000bps) * Bit Depth Ratio (10 / 8) = 1500000
+12-24 22:11:53.126  3334  3434 E CapabilitiesByQuality: No supported EncoderProfiles
+12-24 22:11:53.126  3334  3434 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 22:11:53.151  3334  3434 D CapabilitiesByQuality: profiles = ImmutableEncoderProfilesProxy{defaultDurationSeconds=60, recommendedFileFormat=2, audioProfiles=[AudioProfileProxy{codec=1, mediaType=audio/3gpp, bitrate=12200, sampleRate=8000, channels=1, profile=-1}], videoProfiles=[VideoProfilePr
+12-24 22:11:53.187  3334  3334 D SplashScreenView: remove starting view
+12-24 22:11:53.191  3334  3472 I WebViewFactory: Loading com.google.android.webview version 124.0.6367.219 (code 636771938)
+12-24 22:11:53.220  3334  3472 V ResourcesManager: The following library key has been added: ResourcesKey{ mHash=1f43acb0 mResDir=null mSplitDirs=[] mOverlayDirs=[/product/overlay/EmulationPixel5/EmulationPixel5Overlay.apk,/product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.a
+12-24 22:11:53.256  3334  3472 W ziparchive: Unable to open '/data/app/~~y5lg6vV9ahpD0cj91HqIJA==/com.google.android.trichromelibrary_636771938-KF_5os0P1SDxFweIh_5MHw==/TrichromeLibrary.dm': No such file or directory
+12-24 22:11:53.256  3334  3472 W ziparchive: Unable to open '/data/app/~~y5lg6vV9ahpD0cj91HqIJA==/com.google.android.trichromelibrary_636771938-KF_5os0P1SDxFweIh_5MHw==/TrichromeLibrary.dm': No such file or directory
+12-24 22:11:53.256  3334  3472 W eai.retrocamera: Entry not found
+12-24 22:11:53.257  3334  3472 D nativeloader: Configuring clns-8 for other apk /data/app/~~y5lg6vV9ahpD0cj91HqIJA==/com.google.android.trichromelibrary_636771938-KF_5os0P1SDxFweIh_5MHw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~sE_fxjpOiFjNHb1_mNU4Uw
+12-24 22:11:53.259  3334  3472 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-24 22:11:53.262  3334  3472 D nativeloader: Configuring clns-9 for other apk /data/app/~~sE_fxjpOiFjNHb1_mNU4Uw==/com.google.android.webview-EqQHeChDOba9NPEj6QAC5g==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~sE_fxjpOiFjNHb1_mNU4Uw==/com.google.android.web
+12-24 22:11:53.427  3334  3472 I cr_WVCFactoryProvider: Loaded version=124.0.6367.219 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-24 22:11:53.440  3334  3485 D nativeloader: Load /data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/base.apk!/lib/x86_64/libimagepipeline.so using ns clns-7 from class loader (caller=/data/app/~~CxEd-irHAFZ4EyD-l9a28g==/com.eai.retrocamera-HQirLghfEagzTixbVHVFuQ==/b
+12-24 22:11:53.451  3334  3472 D nativeloader: Load /data/app/~~y5lg6vV9ahpD0cj91HqIJA==/com.google.android.trichromelibrary_636771938-KF_5os0P1SDxFweIh_5MHw==/TrichromeLibrary.apk!/lib/x86_64/libmonochrome_64.so using ns clns-9 from class loader (caller=/data/app/~~sE_fxjpOiFjNHb1_mNU4Uw==/com.goog
+12-24 22:11:53.455  3334  3472 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~sE_fxjpOiFjNHb1_mNU4Uw==/com.google.android.webview-EqQHeChDOba9NPEj6QAC5g==/WebViewGoogle.apk): ok
+12-24 22:11:53.523  3334  3494 I chromium: [1224/221153.519824:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-24 22:11:53.524  3334  3494 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.eai.retrocamera/app_webview/variations_seed_new"
+12-24 22:11:53.524  3334  3494 I chromium: [1224/221153.524268:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-24 22:11:53.524  3334  3494 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.eai.retrocamera/app_webview/variations_seed"
+12-24 22:11:53.524  3334  3495 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-24 22:11:53.611  3334  3473 W eai.retrocamera: Long monitor contention with owner OkHttp https://raw.githubusercontent.com/... (3472) at android.content.pm.PackageInfo android.webkit.WebViewFactory.getLoadedPackageInfo()(WebViewFactory.java:270) waiters=0 in android.webkit.WebViewFactoryProvider 
+12-24 22:11:53.690  3334  3472 I cr_LibraryLoader: Successfully loaded native library
+12-24 22:11:53.692  3334  3472 I cr_CachingUmaRecorder: Flushed 6 samples from 6 histograms, 0 samples were dropped.
+12-24 22:11:54.061  3334  3472 D TrafficStats: tagSocket(149) with statsTag=0xffffffff, statsUid=-1
+12-24 22:11:54.068  3334  3473 D TrafficStats: tagSocket(155) with statsTag=0xffffffff, statsUid=-1
+12-24 22:11:54.168  3334  3400 I dev.expo.updates: {"timestamp":1798150314168,"message":"Updates state change: Check, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=true, isDownloading=false, isRestarting=false, sequenceNumber=3, checkError={message=Remote update request not s
+12-24 22:11:54.210  3334  3383 E dev.expo.updates: {"timestamp":1798150314209,"message":"Remote update request not successful","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader$downloadRemoteUpdate$1.onResponse(FileDownloader.kt:432)","expo.modules
+12-24 22:11:54.219  3334  3383 I dev.expo.updates: {"timestamp":1798150314219,"message":"Updates state change: CheckError, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=false, isDownloading=false, isRestarting=false, sequenceNumber=4, checkError={message=Remote update request
+12-24 22:11:54.230  3334  3418 W ReactNativeJS: 'update', { [Error: Failed to check for update] code: 'ERR_UPDATES_CHECK' }
+12-24 22:11:54.235  3334  3350 D EGL_emulation: app_time_stats: avg=251.24ms min=6.25ms max=1008.48ms count=5
+12-24 22:11:54.241  3334  3400 I dev.expo.updates: {"timestamp":1798150314241,"message":"Updates state change: Check, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=true, isDownloading=false, isRestarting=false, sequenceNumber=5, checkError={message=Remote update request not s
+12-24 22:11:54.245  3334  3383 E dev.expo.updates: {"timestamp":1798150314245,"message":"Remote update request not successful","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader$downloadRemoteUpdate$1.onResponse(FileDownloader.kt:432)","expo.modules
+12-24 22:11:54.258  3334  3383 I dev.expo.updates: {"timestamp":1798150314258,"message":"Updates state change: CheckError, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=false, isDownloading=false, isRestarting=false, sequenceNumber=6, checkError={message=Remote update request
+12-24 22:11:57.327  3334  3766 D ProfileInstaller: Installing profile for com.eai.retrocamera
+12-24 22:12:06.605  3334  3340 I eai.retrocamera: NativeAlloc concurrent mark compact GC freed 17MB AllocSpace bytes, 59(2056KB) LOS objects, 49% free, 10MB/20MB, paused 226us,913us total 104.948ms
+12-24 22:12:06.614  3334  3342 W System  : A resource failed to call release. 
+12-24 22:12:06.614  3334  3342 W eai.retrocamera: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~sE_fxjpOiFjNHb1_mNU4Uw==/com.google.android.webview-EqQHeChDOba9NPEj6QAC5g==/WebViewGoogle.apk' with 2 weak references
+12-24 22:12:11.394  3334  3350 D EGL_emulation: app_time_stats: avg=2854.47ms min=24.36ms max=16580.27ms count=6
+12-24 22:12:11.425  3334  3334 I PlatformContext: Paused
+12-24 22:12:15.956  3334  3334 I PlatformContext: Resume
+12-24 22:12:16.115  3334  3400 I dev.expo.updates: {"timestamp":1798150336115,"message":"Updates state change: Check, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=true, isDownloading=false, isRestarting=false, sequenceNumber=7, checkError={message=Remote update request not s
+12-24 22:12:16.129  3334  3383 E dev.expo.updates: {"timestamp":1798150336129,"message":"Remote update request not successful","code":"UpdateFailedToLoad","level":"error","stacktrace":["expo.modules.updates.loader.FileDownloader$downloadRemoteUpdate$1.onResponse(FileDownloader.kt:432)","expo.modules
+12-24 22:12:16.129  3334  3383 I dev.expo.updates: {"timestamp":1798150336129,"message":"Updates state change: CheckError, context = {isUpdateAvailable=false, isUpdatePending=false, isChecking=false, isDownloading=false, isRestarting=false, sequenceNumber=8, checkError={message=Remote update request
+12-24 22:12:16.145  3334  3350 D EGL_emulation: app_time_stats: avg=4750.36ms min=4750.36ms max=4750.36ms count=1
+12-24 22:12:16.272  3334  3334 I CameraSession: Camera Lifecycle changed to CREATED!
+12-24 22:12:16.273  3334  3334 I CameraView: Updating CameraSession...
+12-24 22:12:16.276  3334  3334 I CameraView: CameraView attached to window!
+12-24 22:12:16.297  3334  3334 I SkiaView: Create SurfaceTexture
+12-24 22:12:16.299  3334  3334 I SkiaView: onSurfaceTextureAvailable 0/0
+12-24 22:12:16.705  3334  3334 I SkiaView: onLayout 426/569
+12-24 22:12:16.705  3334  3334 I SkiaView: onSurfaceTextureSizeChanged 426/569
+12-24 22:12:17.164  3334  3350 D EGL_emulation: app_time_stats: avg=1018.65ms min=1018.65ms max=1018.65ms count=1
+12-24 22:12:17.189  3334  3334 I CameraView: Updating CameraSession...
+12-24 22:12:17.189  3334  3334 I CameraView: Updating CameraSession...
+12-24 22:12:17.189  3334  3334 I CameraView: Updating CameraSession...
+12-24 22:12:17.189  3334  3334 I CameraSession: configure { ... }: Waiting for lock...
+12-24 22:12:17.190  3334  3334 I CameraView: A new configure { ... } call arrived, aborting this one...
