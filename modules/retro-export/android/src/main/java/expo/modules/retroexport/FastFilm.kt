@@ -259,7 +259,7 @@ internal class FastFilm {
                 decoder = openCodec({ MediaCodec.createDecoderByType(mime) }, format, max(width, height)) { codec, f -> codec.configure(f, surface, null, 0) }
                 decoder.start()
                 if (r.startUs > 0) reader.seekTo(r.startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-                val end = if (r.endUs > 0) r.endUs else Long.MAX_VALUE; val shown = (if (r.endUs > 0) r.endUs else length) - r.startUs
+                val end = if (r.endUs > 0) r.endUs else Long.MAX_VALUE / 2; val shown = (if (r.endUs > 0) r.endUs else length) - r.startUs
                 val info = MediaCodec.BufferInfo(); val matrix = FloatArray(16); var fed = false; var over = false; var heard = SystemClock.elapsedRealtime()
                 while (!over) {
                     alive()
@@ -275,7 +275,7 @@ internal class FastFilm {
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) over = true
                     val at = info.presentationTimeUs; val us = ((at - r.startUs) / r.speed).toLong()
                     if (at >= end) { decoder.releaseOutputBuffer(slot, false); break }
-                    // A decoder that draws on a surface may call the size of a real picture zero; only the closing buffer is empty.
+                    // Only the closing buffer may be empty; the size of a picture drawn on a surface says nothing.
                     if (over && info.size <= 0 || at < r.startUs || !due(us)) { decoder.releaseOutputBuffer(slot, false); continue }
                     decoder.releaseOutputBuffer(slot, true)
                     check(frames.tryAcquire(STALL_MS, TimeUnit.MILLISECONDS)) { "Кадр потерялся" }
