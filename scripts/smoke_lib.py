@@ -12,7 +12,7 @@ def adb(*args):
     return subprocess.check_output(['adb', *args], timeout=40)
 
 def window():
-    for _ in range(3):
+    for _ in range(5):
         try:
             result=adb('shell','am','instrument','-w','-e','class',
                        'expo.modules.retroexport.FastDumpTest',
@@ -20,7 +20,17 @@ def window():
             match=re.search(r'INSTRUMENTATION_STATUS: xml=(.*?)(?:\r?\nINSTRUMENTATION_|\Z)',result,re.S)
             if not match:
                 raise ValueError('No UI snapshot returned by Android test helper')
-            return ET.fromstring(match.group(1).strip())
+            screen = ET.fromstring(match.group(1).strip())
+            # The emulator's own launcher sometimes hangs and puts its window over the app. Only that window is closed:
+            # the same message about our app stays and fails the test.
+            if any('Pixel Launcher' in (n.get('text') or '') for n in screen.iter('node')):
+                button = next((n for n in screen.iter('node') if n.get('text') == 'Wait'), None)
+                if button is not None:
+                    x1, y1, x2, y2 = map(int, re.findall(r'-?\d+', button.get('bounds', '')))
+                    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+                    time.sleep(1)
+                    continue
+            return screen
         except (ET.ParseError, subprocess.SubprocessError, ValueError):
             time.sleep(1)
     raise AssertionError('Cannot inspect Android UI')
