@@ -1,0 +1,39 @@
+name: iPhone build check
+# Free macOS runner of a public repository: proves that the iPhone version compiles and that its film engine draws correctly.
+on:
+  workflow_dispatch:
+  push:
+    branches: [beta]
+    paths: ['modules/retro-export/ios/**', 'effects/**', 'scripts/generate-shaders.cjs', 'tools/ios/**', 'package.json', 'app.json', 'app.config.js', '.github/workflows/ios.yml']
+concurrency: { group: ios, cancel-in-progress: true }
+env: { EXPO_NO_TELEMETRY: '1', OTA_PLATFORM: ios }
+jobs:
+  engine:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd modules/retro-export/ios
+          xcrun --sdk macosx swiftc -O -o /tmp/engine RetroError.swift FilmShaderSource.swift FilmCompositor.swift AudioTools.swift ../../../tools/ios/main.swift
+          /tmp/engine /tmp/engine-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-engine, path: /tmp/engine-out }
+  app:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: ls -d /Applications/Xcode_16*.app | sort -V | tail -1 | xargs -I{} sudo xcode-select -s {} && xcodebuild -version
+      - run: npm ci --no-audit --no-fund --legacy-peer-deps
+      - run: npx expo prebuild --clean --platform ios --no-install && cd ios && pod install
+      - run: |
+          cd ios && ls && scheme=$(basename *.xcworkspace .xcworkspace)
+          set -o pipefail
+          xcodebuild -workspace "$scheme.xcworkspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES > /tmp/xcode.log 2>&1 || { grep -E "error:|error " /tmp/xcode.log | sort -u | head -40; exit 1; }
+          tail -3 /tmp/xcode.log; ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/*.app /tmp/simulator-app.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-simulator-app, path: /tmp/simulator-app.zip }

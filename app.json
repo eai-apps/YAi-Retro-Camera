@@ -2,21 +2,25 @@
   "expo": {
     "name": "YAi Retro Camera",
     "slug": "yai-retro-camera",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "splash": {
-      "backgroundColor": "#121212"
+      "backgroundColor": "#241B17"
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.eai.retrocamera"
+      "bundleIdentifier": "com.eai.retrocamera",
+      "infoPlist": {
+        "NSPhotoLibraryAddUsageDescription": "Чтобы сохранять готовые снимки и фильмы в «Фото».",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.eai.retrocamera",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive.png",
-        "backgroundColor": "#14171e"
+        "backgroundColor": "#5B3A2B"
       },
       "permissions": [
         "android.permission.CAMERA",
@@ -29,17 +33,16 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.ACCESS_MEDIA_LOCATION",
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.VIBRATE"
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "plugins": [
       [
         "react-native-vision-camera",
         {
-          "cameraPermissionText": "YAi Retro Camera требует доступ к камере для съёмки ретро-видео.",
+          "cameraPermissionText": "Камера нужна, чтобы снимать фото и видео.",
           "enableMicrophonePermission": true,
-          "microphonePermissionText": "YAi Retro Camera требует доступ к микрофону для записи звука видеороликов."
+          "microphonePermissionText": "Микрофон нужен, чтобы в фильмах был звук."
         }
       ],
       "./plugins/withStageZeroAndroid",
@@ -47,16 +50,31 @@
         "expo-image-picker",
         {
           "photosPermission": false,
-          "cameraPermission": "Доступ к камере для фото и видео.",
-          "microphonePermission": "Доступ к микрофону для звука видео."
+          "cameraPermission": "Камера нужна, чтобы снимать фото и видео.",
+          "microphonePermission": "Микрофон нужен, чтобы в фильмах был звук."
         }
-      ]
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Микрофон нужен, чтобы в фильмах был звук."
+        }
+      ],
+      "expo-font",
+      "expo-updates"
     ],
     "newArchEnabled": false,
     "icon": "./assets/brand/icon.png",
     "web": {
       "bundler": "metro",
       "output": "single"
+    },
+    "runtimeVersion": "retro-1",
+    "userInterfaceStyle": "light",
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     }
   }
 }

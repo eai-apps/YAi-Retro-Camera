@@ -12,8 +12,10 @@
     "generate:shaders": "node scripts/generate-shaders.cjs",
     "ios": "expo run:ios",
     "check:shader-compile": "node scripts/check-shader.cjs",
-    "postinstall": "node scripts/patch-vision-camera.cjs",
-    "build:art": "python3 scripts/make-art.py"
+    "postinstall": "node scripts/patch-vision-camera.cjs && node scripts/patch-native-libraries.cjs",
+    "build:art": "python3 scripts/make-art.py",
+    "check:native": "node scripts/native-fingerprint.cjs --check",
+    "bench": "expo export --platform web --output-dir dist-web --dev"
   },
   "dependencies": {
     "@expo/vector-icons": "14.0.4",

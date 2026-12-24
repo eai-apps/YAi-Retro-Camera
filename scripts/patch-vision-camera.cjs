@@ -59,7 +59,7 @@ if(!configuration.includes('// YAi: bound analysis to the display preview budget
         val displaySize = android.graphics.Point()
         val windows = context.getSystemService(android.content.Context.WINDOW_SERVICE) as android.view.WindowManager
         windows.defaultDisplay.getRealSize(displaySize)
-        val previewArea = maxOf(640L * 480, minOf(1920L * 1080, displaySize.x.toLong() * displaySize.y))
+        val previewArea = maxOf(640L * 480, minOf(1280L * 960, displaySize.x.toLong() * displaySize.y))
         Log.i(CameraSession.TAG, "Frame Processor preview pixel budget: $previewArea")
         val resolutionSelector = ResolutionSelector.Builder()
           .forSize(format.videoSize)
@@ -105,7 +105,7 @@ if(!configuration.includes('// YAi: bound native preview to the display.')){
         val displaySize = android.graphics.Point()
         val windows = context.getSystemService(android.content.Context.WINDOW_SERVICE) as android.view.WindowManager
         windows.defaultDisplay.getRealSize(displaySize)
-        val previewArea = maxOf(640L * 480, minOf(1920L * 1080, displaySize.x.toLong() * displaySize.y))
+        val previewArea = maxOf(640L * 480, minOf(1280L * 960, displaySize.x.toLong() * displaySize.y))
         val previewResolutionSelector = ResolutionSelector.Builder()
           .forSize(targetSize)
           .setAllowedResolutionMode(ResolutionSelector.PREFER_CAPTURE_RATE_OVER_HIGHER_RESOLUTION)

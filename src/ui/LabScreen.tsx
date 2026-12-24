@@ -61,7 +61,7 @@ function Print({ shot, lab, run, onDelete, bottom }: { shot: Shot; lab: Lab; run
         <View style={{ height: height * .5, marginHorizontal: 14 }}><Image accessibilityLabel="Готовый снимок" source={{ uri: shot.printUri }} style={s.big} resizeMode="contain"/></View>
         <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 14 }}>
             <Button style={{ flex: 1 }} icon={shot.saved ? 'checkmark' : 'download-outline'} label={shot.saved ? 'В галерее' : 'Сохранить'} disabled={shot.saved} onPress={() => { void run('Сохраняем в полном размере', () => lab.saveToGallery(shot.id)); }}/>
-            <Button style={{ flex: 1 }} icon="share-outline" tone="line" label="Поделиться" onPress={() => { void run('Готовим', () => RetroExport.share([shot.printUri])); }}/>
+            <Button style={{ flex: 1.2 }} icon="share-outline" tone="line" label="Поделиться" onPress={() => { void run('Готовим', () => RetroExport.share([shot.printUri])); }}/>
             <Button icon="trash-outline" tone="danger" label="" onPress={onDelete}/>
         </View>
         {!shot.sheet && <>

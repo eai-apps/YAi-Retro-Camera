@@ -93,7 +93,7 @@ ICON = lambda bg: (box(0, 0, 1024, 1024, 0, '#38221A') + box(0, 0, 1024, 1024, 0
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    font = base64.b64encode((ROOT / 'assets/fonts/SofiaSansExtraCondensed_700Bold.ttf').read_bytes()).decode()
+    font = base64.b64encode((ROOT / 'assets/fonts/FiraSansExtraCondensed_600SemiBold.ttf').read_bytes()).decode()
     style = f'<style>@font-face{{font-family:Sofia;src:url(data:font/ttf;base64,{font})}}body{{margin:0;background:transparent}}</style>'
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chrome')
@@ -113,14 +113,15 @@ def main():
         b.close()
     # Leather grain: neutral grey, laid over the camera's own colour; tiles without a seam.
     n = 384; rng = np.random.default_rng(8)
-    pts = np.stack(np.meshgrid(np.arange(32), np.arange(32)), -1).reshape(-1, 2) * 12 + rng.uniform(1, 11, (1024, 2))
+    pts = np.stack(np.meshgrid(np.arange(32), np.arange(32)), -1).reshape(-1, 2) * 12 + rng.uniform(.5, 11.5, (1024, 2))
     yy, xx = np.mgrid[0:n, 0:n]; d1 = np.full((n, n), 1e9); d2 = d1.copy()
     for x, y in pts:
         dx = np.abs(xx - x); dy = np.abs(yy - y); d = np.hypot(np.minimum(dx, n - dx), np.minimum(dy, n - dy))
         d2 = np.where(d < d1, d1, np.minimum(d2, d)); d1 = np.minimum(d1, d)
     bump = np.clip((d2 - d1) / 4.5, 0, 1); gx = np.roll(bump, -1, 1) - np.roll(bump, 1, 1); gy = np.roll(bump, -1, 0) - np.roll(bump, 1, 0)
     light = -(gx + gy) * .9; crease = 1 - bump
-    a = np.clip(np.abs(light) * 120 + crease * 95, 0, 190); v = np.where(light > crease * .6, 255, 0)
-    Image.fromarray(np.stack([v, v, v, a], -1).astype('uint8')).save(ROOT / 'assets/brand/leather.png', optimize=True)
+    a = np.clip(np.abs(light) * 105 + crease * 80, 0, 170); v = np.where(light > crease * .6, 255, 0)
+    Image.fromarray(np.stack([v, v, v, a], -1).astype('uint8')).save(ROOT / 'assets/brand/leather@3x.png', optimize=True)
+    for name, side in (('leather', 128), ('leather@2x', 256)): Image.open(ROOT / 'assets/brand/leather@3x.png').resize((side, side), Image.LANCZOS).save(ROOT / f'assets/brand/{name}.png', optimize=True)
 if __name__ == '__main__':
     main()

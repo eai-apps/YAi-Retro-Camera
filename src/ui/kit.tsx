@@ -13,7 +13,7 @@ export const table = { ground: '#E8E3D7', card: '#F8F5EC', ink: '#26211D', soft:
 export function Leather({ skin, style, children }: { skin: BodySkin; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
     return <View style={[{ overflow: 'hidden', backgroundColor: skin.leather[1] }, style]}>
         <LinearGradient colors={skin.leather} style={StyleSheet.absoluteFill}/>
-        <Image source={require('../../assets/brand/leather.png')} resizeMode="repeat" style={[StyleSheet.absoluteFill, { width: undefined, height: undefined, opacity: .3 }]}/>
+        <Image source={require('../../assets/brand/leather.png')} resizeMode="repeat" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: .34 }}/>
         {children}
     </View>;
 }
@@ -107,7 +107,7 @@ export const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.fl
 const s = StyleSheet.create({
     tool: { alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 58, minHeight: 48, flex: 1 },
     chip: { minHeight: 42, paddingHorizontal: 14, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-    button: { minHeight: 50, borderRadius: 7, borderWidth: 1.5, paddingHorizontal: 16, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+    button: { minHeight: 50, borderRadius: 7, borderWidth: 1.5, paddingHorizontal: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
     head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, minHeight: 56, gap: 4 },
     back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
     drawer: { maxHeight: '64%', backgroundColor: table.ground, borderTopLeftRadius: 16, borderTopRightRadius: 16 },

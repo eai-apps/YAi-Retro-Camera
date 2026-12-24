@@ -1,25 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
+script=${1:-scripts/smoke-ui.py}
 mkdir -p smoke-output
-adb install -r release-apk/YAi-Retro-Camera-0.2.0.apk
-helper=$(find ui-dump-helper -name '*.apk' -print -quit)
-test -n "$helper"
+adb install -r release-apk/YAi-Retro-Camera-beta.apk
+helper=$(find ui-dump-helper release-apk -name '*Test*.apk' -o -name 'test-helper.apk' 2>/dev/null | head -1)
+test -n "$helper" || helper=$(find ui-dump-helper -name '*.apk' -print -quit)
 adb install -r "$helper"
-# Camera and microphone grants use the real system dialogs in smoke-ui.py.
-trap 'timeout 15s adb logcat -d > smoke-output/logcat.txt || true; timeout 15s adb exec-out screencap -p > smoke-output/failure-screen.png || true' EXIT
+trap 'timeout 20s adb logcat -d > smoke-output/logcat.txt || true' EXIT
+adb logcat -G 8M || true
 timeout 15s adb logcat -c || true
-timeout 30s adb shell am start -W -n com.eai.retrocamera/.MainActivity
-sleep 15
+timeout 40s adb shell am start -W -n com.eai.retrocamera/.MainActivity
+sleep 12
 timeout 15s adb shell pidof com.eai.retrocamera
-python3 -u scripts/smoke-ui.py
-app_pid=$(timeout 15s adb shell pidof com.eai.retrocamera | tr -d '\r')
-timeout 15s adb logcat -d --pid="$app_pid" > smoke-output/app-logcat.txt
-timeout 15s adb logcat -d > smoke-output/logcat.txt
-timeout 15s adb exec-out screencap -p > smoke-output/screen.png
-cp smoke-output/last-state.xml smoke-output/window.xml
-if grep -E 'FATAL EXCEPTION|JavascriptException|Unable to load script|ReanimatedError|WorkletsError' smoke-output/app-logcat.txt; then
-  exit 1
-fi
-grep -q 'com.eai.retrocamera' smoke-output/window.xml
-# The header may be scrolled off-screen after video export on small displays.
-grep -Eq 'Сделать фото|Начать запись' smoke-output/window.xml
+python3 -u "$script"
+timeout 15s adb shell pidof com.eai.retrocamera
+timeout 20s adb logcat -d > smoke-output/logcat.txt
+if grep -E 'FATAL EXCEPTION|JavascriptException|Unable to load script|ReanimatedError|WorkletsError' smoke-output/logcat.txt; then exit 1; fi

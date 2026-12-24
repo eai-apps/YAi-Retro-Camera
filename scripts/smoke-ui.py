@@ -1,154 +1,106 @@
 #!/usr/bin/env python3
-"""Black-box APK smoke: launch, capture, save, gallery delete and settings."""
-import re
+"""Whole journey: permissions, photo, reprint, every camera, clips on two cameras, one film, front camera."""
 import subprocess
 import time
-import xml.etree.ElementTree as ET
-from pathlib import Path
+from smoke_lib import OUT, adb, grant_permission, nodes, shot, tap, wait_text
 
-OUT = Path('smoke-output')
-
-def adb(*args):
-    return subprocess.check_output(['adb', *args], timeout=40)
-
-def window():
-    for _ in range(3):
-        try:
-            result=adb('shell','am','instrument','-w','-e','class',
-                       'expo.modules.retroexport.FastDumpTest',
-                       'expo.modules.retroexport.test/androidx.test.runner.AndroidJUnitRunner').decode('utf-8')
-            match=re.search(r'INSTRUMENTATION_STATUS: xml=(.*?)(?:\r?\nINSTRUMENTATION_|\Z)',result,re.S)
-            if not match:
-                raise ValueError('No UI snapshot returned by Android test helper')
-            return ET.fromstring(match.group(1).strip())
-        except (ET.ParseError, subprocess.SubprocessError, ValueError):
-            time.sleep(1)
-    raise AssertionError('Cannot inspect Android UI')
-
-def nodes(label):
-    return [n for n in window().iter('node') if matches(n, label)]
-
-def matches(node, label):
-    # Android's native AlertDialog applies all-caps to button labels.
-    return label.casefold() in ((node.get('text') or '').casefold(), (node.get('content-desc') or '').casefold())
-
-def wait_text(label, timeout=40, contains=False):
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        root = window()
-        if any(n.get('text') == 'Качество камеры' for n in root.iter('node')):
-            tap('OK')
-            continue
-        if any(label.casefold() in n.get('text', '').casefold() if contains else matches(n, label) for n in root.iter('node')):
+def ready(label, seconds=60):
+    for _ in range(seconds):
+        if any(n.get('enabled') == 'true' for n in nodes(label)):
             return
         time.sleep(1)
-    raise AssertionError(f'Missing UI: {label}')
+    raise AssertionError(f'Not ready: {label}')
 
-def tap(label, last=False):
-    for _ in range(4):
-        matches = [n for n in nodes(label) if n.get('enabled') == 'true']
-        for n in reversed(matches) if last else matches:
-            coords = list(map(int, re.findall(r'-?\d+', n.get('bounds', ''))))
-            if len(coords) == 4 and coords[2] > coords[0] and coords[3] > coords[1]:
-                adb('shell', 'input', 'tap', str((coords[0]+coords[2])//2), str((coords[1]+coords[3])//2))
-                time.sleep(1)
-                return
-        size = list(map(int, re.findall(r'\d+', adb('shell', 'wm', 'size').decode())[-2:]))
-        adb('shell', 'input', 'swipe', str(size[0]//2), str(size[1]*4//5), str(size[0]//2), str(size[1]//3), '400')
-    raise AssertionError(f'No enabled control: {label}')
-
-def shot(name):
-    print(f'APK UI checkpoint: {name}', flush=True)
-    (OUT / f'{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))
-    ET.ElementTree(window()).write(OUT / f'{name}.xml', encoding='utf-8')
-
-def grant_permission(label):
-    for _ in range(20):
-        buttons=[n for n in window().iter('node') if n.get('enabled')=='true' and n.get('resource-id','').split('/')[-1]
-                 in ('permission_allow_foreground_only_button','permission_allow_button')]
-        if buttons:
-            coords=list(map(int,re.findall(r'-?\d+',buttons[0].get('bounds',''))))
-            assert len(coords)==4, f'{label} permission control has no bounds'
-            adb('shell','input','tap',str((coords[0]+coords[2])//2),str((coords[1]+coords[3])//2))
-            break
-        time.sleep(.5)
-    else:
-        raise AssertionError(f'No first-use Android permission dialog: {label}')
+def pick(camera):
+    tap('Полка камер')
+    wait_text('Кино')
+    size = [int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x')]
+    for _ in range(9):
+        if nodes(f'Камера {camera}'):
+            tap(f'Камера {camera}')
+            return
+        adb('shell', 'input', 'swipe', str(size[0] // 2), str(size[1] * 3 // 4), str(size[0] // 2), str(size[1] // 3), '350')
+        time.sleep(1)
+    raise AssertionError(f'No camera on the shelf: {camera}')
 
 try:
+    wait_text('Начать', timeout=90)
+    shot('01-welcome')
+    tap('Начать')
     grant_permission('camera')
-    wait_text('Сделать фото', timeout=60)
-    # Capture is enabled only after native camera readiness.
-    for _ in range(40):
-        if any(n.get('enabled') == 'true' for n in nodes('Сделать фото')):
-            break
-        time.sleep(1)
-    else:
-        raise AssertionError('Camera did not become ready')
-    shot('01-photo-camera')
+    ready('Сделать фото')
+    time.sleep(4)
+    shot('02-camera')
     tap('Сделать фото')
-    wait_text('Фото · выбрано 1')
-    tap('Сохранить фото')
-    wait_text('Фото сохранено', timeout=90)
-    shot('02-photo-saved')
-    tap('Готово')
-    tap('Мои работы')
-    wait_text('МБ', contains=True)
-    shot('03-saved-gallery')
-    tap('Удалить')
-    wait_text('Удалить сохранённую работу?')
-    tap('Удалить', last=True)
-    wait_text('Пока нет сохранённых работ.')
-    tap('Готово')
-    # Return the scroll to the header on short screens.
-    size = list(map(int, re.findall(r'\d+', adb('shell', 'wm', 'size').decode())[-2:]))
-    adb('shell', 'input', 'swipe', str(size[0]//2), str(size[1]//3), str(size[0]//2), str(size[1]*4//5), '400')
-    # Photo does not need the microphone. The first live-video switch must wait
-    # for the user's runtime grant before binding CameraX's audio use case.
+    wait_text('Снято кадров 1', timeout=120)
+    shot('03-developed')
+    tap('Лаборатория')
+    tap('Снимок, Супер 8')
+    wait_text('Готовый снимок')
+    time.sleep(2)
+    shot('04-print')
+    tap('Печать на Синема 16')
+    wait_text('Синема 16', timeout=60)
+    time.sleep(6)
+    shot('05-reprint')
+    tap('Назад к камере')
+    time.sleep(1)
+    tap('Назад к камере')
+    for name, tag in (('Моментальная', 'instant'), ('Кассета', 'tape'), ('Репортаж 400', 'noir')):
+        pick(name)
+        ready('Сделать фото')
+        time.sleep(3)
+        shot(f'06-{tag}')
+    tap('Сделать фото')
+    wait_text('Снято кадров 2', timeout=120)
+    tap('Плёнка')
+    time.sleep(1)
+    shot('07-drawer')
+    adb('shell', 'input', 'keyevent', '4')
+    tap('Повернуть камеру')
+    ready('Сделать фото')
+    time.sleep(4)
+    shot('08-front')
+    tap('Повернуть камеру')
+    ready('Сделать фото')
+    pick('Супер 8')
     tap('Видео')
     grant_permission('microphone')
-    for _ in range(30):
-        if any(n.get('enabled')=='true' for n in nodes('Начать запись')):
-            break
-        time.sleep(1)
-    else:
-        raise AssertionError('Camera did not become ready after microphone grant')
-    shot('04-microphone-permission')
-    tap('Фото')
+    for number, camera in enumerate(('Супер 8', 'Кассета')):
+        if number:
+            pick(camera)
+        ready('Начать запись')
+        time.sleep(2)
+        tap('Начать запись')
+        ready('Пауза')
+        time.sleep(3)
+        if not number:
+            shot('09-recording')
+        tap('Пауза')
+        wait_text(f'Монтаж · {number + 1}', timeout=60)
+    tap('Монтаж')
+    wait_text('Кусок 2, Кассета')
+    tap('Кусок 2, Кассета')
+    shot('10-cutting')
+    tap('Собрать фильм')
+    time.sleep(4)
+    shot('11-printing')
+    # Software rendering is far slower than any phone.
+    wait_text('Фильм готов', timeout=900)
+    time.sleep(3)
+    shot('12-film')
+    tap('Назад к камере')
+    tap('Назад к камере')
     tap('Настройки')
-    wait_text('Настройки съёмки')
-    shot('04-settings')
-    tap('Без звука')
-    tap('Ретро-камера')
-    tap('Готово')
-    shot('05-retro-interface')
-    # Synthetic audio is verified separately; the emulator's camera test is mute.
-    if int(adb('shell', 'getprop', 'ro.build.version.sdk')) >= 29:
-        tap('Видео')
-        for count in (1, 2):
-            # Wait through native reconfiguration from photo to video.
-            for _ in range(30):
-                if any(n.get('enabled') == 'true' for n in nodes('Начать запись')):
-                    break
-                time.sleep(1)
-            tap('Начать запись')
-            time.sleep(.6)
-            tap('Пауза')
-            wait_text(f'Лента · {count} ·', contains=True)
-        shot('06-recorded-clips')
-        tap('Удалить кусок')
-        wait_text('Удалить этот кусок?')
-        tap('Удалить', last=True)
-        wait_text('Лента · 1 ·', contains=True)
-        tap('Склеить и сохранить видео')
-        # Software GPU export is much slower than a phone GPU; keep the real flow.
-        wait_text('Видео сохранено', timeout=360)
-        shot('07-video-saved')
-        tap('Готово')
-    print('APK UI: photo capture/save/gallery deletion/settings/theme passed; API29+ also recorded two video clips, deleted one and exported the survivor.')
+    wait_text('Версия', contains=True)
+    shot('13-settings')
+    for folder in ('Movies', 'Pictures'):
+        subprocess.run(['adb', 'pull', f'/sdcard/{folder}/YAi Retro Camera', str(OUT / folder)], check=True, timeout=120)
+    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 2, 'both photos must be in the phone gallery'
+    assert len(list((OUT / 'Movies').glob('*.mp4'))) == 1, 'the film must be in the phone gallery'
+    print('Photo, reprint, cameras, front camera, two clips on two cameras and the joined film passed.')
 finally:
     try:
-        (OUT / 'logcat.txt').write_bytes(adb('logcat', '-d'))
         shot('last-state')
-    except subprocess.SubprocessError as error:
-        print(f'Android diagnostics unavailable: {error}', flush=True)
+    except Exception as error:
+        print(f'Diagnostics unavailable: {error}', flush=True)
