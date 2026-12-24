@@ -15,6 +15,12 @@ class RetroExportModule:Module(){
     private val context get()=appContext.reactContext?:error("Приложение закрыто")
     private val files get()=MediaFiles(context)
     private var exporter:VideoExporter?=null
+    private val network=Executors.newSingleThreadExecutor()
+    @Volatile private var updater:AppInstaller?=null
+    @Synchronized private fun installer()=updater?:AppInstaller(context.applicationContext,MediaFiles(context.applicationContext)).also{updater=it}
+    /** The helper lives inside VisionCamera (scripts/ManualControls.kt), so it is reached by name. */
+    private fun manual(name:String,vararg values:Any?):Any? {val type=Class.forName("com.mrousavy.camera.core.ManualControls");val method=type.methods.first{it.name==name&&it.parameterTypes.size==values.size}
+        return try{method.invoke(null,*values)}catch(e:java.lang.reflect.InvocationTargetException){throw (e.targetException as? Exception)?:e}}
     override fun definition()=ModuleDefinition {
         Name("RetroExport")
         AsyncFunction("commitRecording"){path:String,promise:Promise->background(promise){files.commit(path,"video")}}
@@ -47,7 +53,15 @@ class RetroExportModule:Module(){
         AsyncFunction("extractMotion"){uri:String,promise:Promise->background(promise){MotionPhotos(files).extract(uri)}}
         AsyncFunction("writeMotionPhoto"){jpeg:String,video:String,promise:Promise->background(promise){MotionPhotos(files).write(jpeg,video)}}
         AsyncFunction("frames"){uri:String,times:List<Double>,promise:Promise->background(promise){MotionPhotos(files).frames(uri,times)}}
-        OnDestroy {exporter?.close();io.shutdown()}
+        AsyncFunction("personMask"){uri:String,promise:Promise->background(promise){PersonMask(context.applicationContext,files).create(uri)}}
+        AsyncFunction("cameraLimits"){promise:Promise->main.post{try{promise.resolve(manual("limits"))}catch(e:Exception){promise.reject("CAMERA",e.message,e)}}}
+        AsyncFunction("cameraManual"){values:Map<String,Any?>,promise:Promise->main.post{try{manual("apply",values);promise.resolve(null)}catch(e:Exception){promise.reject("CAMERA",e.message,e)}}}
+        AsyncFunction("downloadUpdate"){url:String,sha:String,size:Double,promise:Promise->network.execute{try{promise.resolve(installer().download(url,sha,size.toLong()))}catch(e:Exception){promise.reject("UPDATE",e.message,e)}}}
+        AsyncFunction("updateProgress"){promise:Promise->promise.resolve(updater?.progress?:-1)}
+        AsyncFunction("stopUpdate"){promise:Promise->updater?.stop();promise.resolve(null)}
+        AsyncFunction("installUpdate"){name:String,promise:Promise->main.post{try{promise.resolve(installer().install(name))}catch(e:Exception){promise.reject("UPDATE",e.message,e)}}}
+        AsyncFunction("cleanUpdate"){promise:Promise->background(promise){installer().clean();null}}
+        OnDestroy {updater?.stop();network.shutdown();exporter?.close();io.shutdown()}
     }
     private fun exporting(promise:Promise,work:(VideoExporter)->Unit)=main.post{try{if(exporter==null)exporter=VideoExporter(context.applicationContext,MediaFiles(context.applicationContext));work(exporter!!)}catch(e:Exception){promise.reject("EXPORT",e.message,e)}}
     private fun background(promise:Promise,work:()->Any?){io.execute{try{promise.resolve(work())}catch(e:Exception){promise.reject("MEDIA",e.message,e)}}}

@@ -134,6 +134,14 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             val processors = listOf<AudioProcessor>(stereo(number(options, "musicVolume", .7).toFloat().coerceIn(0f, 1f)), SonicAudioProcessor().apply { setOutputSampleRateHz(48000) }, FadeAudioProcessor(total))
             sequences.add(EditedMediaItemSequence(listOf(EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(music))).setRemoveVideo(true).setEffects(Effects(processors, emptyList())).build()), true))
         }
+        text(options, "voiceUri")?.let { uri ->
+            val processors = listOf<AudioProcessor>(stereo(number(options, "voiceVolume", 1.0).toFloat().coerceIn(0f, 1f)), SonicAudioProcessor().apply { setOutputSampleRateHz(48000) })
+            val voice = files.privateFile(uri); val length = AudioTools.length(voice)
+            val media = MediaItem.Builder().setUri(Uri.fromFile(voice))
+            // Words after the last picture would make a film without a picture.
+            if (length > total) media.setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setEndPositionMs(total).build())
+            sequences.add(EditedMediaItemSequence(listOf(EditedMediaItem.Builder(media.build()).setRemoveVideo(true).setEffects(Effects(processors, emptyList())).build())))
+        }
         val composition = Composition.Builder(sequences).setTransmuxVideo(sameCodec(parts)).build()
         val temp = File(context.cacheDir, "retro_film_${UUID.randomUUID()}.mp4")
         val private = options["private"] == true

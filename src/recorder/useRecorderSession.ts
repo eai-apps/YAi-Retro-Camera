@@ -60,7 +60,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
   const onCameraReady=useCallback((value:boolean)=>{readyRef.current=value; setReady(value);},[]);
   const onCameraError=useCallback((error:Error)=>{readyRef.current=false; setReady(false); manager.recordingFailed(error); sync();},[manager,sync]);
   const invoke=useCallback(async(action:()=>Promise<boolean>)=>{const ok=await action(); sync(); return ok;},[sync]);
-  return {state, chunks:manager.getChunks(), plan:manager.getPlan(), currentRecordingTimeMs, totalDurationMs:manager.getTotalDurationMs(),
+  return {state, latest:()=>{const all=manager.getChunks();return all[all.length-1]}, chunks:manager.getChunks(), plan:manager.getPlan(), currentRecordingTimeMs, totalDurationMs:manager.getTotalDurationMs(),
     errorMessage:manager.getErrorMessage(), ready:ready&&restored, restored, foreground, initialize, onCameraReady, onCameraError,
     start:()=>invoke(()=>manager.startRecording()), pause:()=>invoke(()=>manager.pauseRecording()),
     continueRec:()=>invoke(()=>manager.continueRecording()), stop:()=>invoke(()=>manager.stopRecording()),

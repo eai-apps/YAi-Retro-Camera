@@ -18,7 +18,7 @@ export const lenses: { id: LensId; label: string }[] = [
 ];
 const sliders: { key: keyof Adjust; label: string }[] = [
     { key: 'warmth', label: 'Тепло' }, { key: 'contrast', label: 'Контраст' }, { key: 'color', label: 'Цвет' }, { key: 'fade', label: 'Выцветание' },
-    { key: 'grain', label: 'Зерно' }, { key: 'glow', label: 'Сияние' }, { key: 'vignette', label: 'Тёмные края' }, { key: 'leak', label: 'Засветка' },
+    { key: 'grain', label: 'Зерно' }, { key: 'glow', label: 'Сияние' }, { key: 'vignette', label: 'Тёмные края' }, { key: 'leak', label: 'Засветка' }, { key: 'beauty', label: 'Гладкая кожа' },
 ];
 export function Row({ label, value, min, max, show, onChange, onSlide }: { label: string; value: number; min: number; max: number; show: (v: number) => string; onChange: (v: number) => void; onSlide?: (v: number) => void }) {
     const [live, setLive] = useState(value);
@@ -35,7 +35,7 @@ export function LensPicker({ value, onChange }: { value: LensId; onChange: (v: L
     return <Sliding>{lenses.map(l => <Chip key={l.id} label={l.label} on={value === l.id} onPress={() => onChange(l.id)}/>)}</Sliding>;
 }
 export function AdjustPanel({ value, onChange }: { value: Adjust; onChange: (v: Adjust) => void }) {
-    return <View>{sliders.map(x => <Row key={x.key} label={x.label} value={value[x.key] ?? 0} min={-1} max={1} show={v => `${v > .02 ? '+' : ''}${Math.round(v * 100)}`} onChange={v => onChange({ ...value, [x.key]: Math.abs(v) < .04 ? 0 : v })}/>)}
+    return <View>{sliders.map(x => <Row key={x.key} label={x.label} value={value[x.key] ?? 0} min={x.key === 'beauty' ? 0 : -1} max={1} show={v => `${v > .02 ? '+' : ''}${Math.round(v * 100)}`} onChange={v => onChange({ ...value, [x.key]: Math.abs(v) < .04 ? 0 : v })}/>)}
         {Object.values(value).some(Boolean) && <Button tone="line" icon="refresh" label="Вернуть как было" style={{ marginTop: 6 }} onPress={() => onChange({})}/>}</View>;
 }
 export function CameraStrip({ value, prefix, onPick }: { value: string; prefix: string; onPick: (id: string) => void }) {

@@ -13,6 +13,10 @@
 | expo-updates 0.27.5, expo-av 15.0.2, expo-haptics 14.0.1, expo-font 13.0.4, expo-linear-gradient 14.0.2, expo-sensors 14.0.2, expo-splash-screen 0.29.24, expo-document-picker 13.0.3, expo-keep-awake 14.0.3, @expo/vector-icons 14.0.4 (Ionicons) | MIT | https://github.com/expo/expo |
 | react-native-gesture-handler 2.20.2, react-native-safe-area-context 4.12.0 | MIT | https://github.com/software-mansion, https://github.com/th3rdwave |
 
+| Модель `person.tflite`: MediaPipe Selfie Segmentation, npm @mediapipe/selfie_segmentation 0.1.1675465747; одна нестандартная операция заменена стандартными (`scripts/make-person-model.py`) | Apache-2.0 | https://github.com/google-ai-edge/mediapipe |
+| TensorFlow Lite 2.14.0 | Apache-2.0 | https://github.com/tensorflow/tensorflow |
+| Портрет для автотеста `person.jpg` (Айлин Коллинз, NASA; в приложение не входит) | общественное достояние | https://github.com/scikit-image/scikit-image |
+
 `scripts/patch-native-libraries.cjs` меняет expo-updates (MIT): манифест без заголовка протокола читается как протокол 0, чтобы обновления лежали на GitHub без сервера. Проверка SHA-256 каждого файла и откат после неудачного запуска сохранены. Там же правка VisionCamera (MIT): кадр поворачивает наш шейдер.
 
 Ниже — история версии 0.2.0. Упомянутые в ней `warm-film.glsl`, `generate-icon.cjs` и `PhotoEngine` удалены.

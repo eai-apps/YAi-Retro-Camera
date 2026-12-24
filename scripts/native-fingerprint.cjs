@@ -9,7 +9,7 @@ const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => 
   if (e.isDirectory()) { if (!['build', 'androidTest', '__tests__'].includes(e.name)) walk(f); } else if (/\.(kt|java|swift|podspec|gradle|xml)$/.test(e.name)) files.push(f);
 });
 walk(path.join(root, 'modules'));
-files.push(...['scripts/patch-vision-camera.cjs', 'scripts/patch-native-libraries.cjs', 'plugins/withStageZeroAndroid.js'].map(f => path.join(root, f)));
+files.push(...['scripts/patch-vision-camera.cjs', 'scripts/ManualControls.kt', 'scripts/patch-native-libraries.cjs', 'plugins/withStageZeroAndroid.js'].map(f => path.join(root, f)));
 const { version, runtimeVersion, ...native } = app;
 const hash = crypto.createHash('sha256').update(JSON.stringify([native, pkg.dependencies]));
 // The shader copies are fallbacks: the app always sends its own text.

@@ -4,7 +4,7 @@ import { stampOverlay, titleCard } from '../engine/develop';
 import { aspectRatio, effectUniforms, effectValues, lookFor, resolveEffect, uniformNames } from '../engine/effect';
 import { pruneShader, unused } from '../engine/program';
 import { FILM_GLSL, FILM_MSL } from '../engine/shaders.generated';
-import { stampLines } from '../engine/stampText';
+import { StampLines, stampLines } from '../engine/stampText';
 import { cuts, ExportResult, FilmPlan, moves, RecordedChunk, shownMs } from '../recorder/types';
 import { musicFile } from './music';
 import { AppSettings } from './settings';
@@ -29,9 +29,12 @@ export function describePart(chunk: RecordedChunk, settings: FilmSettings) {
     look.enter = cuts[chunk.enter ?? 'none'];
     look.leave = cuts[chunk.leave ?? 'none'];
     if (look.move || look.enter || look.leave) look.length = shownMs(chunk) / 1000;
+    const start = chunk.trimStartMs ?? 0, marks = (chunk.jolts ?? []).map(t => (t - start) / 1000 / (chunk.speed || 1)).filter(t => t > 0).slice(0, 3);
+    if (!image && !chunk.plain) marks.forEach((t, i) => { look[['joltA', 'joltB', 'joltC'][i]] = t; });
     const off = unused(effectValues(look));
-    const lines = chunk.plain || chunk.noStamp ? null
+    const stamp = chunk.plain || chunk.noStamp ? null
         : stampLines(camera.stamp, camera.year, { mode: settings.stampMode, year: settings.stampYear, text: settings.stampText }, chunk.createdAt, !image);
+    const lines: StampLines[] = [...stamp ? [stamp] : [], ...chunk.label?.trim() ? [{ style: 'label' as const, main: chunk.label.trim().slice(0, 60), second: '', top: '' }] : []];
     const request: PartRequest = {
         key: '', uri: chunk.uri, kind: image ? 'image' : 'video', aspect: settings.videoAspect, quality: settings.quality,
         fps: chunk.plain ? 30 : camera.fps, speed: chunk.speed ?? 1, durationMs: Math.round(shownMs(chunk)), trimStartMs: Math.round(chunk.trimStartMs ?? 0), trimEndMs: Math.round(chunk.trimEndMs ?? 0),
@@ -59,7 +62,7 @@ export function preparePart(chunk: RecordedChunk, settings: FilmSettings, inAdva
     return inTurn(async () => {
         const ready = done.get(request.key);
         if (ready) return ready;
-        const overlay = lines ? (await RetroExport.writeImage(await stampOverlay(lines, aspectRatio(settings.videoAspect)), 'overlay')).uri : '';
+        const overlay = lines.length ? (await RetroExport.writeImage(await stampOverlay(lines, aspectRatio(settings.videoAspect)), 'overlay')).uri : '';
         ahead = inAdvance;
         try {
             const part = await RetroExport.renderPart({ ...request, overlayUri: overlay });
@@ -71,13 +74,13 @@ export function preparePart(chunk: RecordedChunk, settings: FilmSettings, inAdva
 let job = 0;
 export function stopFilm() { job++; return RetroExport.cancelExport(); }
 /** Develops what is not developed yet, then glues everything. Changing one piece costs one piece. */
-export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, settings: FilmSettings, onProgress?: (percent: number) => void, keepPrivate = false): Promise<ExportResult> {
+export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, settings: FilmSettings, onProgress?: (percent: number) => void, keepPrivate = false, cardMs = 2300): Promise<ExportResult> {
     const me = ++job, cards: string[] = [];
     const alive = () => { if (me !== job) throw new Error('Сборка остановлена. Все куски на месте.'); };
     const card = async (text: string): Promise<RecordedChunk> => {
         const { uri } = await RetroExport.writeImage(await titleCard(text, aspectRatio(settings.videoAspect)), 'print');
         cards.push(uri);
-        return { id: `card:${text}`, kind: 'image', uri, durationMs: 2300, fileSizeBytes: 1, createdAt: 0, noStamp: true, enter: 'black', leave: 'black', cameraId: chunks[0]?.cameraId };
+        return { id: `card:${text}`, kind: 'image', uri, durationMs: cardMs, fileSizeBytes: 1, createdAt: 0, noStamp: true, enter: 'black', leave: 'black', cameraId: chunks[0]?.cameraId };
     };
     try {
         const list = [...chunks];
@@ -107,7 +110,7 @@ export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, setting
             alive();
             const music = await musicFile(plan.music);
             const audible = settings.audioMode !== 'mute';
-            return inTurn(() => RetroExport.joinParts({ parts, volume: audible ? plan.ownVolume ?? 1 : 0, musicUri: music, musicVolume: plan.musicVolume ?? .7, private: keepPrivate }));
+            return inTurn(() => RetroExport.joinParts({ parts, volume: audible ? plan.ownVolume ?? 1 : 0, musicUri: music, musicVolume: (plan.musicVolume ?? .7) * (plan.voice ? .45 : 1), voiceUri: plan.voice ?? '', voiceVolume: 1, private: keepPrivate }));
         };
         let result: ExportResult;
         try { result = await make(); } catch (e) {

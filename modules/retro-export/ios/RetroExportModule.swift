@@ -27,6 +27,16 @@ public class RetroExportModule: Module {
     AsyncFunction("loadCatalog") { (promise: Promise) in self.run(promise) { self.read("current", $0) } }
     AsyncFunction("renderPart") { (options: [String: Any], promise: Promise) in self.film(promise) { try $0.render(options) } }
     AsyncFunction("joinParts") { (options: [String: Any], promise: Promise) in self.film(promise) { try $0.join(options) } }
+    AsyncFunction("personMask") { (uri: String, promise: Promise) in self.run(promise) { try PersonMask(files: $0).create(uri) } }
+    // ISO and shutter by hand are not connected on iPhone yet; the app hides what the phone does not report.
+    AsyncFunction("cameraLimits") { () -> [String: Any] in [:] }
+    AsyncFunction("cameraManual") { (_: [String: Any]) -> Void in }
+    // iPhone apps are updated by TestFlight or the App Store only.
+    AsyncFunction("downloadUpdate") { (_: String, _: String, _: Double, promise: Promise) in promise.reject("UPDATE", "На iPhone приложение обновляется через App Store") }
+    AsyncFunction("updateProgress") { () -> Int in -1 }
+    AsyncFunction("stopUpdate") { () -> Void in }
+    AsyncFunction("installUpdate") { (_: String, promise: Promise) in promise.reject("UPDATE", "На iPhone приложение обновляется через App Store") }
+    AsyncFunction("cleanUpdate") { () -> Void in }
     AsyncFunction("trimParts") { (limit: Double, promise: Promise) in self.run(promise) { try $0.trimParts(limit); return nil } }
     AsyncFunction("duplicateSource") { (uri: String, kind: String, promise: Promise) in self.run(promise) { try $0.duplicate(uri, kind: kind) } }
     // iPhone gives both halves of a Live Photo separately, nothing is hidden inside the picture.

@@ -41,6 +41,12 @@ vec3 film(vec2 uv, vec2 size) {
     float slow = floor(uTime * 3.0);
     vec2 wrapT = vec2(fract(tick * 0.6180) * 311.0, fract(tick * 0.7548) * 173.0);
     vec2 p = uv;
+    // A knock on the camera: strong at once, gone in a second. Up to three knocks per clip.
+    float jolt = uJolt;
+    if (uJoltA > 0.0) jolt += step(uJoltA, uTime) * exp((uJoltA - uTime) * 3.2);
+    if (uJoltB > 0.0) jolt += step(uJoltB, uTime) * exp((uJoltB - uTime) * 3.2);
+    if (uJoltC > 0.0) jolt += step(uJoltC, uTime) * exp((uJoltC - uTime) * 3.2);
+    jolt = min(jolt, 1.0);
 
     // --- editing: slow camera move over a still, and the first and last moments of a clip
     if (uMove > 0.5) {
@@ -91,6 +97,12 @@ vec3 film(vec2 uv, vec2 size) {
     float band = uTracking * smoothstep(0.045, 0.0, abs(uv.y - bandY)) * step(0.55, vnoise(vec2(slow * 0.31, 5.0)));
     p.x += uJitter * (lineNoise * 0.0022 + wobble * 0.004 + head * (0.05 + lineNoise * 0.05));
     p.x += band * (lineNoise * 0.05 + 0.012);
+    if (jolt > 0.004) {
+        float tear = vnoise(vec2(uv.y * 9.0, uTime * 11.0)) - 0.5;
+        p.y = p.y + jolt * 0.10 * sin(uTime * 21.0);
+        p.x += jolt * (tear * 0.13 + lineNoise * 0.03);
+        band = max(band, jolt * step(0.62, vnoise(vec2(uv.y * 14.0, floor(uTime * 15.0)))) * 0.8);
+    }
     if (uPixel > 0.01) {
         vec2 cell = vec2(uPixel) * s / size;
         p = (floor(p / cell) + 0.5) * cell;
@@ -105,6 +117,24 @@ vec3 film(vec2 uv, vec2 size) {
     vec3 raw = col;
     col = mix(col, near4, min(1.0, uSoft * 1.2));
     col += (raw - near4) * uSharpen;
+    if (uBeauty > 0.001) {
+        // Smooths skin only: warm tones are averaged with similar neighbours, eyes, hair and edges stay.
+        float here = luma(col);
+        vec3 even = col;
+        float share = 1.0;
+        for (int i = 0; i < 10; i++) {
+            float n = float(i) + 0.5;
+            float a = n * 2.39996;
+            vec3 t = tex(p + vec2(cos(a), sin(a)) * sqrt(n / 10.0) * 13.0 * px);
+            float d = luma(t) - here;
+            float w = exp(-d * d * 260.0);
+            even += t * w;
+            share += w;
+        }
+        even /= share;
+        float tone = smoothstep(0.03, 0.12, raw.r - raw.b) * smoothstep(0.0, 0.05, raw.r - raw.g + 0.02) * smoothstep(0.16, 0.34, here) * (1.0 - smoothstep(0.32, 0.55, raw.r - raw.b));
+        col = mix(col, even * 1.02 + 0.012, uBeauty * tone);
+    }
     if (uPrism > 0.001) {
         vec2 off = vec2(0.13, 0.05) * uPrism;
         vec3 ghost = 1.0 - (1.0 - tex(p + off) * vec3(1.0, 0.5, 0.42)) * (1.0 - tex(p - off * 0.85) * vec3(0.38, 0.62, 1.0));

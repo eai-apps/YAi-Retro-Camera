@@ -61,7 +61,7 @@ class MotionPhotos(private val files: MediaFiles) {
 
     /** Full-size stills of a clip. */
     fun frames(uri: String, timesMs: List<Double>): List<Map<String, Any>> {
-        require(timesMs.size in 1..24) { "Слишком много кадров" }
+        require(timesMs.size in 1..40) { "Слишком много кадров" }
         val reader = MediaMetadataRetriever()
         try {
             reader.setDataSource(files.privateFile(uri).path)

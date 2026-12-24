@@ -210,7 +210,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git clone --depth 1 --branch ota "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" ota
-          echo '{"runtime":"${{ needs.check.outputs.runtime }}","version":"${{ needs.check.outputs.version }}"}' > ota/apk.json
+          node -e "const fs=require('fs'),c=require('crypto'),r=require('./src/release.json'),b=fs.readFileSync('release-apk/YAi-Retro-Camera-beta.apk');fs.writeFileSync('ota/apk.json',JSON.stringify({runtime:require('./app.json').expo.runtimeVersion,version:r.version,sha256:c.createHash('sha256').update(b).digest('hex'),size:b.length,notes:r.notes})+'\n')"
           cd ota && git add apk.json && (git diff --cached --quiet || (git commit -m "APK ${{ needs.check.outputs.version }}" && git push origin ota))
 
   ota:

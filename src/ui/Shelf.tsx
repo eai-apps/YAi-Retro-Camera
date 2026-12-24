@@ -8,10 +8,11 @@ import { art } from './art';
 import { Page, T } from './kit';
 
 const GROUPS: CameraProfile['group'][] = ['Кино', 'Плёнка', 'Кассета и цифра', 'Необычные', 'Фотосессия'];
-export function Shelf({ visible, selected, favorites, onFavorite, onClose, onPick }: { visible: boolean; selected: string; favorites: string[]; onFavorite: (id: string) => void; onClose: () => void; onPick: (id: string) => void }) {
+export function Shelf({ visible, selected, tried, favorites, onFavorite, onClose, onPick }: { visible: boolean; selected: string; tried: number; favorites: string[]; onFavorite: (id: string) => void; onClose: () => void; onPick: (id: string) => void }) {
     const insets = useSafeAreaInsets();
     return <Page visible={visible} onClose={onClose} title="Полка камер" ground="#241B17" ink="#F3E9D8">
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+            <T size={15} color="#BBA88F" style={{ paddingHorizontal: 18 }}>{tried >= cameras.length ? 'Ты попробовал все камеры. Коллекция собрана!' : `Попробовано ${tried} из ${cameras.length} камер`}</T>
             {(favorites.length ? ['Любимые' as const, ...GROUPS] : GROUPS).map(group => {
                 const list = group === 'Любимые' ? cameras.filter(c => favorites.includes(c.id)) : cameras.filter(c => c.group === group);
                 const rows = Array.from({ length: Math.ceil(list.length / 2) }, (_, i) => list.slice(i * 2, i * 2 + 2));

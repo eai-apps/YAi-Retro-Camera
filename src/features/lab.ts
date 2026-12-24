@@ -1,3 +1,4 @@
+import type { Backdrop } from '../engine/backdrop';
 import { Paper } from '../cameras/types';
 import { Adjust, Aspect, LensId } from '../engine/effect';
 import { StampLines } from '../engine/stampText';
@@ -17,6 +18,12 @@ export interface Shot {
     /** Clean clip of a living photo. */
     motionUri?: string;
     favorite?: boolean;
+    jolt?: number;
+    /** Hidden until this moment, like film that is not developed yet. */
+    readyAt?: number;
+    /** Cut-out of the people on the negative. */
+    maskUri?: string;
+    backdrop?: Backdrop;
     paper: Paper;
     caption: string;
     stamp: StampLines | null;
@@ -35,7 +42,7 @@ export function parseLab(raw: unknown): Shot[] {
 }
 /** Files that no remaining shot refers to. */
 export function orphanFiles(removed: Shot, rest: Shot[]): string[] {
-    const used = new Set(rest.flatMap(s => [s.negativeUri, s.secondUri, s.printUri, s.motionUri]));
-    return [...new Set([removed.negativeUri, removed.secondUri, removed.printUri, removed.motionUri])].filter((u): u is string => !!u && !used.has(u));
+    const used = new Set(rest.flatMap(s => [s.negativeUri, s.secondUri, s.printUri, s.motionUri, s.maskUri]));
+    return [...new Set([removed.negativeUri, removed.secondUri, removed.printUri, removed.motionUri, removed.maskUri])].filter((u): u is string => !!u && !used.has(u));
 }
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;

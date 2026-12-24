@@ -91,6 +91,29 @@ class MediaPipelineTest {
                 assertTrue("colour ${Integer.toHexString(p)}",kotlin.math.abs(Color.red(p)-180)<14&&kotlin.math.abs(Color.green(p)-90)<14&&kotlin.math.abs(Color.blue(p)-60)<14)}finally{reader.release()}
         }finally{exporter.close();file.delete()}
     }
+    @Test fun peopleAreCutOutOfThePhoto(){
+        val file=File(File(files.root,"photos").apply{mkdirs()},"person.jpg");instrumentation.context.assets.open("person.jpg").use{input->file.outputStream().use{input.copyTo(it)}}
+        val made=PersonMask(context,files).create(Uri.fromFile(file).toString());val share=made["coverage"] as Double;assertTrue("coverage $share",share in .35..0.7)
+        val mask=android.graphics.BitmapFactory.decodeFile(files.privateFile(made["uri"] as String).path)
+        fun alpha(x:Double,y:Double)=Color.alpha(mask.getPixel((mask.width*x).toInt(),(mask.height*y).toInt()))
+        assertTrue("face ${alpha(.44,.27)}",alpha(.44,.27)>230);assertTrue("wall ${alpha(.2,.08)}",alpha(.2,.08)<25);assertTrue("rocket ${alpha(.83,.3)}",alpha(.83,.3)<25)
+        files.deleteSource(made["uri"] as String);files.deleteSource(Uri.fromFile(file).toString())
+    }
+    @Test fun voiceOverIsHeardAndNeverOutlivesTheFilm(){
+        val source=clip(1);val still=photo();val exporter=VideoExporter(context,files)
+        try{val quiet=part(exporter,mapOf("uri" to still,"kind" to "image","durationMs" to 400));val value=join(exporter,mapOf("parts" to listOf(quiet["uri"]),"voiceUri" to source,"private" to true))
+            val made=files.privateFile(value["outputUri"] as String);assertTrue((value["durationMs"] as Number).toLong() in 300..620);assertTrue((AudioTools.analyze(made)["rmsDb"] as Double)>-35);made.delete()
+        }finally{exporter.close();files.deleteSource(source);files.deleteSource(still)}
+    }
+    @Test fun updaterRefusesForeignLinksAndFiles(){
+        val installer=AppInstaller(context,files);val sum="a".repeat(64)
+        for(url in listOf("https://example.com/a.apk","http://github.com/eai-apps/YAi-Retro-Camera/releases/download/x/a.apk","https://github.com/eai-apps/YAi-Retro-Camera/releases/download/../../x/a.apk"))
+            try{installer.download(url,sum,5_000_000);fail("must refuse $url")}catch(_:IllegalArgumentException){}
+        val fake=File(File(files.root,"update").apply{mkdirs()},"$sum.apk").apply{writeText("not an app")}
+        try{installer.install(fake.name);fail("must refuse a broken file")}catch(_:IllegalStateException){}
+        try{installer.install("../chunks/x.apk");fail("must refuse a path")}catch(_:IllegalArgumentException){}
+        installer.clean();assertFalse(fake.exists())
+    }
     @Test fun partsAreCachedTrimmedAndSpedUp(){
         val source=clip(1);val full=(files.inspect(files.privateFile(source))["durationMs"] as Number).toLong();val exporter=VideoExporter(context,files)
         try{

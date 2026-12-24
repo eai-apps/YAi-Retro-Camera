@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RetroExport } from '../../modules/retro-export';
 import { cameraById, Paper } from '../cameras';
-import { developFrame, encodeJpeg, printOn } from '../engine/develop';
+import { anaglyph, developFrame, encodeJpeg, printOn } from '../engine/develop';
 import { FilmSettings } from './filmExport';
-import { developMotion } from './miniFilm';
+import { isHidden, NEVER, ROLL } from './extras';
+import { ages, developMotion } from './miniFilm';
 import { newId, orphanFiles, parseLab, Shot } from './lab';
 
 const PRINT = 1400, FINAL = 3600;
-type Recipe = Pick<Shot, 'negativeUri' | 'secondUri' | 'motionUri' | 'adjust' | 'lens' | 'cameraId' | 'strength' | 'exposure' | 'aspect' | 'paper' | 'caption' | 'stamp' | 'seed'>;
+type Recipe = Pick<Shot, 'negativeUri' | 'secondUri' | 'motionUri' | 'adjust' | 'lens' | 'jolt' | 'maskUri' | 'backdrop' | 'readyAt' | 'cameraId' | 'strength' | 'exposure' | 'aspect' | 'paper' | 'caption' | 'stamp' | 'seed'>;
 async function print(recipe: Recipe, longSide: number) {
-    const frame = await developFrame(recipe.negativeUri, { camera: cameraById(recipe.cameraId), strength: recipe.strength, exposure: recipe.exposure, adjust: recipe.adjust, lens: recipe.lens, aspect: recipe.aspect,
+    const frame = await developFrame(recipe.negativeUri, { camera: cameraById(recipe.cameraId), strength: recipe.strength, exposure: recipe.exposure, adjust: recipe.adjust, lens: recipe.lens, jolt: recipe.jolt, maskUri: recipe.maskUri, backdrop: recipe.backdrop, aspect: recipe.aspect,
         stamp: recipe.stamp, secondUri: recipe.secondUri, longSide, seed: recipe.seed });
-    return printOn(recipe.paper, [frame], recipe.caption, longSide);
+    return printOn(recipe.paper, [frame], recipe.caption, longSide, [], (recipe as Shot).createdAt);
 }
 async function toGallery(shot: Shot | (Recipe & { createdAt: number }), film: FilmSettings) {
     if (!shot.motionUri) { await RetroExport.writeImage(encodeJpeg(await print(shot, FINAL)), 'gallery'); return; }
@@ -20,7 +21,7 @@ async function toGallery(shot: Shot | (Recipe & { createdAt: number }), film: Fi
     const still = await RetroExport.writeImage(encodeJpeg(await print({ ...shot, paper: 'none' }, FINAL)), 'print');
     try { await RetroExport.writeMotionPhoto(still.uri, clip); } finally { await RetroExport.deleteSource(still.uri).catch(() => undefined); }
 }
-export function useLab(film: FilmSettings) {
+export function useLab(film: FilmSettings & { autoSave: boolean }) {
     const filmRef = useRef(film);
     filmRef.current = film;
     const [shots, setShots] = useState<Shot[]>([]);
@@ -51,7 +52,8 @@ export function useLab(film: FilmSettings) {
         const shot: Shot = { ...recipe, id: newId(), printUri: printed.uri, createdAt, saved };
         await store([shot, ...latest.current]);
         onPrint?.(shot);
-        if (save) {
+        // Film that is still in the camera goes to the gallery on the day it is developed.
+        if (save && !shot.readyAt) {
             await toGallery(shot, filmRef.current);
             saved = true;
             await store(latest.current.map(s => s.id === shot.id ? { ...s, saved } : s));
@@ -63,6 +65,11 @@ export function useLab(film: FilmSettings) {
         const old = latest.current.find(s => s.id === id);
         if (!old || old.sheet) return old;
         const recipe = { ...old, ...patch };
+        if (recipe.backdrop && recipe.backdrop !== 'none' && !recipe.maskUri) {
+            const found = await RetroExport.personMask(old.negativeUri);
+            if (found.coverage < .015) { if (found.uri) await RetroExport.deleteSource(found.uri).catch(() => undefined); throw new Error('На снимке не нашлось человека. Фон можно менять только на портретах.'); }
+            recipe.maskUri = found.uri;
+        }
         const printed = await RetroExport.writeImage(encodeJpeg(await print(recipe, PRINT), 90), 'print');
         const next: Shot = { ...recipe, printUri: printed.uri, saved: false };
         await store(latest.current.map(s => s.id === id ? next : s));
@@ -79,20 +86,62 @@ export function useLab(film: FilmSettings) {
         const chosen = ids.map(id => latest.current.find(s => s.id === id)).filter((s): s is Shot => !!s && !s.sheet);
         if (chosen.length < 2) throw new Error('Выбери хотя бы два кадра');
         const frames = [];
-        for (const s of chosen) frames.push(await developFrame(s.negativeUri, { camera: cameraById(s.cameraId), strength: s.strength, exposure: s.exposure, adjust: s.adjust, lens: s.lens, aspect: s.aspect, stamp: null, secondUri: s.secondUri, longSide: 1100, seed: s.seed }));
+        for (const s of chosen) frames.push(await developFrame(s.negativeUri, { camera: cameraById(s.cameraId), strength: s.strength, exposure: s.exposure, adjust: s.adjust, lens: s.lens, maskUri: s.maskUri, backdrop: s.backdrop, aspect: s.aspect, stamp: null, secondUri: s.secondUri, longSide: 1100, seed: s.seed }));
         const data = encodeJpeg(await printOn(paper, frames, caption, FINAL));
         await RetroExport.writeImage(data, 'gallery');
         const printed = await RetroExport.writeImage(data, 'print');
-        const made: Shot = { ...chosen[0], id: newId(), negativeUri: '', secondUri: undefined, motionUri: undefined, printUri: printed.uri, paper, caption, createdAt: Date.now(), saved: true, sheet: true };
+        const made: Shot = { ...chosen[0], id: newId(), negativeUri: '', secondUri: undefined, motionUri: undefined, maskUri: undefined, printUri: printed.uri, paper, caption, createdAt: Date.now(), saved: true, sheet: true };
         await store([made, ...latest.current]);
         return made;
     }), [inTurn, store]);
+    /** A picture without a negative: collected sheets and tricks. */
+    const keep = useCallback(async (from: Shot, data: string, paper: Paper) => {
+        await RetroExport.writeImage(data, 'gallery');
+        const printed = await RetroExport.writeImage(data, 'print');
+        const made: Shot = { ...from, id: newId(), negativeUri: '', secondUri: undefined, motionUri: undefined, maskUri: undefined, backdrop: undefined, printUri: printed.uri, paper, caption: '', createdAt: Date.now(), saved: true, sheet: true, favorite: false };
+        await store([made, ...latest.current]);
+        return made;
+    }, [store]);
+    /** The same frame on nine films of nine decades. */
+    const eras = useCallback((id: string) => inTurn(async () => {
+        const shot = latest.current.find(s => s.id === id);
+        if (!shot || shot.sheet) return undefined;
+        const list = ages.filter(a => a !== 'golden-77').map(cameraById), frames = [];
+        for (const camera of list) frames.push(await developFrame(shot.negativeUri, { camera, strength: 1, aspect: '3:4', stamp: null, longSide: 900, seed: shot.seed }));
+        return keep(shot, encodeJpeg(await printOn('eras', frames, '', FINAL, list.map(c => c.year))), 'eras');
+    }), [inTurn, keep]);
+    const glasses = useCallback((id: string) => inTurn(async () => {
+        const shot = latest.current.find(s => s.id === id);
+        if (!shot?.motionUri) return undefined;
+        const pair = await RetroExport.frames(shot.motionUri, [500, 850]);
+        try { return await keep(shot, encodeJpeg(await anaglyph(pair[0].uri, pair[1].uri)), 'none'); }
+        finally { for (const f of pair) await RetroExport.deleteSource(f.uri).catch(() => undefined); }
+    }), [inTurn, keep]);
+    /** Develops the roll in the camera, whether it is full or not. */
+    const developRoll = useCallback(() => inTurn(() => store(latest.current.map(s => s.readyAt === NEVER ? { ...s, readyAt: Date.now() } : s))), [inTurn, store]);
+    const autoSave = film.autoSave;
+    /** Shots whose time has come: a full roll is developed by itself, then everything due goes to the gallery. */
+    useEffect(() => {
+        if (!loaded) return;
+        const look = () => {
+            if (latest.current.filter(s => s.readyAt === NEVER).length >= ROLL) { void developRoll(); return; }
+            const due = latest.current.filter(s => s.readyAt && !isHidden(s, Date.now()));
+            if (!due.length) return;
+            void inTurn(async () => {
+                await store(latest.current.map(s => due.some(d => d.id === s.id) ? { ...s, readyAt: undefined } : s));
+                if (autoSave) for (const d of due) { await toGallery(d, filmRef.current); await store(latest.current.map(s => s.id === d.id ? { ...s, saved: true } : s)); }
+            }).catch(e => console.warn('due', e));
+        };
+        look();
+        const timer = setInterval(look, 20000);
+        return () => clearInterval(timer);
+    }, [loaded, shots.length, developRoll, inTurn, store, autoSave]);
     const mark = useCallback((id: string, favorite: boolean) => inTurn(() => store(latest.current.map(s => s.id === id ? { ...s, favorite } : s))), [inTurn, store]);
     const remove = useCallback((ids: string[]) => inTurn(async () => {
         const gone = latest.current.filter(s => ids.includes(s.id)), rest = latest.current.filter(s => !ids.includes(s.id));
         await store(rest);
         for (const uri of new Set(gone.flatMap(s => orphanFiles(s, rest)))) await RetroExport.deleteSource(uri).catch(() => undefined);
     }), [inTurn, store]);
-    return { shots, loaded, add, reprint, saveToGallery, sheet, mark, remove };
+    return { shots, loaded, add, reprint, saveToGallery, sheet, eras, glasses, developRoll, mark, remove };
 }
 export type Lab = ReturnType<typeof useLab>;

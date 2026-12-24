@@ -23,6 +23,8 @@ export interface FilmPlan {
   /** 0..1 */
   musicVolume?: number;
   ownVolume?: number;
+  /** Voice recorded over the film. */
+  voice?: string;
   title?: string;
   finale?: string;
 }
@@ -41,6 +43,10 @@ export interface RecordedChunk {
   /** Already printed picture: joins the film as it is. */
   plain?: boolean;
   noStamp?: boolean;
+  /** Words over this piece. */
+  label?: string;
+  /** Moments of knocks on the camera, ms from the start of the source. */
+  jolts?: number[];
   seed?: number;
   /** Camera and look this clip was shot with; editable later. */
   cameraId?: string;

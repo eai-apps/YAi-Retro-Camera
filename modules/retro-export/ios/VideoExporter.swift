@@ -164,12 +164,19 @@ final class VideoExporter {
       level.setVolumeRamp(fromStartVolume: volume, toEndVolume: 0, timeRange: CMTimeRange(start: cursor - tail, duration: tail))
       mix.inputParameters.append(level)
     }
+    let voice = try text(options, "voiceUri").map { AVURLAsset(url: try files.privateFile($0)) }
+    if let words = voice?.tracks(withMediaType: .audio).first, let track = film.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+      try track.insertTimeRange(CMTimeRange(start: words.timeRange.start, duration: min(words.timeRange.duration, cursor)), of: words, at: .zero)
+      let level = AVMutableAudioMixInputParameters(track: track)
+      level.setVolume(Float(min(1, max(0, number(options, "voiceVolume", 1)))), at: .zero)
+      mix.inputParameters.append(level)
+    }
     let hidden = options["private"] as? Bool ?? false
     let name = hidden ? "film_\(UUID().uuidString).mp4" : "YAi_Retro_\(Int(Date().timeIntervalSince1970 * 1000)).mp4"
     let target = try files.folder(hidden ? "parts" : "films").appendingPathComponent(name)
     defer { session = nil }
     // Without mixing nothing has to be encoded at all.
-    let glue = music == nil && own == 1
+    let glue = music == nil && voice == nil && own == 1
     try export(film, preset: glue ? AVAssetExportPresetPassthrough : AVAssetExportPresetHighestQuality, to: target) { if !glue { $0.audioMix = mix } }
     let info = try files.inspect(target)
     if !hidden { try files.addToPhotos { PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: target, options: nil) } }

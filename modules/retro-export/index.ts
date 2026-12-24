@@ -10,8 +10,18 @@ export interface PartRequest {
     key: string; uri: string; kind: 'video' | 'image'; aspect: string; quality: string; fps: number; speed: number; durationMs: number; trimStartMs: number; trimEndMs: number;
     audioMode: string; sound: Record<string, number>; uniforms: Record<string, number>; fragmentShader: string; metalShader: string; overlayUri: string;
 }
-export interface JoinRequest { parts: string[]; volume: number; musicUri: string; musicVolume: number; /** Stay inside the app instead of the gallery. */ private: boolean }
+export interface JoinRequest { parts: string[]; volume: number; musicUri: string; musicVolume: number; /** Words recorded over the film; '' = none. */ voiceUri: string; voiceVolume: number; /** Stay inside the app instead of the gallery. */ private: boolean }
+export interface CameraLimits { sensor?: boolean; minIso?: number; maxIso?: number; minNs?: number; maxNs?: number; near?: number; balance?: number[] }
+export interface ManualValues { iso?: number; ns?: number; balance?: number; focus?: number }
 interface NativeModule {
+    personMask(uri: string): Promise<{ uri: string; coverage: number }>;
+    cameraLimits(): Promise<CameraLimits>;
+    cameraManual(values: ManualValues): Promise<void>;
+    downloadUpdate(url: string, sha256: string, size: number): Promise<string>;
+    updateProgress(): Promise<number>;
+    stopUpdate(): Promise<void>;
+    installUpdate(name: string): Promise<'started' | 'permission'>;
+    cleanUpdate(): Promise<void>;
     renderPart(options: PartRequest): Promise<VideoInfo>;
     joinParts(options: JoinRequest): Promise<ExportResult>;
     trimParts(limitBytes: number): Promise<void>;
@@ -65,6 +75,14 @@ export const RetroExport = {
     loadDocument: (name: string) => native().loadDocument(name),
     exportProgress: () => native().exportProgress(),
     cancelExport: () => native().cancelExport(),
+    personMask: (uri: string) => native().personMask(uri),
+    cameraLimits: () => native().cameraLimits(),
+    cameraManual: (values: ManualValues) => native().cameraManual(values),
+    downloadUpdate: (url: string, sha256: string, size: number) => native().downloadUpdate(url, sha256, size),
+    updateProgress: () => native().updateProgress(),
+    stopUpdate: () => native().stopUpdate(),
+    installUpdate: (name: string) => native().installUpdate(name),
+    cleanUpdate: () => native().cleanUpdate(),
     renderPart: (request: PartRequest) => native().renderPart(request),
     trimParts: (limitBytes: number) => native().trimParts(limitBytes),
     duplicateSource: (uri: string, kind: 'photo' | 'video') => native().duplicateSource(uri, kind),

@@ -122,3 +122,12 @@ if(!configuration.includes('// YAi: bound native preview to the display.')){
   configuration=configuration.slice(0,start)+replacement+configuration.slice(end);
   fs.writeFileSync(configurationFile,configuration);
 }
+
+// Manual ISO, shutter, white balance and focus: VisionCamera has no such API, CameraX does.
+fs.copyFileSync(path.join(__dirname,'ManualControls.kt'),path.join(root,'android/src/main/java/com/mrousavy/camera/core/ManualControls.kt'));
+let bound=fs.readFileSync(configurationFile,'utf8');
+if(!bound.includes('ManualControls.onBound')){
+  const point='  camera = provider.bindToLifecycle(this, cameraSelector, *useCases.toTypedArray())\n';
+  if(!bound.includes(point))throw Error('Review manual controls patch');
+  fs.writeFileSync(configurationFile,bound.replace(point,point+'  ManualControls.onBound(camera!!) // YAi: settings by hand survive a new session.\n'));
+}

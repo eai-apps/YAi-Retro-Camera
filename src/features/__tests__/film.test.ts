@@ -9,7 +9,7 @@ jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ localUri: 'file:/
 import { RecordedChunk, shownMs } from '../../recorder/types';
 import { buildFilm, describePart, FilmSettings, partKey } from '../filmExport';
 import { Shot } from '../lab';
-import { copyForCutting, defaultMiniFilm, filmFromShots } from '../miniFilm';
+import { beatMs, copyForCutting, defaultMiniFilm, filmFromShots, onBeat, timeMachine } from '../miniFilm';
 
 const settings: FilmSettings = { cameraId: 'film-8', strength: 1, quality: '1080', audioMode: 'live', videoAspect: '9:16', stampMode: 'auto', stampYear: 'camera', stampText: '' };
 const clip = (id: string, patch: Partial<RecordedChunk> = {}): RecordedChunk => ({ id, uri: `file:///${id}.mp4`, durationMs: 4000, fileSizeBytes: 1, createdAt: 1, cameraId: 'warm-film', ...patch });
@@ -68,4 +68,20 @@ test('the cutting table gets its own copies', async () => {
     const items = await copyForCutting(filmFromShots([shot('a')], defaultMiniFilm('film-8')));
     expect(items[0]).toMatchObject({ uri: 'file:///a.jpg-copy', kind: 'image' });
     expect(items[0]).not.toHaveProperty('id');
+});
+test('shots cut to the beat never drift away from the music', () => {
+    const beat = beatMs('disco');
+    let sum = 0;
+    for (let i = 0; i < 60; i++) { sum += onBeat(i, beat); expect(Math.abs(sum - (i + 1) * beat)).toBeLessThan(40); }
+});
+test('the time machine goes forward in years and ends today', () => {
+    const list = timeMachine(shot('a')), years = list.slice(0, -1).map(c => Number(c.label));
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+    expect(list[list.length - 1]).toMatchObject({ label: 'Сегодня', cameraId: 'studio' });
+});
+test('knocks follow trimming and speed, words become an overlay', () => {
+    const { request, lines } = describePart(clip('k', { cameraId: 'vhs-80', jolts: [500, 2000], trimStartMs: 1000, speed: 2, label: ' Берлин ' }), settings);
+    expect(request.uniforms).toMatchObject({ uJoltA: .5, uJoltB: 0 });
+    expect(lines.map(l => l.style)).toEqual(['tape', 'label']);
+    expect(lines[1].main).toBe('Берлин');
 });

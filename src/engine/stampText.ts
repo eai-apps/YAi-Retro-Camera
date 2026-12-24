@@ -2,7 +2,7 @@ import { StampStyle } from '../cameras/types';
 
 export type StampYear = 'camera' | 'now';
 export interface StampChoice { mode: 'auto' | 'on' | 'off'; year: StampYear; text: string }
-export interface StampLines { style: Exclude<StampStyle, 'none'>; main: string; second: string; top: string }
+export interface StampLines { /** 'label' is a line of text written over the picture */ style: Exclude<StampStyle, 'none'> | 'label'; main: string; second: string; top: string }
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const two = (n: number) => String(n).padStart(2, '0');
 

@@ -3,6 +3,7 @@ import { BlendMode, FilterMode, ImageFormat, MipmapMode, PaintStyle, SkCanvas, S
 import { CameraProfile, Paper } from '../cameras/types';
 import { fontFiles } from '../ui/fonts';
 import { Adjust, Aspect, aspectRatio, centreCrop, effectValues, LensId, lookFor } from './effect';
+import { Backdrop, paintBackdrop } from './backdrop';
 import { filmProgram } from './films';
 import { isQuartzDate, StampLines } from './stampText';
 
@@ -36,6 +37,13 @@ function take(from: SkSurface): SkImage {
     from.dispose();
     return copy;
 }
+/** The picture so far; the surface stays usable. */
+function canvasCopy(from: SkSurface): SkImage {
+    from.flush();
+    const live = from.makeImageSnapshot(), copy = live.makeNonTextureImage();
+    live.dispose();
+    return copy;
+}
 function text(canvas: SkCanvas, value: string, x: number, y: number, size: number, face: keyof typeof fontFiles, color: string, align: 'left' | 'right' | 'center' = 'left', glow = 0) {
     const font = Skia.Font(faces[face], size);
     const width = font.getTextWidth(value);
@@ -56,6 +64,14 @@ function text(canvas: SkCanvas, value: string, x: number, y: number, size: numbe
 }
 export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLines) {
     const u = Math.min(w, h) / 1080;
+    if (lines.style === 'label') {
+        const big = lines.main.length <= 6, room = w * .86;
+        let size = (big ? 190 : 78) * u;
+        while (size > 30 * u && Skia.Font(faces.title, size).getTextWidth(lines.main) > room) size *= .92;
+        text(canvas, lines.main, w / 2 + 4 * u, h - 150 * u + 4 * u, size, 'title', 'rgba(0,0,0,0.55)', 'center', 12 * u);
+        text(canvas, lines.main, w / 2, h - 150 * u, size, 'title', '#FFF6E2', 'center');
+        return;
+    }
     if (lines.style === 'quartz') {
         const size = 44 * u, x = w - 62 * u, y = h - 62 * u, date = isQuartzDate(lines.main);
         const drawn = text(canvas, lines.main, x, y, date ? size : size * 1.1, date ? 'segment' : 'label', '#FF9A3D', 'right', 7 * u);
@@ -101,6 +117,9 @@ export interface DevelopOptions {
     exposure?: number;
     adjust?: Adjust;
     lens?: LensId;
+    jolt?: number;
+    maskUri?: string;
+    backdrop?: Backdrop;
     aspect: Aspect;
     stamp: StampLines | null;
     /** Second exposure on the same frame. */
@@ -129,6 +148,19 @@ export async function developFrame(uri: string, options: DevelopOptions): Promis
     };
     place(source);
     source.dispose();
+    if (options.maskUri && options.backdrop && options.backdrop !== 'none') {
+        const flat = canvasCopy(frame), cutter = surface(w, h), mask = await loadImage(options.maskUri), over = cutter.getCanvas();
+        const c = centreCrop(mask.width(), mask.height(), ratio), piece = Skia.XYWHRect(mask.width() * c[0], mask.height() * c[1], mask.width() * c[2], mask.height() * c[3]), whole = Skia.XYWHRect(0, 0, w, h);
+        over.drawImageRectOptions(mask, piece, whole, FilterMode.Linear, MipmapMode.Linear, Skia.Paint());
+        const shape = take(cutter), people = surface(w, h), cut = Skia.Paint();
+        mask.dispose();
+        people.getCanvas().drawImage(flat, 0, 0);
+        cut.setBlendMode(BlendMode.DstIn);
+        people.getCanvas().drawImage(shape, 0, 0, cut);
+        const person = take(people);
+        paintBackdrop(canvas, flat, shape, options.backdrop, w, h, person);
+        [flat, shape, person].forEach(i => i.dispose());
+    }
     if (options.secondUri) {
         const second = await loadImage(options.secondUri);
         paint.setBlendMode(BlendMode.Screen);
@@ -159,6 +191,8 @@ function sheet(w: number, h: number, color: string) {
 }
 function fit(canvas: SkCanvas, image: SkImage, x: number, y: number, w: number, h: number) {
     const c = centreCrop(image.width(), image.height(), w / h);
+    // Heads are above the middle: a tall picture loses more of its bottom than of its top.
+    c[1] *= .5;
     canvas.drawImageRectOptions(image, Skia.XYWHRect(image.width() * c[0], image.height() * c[1], image.width() * c[2], image.height() * c[3]),
         Skia.XYWHRect(x, y, w, h), FilterMode.Linear, MipmapMode.Linear, Skia.Paint());
 }
@@ -169,7 +203,7 @@ function rounded(canvas: SkCanvas, x: number, y: number, w: number, h: number, r
     canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(x, y, w, h), r, r), p);
 }
 /** Lays developed frames on paper. Takes ownership of the frames. */
-export async function printOn(paper: Paper, frames: SkImage[], caption: string, longSide: number): Promise<SkImage> {
+export async function printOn(paper: Paper, frames: SkImage[], caption: string, longSide: number, labels: string[] = [], at = Date.now()): Promise<SkImage> {
     if (paper === 'none') return frames[0];
     await loadFaces();
     const first = frames[0];
@@ -251,6 +285,97 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         const c = made.getCanvas();
         layouts[Math.min(6, Math.max(2, frames.length))].forEach(([x, y, cw, ch], i) => { if (frames[i]) fit(c, frames[i], m + x * iw, m + y * ih, cw * iw - gap, ch * ih - gap); });
         if (note) text(c, note, w / 2, longSide - m * 1.2, w * .07, 'hand', '#2B2F45', 'center');
+    } else if (paper === 'poster') {
+        const w = longSide * .7, h = longSide, u = w / 1000;
+        made = sheet(w, h, '#12100E');
+        const c = made.getCanvas();
+        fit(c, first, 0, 0, w, h * .84);
+        const fade = Skia.Paint();
+        fade.setShader(Skia.Shader.MakeLinearGradient(Skia.Point(0, h * .5), Skia.Point(0, h * .84), [Skia.Color('rgba(18,16,14,0)'), Skia.Color('#12100E')], null, TileMode.Clamp));
+        c.drawRect(Skia.XYWHRect(0, h * .5, w, h * .345), fade);
+        const lines = wrap((note || 'Главная роль').toUpperCase(), 150 * u, w * .88).slice(0, 2);
+        lines.forEach((l, i) => text(c, l, w / 2, h * .79 + (i - lines.length + 1) * 140 * u, 150 * u, 'title', '#F6E9CC', 'center'));
+        text(c, 'СНЯТО НА YAI RETRO CAMERA', w / 2, h * .845, 30 * u, 'label', '#D9A441', 'center');
+        text(c, 'РЕЖИССЁР  ТЫ     ОПЕРАТОР  ТЫ     В ГЛАВНОЙ РОЛИ  ТЫ', w / 2, h * .905, 27 * u, 'label', '#A89B86', 'center');
+        text(c, `В КИНО С ${new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }).toUpperCase()}`, w / 2, h * .955, 40 * u, 'title', '#F6E9CC', 'center');
+    } else if (paper === 'magazine') {
+        const w = longSide * .75, h = longSide, u = w / 1000, d = new Date(at);
+        made = sheet(w, h, '#FFFFFF');
+        const c = made.getCanvas();
+        fit(c, first, 0, 0, w, h);
+        let size = 230 * u;
+        while (Skia.Font(faces.title, size).getTextWidth('РЕТРО') > w * .92) size *= .96;
+        text(c, 'РЕТРО', w / 2, size * .86, size, 'title', '#FFF8E8', 'center', 6 * u);
+        text(c, d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }), w * .955, size * .98, 34 * u, 'label', '#FFF8E8', 'right', 4 * u);
+        wrap(note || 'Человек, который остановил время', 92 * u, w * .8).slice(0, 3).forEach((l, i) => text(c, l, w * .05, h * .8 + i * 92 * u, 92 * u, 'title', '#FFFFFF', 'left', 7 * u));
+        text(c, `№ ${d.getMonth() + 1}`, w * .05, h * .965, 40 * u, 'label', '#F2C45A', 'left', 4 * u);
+        rounded(c, w * .74, h * .9, w * .21, h * .07, 4 * u, '#FFFFFF');
+        for (let i = 0; i < 26; i++) rounded(c, w * .755 + i * w * .007, h * .908, w * (i % 3 ? .002 : .004), h * .054, 0, '#111111');
+    } else if (paper === 'stamp') {
+        const wide = first.width() >= first.height(), w = wide ? longSide : longSide * .78, h = wide ? longSide * .78 : longSide, u = Math.min(w, h) / 1000, m = 95 * u, hole = 26 * u;
+        made = sheet(w, h, '#C9B48E');
+        const c = made.getCanvas();
+        rounded(c, 34 * u, 34 * u, w - 68 * u, h - 68 * u, 0, '#FBF7EA');
+        const across = Math.round((w - 68 * u) / (hole * 2.2)), down = Math.round((h - 68 * u) / (hole * 2.2));
+        const bite = Skia.Paint();
+        bite.setAntiAlias(true);
+        bite.setColor(Skia.Color('#C9B48E'));
+        for (let i = 0; i <= across; i++) for (const y of [34 * u, h - 34 * u]) c.drawCircle(34 * u + i * (w - 68 * u) / across, y, hole * .62, bite);
+        for (let i = 0; i <= down; i++) for (const x of [34 * u, w - 34 * u]) c.drawCircle(x, 34 * u + i * (h - 68 * u) / down, hole * .62, bite);
+        fit(c, first, m, m, w - m * 2, h - m * 2 - 70 * u);
+        text(c, note || 'ПОЧТА ВРЕМЕНИ', m, h - m + 4 * u, 50 * u, 'title', '#7A2E22');
+        text(c, String(new Date(at).getFullYear()), w - m, h - m + 4 * u, 50 * u, 'title', '#7A2E22', 'right');
+    } else if (paper === 'postcard') {
+        const w = longSide, h = longSide * .7, u = w / 1000, m = 28 * u;
+        made = sheet(w, h, '#FBF6E8');
+        const c = made.getCanvas();
+        fit(c, first, m, m, w - m * 2, h - m * 2);
+        const line = (note || 'Привет отсюда!');
+        let size = 170 * u;
+        while (Skia.Font(faces.hand, size).getTextWidth(line) > w * .82) size *= .94;
+        text(c, line, w * .07 + 5 * u, h * .88 + 5 * u, size, 'hand', 'rgba(60,20,10,0.6)', 'left', 6 * u);
+        text(c, line, w * .07, h * .88, size, 'hand', '#FFF3CF');
+    } else if (paper === 'calendar') {
+        const w = longSide * .72, h = longSide, u = w / 1000, d = new Date(at), month = d.getMonth(), year = d.getFullYear();
+        made = sheet(w, h, '#F7F2E4');
+        const c = made.getCanvas();
+        fit(c, first, 50 * u, 50 * u, w - 100 * u, h * .56);
+        text(c, note || d.toLocaleDateString('ru-RU', { month: 'long' }).toUpperCase(), 50 * u, h * .56 + 160 * u, 110 * u, 'title', '#A5362A');
+        text(c, String(year), w - 50 * u, h * .56 + 160 * u, 80 * u, 'title', '#3A332C', 'right');
+        const skip = (new Date(year, month, 1).getDay() + 6) % 7, days = new Date(year, month + 1, 0).getDate(), cw = (w - 100 * u) / 7, ch = (h - (h * .56 + 270 * u)) / 6;
+        ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].forEach((n, i) => text(c, n, 50 * u + cw * (i + .5), h * .56 + 230 * u, 34 * u, 'label', i > 4 ? '#A5362A' : '#8A7E6C', 'center'));
+        for (let i = 1; i <= days; i++) {
+            const at7 = skip + i - 1, x = 50 * u + cw * (at7 % 7 + .5), y = h * .56 + 270 * u + ch * (Math.floor(at7 / 7) + .55);
+            if (i === d.getDate()) rounded(c, x - 32 * u, y - 40 * u, 64 * u, 56 * u, 28 * u, '#F2C45A');
+            text(c, String(i), x, y, 42 * u, 'label', at7 % 7 > 4 ? '#A5362A' : '#2B2622', 'center');
+        }
+    } else if (paper === 'newspaper') {
+        const w = longSide * .78, h = longSide, u = w / 1000, d = new Date(at), ink = '#23201C';
+        made = sheet(w, h, '#E9E0CB');
+        const c = made.getCanvas();
+        text(c, 'ВЕЧЕРНИЙ КАДР', w / 2, 120 * u, 128 * u, 'title', ink, 'center');
+        rounded(c, 40 * u, 145 * u, w - 80 * u, 5 * u, 0, ink);
+        text(c, d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 40 * u, 185 * u, 28 * u, 'body', ink);
+        text(c, 'Цена 2 коп.', w - 40 * u, 185 * u, 28 * u, 'body', ink, 'right');
+        rounded(c, 40 * u, 200 * u, w - 80 * u, 2 * u, 0, ink);
+        const head = wrap(note || 'Весь город говорит только об этом', 82 * u, w - 80 * u).slice(0, 2);
+        head.forEach((l, i) => text(c, l, w / 2, 285 * u + i * 82 * u, 82 * u, 'title', ink, 'center'));
+        const top = 285 * u + head.length * 82 * u - 40 * u, ph = h - top - 210 * u, grey = Skia.Paint(), k = centreCrop(first.width(), first.height(), (w - 80 * u) / ph);
+        k[1] *= .4;
+        grey.setColorFilter(Skia.ColorFilter.MakeMatrix([.28, .5, .12, 0, .02, .27, .49, .11, 0, .01, .24, .45, .1, 0, 0, 0, 0, 0, 1, 0]));
+        c.drawImageRectOptions(first, Skia.XYWHRect(first.width() * k[0], first.height() * k[1], first.width() * k[2], first.height() * k[3]), Skia.XYWHRect(40 * u, top, w - 80 * u, ph), FilterMode.Linear, MipmapMode.Linear, grey);
+        const words = ['Наш корреспондент оказался на месте', 'с фотоаппаратом и успел сделать кадр.', 'Очевидцы говорят: такого город', 'не видел с прошлого лета.', 'Подробности читайте', 'в следующем номере.'];
+        words.forEach((l, i) => text(c, l, i < 3 ? 40 * u : w / 2 + 14 * u, h - 150 * u + (i % 3) * 42 * u, 26 * u, 'body', ink));
+    } else if (paper === 'eras') {
+        const columns = 3, rows = Math.ceil(frames.length / columns), w = longSide * .8, m = w * .03, gap = w * .015, cell = (w - m * 2 - gap * 2) / 3, ch = cell * 1.25;
+        made = sheet(w, m * 2 + rows * (ch + gap) + w * .07, '#15110E');
+        const c = made.getCanvas();
+        frames.forEach((f, i) => {
+            const x = m + (i % columns) * (cell + gap), y = m + Math.floor(i / columns) * (ch + gap);
+            fit(c, f, x, y, cell, ch);
+            text(c, labels[i] ?? '', x + cell * .06, y + ch - cell * .07, cell * .15, 'title', '#FFF6E2', 'left', cell * .02);
+        });
+        text(c, note || 'ОДИН КАДР, ДЕВЯТЬ ЭПОХ', w / 2, m + rows * (ch + gap) + w * .05, w * .042, 'title', '#F0A33A', 'center');
     } else if (paper === 'booth') {
         const w = longSide * .33, m = w * .07, cell = w - m * 2, rows = Math.min(4, frames.length), ch = cell * .82;
         made = sheet(w, m + rows * (ch + m) + w * .16, '#F7F4EB');
@@ -284,12 +409,12 @@ export function encodeJpeg(image: SkImage, quality = 95): string {
     return data;
 }
 /** Transparent title layer for one video clip. */
-export async function stampOverlay(lines: StampLines, ratio: number): Promise<string> {
+export async function stampOverlay(lines: StampLines[], ratio: number): Promise<string> {
     await loadFaces();
     const w = ratio >= 1 ? 1080 * ratio : 1080, h = ratio >= 1 ? 1080 : 1080 / ratio;
     const made = surface(w, h);
     made.getCanvas().clear(Skia.Color('transparent'));
-    drawStamp(made.getCanvas(), w, h, lines);
+    for (const l of lines) drawStamp(made.getCanvas(), w, h, l);
     const image = take(made);
     const data = image.encodeToBase64(ImageFormat.PNG, 100);
     image.dispose();
@@ -325,4 +450,19 @@ export async function titleCard(value: string, ratio: number): Promise<string> {
     const image = take(made), data = image.encodeToBase64(ImageFormat.JPEG, 94);
     image.dispose();
     return data;
+}
+
+/** Red-and-blue picture for paper 3D glasses, from two moments of one sideways move. */
+export async function anaglyph(leftUri: string, rightUri: string): Promise<SkImage> {
+    const left = await loadImage(leftUri), right = await loadImage(rightUri), w = left.width(), h = left.height();
+    const made = surface(w, h), c = made.getCanvas(), red = Skia.Paint(), cyan = Skia.Paint();
+    c.clear(Skia.Color('#000000'));
+    red.setColorFilter(Skia.ColorFilter.MakeMatrix([.6, .35, .05, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]));
+    cyan.setColorFilter(Skia.ColorFilter.MakeMatrix([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]));
+    cyan.setBlendMode(BlendMode.Plus);
+    c.drawImage(left, 0, 0, red);
+    c.drawImage(right, 0, 0, cyan);
+    left.dispose();
+    right.dispose();
+    return take(made);
 }

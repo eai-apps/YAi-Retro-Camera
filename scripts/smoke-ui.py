@@ -51,6 +51,11 @@ try:
     wait_text('Готовый снимок')
     time.sleep(2)
     shot('04-print')
+    tap('Машина времени')
+    wait_text('К снимку', timeout=900)
+    shot('04-time-machine')
+    tap('К снимку')
+    wait_text('Готовый снимок')
     tap('Печать на Синема 16')
     wait_text('Синема 16', timeout=60)
     time.sleep(6)
@@ -78,6 +83,9 @@ try:
     tap('Плёнка')
     time.sleep(1)
     shot('07-drawer')
+    tap('Закрыть панель')
+    tap('Режим')
+    shot('07-task')
     adb('shell', 'input', 'keyevent', '4')
     tap('Повернуть камеру')
     ready('Сделать фото')
@@ -152,13 +160,28 @@ try:
     tap('Назад к камере')
     tap('Назад к камере')
     tap('Назад к камере')
+    tap('Видео')
+    tap('Сюжет')
+    shot('16-stories')
+    tap('Сюжет Домашнее видео')
+    wait_text('Проведи камерой', contains=True)
+    ready('Начать запись')
+    time.sleep(2)
+    tap('Начать запись')
+    # The app itself must stop after five seconds and show the next shot.
+    wait_text('Кто-нибудь машет', timeout=90, contains=True)
+    wait_text('Монтаж · 3', timeout=60)
+    shot('16-story-second')
     tap('Настройки')
     wait_text('Версия', contains=True)
     shot('13-settings')
+    tap('О приложении')
+    wait_text('Что нового')
+    shot('17-about')
     for folder in ('Movies', 'Pictures'):
         subprocess.run(['adb', 'pull', f'/sdcard/{folder}/YAi Retro Camera', str(OUT / folder)], check=True, timeout=120)
     assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 3, 'two photos and a living one must be in the phone gallery'
-    assert len(list((OUT / 'Movies').glob('*.mp4'))) == 3, 'two films and a mini-film must be in the phone gallery'
+    assert len(list((OUT / 'Movies').glob('*.mp4'))) == 4, 'two films, a mini-film and the time machine must be in the phone gallery'
     print('Photo, reprint, cameras, front camera, two clips on two cameras and the joined film, restart and mini-film passed.')
 finally:
     try:

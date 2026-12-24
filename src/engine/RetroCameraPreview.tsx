@@ -19,6 +19,7 @@ interface Props {
     zoom: number;
     torch: boolean;
     steady: boolean;
+    fast: boolean;
     /** The phone closed its camera; the caller opens the viewfinder anew. */
     onLost: () => void;
     onReady: (ready: boolean) => void;
@@ -26,16 +27,16 @@ interface Props {
     onFormat: (width: number, height: number) => void;
 }
 /** Live picture through the selected film. The same shader prints photos and films. */
-export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, steady, onLost, onReady, onError, onFormat }: Props) {
+export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, steady, fast, onLost, onReady, onError, onFormat }: Props) {
     const width = quality === '4k' ? 3840 : quality === '720' ? 1280 : 1920;
     // A photo must be framed by the full 4:3 sensor, not by the narrower 16:9 video crop.
     const format = useCameraFormat(device.formats.length ? device : undefined, mode === 'photo'
         ? [{ photoAspectRatio: 4 / 3 }, { videoAspectRatio: 4 / 3 }, { videoResolution: { width: 1440, height: 1080 } }, { photoResolution: 'max' }]
-        : [{ videoResolution: { width, height: width * 9 / 16 } }, { fps: 30 }, ...steady ? [{ videoStabilizationMode: 'cinematic' as const }] : [], { photoResolution: 'max' }]);
+        : [{ videoResolution: { width, height: width * 9 / 16 } }, { fps: fast ? 60 : 30 }, ...steady ? [{ videoStabilizationMode: 'cinematic' as const }] : [], { photoResolution: 'max' }]);
     const calm = steady && mode === 'video' ? (['cinematic', 'standard'] as const).find(m => format?.videoStabilizationModes.includes(m)) : undefined;
     const [plain, setPlain] = useState(false);
-    useEffect(() => { setPlain(false); }, [mode, quality, device.id, steady]);
-    const key = [device.id, mode, format?.videoWidth, format?.videoHeight, format?.photoWidth, format?.photoHeight, calm, plain ? 'plain' : 'film'].join(':');
+    useEffect(() => { setPlain(false); }, [mode, quality, device.id, steady, fast]);
+    const key = [device.id, mode, format?.videoWidth, format?.videoHeight, format?.photoWidth, format?.photoHeight, calm, fast, plain ? 'plain' : 'film'].join(':');
     const [readyKey, setReadyKey] = useState('');
     const paint = useMemo(() => Skia.Paint(), []);
     const { effect, live: values } = useMemo(() => filmProgram(effectValues(look), true), [look]);
@@ -69,7 +70,7 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
     if (mode === 'video' && !format) return <View style={s.centre}><Text style={s.text}>Эта камера телефона не отдаёт видео. Переключи камеру или снимай фото.</Text></View>;
     return <>
         <Camera ref={cameraRef} style={StyleSheet.absoluteFill} device={device} format={format}
-            fps={format ? Math.max(format.minFps, Math.min(30, format.maxFps)) : undefined} videoHdr={false} videoStabilizationMode={calm} photoHdr={false}
+            fps={format ? Math.max(format.minFps, Math.min(fast ? 60 : 30, format.maxFps)) : undefined} videoHdr={false} videoStabilizationMode={calm} photoHdr={false}
             isActive={isActive} video={mode === 'video'} photo={mode === 'photo'} audio={mode === 'video' && audio}
             zoom={Math.max(device.minZoom, Math.min(device.maxZoom, zoom))} torch={torch && device.hasTorch ? 'on' : 'off'}
             frameProcessor={plain ? undefined : processor} pixelFormat="yuv" outputOrientation="preview" resizeMode="cover"

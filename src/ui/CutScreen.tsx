@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ResizeMode, Video } from 'expo-av';
+import { Audio, ResizeMode, Video } from 'expo-av';
 import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -110,6 +110,8 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
                 </>}
                 <T face="label" size={17} style={s.head}>Переход к этому куску</T>
                 <Sliding>{cutNames.map(c => <Chip key={c.id} label={c.label} on={(chunk.enter ?? 'none') === c.id} onPress={() => { const i = chunks.findIndex(x => x.id === chunk.id); void (async () => { await session.restyle(chunk.id, { enter: c.id }); if (i > 0) await session.restyle(chunks[i - 1].id, { leave: c.id }); })(); }}/>)}</Sliding>
+                <T face="label" size={17} style={s.head}>Надпись на куске</T>
+                <Words label="Например: Берлин, 1988" value={chunk.label ?? ''} onDone={label => edit({ label })}/>
                 <T face="label" size={17} style={s.head}>Объектив</T>
                 <LensPicker value={chunk.lens ?? 'none'} onChange={lens => edit({ lens })}/>
             </View>}
@@ -118,6 +120,8 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
                 <T face="label" size={17} style={s.head}>Музыка</T>
                 <MusicPicker plan={session.plan} onChange={patch => { void session.setPlan(patch); }}/>
                 {!!session.plan.music && settings.audioMode !== 'mute' && <Row label="Звук кусков" value={session.plan.ownVolume ?? 1} min={0} max={1} show={v => `${Math.round(v * 100)}%`} onChange={ownVolume => { void session.setPlan({ ownVolume }); }}/>}
+                <T face="label" size={17} style={s.head}>Голос за кадром</T>
+                <Voice value={session.plan.voice ?? ''} limitMs={session.totalDurationMs} onChange={voice => { void session.setPlan({ voice }); }}/>
                 <T face="label" size={17} style={s.head}>Титры, как в немом кино</T>
                 <Words label="Название в начале" value={session.plan.title ?? ''} onDone={title => { void session.setPlan({ title }); }}/>
                 <Words label="Надпись в конце" value={session.plan.finale ?? ''} onDone={finale => { void session.setPlan({ finale }); }}/>
@@ -133,6 +137,37 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
         {exporting && <Awake/>}
         {!!busy && <Busy label={busy}/>}
     </Page>;
+}
+/** Speak over the finished cut; the music steps back by itself. */
+function Voice({ value, limitMs, onChange }: { value: string; limitMs: number; onChange: (uri: string) => void }) {
+    const tape = useRef<Audio.Recording>(), heard = useRef<Audio.Sound>();
+    const [seconds, setSeconds] = useState(-1);
+    useEffect(() => () => { tape.current?.stopAndUnloadAsync().catch(() => undefined); heard.current?.unloadAsync().catch(() => undefined); }, []);
+    const stop = async () => {
+        const done = tape.current;
+        tape.current = undefined;
+        setSeconds(-1);
+        if (!done) return;
+        await done.stopAndUnloadAsync();
+        await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
+        const uri = done.getURI();
+        if (uri) onChange((await RetroExport.importMedia(uri, 'audio')).uri);
+    };
+    const start = async () => {
+        if (!(await Audio.requestPermissionsAsync()).granted) throw new Error('Разреши микрофон в настройках телефона.');
+        await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
+        const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY, status => {
+            setSeconds(old => old < 0 && !status.isRecording ? old : Math.floor(status.durationMillis / 1000));
+            if (status.durationMillis >= limitMs) stop().catch(problem);
+        }, 200);
+        tape.current = recording;
+        setSeconds(0);
+    };
+    const play = async () => { await heard.current?.unloadAsync(); heard.current = (await Audio.Sound.createAsync({ uri: value }, { shouldPlay: true })).sound; };
+    return <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button style={{ flex: 1 }} tone={seconds >= 0 ? 'danger' : 'line'} icon={seconds >= 0 ? 'stop' : 'mic-outline'} label={seconds >= 0 ? `Стоп ${clock(seconds * 1000)} из ${clock(limitMs)}` : value ? 'Записать заново' : 'Записать'} onPress={() => { (seconds >= 0 ? stop() : start()).catch(problem); }}/>
+        {!!value && seconds < 0 && <><Button tone="line" icon="play" label="" onPress={() => { play().catch(problem); }}/><Button tone="danger" icon="trash-outline" label="" onPress={() => onChange('')}/></>}
+    </View>;
 }
 export function Words({ label, value, onDone }: { label: string; value: string; onDone: (v: string) => void }) {
     const [text, setText] = useState(value);

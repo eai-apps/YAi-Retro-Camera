@@ -1,7 +1,7 @@
 /** Which effects may be left out completely. For prints and films: everything that is switched off. */
 export const unused = (values: number[]): boolean[] => values.map(v => v === 0);
-const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uPixel', 'uDistort'];
-const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uMove', 'uLength', 'uEnter', 'uLeave'];
+const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uPixel', 'uDistort', 'uJolt'];
+const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
 /**
  * For the live picture: most cameras share one compiled program, so changing the camera does not stop the viewfinder.
  * Compiling holds camera frames; on a slow GPU (Android 10 emulator, run 12) that made the phone's camera fail.

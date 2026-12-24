@@ -2,13 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { RetroExport } from '../../modules/retro-export';
 import { cameras, defaultCameraId } from '../cameras';
 import { Adjust, Aspect, LensId, parseAdjust } from '../engine/effect';
+import { Daily, Darkroom } from './extras';
 import { StampYear } from '../engine/stampText';
 
 export type Quality = '720' | '1080' | '4k';
 export type Mode = 'photo' | 'video';
 export const lensIds: LensId[] = ['none', 'fish', 'prism', 'star', 'mirror', 'mist', 'pink', 'blue', 'green', 'glitch'];
 /** What one press of the shutter does. */
-export type Drive = 'single' | 'live' | 'burst' | 'booth' | 'double' | 'session';
+export type Drive = 'single' | 'live' | 'burst' | 'booth' | 'double' | 'session' | 'cartoon' | 'lapse';
+export interface Manual { on: boolean; iso: number; ns: number; /** Android AWB mode, 1 = automatic */ balance: number; /** dioptres, -1 = automatic */ focus: number }
 export interface AppSettings {
     welcomed: boolean;
     cameraId: string;
@@ -22,6 +24,12 @@ export interface AppSettings {
     surprise: boolean;
     favorites: string[];
     steady: boolean;
+    fps60: boolean;
+    /** Knocks on tape cameras tear the picture. */
+    shake: boolean;
+    darkroom: Darkroom;
+    manual: Manual;
+    daily: Daily;
     quality: Quality;
     audioMode: 'live' | 'vintage' | 'mute';
     photoAspect: Aspect;
@@ -38,12 +46,18 @@ export interface AppSettings {
     photoDraft: string[];
 }
 export const defaultSettings: AppSettings = {
-    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, quality: '1080', audioMode: 'live', photoAspect: '3:4', videoAspect: '9:16',
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'live', photoAspect: '3:4', videoAspect: '9:16',
     stampMode: 'auto', stampYear: 'camera', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
 const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
 const number = (value: unknown, min: number, max: number, fallback: number) => typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
 const flag = (value: unknown, fallback: boolean) => typeof value === 'boolean' ? value : fallback;
+const part = (value: unknown) => (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+function parseManual(raw: unknown): Manual {
+    const v = part(raw), d = defaultSettings.manual;
+    return { on: flag(v.on, false), iso: number(v.iso, 25, 25600, d.iso), ns: number(v.ns, 1e4, 2e9, d.ns), balance: number(v.balance, 1, 8, 1), focus: number(v.focus, -1, 40, -1) };
+}
+const parseDaily = (raw: unknown): Daily => ({ day: number(part(raw).day, 0, 1e6, 0), streak: number(part(raw).streak, 0, 1e5, 0) });
 /** Accepts anything found on disk, including files of older versions. */
 export function parseSettings(raw: unknown): AppSettings {
     const v = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
@@ -53,8 +67,9 @@ export function parseSettings(raw: unknown): AppSettings {
         cameraId: oneOf(v.cameraId, cameras.map(c => c.id), d.cameraId),
         mode: oneOf(v.mode, ['photo', 'video'] as const, d.mode),
         strength: number(v.strength, 0, 1, 1), exposure: number(v.exposure, -.6, .6, 0),
-        adjust: parseAdjust(v.adjust), lens: oneOf(v.lens, lensIds, 'none'), drive: oneOf(v.drive, ['single', 'live', 'burst', 'booth', 'double', 'session'] as const, 'single'),
-        surprise: flag(v.surprise, false), steady: flag(v.steady, false),
+        adjust: parseAdjust(v.adjust), lens: oneOf(v.lens, lensIds, 'none'), drive: oneOf(v.drive, ['single', 'live', 'burst', 'booth', 'double', 'session', 'cartoon', 'lapse'] as const, 'single'),
+        surprise: flag(v.surprise, false), steady: flag(v.steady, false), fps60: flag(v.fps60, false), shake: flag(v.shake, true), darkroom: oneOf(v.darkroom, ['off', 'hour', 'morning', 'roll'] as const, 'off'),
+        manual: parseManual(v.manual), daily: parseDaily(v.daily),
         favorites: Array.isArray(v.favorites) ? v.favorites.filter((x): x is string => cameras.some(c => c.id === x)) : [],
         quality: oneOf(v.quality, ['720', '1080', '4k'] as const, d.quality),
         audioMode: oneOf(v.audioMode, ['live', 'vintage', 'mute'] as const, d.audioMode),
