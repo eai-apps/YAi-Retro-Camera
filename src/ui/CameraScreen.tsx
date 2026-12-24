@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Image, Linking, Platform, Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { Alert, Animated, Image, Linking, PixelRatio, Platform, Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -371,7 +371,9 @@ export function CameraScreen() {
     const box = useMemo(() => {
         if (!area.w || !area.h) return { width: 0, height: 0 };
         const width = Math.min(area.w, area.h * ratio);
-        return { width, height: width / ratio };
+        // Whole even pixels: the picture is never stretched by half a pixel, and codecs of the preview like it too.
+        const even = (v: number) => Math.floor(PixelRatio.getPixelSizeForLayoutSize(v) / 2) * 2 / PixelRatio.get();
+        return { width: even(width), height: even(width / ratio) };
     }, [area, ratio]);
     const stamp = stampLines(camera.stamp, camera.year, stampChoice(settings, camera, where.place, where.coords), now);
     const active = session.foreground && view === 'camera' && settings.welcomed && !working || recording || ['starting', 'finalizing'].includes(session.state);
