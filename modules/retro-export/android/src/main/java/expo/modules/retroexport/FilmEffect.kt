@@ -50,8 +50,8 @@ private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, pri
     override fun queueInputFrame(glObjectsProvider: GlObjectsProvider, inputTexture: GlTextureInfo, presentationTimeUs: Long) {
         val step = floor(presentationTimeUs * fps / 1_000_000.0 + 0.02).toLong()
         if (fps < 29f && step == exposed) {
-            inputListener.onInputFrameProcessed(inputTexture)
-            inputListener.onReadyToAcceptInputFrame()
+            getInputListener().onInputFrameProcessed(inputTexture)
+            getInputListener().onReadyToAcceptInputFrame()
             return
         }
         exposed = step
