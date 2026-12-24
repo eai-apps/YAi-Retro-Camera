@@ -60,7 +60,13 @@ try:
         time.sleep(3)
         shot(f'06-{tag}')
         if tag == 'noir':
-            colour, light = live_picture()
+            # A software GPU compiles the new film for several seconds.
+            for _ in range(8):
+                colour, light = live_picture()
+                if colour < 14:
+                    break
+                time.sleep(3)
+                shot(f'06-{tag}')
             print(f'live noir: colour {colour:.1f}, light {light:.1f}')
             assert colour < 14, 'the film must be visible in the live viewfinder, not only on prints'
     tap('Сделать фото')

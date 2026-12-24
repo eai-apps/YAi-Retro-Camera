@@ -57,7 +57,7 @@ export function CutScreen({ visible, session, settings, progress, onClose }: { v
     const run = async (label: string, work: () => Promise<unknown>) => { setBusy(label); try { await work(); } catch (e) { problem(e); } finally { setBusy(''); } };
     const build = async () => {
         const result = await session.exportAndStitch();
-        if (!result.success) { problem(new Error(result.error)); return; }
+        if (!result.success) { console.warn('film', result.error); problem(new Error(result.error)); return; }
         feel('load', 'medium');
         setFilm(result);
         void refresh();

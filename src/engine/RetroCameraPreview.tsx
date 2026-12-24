@@ -76,6 +76,8 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
             onInitialized={() => setReadyKey(key)} onStarted={() => setReadyKey(key)} onError={error => {
                 setReadyKey('');
                 if (mode === 'video' && !plain && /No supported surface combination|too many use cases/i.test(error.message)) { setPlain(true); return; }
+                // VisionCamera restores such a session by itself; a red banner would only frighten.
+                if (/can recover/i.test(error.message)) { console.warn('camera', error.message); return; }
                 onError(error);
             }}/>
         {plain && <View pointerEvents="none" style={s.plain}><Text style={s.plainText}>Плёнка появится при сборке фильма: эта камера телефона не умеет показывать её во время записи</Text></View>}

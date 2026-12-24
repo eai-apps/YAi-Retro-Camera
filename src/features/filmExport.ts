@@ -91,7 +91,16 @@ export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, setting
                 alive();
                 const before = passed, size = shownMs(chunk);
                 const watch = setInterval(() => { RetroExport.exportProgress().then(p => { if (p >= 0 && me === job) onProgress?.(Math.round((before + size * p / 100) / total * 92)); }).catch(() => undefined); }, 300);
-                try { parts.push(await preparePart(chunk, settings)); } finally { clearInterval(watch); }
+                try {
+                    parts.push(await preparePart(chunk, settings).catch(async e => {
+                        // A codec can still be held by the camera or another app: one calm retry, never after "stop".
+                        console.warn('part', e);
+                        alive();
+                        await new Promise(ok => setTimeout(ok, 1500));
+                        alive();
+                        return preparePart(chunk, settings);
+                    }));
+                } finally { clearInterval(watch); }
                 passed += size;
                 onProgress?.(Math.round(passed / total * 92));
             }
