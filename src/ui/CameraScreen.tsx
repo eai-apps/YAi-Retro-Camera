@@ -66,7 +66,8 @@ export function CameraScreen() {
     const [now, setNow] = useState(Date.now());
     const [permission, setPermission] = useState(() => ({ camera: Camera.getCameraPermissionStatus() === 'granted', microphone: Camera.getMicrophonePermissionStatus() === 'granted' }));
     const [restart, setRestart] = useState(0);
-    const cancel = useRef(false);
+    const cancel = useRef(false), reopened = useRef(0);
+    const reopen = useCallback(() => { if (Date.now() - reopened.current < 20000) return; reopened.current = Date.now(); setRestart(v => v + 1); }, []);
     const device = useCameraHardware(settings.position);
     const live = settings.mode === 'photo' && drive === 'live';
     const readyRef = useRef(false);
@@ -253,7 +254,7 @@ export function CameraScreen() {
         <View style={s.finder} onLayout={e => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
             <View style={[box, { overflow: 'hidden', borderRadius: 6, backgroundColor: '#000' }]}>
                 {permission.camera && device && box.width > 0 && <RetroCameraPreview key={restart} look={look} ratio={ratio} device={device} cameraRef={cameraRef} isActive={active} mode={live ? 'video' : mode} audio={audio} quality={live ? '1080' : settings.quality} steady={settings.steady}
-                    zoom={zoom} torch={(mode === 'video' || live) && flash === 'on'} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
+                    zoom={zoom} torch={(mode === 'video' || live) && flash === 'on'} onLost={reopen} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
                 <FinderGlass prompt={prompt} camera={camera} stamp={stamp} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={Math.min(device?.maxZoom ?? 1, 10)}
                     exposure={settings.exposure} recording={recording} onZoom={setZoom} onExposure={exposure => { if (!recording) update({ exposure }); }}
                     onFocus={(x, y) => { cameraRef.current?.focus({ x, y }).catch(() => undefined); }}/>

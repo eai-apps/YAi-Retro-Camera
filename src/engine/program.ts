@@ -1,14 +1,23 @@
+/** Which effects may be left out completely. For prints and films: everything that is switched off. */
+export const unused = (values: number[]): boolean[] => values.map(v => v === 0);
+const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uPixel', 'uDistort'];
+const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uMove', 'uLength', 'uEnter', 'uLeave'];
 /**
- * Leaves out everything the current look does not use. A switched-off effect becomes the constant 0,
- * so the GPU compiler deletes its whole branch: preview and export only pay for what is visible.
+ * For the live picture: most cameras share one compiled program, so changing the camera does not stop the viewfinder.
+ * Compiling holds camera frames; on a slow GPU (Android 10 emulator, run 12) that made the phone's camera fail.
  */
-export function pruneShader(source: string, names: string[], values: number[]): string {
-    const off = new Set(names.filter((_, i) => values[i] === 0));
+export function unusedLive(names: string[], values: number[]): boolean[] {
+    const noTape = names.every((n, i) => !TAPE.includes(n) || values[i] === 0);
+    return names.map((n, i) => RARE.includes(n) ? values[i] === 0 : TAPE.includes(n) && noTape);
+}
+/** A switched-off effect becomes the constant 0, so the GPU compiler deletes its whole branch. */
+export function pruneShader(source: string, names: string[], off: boolean[]): string {
+    const gone = new Set(names.filter((_, i) => off[i]));
     return source
-        .replace(/^uniform float (u\w+);$/gm, (line, name: string) => off.has(name) ? `const float ${name} = 0.0;` : line)
-        .replace(/^#define (u\w+) u\.\1Value$/gm, (line, name: string) => off.has(name) ? `#define ${name} 0.0` : line);
+        .replace(/^uniform float (u\w+);$/gm, (line, name: string) => gone.has(name) ? `const float ${name} = 0.0;` : line)
+        .replace(/^#define (u\w+) u\.\1Value$/gm, (line, name: string) => gone.has(name) ? `#define ${name} 0.0` : line);
 }
 /** Values for the uniforms that are left, in shader order. */
-export const liveValues = (values: number[]) => values.filter(v => v !== 0);
+export const liveValues = (values: number[], off: boolean[]) => values.filter((_, i) => !off[i]);
 /** Same key = same compiled program. */
-export const programKey = (values: number[]) => values.map(v => v === 0 ? '0' : '1').join('');
+export const programKey = (off: boolean[]) => off.map(v => v ? '0' : '1').join('');

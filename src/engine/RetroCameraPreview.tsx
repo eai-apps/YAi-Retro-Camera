@@ -19,12 +19,14 @@ interface Props {
     zoom: number;
     torch: boolean;
     steady: boolean;
+    /** The phone closed its camera; the caller opens the viewfinder anew. */
+    onLost: () => void;
     onReady: (ready: boolean) => void;
     onError: (error: Error) => void;
     onFormat: (width: number, height: number) => void;
 }
 /** Live picture through the selected film. The same shader prints photos and films. */
-export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, steady, onReady, onError, onFormat }: Props) {
+export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, steady, onLost, onReady, onError, onFormat }: Props) {
     const width = quality === '4k' ? 3840 : quality === '720' ? 1280 : 1920;
     // A photo must be framed by the full 4:3 sensor, not by the narrower 16:9 video crop.
     const format = useCameraFormat(device.formats.length ? device : undefined, mode === 'photo'
@@ -36,8 +38,7 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
     const key = [device.id, mode, format?.videoWidth, format?.videoHeight, format?.photoWidth, format?.photoHeight, calm, plain ? 'plain' : 'film'].join(':');
     const [readyKey, setReadyKey] = useState('');
     const paint = useMemo(() => Skia.Paint(), []);
-    // Only the switched-on effects are compiled and computed.
-    const { effect, live: values } = useMemo(() => filmProgram(effectValues(look)), [look]);
+    const { effect, live: values } = useMemo(() => filmProgram(effectValues(look), true), [look]);
     const front = device.position === 'front';
     const clamp = TileMode.Clamp, linear = FilterMode.Linear, noMips = MipmapMode.None;
     // One pass on purpose: a saveLayer with a runtime filter silently shows the bare picture (seen on Android 10, run 6).
@@ -76,8 +77,8 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
             onInitialized={() => setReadyKey(key)} onStarted={() => setReadyKey(key)} onError={error => {
                 setReadyKey('');
                 if (mode === 'video' && !plain && /No supported surface combination|too many use cases/i.test(error.message)) { setPlain(true); return; }
-                // VisionCamera restores such a session by itself; a red banner would only frighten.
-                if (/can recover/i.test(error.message)) { console.warn('camera', error.message); return; }
+                // VisionCamera reopens the session, but photos may stay lost in it: start the viewfinder anew, without a red banner.
+                if (/can recover/i.test(error.message)) { console.warn('camera', error.message); onLost(); return; }
                 onError(error);
             }}/>
         {plain && <View pointerEvents="none" style={s.plain}><Text style={s.plainText}>Плёнка появится при сборке фильма: эта камера телефона не умеет показывать её во время записи</Text></View>}

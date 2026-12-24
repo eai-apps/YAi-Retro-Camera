@@ -4,7 +4,7 @@ import { aspectRatio, centreCrop, effectKeys, effectUniforms, effectValues, reso
 import { stampLines } from '../stampText';
 
 import { lookFor, parseAdjust } from '../effect';
-import { liveValues, programKey, pruneShader } from '../program';
+import { liveValues, programKey, pruneShader, unused, unusedLive } from '../program';
 import { FILM_GLSL, FILM_MSL, FILM_SKSL } from '../shaders.generated';
 const known = new Set(effectKeys);
 test('every camera is complete, distinct and uses only parameters the shader has', () => {
@@ -63,10 +63,15 @@ test('hand tuning and lenses stay inside the limits and never change the camera 
 });
 test('switched-off effects leave the program and the numbers stay in order', () => {
     const values = effectValues(resolveEffect(cameras.find(c => c.id === 'noir-400')!.filterConfig));
-    const glsl = pruneShader(FILM_GLSL, uniformNames, values), sksl = pruneShader(FILM_SKSL, uniformNames, values), msl = pruneShader(FILM_MSL, uniformNames, values);
+    const off = unused(values), glsl = pruneShader(FILM_GLSL, uniformNames, off), sksl = pruneShader(FILM_SKSL, uniformNames, off), msl = pruneShader(FILM_MSL, uniformNames, off);
     const left = [...sksl.matchAll(/^uniform float (u\w+);$/gm)].map(m => m[1]).filter(n => uniformNames.includes(n));
-    expect(left.map(n => values[uniformNames.indexOf(n)])).toEqual(liveValues(values));
+    expect(left.map(n => values[uniformNames.indexOf(n)])).toEqual(liveValues(values, off));
     expect(glsl).toContain('const float uChroma = 0.0;');
     expect(msl).toContain('#define uChroma 0.0');
-    expect(programKey(values)).toHaveLength(uniformNames.length);
+    expect(programKey(off)).toHaveLength(uniformNames.length);
+});
+test('the viewfinder needs only a few programs for all cameras', () => {
+    const keys = cameras.map(c => { const v = effectValues(resolveEffect(c.filterConfig)), off = unusedLive(uniformNames, v); expect(v.every((x, i) => !off[i] || x === 0)).toBe(true); return programKey(off); });
+    expect(new Set(keys).size).toBeLessThanOrEqual(6);
+    expect(keys[cameras.findIndex(c => c.id === 'polaroid')]).toBe(keys[cameras.findIndex(c => c.id === 'noir-400')]);
 });

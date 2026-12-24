@@ -2,7 +2,7 @@ import { PartRequest, RetroExport } from '../../modules/retro-export';
 import { cameraById } from '../cameras';
 import { stampOverlay, titleCard } from '../engine/develop';
 import { aspectRatio, effectUniforms, effectValues, lookFor, resolveEffect, uniformNames } from '../engine/effect';
-import { pruneShader } from '../engine/program';
+import { pruneShader, unused } from '../engine/program';
 import { FILM_GLSL, FILM_MSL } from '../engine/shaders.generated';
 import { stampLines } from '../engine/stampText';
 import { cuts, ExportResult, FilmPlan, moves, RecordedChunk, shownMs } from '../recorder/types';
@@ -29,14 +29,14 @@ export function describePart(chunk: RecordedChunk, settings: FilmSettings) {
     look.enter = cuts[chunk.enter ?? 'none'];
     look.leave = cuts[chunk.leave ?? 'none'];
     if (look.move || look.enter || look.leave) look.length = shownMs(chunk) / 1000;
-    const values = effectValues(look);
+    const off = unused(effectValues(look));
     const lines = chunk.plain || chunk.noStamp ? null
         : stampLines(camera.stamp, camera.year, { mode: settings.stampMode, year: settings.stampYear, text: settings.stampText }, chunk.createdAt, !image);
     const request: PartRequest = {
         key: '', uri: chunk.uri, kind: image ? 'image' : 'video', aspect: settings.videoAspect, quality: settings.quality,
         fps: chunk.plain ? 30 : camera.fps, speed: chunk.speed ?? 1, durationMs: Math.round(shownMs(chunk)), trimStartMs: Math.round(chunk.trimStartMs ?? 0), trimEndMs: Math.round(chunk.trimEndMs ?? 0),
         audioMode: image ? 'mute' : settings.audioMode, sound: settings.audioMode === 'vintage' && !image ? camera.sound : {}, uniforms: effectUniforms(look),
-        fragmentShader: pruneShader(FILM_GLSL, uniformNames, values), metalShader: pruneShader(FILM_MSL, uniformNames, values), overlayUri: '',
+        fragmentShader: pruneShader(FILM_GLSL, uniformNames, off), metalShader: pruneShader(FILM_MSL, uniformNames, off), overlayUri: '',
     };
     // A title card is a fresh file every time, but the same words give the same piece.
     request.key = partKey(JSON.stringify([{ ...request, uri: chunk.id.startsWith('card:') ? chunk.id : request.uri }, lines]));
