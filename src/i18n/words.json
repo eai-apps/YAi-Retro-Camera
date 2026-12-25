@@ -6014,6 +6014,21 @@
 "Behoben: In der Videopause kannst du die Kamera wechseln, umdrehen und zwei Kameras einschalten.",
 "Fixed: while a video is paused you can change the camera, turn it round and switch on two cameras.",
 "Виправлено: на паузі відео можна змінити камеру, повернути її на себе й увімкнути дві камери."
+],
+"Режим": [
+"Modus",
+"Mode",
+"Режим"
+],
+"Живое": [
+"Live",
+"Live",
+"Живе"
+],
+"Двойная": [
+"Doppelt",
+"Double",
+"Подвійна"
 ]
 },
 "plurals": {
