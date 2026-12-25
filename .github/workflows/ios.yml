@@ -49,6 +49,22 @@ jobs:
         with: { name: 'ios-${{ matrix.target }}-log', path: /tmp/xcode.log }
       - uses: actions/upload-artifact@v4
         with: { name: 'ios-${{ matrix.target }}-app', path: /tmp/app.zip }
+      # What the owner's MacBook gets: the finished app and a tiny project that signs it.
+      - name: Package for the MacBook
+        run: |
+          mkdir -p /tmp/mac/app && cp -R "$APP" /tmp/mac/app/YAiRetroCamera.app && cp tools/ios/mac/Stub.swift /tmp/mac/ && cp -R watch /tmp/mac/watch
+          ruby -e "require 'xcodeproj'" 2>/dev/null || gem install xcodeproj --no-document --user-install
+          ruby tools/ios/mac/make-project.rb /tmp/mac "$(node -p "require('./package.json').version")"
+          ls /tmp/mac/app/YAiRetroCamera.app/Frameworks || true
+          # Rehearsal without an Apple account: the project must build and carry the finished app.
+          if [ "${{ matrix.target }}" = simulator ]; then where='generic/platform=iOS Simulator'; else where='generic/platform=iOS'; fi
+          for scheme in iPhone iPhone+Watch; do
+            xcodebuild -project /tmp/mac/YAi.xcodeproj -scheme "$scheme" -configuration Release -destination "$where" -derivedDataPath /tmp/macbuild CODE_SIGNING_ALLOWED=NO build > /tmp/mac.log 2>&1 || { grep -E "error:" /tmp/mac.log | sort -u | head; exit 1; }
+            made=$(ls -d /tmp/macbuild/Build/Products/Release-iphone*/YAiRetroCamera.app); cmp "$made/YAiRetroCamera" "$APP/YAiRetroCamera" && cmp "$made/Info.plist" "$APP/Info.plist" && echo "$scheme carries the finished app"; ls "$made/Watch" 2>/dev/null || true
+          done
+          rm -rf /tmp/mac/YAi.xcodeproj/xcuserdata; cd /tmp/mac && ditto -c -k . /tmp/YAi-iPhone.zip && ls -la /tmp/YAi-iPhone.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mac-${{ matrix.target }}', path: /tmp/YAi-iPhone.zip }
       - name: Walk through the app
         if: matrix.target == 'simulator'
         timeout-minutes: 45
@@ -75,3 +91,17 @@ jobs:
           cat $(find . -name '*.txt') > ../smoke-output/logcat.txt; ls ../smoke-output
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: bash scripts/keep-shots.sh ios
+  # The link for the MacBook never changes. Only a build that passed the walk gets there.
+  deliver:
+    needs: app
+    if: github.ref == 'refs/heads/ios' || github.ref == 'refs/heads/beta'
+    runs-on: ubuntu-22.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: mac-device }
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          gh release view iphone-beta >/dev/null 2>&1 || gh release create iphone-beta --prerelease --latest=false --target "$GITHUB_SHA" --title "iPhone: пробная версия" --notes "Для установки через Xcode, см. HANDOFF.md, раздел 21. Без подписи, просто скачать на iPhone нельзя."
+          gh release upload iphone-beta YAi-iPhone.zip --clobber
