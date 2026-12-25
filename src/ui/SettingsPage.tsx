@@ -9,7 +9,7 @@ import { Button, Chip, Chips, T, table } from './kit';
 function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
     return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: table.line }}>
         <View style={{ flex: 1 }}><T face="label" size={18}>{label}</T><T size={15} color={table.soft} style={{ lineHeight: 19 }}>{hint}</T></View>
-        <Switch accessibilityLabel={tr(label)} value={value} onValueChange={onChange} trackColor={{ true: '#FF9D4D', false: '#FFFFFF33' }} thumbColor="#FFFFFF"/>
+        <Switch style={Platform.OS === 'ios' ? { marginRight: 14 } : undefined /* iOS 26 draws it wider than React Native measures */} accessibilityLabel={tr(label)} value={value} onValueChange={onChange} trackColor={{ true: '#FF9D4D', false: '#FFFFFF33' }} thumbColor="#FFFFFF"/>
     </View>;
 }
 export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout: () => void; settings: AppSettings; update: (p: Partial<AppSettings>) => void; appUpdate: AppUpdate }) {

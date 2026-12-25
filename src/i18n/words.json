@@ -5629,6 +5629,21 @@
 "Der Film konnte nicht erstellt werden",
 "Could not build the film",
 "Не вдалося зібрати фільм"
+],
+"Режим": [
+"Modus",
+"Mode",
+"Режим"
+],
+"Живое": [
+"Live",
+"Live",
+"Живе"
+],
+"Двойная": [
+"Doppelt",
+"Double",
+"Подвійна"
 ]
 },
 "plurals": {
