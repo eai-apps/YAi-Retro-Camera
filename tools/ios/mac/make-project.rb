@@ -8,13 +8,13 @@ phone = project.new_target(:application, 'YAiRetroCamera', :ios, '15.1', nil, :s
 phone.frameworks_build_phase.clear
 phone.source_build_phase.add_file_reference(project.new_file('Stub.swift'))
 common = { 'GENERATE_INFOPLIST_FILE' => 'YES', 'MARKETING_VERSION' => version, 'CURRENT_PROJECT_VERSION' => '1', 'CODE_SIGN_STYLE' => 'Automatic', 'SWIFT_VERSION' => '5.0', 'ENABLE_USER_SCRIPT_SANDBOXING' => 'NO', 'ENABLE_DEBUG_DYLIB' => 'NO', 'PRODUCT_NAME' => '$(TARGET_NAME)' }
-phone.build_configurations.each { |c| c.build_settings.merge!(common, 'PRODUCT_BUNDLE_IDENTIFIER' => id, 'TARGETED_DEVICE_FAMILY' => '1,2', 'SDKROOT' => 'iphoneos') }
+phone.build_configurations.each { |c| c.build_settings.merge!(common, 'PRODUCT_BUNDLE_IDENTIFIER' => id, 'TARGETED_DEVICE_FAMILY' => '1,2', 'SDKROOT' => 'iphoneos', 'GENERATE_INFOPLIST_FILE' => 'NO', 'INFOPLIST_FILE' => 'app/YAiRetroCamera.app/Info.plist') }
 swap = phone.new_shell_script_build_phase('Take the finished app')
 swap.always_out_of_date = '1'
 swap.shell_script = <<~SH
   set -e
   out="$TARGET_BUILD_DIR/$WRAPPER_NAME"
-  rsync -a --exclude Watch --exclude embedded.mobileprovision --exclude _CodeSignature "$SRCROOT/app/YAiRetroCamera.app/" "$out/"
+  rsync -a --exclude Info.plist --exclude Watch --exclude embedded.mobileprovision --exclude _CodeSignature "$SRCROOT/app/YAiRetroCamera.app/" "$out/"
   if [ -n "$EXPANDED_CODE_SIGN_IDENTITY" ] && [ -d "$out/Frameworks" ]; then
     for f in "$out"/Frameworks/*; do codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none "$f"; done
   fi
@@ -35,7 +35,7 @@ if watch
   both = project.new_target(:application, 'YAiRetroCameraWithWatch', :ios, '15.1', nil, :swift)
   both.frameworks_build_phase.clear
   both.source_build_phase.add_file_reference(project.files.find { |f| f.path == 'Stub.swift' })
-  both.build_configurations.each { |c| c.build_settings.merge!(common, 'PRODUCT_NAME' => 'YAiRetroCamera', 'PRODUCT_BUNDLE_IDENTIFIER' => id, 'TARGETED_DEVICE_FAMILY' => '1,2', 'SDKROOT' => 'iphoneos') }
+  both.build_configurations.each { |c| c.build_settings.merge!(common, 'PRODUCT_NAME' => 'YAiRetroCamera', 'PRODUCT_BUNDLE_IDENTIFIER' => id, 'TARGETED_DEVICE_FAMILY' => '1,2', 'SDKROOT' => 'iphoneos', 'GENERATE_INFOPLIST_FILE' => 'NO', 'INFOPLIST_FILE' => 'app/YAiRetroCamera.app/Info.plist') }
   again = both.new_shell_script_build_phase('Take the finished app')
   again.always_out_of_date = '1'
   again.shell_script = swap.shell_script

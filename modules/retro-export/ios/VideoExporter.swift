@@ -114,11 +114,11 @@ final class VideoExporter {
       let sound = AVAssetWriterInput(mediaType: .audio, outputSettings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 192_000])
       if reader.canAdd(heard), writer.canAdd(sound) { reader.add(heard); writer.add(sound); pairs.append((heard, sound)) }
     }
+    for (_, input) in pairs { input.expectsMediaDataInRealTime = false }
     guard writer.startWriting(), reader.startReading() else { throw writer.error ?? reader.error ?? RetroError("Кодек недоступен") }
     writer.startSession(atSourceTime: .zero)
     let length = max(0.01, composition.duration.seconds), group = DispatchGroup()
     for (output, input) in pairs {
-      input.expectsMediaDataInRealTime = false
       group.enter()
       var done = false
       input.requestMediaDataWhenReady(on: DispatchQueue(label: "yai.retro.develop.\(input.mediaType.rawValue)")) {

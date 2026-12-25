@@ -23,9 +23,9 @@ final class WatchLink: NSObject, WCSessionDelegate {
   private func send() {
     guard WCSession.isSupported(), !last.isEmpty else { return }
     let session = WCSession.default
-    guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
+    guard session.activationState == .activated else { return }
     if session.isReachable { session.sendMessage(last, replyHandler: nil, errorHandler: nil) }
-    else { try? session.updateApplicationContext(last) }
+    else if session.isPaired, session.isWatchAppInstalled { try? session.updateApplicationContext(last) }
   }
   func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) { DispatchQueue.main.async { self.send() } }
   func sessionDidBecomeInactive(_ session: WCSession) {}

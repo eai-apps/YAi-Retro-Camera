@@ -30,6 +30,8 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate {
   @Published var near = false
   private let arguments = ProcessInfo.processInfo.arguments
   private var rehearsed = false
+  private var demo: Bool { arguments.contains("-demo") }
+  private var search: Timer?
 
   override init() {
     super.init()
@@ -41,13 +43,16 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate {
     }
     WCSession.default.delegate = self
     WCSession.default.activate()
+    // The person may open the iPhone app later than the watch app: keep looking, quietly.
+    search = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in if let self = self, !self.near { self.press("sync") } }
   }
   func press(_ key: String) {
+    if demo { return }
     if key != "sync" { WKInterfaceDevice.current().play(key == "shutter" ? .start : .click) }
     guard WCSession.default.isReachable else { near = false; return }
     WCSession.default.sendMessage(["press": key], replyHandler: { answer in
       let awake = (answer["awake"] as? NSNumber)?.boolValue ?? false
-      DispatchQueue.main.async { self.near = awake }
+      DispatchQueue.main.async { self.near = awake; if awake { self.rehearse() } }
     }, errorHandler: { _ in DispatchQueue.main.async { self.near = false } })
   }
   private func take(_ message: [String: Any]) {
@@ -56,9 +61,13 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate {
       if fresh.countdown > 0, fresh.countdown != old.countdown { WKInterfaceDevice.current().play(.click) }
       if old.recording, !fresh.recording { WKInterfaceDevice.current().play(.stop) }
       self.finder = fresh
-      // Rehearsal on the build server: one real press travels to the iPhone and comes back as a new state.
-      if !self.rehearsed, let i = self.arguments.firstIndex(of: "-press"), i + 1 < self.arguments.count { self.rehearsed = true; self.press(self.arguments[i + 1]) }
     }
+  }
+  /// On the build server: one real press travels to the iPhone and comes back as a new state.
+  private func rehearse() {
+    guard !rehearsed, let i = arguments.firstIndex(of: "-press"), i + 1 < arguments.count else { return }
+    rehearsed = true
+    press(arguments[i + 1])
   }
   func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
     if !session.receivedApplicationContext.isEmpty { take(session.receivedApplicationContext) }
