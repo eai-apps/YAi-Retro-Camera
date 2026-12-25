@@ -8,3 +8,12 @@
 - iPhone и RuStore: когда появятся ссылки, замени блок `.soon` в `build.mjs`.
 - Посмотреть у себя: `cd site && npm ci && node build.mjs && python3 -m http.server -d dist`.
 - Панорамы: Poly Haven (san_giuseppe_bridge, venice_sunrise, vignaioli_night), CC0. Шрифты: Dela Gothic One, Onest, SIL OFL.
+
+## Студия `/studio/` и «Машина времени»
+
+- `src/studio/picture.js` проявляет один снимок: кадрирование, движок плёнки приложения, надписи, рамка. Одна и та же дорога для экрана, файла и каждого кадра видео.
+- `src/studio/video.js` собирает видео в браузере через Mediabunny (MPL-2.0). Где браузер не умеет MP4, получается WebM.
+- `src/studio/worker.js` запускает нейросети через ONNX Runtime Web (MIT). Модели лежат в ветке `models` этого репозитория, источники и лицензии в её README. Сборка скачивает их сама, `MODELS_DIR=<папка>` берёт готовые файлы.
+- Файлы человека никуда не отправляются. Страницам студии нужны заголовки COOP и COEP из `_headers`, без них нейросети работают в один поток.
+- Тексты студии: `src/text-studio.mjs`. Ручка «Своего фильтра» это параметр движка из `effects/parameters.json`.
+- Образец по возможностям: Мастерская Promptaj владельца. Код оттуда не брался.

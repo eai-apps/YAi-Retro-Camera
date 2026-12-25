@@ -1,8 +1,38 @@
 import { Film } from './engine.js';
-const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
-const words = JSON.parse($('#words').textContent), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const picture = src => new Promise((done, fail) => { const i = new Image(); i.onload = () => done(i); i.onerror = fail; i.src = src; });
+import { $, $$, engine, faces, hand, jpeg, photo, picture, save, still, words } from './studio/shared.js';
 $$('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('lang', a.dataset.lang); } catch { /* private window */ } }));
+
+// Strip of the menu: the lit frame shows where you are.
+const frames = $('#top') ? $$('.reelnav a') : [];
+if (frames.length) { const seen = new Map(), lit = new IntersectionObserver(list => { for (const e of list) seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio * e.boundingClientRect.height : 0); const top = [...seen].sort((a, b) => b[1] - a[1])[0]; frames.forEach(f => f.classList.toggle('lit', top?.[1] > 0 && f.dataset.spy === top[0])); }, { threshold: [0, .1, .25, .5, .75, 1], rootMargin: '-90px 0px -30% 0px' }); frames.forEach(f => { const el = $(`#${f.dataset.spy}`); if (el) lit.observe(el); }); }
+const sheet = $('#sheet'); $('#menu')?.addEventListener('click', () => sheet.showModal()); sheet?.addEventListener('click', e => { if (e.target === sheet || e.target.closest('a,.shut')) sheet.close(); });
+const tongues = $('.tongues'); addEventListener('click', e => { if (tongues?.open && !tongues.contains(e.target)) tongues.open = false; }); addEventListener('keydown', e => { if (e.key === 'Escape' && tongues?.open) { tongues.open = false; $('summary', tongues).focus(); } });
+
+// Time machine: one photo, any year.
+const machine = $('#machine');
+if (machine) Promise.all([engine(), import('./studio/picture.js'), faces()]).then(async ([data, { Darkroom, canvas, fresh }]) => {
+  const table = $('canvas', machine), g = table.getContext('2d'), dial = $('#year'), drum = $$('#drum b'), flash = $('.blink', machine), eras = JSON.parse($('#eras').textContent), room = new Darkroom(data), page = canvas(8, 8);
+  let shot = await picture('/assets/duo-me.webp'), year = +dial.value, seen = false, last = -1, own = false, sheetMode = null, dirty = true;
+  const era = y => eras.filter(e => e[0] <= y).pop(), edit = y => ({ ...fresh(), look: era(y)[1], ratio: '4:5', stamp: y >= 1980 && y < 2000 ? room.camera(era(y)[1]).kind === 'tape' ? 'tape' : 'date' : 'none', paper: y < 1930 ? 'white' : 'none' }), day = y => { const d = new Date(); d.setFullYear(y); return d; };
+  const set = y => { const was = era(year)[1]; year = Math.round(y); dirty = true; sheetMode = null; String(year).split('').forEach((d, i) => { drum[i].style.setProperty('--d', d); }); dial.setAttribute('aria-valuetext', `${year}, ${room.camera(era(year)[1]).name}`); $('#era-name').textContent = room.camera(era(year)[1]).name; $('#era-note').textContent = room.camera(era(year)[1]).note; if (was !== era(year)[1] && !still) { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); } };
+  dial.addEventListener('input', () => set(dial.value));
+  const draw = now => {
+    if (!seen || document.hidden) return; requestAnimationFrame(draw); const fps = Math.min(30, room.camera(era(year)[1]).fps || 30), n = Math.floor(now / 1000 * fps); if (sheetMode && !dirty || (n === last || still) && !dirty) return; last = n; dirty = false;
+    const c = sheetMode ?? room.render(shot, edit(year), { most: 900, time: still ? 3.37 : n / fps, at: day(year), shown: now / 1000 % 3600, into: page }); if (table.width !== c.width || table.height !== c.height) { table.width = c.width; table.height = c.height; } g.drawImage(c, 0, 0);
+  };
+  const take = async f => { if (!f) return; try { shot = await photo(f, 3000); own = true; machine.classList.add('own'); set(year); $('#machine-say').textContent = ''; } catch (e) { console.warn(e); $('#machine-say').textContent = words.badFile.replace('{}', f.name); } };
+  $$('.send-photo').forEach(i => i.addEventListener('change', async () => { const f = i.files[0]; if (i.dataset.year) { dial.value = i.dataset.year; set(i.dataset.year); } machine.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); await take(f); i.value = ''; }));
+  machine.addEventListener('dragover', e => e.preventDefault()); machine.addEventListener('drop', e => { e.preventDefault(); take(e.dataTransfer.files[0]); });
+  $('#keep').addEventListener('click', async () => save(await jpeg(sheetMode ?? room.render(shot, edit(year), { most: 2400, at: day(year) })), `yai-${sheetMode ? '9' : year}.jpg`));
+  // Nine frames come up one after another, as in a tray with developer.
+  $('#nine').addEventListener('click', async () => {
+    const years = [1895, 1920, 1937, 1959, 1970, 1984, 1991, 2003, 2012], w = 460, h = 575, gap = 20, c = canvas(w * 3 + gap * 4, (h + 54) * 3 + gap * 2 + 60), q = c.getContext('2d'); q.fillStyle = '#150d0a'; q.fillRect(0, 0, c.width, c.height); q.fillStyle = '#ffb347'; q.font = '600 26px Onest'; q.fillText('YAi RETRO CAMERA', gap, c.height - 26); q.textAlign = 'right'; q.fillText('yaicam.pages.dev', c.width - gap, c.height - 26);
+    for (const [i, y] of years.entries()) { const made = room.render(shot, { ...edit(y), paper: 'none' }, { size: [w, h], at: day(y) }), x = gap + (w + gap) * (i % 3), t = gap + (h + 54) * Math.floor(i / 3); q.drawImage(made, x, t); q.textAlign = 'left'; q.font = '30px Dela'; q.fillText(String(y), x, t + h + 36); sheetMode = c; dirty = true; if (!still) await new Promise(r => setTimeout(r, 190)); }
+  });
+  $('#onward').addEventListener('click', async e => { if (!own) return; e.preventDefault(); const c = canvas(shot.width, shot.height); c.getContext('2d').drawImage(shot, 0, 0); try { await hand.give(await jpeg(c)); } catch (x) { console.warn(x); } location.href = e.currentTarget?.href ?? $('#onward').href; });
+  new IntersectionObserver(e => { const was = seen; seen = e[0].isIntersecting; if (seen && !was) requestAnimationFrame(draw); }, { rootMargin: '200px' }).observe(machine); document.addEventListener('visibilitychange', () => { if (!document.hidden && seen) requestAnimationFrame(draw); });
+  set(year); dial.disabled = false;
+}).catch(e => console.warn('machine', e));
 
 // First screen. The library is heavy, so it comes after the text.
 const strip = $('#reel');
@@ -10,7 +40,7 @@ if (strip) Promise.all([import('./reel.js'), picture('/assets/frames.webp'), doc
 
 // Live viewfinder.
 const finder = $('#finder');
-if (finder) fetch(`/assets/engine-${document.documentElement.lang}.json`).then(r => r.json()).then(async data => {
+if (finder) engine().then(async data => {
   const canvas = $('canvas', finder), cameras = data.cameras, rec = $('.rec', finder), count = $('.rec b', finder), name = $('#camera-name'), note = $('#camera-note');
   let film; try { film = new Film(canvas, data); } catch (e) { console.warn(e); $('.finder-off').hidden = false; canvas.hidden = true; return; }
   let camera = cameras.find(c => c.id === 'film-8'), plain = false, seen = false, last = -1, touched = still, stream, dirty = true;
