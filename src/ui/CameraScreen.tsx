@@ -252,7 +252,7 @@ export function CameraScreen() {
             taken.push(await expose());
         } finally { setPrompt(''); update({ position: home }); }
         const s = settingsRef.current, order = s.duo.swapped ? [taken[1], taken[0]] : taken;
-        const { uri } = await RetroExport.writeImage(await pairPicture(order[0], order[1], s.duo.layout, s.duo.corner, aspectRatio(s.photoAspect)), 'print');
+        const { uri } = await RetroExport.writeImage(await pairPicture(order[0], order[1], s.duo.layout, s.duo.corner, aspectRatio(photoAspect)), 'print');
         for (const old of taken) await RetroExport.deleteSource(old).catch(() => undefined);
         return uri;
     };

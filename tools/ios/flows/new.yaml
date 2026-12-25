@@ -20,10 +20,15 @@ appId: com.eai.retrocamera
 - tapOn: "Две камеры"
 - extendedWaitUntil: { visible: "Вид и ты в одном кадре", timeout: 10000 }
 - tapOn: { text: "Две камеры", below: "Вид и ты в одном кадре", rightOf: "Выключено" }
-- extendedWaitUntil: { visible: "Попробовать обе сразу", timeout: 30000 }
+- extendedWaitUntil: { visible: "Как расположить", timeout: 10000 }
 - tapOn: "Кружок"
 - waitForAnimationToEnd
 - takeScreenshot: o-duo
+# On a phone the last line of the panel lies below the edge.
+- swipe: { from: { text: "Как расположить" }, direction: UP }
+- extendedWaitUntil: { visible: "Попробовать обе сразу", timeout: 30000 }
+- takeScreenshot: o-duo-alone
+- swipe: { from: { text: "Где окошко" }, direction: DOWN }
 - tapOn: "Выключено"
 - tapOn: "Закрыть панель"
 - waitForAnimationToEnd
