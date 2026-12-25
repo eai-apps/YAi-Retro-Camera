@@ -18,7 +18,7 @@ const missing = new Set();
 const app_ = (text, l) => { if (!l || !/[А-Яа-яЁё]/.test(text)) return text; const w = words[text]?.[l - 1]; if (!w) missing.add(text); return w ?? text; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const uniform = n => 'u' + n[0].toUpperCase() + n.slice(1);
-const groups = ['Кино', 'Плёнка', 'Кассета и цифра', 'Старые телефоны', 'Фильтры', 'Фотосессия', 'Необычные'];
+const groups = ['Старые снимки', 'Кино', 'Плёнка', 'Кассета и цифра', 'Старые телефоны', 'Фильтры', 'Фотосессия', 'Необычные'];
 const dirOf = i => i ? `/${langs[i][0]}/` : '/';
 
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
