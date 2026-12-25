@@ -131,12 +131,12 @@ do {
   let rows = try pair("rows", 1), sides = try pair("sides", 1), window = try pair("pip", 1), circle = try pair("round", 2, "second")
   // Halves are cut from the middle: each keeps its own red above blue.
   for at in [100.0, 900.0] {
-    demand(isRed(try dot(rows, 0.5, 0.1, at: at)) && isBlue(try dot(rows, 0.5, 0.4, at: at)) && isRed(try dot(rows, 0.5, 0.6, at: at)) && isBlue(try dot(rows, 0.5, 0.9, at: at)), "rows at \(at)")
-    demand(isRed(try dot(sides, 0.25, 0.2, at: at)) && isRed(try dot(sides, 0.75, 0.2, at: at)) && isBlue(try dot(sides, 0.25, 0.8, at: at)) && isBlue(try dot(sides, 0.75, 0.8, at: at)), "sides at \(at)")
+    try demand(isRed(dot(rows, 0.5, 0.1, at: at)) && isBlue(dot(rows, 0.5, 0.4, at: at)) && isRed(dot(rows, 0.5, 0.6, at: at)) && isBlue(dot(rows, 0.5, 0.9, at: at)), "rows at \(at)")
+    try demand(isRed(dot(sides, 0.25, 0.2, at: at)) && isRed(dot(sides, 0.75, 0.2, at: at)) && isBlue(dot(sides, 0.25, 0.8, at: at)) && isBlue(dot(sides, 0.75, 0.8, at: at)), "sides at \(at)")
     // The window stands in the upper right corner: its lower half is blue over the red half of the big picture.
-    demand(isBlue(try dot(window, 0.79, 0.20, at: at)) && isRed(try dot(window, 0.79, 0.06, at: at)) && isRed(try dot(window, 0.4, 0.2, at: at)), "window at \(at)")
+    try demand(isBlue(dot(window, 0.79, 0.20, at: at)) && isRed(dot(window, 0.79, 0.06, at: at)) && isRed(dot(window, 0.4, 0.2, at: at)), "window at \(at)")
     // The circle stands in the lower left corner over blue; its upper half is red and the corners of its square are free.
-    demand(isRed(try dot(circle, 0.225, 0.74, at: at)) && isBlue(try dot(circle, 0.225, 0.84, at: at)) && isBlue(try dot(circle, 0.055, 0.68, at: at)), "circle at \(at)")
+    try demand(isRed(dot(circle, 0.225, 0.74, at: at)) && isBlue(dot(circle, 0.225, 0.84, at: at)) && isBlue(dot(circle, 0.055, 0.68, at: at)), "circle at \(at)")
   }
   // Both cameras at once: ready frames and a microphone go into one tape; the phone counts time from its start, not from zero.
   let desk = DispatchQueue(label: "test.tape"), size = CGSize(width: 1080, height: 1920), painter = PairPainter(size: size), start = CMTime(seconds: 81234.5, preferredTimescale: 600)
@@ -170,7 +170,7 @@ do {
   demand(both["hasAudio"] as! Bool, "both cameras have sound")
   if case .success = try tape(false, frames: 0) { demand(false, "an empty tape must be refused") }
   // A video with pauses: a piece of both cameras, a piece of the back one and a piece of the selfie camera become one film.
-  let pieces = try [(both["uri"] as! String, "bbbbbb1"), (one, "bbbbbb2"), (small, "bbbbbb3")].map { try part($0.1, $0.0, "video")["uri"] as! String }
+  let pieces = try [(both["uri"] as! String, "bbbbbb1"), (one, "bbbbbb2"), (small, "bbbbbb3")].map { (uri, key) in try part(key, uri, "video")["uri"] as! String }
   let whole = try join(pieces)
   try upright(whole, "one video of different cameras", 720, 1280, 4500)
   demand(whole["glued"] as! Bool, "pieces of different cameras are glued without encoding again")
