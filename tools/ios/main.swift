@@ -48,7 +48,7 @@ func save(_ width: Int, _ height: Int, _ name: String, _ paint: (CGContext) -> V
 }
 let blank = save(200, 400, "title.png") { _ in }
 let digits = save(400, 40, "digits.png") { sheet in
-  for d in 0..<10 { sheet.setFillColor(CGColor(red: CGFloat(d) / 10, green: CGFloat(d) / 10, blue: CGFloat(d) / 10, alpha: 1)); sheet.fill(CGRect(x: d * 40, y: 0, width: 40, height: 40)) }
+  for d in 0..<10 { sheet.setFillColor(CGColor(colorSpace: CGColorSpaceCreateDeviceRGB(), components: [CGFloat(d) / 10, CGFloat(d) / 10, CGFloat(d) / 10, 1])!); sheet.fill(CGRect(x: d * 40, y: 0, width: 40, height: 40)) }
 }
 print("clock files", blank.lastPathComponent, digits.lastPathComponent)
 let clock: RunningTitle

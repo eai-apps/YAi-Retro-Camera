@@ -197,7 +197,9 @@ try:
     # A volume key is a shutter too; zoom and photos work while the tape is running.
     adb('shell', 'input', 'keyevent', '24')
     ready('Пауза')
-    tap('Приблизить')
+    # The room camera of the Android 15 emulator cannot zoom, so the app hides the zoom bar there. Android 10 must have it.
+    if nodes('Приблизить') or int(adb('shell', 'getprop', 'ro.build.version.sdk')) < 35: tap('Приблизить')
+    else: print('No zoom on this emulator camera: zoom is checked on Android 10 only.', flush=True)
     tap('Фото во время записи')
     shot('16-while-filming')
     tap('Пауза')
