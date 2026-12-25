@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Platform } from 'react-native';
+import { Alert, AppState, Linking, Platform } from 'react-native';
 import * as Updates from 'expo-updates';
 import { RetroExport } from '../../modules/retro-export';
 import release from '../release.json';
@@ -46,6 +46,10 @@ export function useAppUpdate(busy: boolean) {
             const name = await RetroExport.downloadUpdate(DOWNLOAD, apk.sha256, apk.size);
             setFile(name);
             await install(name);
+        } catch (e) {
+            // Up to retro-5 the app could not read the signature of a file on Android 10-12 and refused a good one. The browser and the system installer do not need that check.
+            if (!/подпись/i.test(e instanceof Error ? e.message : String(e))) throw e;
+            await Linking.openURL(DOWNLOAD);
         } finally { clearInterval(watch); setProgress(-1); }
     }, [apk, progress, file, install]);
     useEffect(() => {
