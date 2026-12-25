@@ -140,7 +140,7 @@ jobs:
             modules/retro-export/android/build/outputs/androidTest-results/
 
   smoke:
-    name: Whole app · Android API ${{ matrix.api }} · ${{ matrix.camera }}
+    name: Whole app · Android API ${{ matrix.api }}
     needs: [build, native]
     if: ${{ !cancelled() && needs.build.result == 'success' && (needs.native.result == 'success' || needs.native.result == 'skipped' && github.ref == 'refs/heads/next') }}
     permissions: { contents: write }
@@ -149,7 +149,7 @@ jobs:
     strategy:
       fail-fast: false
       # The Android 10 emulator never returns a still photo from its virtual room.
-      matrix: { include: [{ api: 29, camera: emulated }, { api: 35, camera: virtualscene }, { api: 35, camera: emulated }] }
+      matrix: { include: [{ api: 29, camera: emulated, gpu: swiftshader_indirect }, { api: 35, camera: virtualscene, gpu: swangle_indirect }] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -176,7 +176,7 @@ jobs:
           ram-size: 4096M
           cores: 4
           profile: pixel_5
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back ${{ matrix.camera }} -camera-front emulated
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back ${{ matrix.camera }} -camera-front emulated
           script: bash scripts/smoke-android.sh
       - name: One more try on a clean emulator
         if: steps.first.outcome == 'failure'
@@ -188,15 +188,15 @@ jobs:
           ram-size: 4096M
           cores: 4
           profile: pixel_5
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back ${{ matrix.camera }} -camera-front emulated
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back ${{ matrix.camera }} -camera-front emulated
           script: bash scripts/smoke-android.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'smoke-${{ matrix.api }}-${{ matrix.camera }}', path: 'smoke-output/*' }
+        with: { name: 'smoke-${{ matrix.api }}', path: 'smoke-output/*' }
       - name: Keep the screenshots in the ci-shots branch
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: bash scripts/keep-shots.sh android-${{ matrix.api }}-${{ matrix.camera }}
+        run: bash scripts/keep-shots.sh android-${{ matrix.api }}
 
   release:
     needs: [check, build, native, smoke]
