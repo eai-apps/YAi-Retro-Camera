@@ -5644,6 +5644,11 @@
 "Doppelt",
 "Double",
 "Подвійна"
+],
+"Камера телефона прервала запись": [
+"Die Handykamera hat die Aufnahme abgebrochen",
+"The phone’s camera interrupted the recording",
+"Камера телефона перервала запис"
 ]
 },
 "plurals": {

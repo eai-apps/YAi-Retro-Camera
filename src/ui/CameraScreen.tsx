@@ -112,7 +112,9 @@ export function CameraScreen() {
     const [permission, setPermission] = useState(() => ({ camera: Camera.getCameraPermissionStatus() === 'granted', microphone: Camera.getMicrophonePermissionStatus() === 'granted' }));
     const [restart, setRestart] = useState(0);
     const cancel = useRef(false), reopened = useRef(0);
-    const reopen = useCallback(() => { if (Date.now() - reopened.current < 20000) return; reopened.current = Date.now(); setRestart(v => v + 1); }, []);
+    const filming = useRef(false), lost = useRef(false);
+    /** A new viewfinder kills a running recording, while the camera library carries the recording over a short break by itself. So the restart waits for its end. */
+    const reopen = useCallback(() => { if (filming.current) { lost.current = true; return; } if (Date.now() - reopened.current < 20000) return; reopened.current = Date.now(); setRestart(v => v + 1); }, []);
     const device = useCameraHardware(settings.position, settings.manual.on), deviceId = device?.id ?? '';
     const held = useRef<Held>('portrait');
     const deviceRef = useRef(device);
@@ -129,6 +131,8 @@ export function CameraScreen() {
     const mode = settings.mode, recording = session.state === 'recording';
     const working = ['starting', 'finalizing', 'exporting'].includes(session.state);
     const locked = recording || working || shooting;
+    filming.current = ['starting', 'recording', 'finalizing'].includes(session.state) || shooting && live;
+    useEffect(() => { if (lost.current && !recording && !working && !shooting) { lost.current = false; reopen(); } }, [recording, working, shooting, reopen]);
     const appUpdate = useAppUpdate(locked);
     const audio = settings.audioMode !== 'mute' && permission.microphone;
     const photoAspect = side && !booth ? lieDown[settings.photoAspect] ?? settings.photoAspect : settings.photoAspect;
