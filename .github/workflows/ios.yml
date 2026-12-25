@@ -49,8 +49,20 @@ jobs:
         with: { name: 'ios-${{ matrix.target }}-log', path: /tmp/xcode.log }
       - uses: actions/upload-artifact@v4
         with: { name: 'ios-${{ matrix.target }}-app', path: /tmp/app.zip }
+      - name: Walk through the app
+        if: matrix.target == 'simulator'
+        timeout-minutes: 45
+        env: { MAESTRO_CLI_NO_ANALYTICS: '1' }
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          bash tools/ios/check.sh "$APP" /tmp/walk
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.target == 'simulator'
+        with: { name: ios-walk, path: /tmp/walk }
       # What the owner's MacBook gets: the finished app and a tiny project that signs it.
       - name: Package for the MacBook
+        if: '!cancelled()'
         run: |
           mkdir -p /tmp/mac/app && cp -R "$APP" /tmp/mac/app/YAiRetroCamera.app && cp tools/ios/mac/Stub.swift /tmp/mac/ && cp -R watch /tmp/mac/watch
           ruby -e "require 'xcodeproj'" 2>/dev/null || gem install xcodeproj --no-document --user-install
@@ -68,17 +80,6 @@ jobs:
           rm -rf /tmp/mac/YAi.xcodeproj/xcuserdata; cd /tmp/mac && ditto -c -k . /tmp/YAi-iPhone.zip && ls -la /tmp/YAi-iPhone.zip
       - uses: actions/upload-artifact@v4
         with: { name: 'mac-${{ matrix.target }}', path: /tmp/YAi-iPhone.zip }
-      - name: Walk through the app
-        if: matrix.target == 'simulator'
-        timeout-minutes: 45
-        env: { MAESTRO_CLI_NO_ANALYTICS: '1' }
-        run: |
-          curl -fsSL https://get.maestro.mobile.dev | bash
-          export PATH="$PATH:$HOME/.maestro/bin"
-          bash tools/ios/check.sh "$APP" /tmp/walk
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.target == 'simulator'
-        with: { name: ios-walk, path: /tmp/walk }
   # Pictures of the walk for the next helper: branch ci-shots, folder ios.
   shots:
     needs: app

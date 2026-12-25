@@ -14,7 +14,7 @@ swap.always_out_of_date = '1'
 swap.shell_script = <<~SH
   set -e
   out="$TARGET_BUILD_DIR/$WRAPPER_NAME"
-  rsync -a --exclude Info.plist --exclude Watch --exclude embedded.mobileprovision --exclude _CodeSignature "$SRCROOT/app/YAiRetroCamera.app/" "$out/"
+  rsync -a --exclude /Info.plist --exclude /Watch --exclude /embedded.mobileprovision --exclude /_CodeSignature "$SRCROOT/app/YAiRetroCamera.app/" "$out/"
   if [ -n "$EXPANDED_CODE_SIGN_IDENTITY" ] && [ -d "$out/Frameworks" ]; then
     for f in "$out"/Frameworks/*; do codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none "$f"; done
   fi
