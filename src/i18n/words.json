@@ -5464,6 +5464,11 @@
 "Ich suche die Stadt. Das dauert bis zu einer Minute, am Fenster geht es schneller. Du kannst schon filmen.",
 "Looking for the city. It takes up to a minute, faster near a window. You can already film.",
 "Шукаю місто. Це триває до хвилини, біля вікна швидше. Знімати вже можна."
+],
+"Камера телефона прервала запись": [
+"Die Handykamera hat die Aufnahme abgebrochen",
+"The phone’s camera interrupted the recording",
+"Камера телефона перервала запис"
 ]
 },
 "plurals": {

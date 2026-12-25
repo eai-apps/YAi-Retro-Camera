@@ -15,7 +15,9 @@ export interface NativeExporterAdapter {
 export interface FinalizedVideo {uri: string; durationMs: number; sizeBytes: number;thumbnailUri?:string;hasAudio?:boolean;width?:number;height?:number}
 export interface ShotLook {strength?:number;exposure?:number;adjust?:Adjust;lens?:LensId;place?:string;coords?:string;event?:string}
 export interface CameraDriver {startRecording(): Promise<void>; stopRecording(): Promise<FinalizedVideo>; isRecording?(): boolean}
-const message = (e: unknown) => e instanceof Error ? e.message : String(e);
+const message = (e: unknown) => { const text = (e as { message?: unknown } | null)?.message; return typeof text === 'string' && text ? text : String(e); };
+/** The camera library speaks English to programmers; a person needs to know what happened and what to do. */
+const broken = (e: unknown) => { const text = message(e); if (/[А-Яа-я]/.test(text) || !(e as { code?: unknown } | null)?.code) return text; console.warn('recording', text); return 'Камера телефона прервала запись'; };
 
 export class SessionManager {
   private state: RecordingState = 'idle';
@@ -86,7 +88,7 @@ export class SessionManager {
       await this.cameraDriver.startRecording();
       if (this.state as RecordingState === 'error') return false;
       this.setState('recording'); return true;
-    } catch (e) {this.errorMessage = message(e); this.setState('error'); return false;}
+    } catch (e) {this.errorMessage = broken(e); this.setState('error'); return false;}
     finally {this.isTransitioning = false;}
   }
   continueRecording() {return this.startRecording();}
@@ -102,7 +104,7 @@ export class SessionManager {
       if (!this.cameraDriver) throw new Error('Камера не подключена');
       await this.handleFinalizedChunk(await this.cameraDriver.stopRecording());
       this.setState(next); return true;
-    } catch (e) {this.errorMessage = message(e); this.setState('error'); return false;}
+    } catch (e) {this.errorMessage = broken(e); this.setState('error'); return false;}
     finally {this.isTransitioning = false;}
   }
   async recordingFinished(video: FinalizedVideo): Promise<void> {
@@ -110,10 +112,10 @@ export class SessionManager {
     if (this.isTransitioning || !['recording','error'].includes(this.state)) return;
     this.isTransitioning = true; this.setState('finalizing');
     try {await this.handleFinalizedChunk(video); this.setState('stopped');}
-    catch (e) {this.errorMessage = message(e); this.setState('error');}
+    catch (e) {this.errorMessage = broken(e); this.setState('error');}
     finally {this.isTransitioning = false;}
   }
-  recordingFailed(error: unknown) {this.errorMessage = message(error); this.setState('error');}
+  recordingFailed(error: unknown) {this.errorMessage = broken(error); this.setState('error');}
   private async handleFinalizedChunk(video: FinalizedVideo, recorded = true) {
     const check = this.storage ? await this.storage.verifyFile(video.uri) : {exists:true, sizeBytes:video.sizeBytes};
     const duration = 'durationMs' in check ? check.durationMs ?? video.durationMs : video.durationMs;
