@@ -1,0 +1,43 @@
+# Walks through the app in the simulator. There is no camera there, so everything except the live picture is checked.
+appId: com.eai.retrocamera
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
+- takeScreenshot: ${OUT}/1-camera
+- tapOn: "Полка камер"
+- extendedWaitUntil: { visible: "Камера Супер 8.*", timeout: 10000 }
+- takeScreenshot: ${OUT}/2-shelf
+- tapOn: "Назад к камере"
+- tapOn: "Настроить"
+- extendedWaitUntil: { visible: "Сила плёнки.*", timeout: 10000 }
+- takeScreenshot: ${OUT}/3-tune
+- tapOn: "Закрыть панель"
+- tapOn: "Надписи"
+- extendedWaitUntil: { visible: "Город на записи", timeout: 10000 }
+- tapOn: "Город или место"
+- takeScreenshot: ${OUT}/4-words-keyboard
+- tapOn: "Закрыть панель"
+- tapOn: "Настройки"
+- extendedWaitUntil: { visible: "О приложении", timeout: 10000 }
+- takeScreenshot: ${OUT}/5-settings
+- tapOn: "О приложении"
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/6-about
+- tapOn: "Назад к камере"
+- waitForAnimationToEnd
+- tapOn: "Назад к камере"
+- waitForAnimationToEnd
+- tapOn: "Лаборатория"
+- extendedWaitUntil: { visible: "Из галереи", timeout: 10000 }
+- takeScreenshot: ${OUT}/7-lab
+- tapOn: "Назад к камере"
+- waitForAnimationToEnd
+- tapOn: "Видео"
+- tapOn: "Монтаж"
+- extendedWaitUntil: { visible: "Мои клипы", timeout: 10000 }
+- takeScreenshot: ${OUT}/8-montage
+- tapOn: "Собрать фильм.*"
+- extendedWaitUntil: { visible: "Фильм готов", timeout: 240000 }
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/9-film

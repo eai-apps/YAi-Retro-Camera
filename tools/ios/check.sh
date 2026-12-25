@@ -1,0 +1,50 @@
+#!/bin/bash
+# Film road, app and watch inside simulators. usage: check.sh <YAiRetroCamera.app> <output folder>
+set -uo pipefail
+app=$1 out=$2 id=com.eai.retrocamera failed=0
+mkdir -p "$out"
+note() { echo "$1" | tee -a "$out/result.txt"; }
+runtime() { xcrun simctl list runtimes available -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='$1'];print(sorted(r,key=lambda x:[int(n) for n in x['version'].split('.')])[-1]['identifier'])"; }
+kind() { xcrun simctl list devicetypes -j | python3 -c "import json,re,sys;r=[x for x in json.load(sys.stdin)['devicetypes'] if re.search(r'$1',x['name'])];print(r[-1]['identifier'])"; }
+ios=$(runtime iOS)
+phone=$(xcrun simctl create YAiPhone "$(kind '^iPhone 17 Pro$|^iPhone 17$')" "$ios")
+pad=$(xcrun simctl create YAiPad "$(kind '^iPad Air 11')" "$ios")
+xcrun simctl boot "$phone"; xcrun simctl bootstatus "$phone" -b > /dev/null
+# 1. Film road with the real Swift files.
+target="arm64-apple-ios$(echo "$ios" | sed -E 's/.*iOS-([0-9]+)-.*/\1/').0-simulator"
+(cd modules/retro-export/ios && xcrun --sdk iphonesimulator swiftc -O -target "$target" -o /tmp/film RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift AudioTools.swift MediaFiles.swift VideoExporter.swift ../../../tools/ios/film/main.swift) || { note "FAILED film test does not compile"; exit 1; }
+xcrun simctl spawn "$phone" /tmp/film 2>&1 | tee "$out/film.txt"
+grep -q "iPhone film road works" "$out/film.txt" && note "ok film road" || { note "FAILED film road"; failed=1; }
+films=$(find ~/Library/Developer/CoreSimulator/Devices/"$phone"/data -type d -name retro_sessions | head -1)
+# 2. The app itself, walked through by a robot.
+walk() { # device, folder, flow
+  mkdir -p "$out/$2"
+  xcrun simctl install "$1" "$app" || { note "FAILED install $2"; failed=1; return; }
+  for right in camera microphone photos-add location; do xcrun simctl privacy "$1" grant $right $id; done
+  python3 tools/ios/fixtures.py "$films" "$(xcrun simctl get_app_container "$1" $id data)" || failed=1
+  if maestro --device "$1" test -e OUT="$out/$2" "tools/ios/flows/$3.yaml" 2>&1 | tee "$out/$2-$3.txt" | tail -60; then note "ok $2 $3"; else note "FAILED $2 $3"; failed=1; fi
+  xcrun simctl io "$1" screenshot "$out/$2/last-$3.png" > /dev/null 2>&1
+}
+walk "$phone" phone walk
+xcrun simctl boot "$pad"; xcrun simctl bootstatus "$pad" -b > /dev/null
+walk "$pad" pad walk
+walk "$pad" pad lying
+xcrun simctl shutdown "$pad"
+# 3. The watch: how it looks, and one real press that travels to the iPhone and back.
+if [ -d "$app/Watch/YAiWatch.app" ]; then
+  watch=$(xcrun simctl create YAiWatchSim "$(kind '^Apple Watch Series 1[01] .*46mm|^Apple Watch Series 1[01]')" "$(runtime watchOS)")
+  xcrun simctl shutdown "$phone"; xcrun simctl pair "$watch" "$phone"
+  xcrun simctl boot "$phone"; xcrun simctl boot "$watch"; xcrun simctl bootstatus "$phone" -b > /dev/null; xcrun simctl bootstatus "$watch" -b > /dev/null
+  xcrun simctl install "$watch" "$app/Watch/YAiWatch.app" && note "ok watch installed" || { note "FAILED watch install"; failed=1; }
+  for extra in "" "-rolling"; do
+    xcrun simctl launch --terminate-running-process "$watch" $id.watchkitapp -demo $extra; sleep 8
+    xcrun simctl io "$watch" screenshot "$out/watch$extra.png"
+  done
+  xcrun simctl launch --terminate-running-process "$phone" $id; sleep 15
+  xcrun simctl launch --terminate-running-process "$watch" $id.watchkitapp -press timer; sleep 25
+  xcrun simctl io "$watch" screenshot "$out/watch-live.png"; xcrun simctl io "$phone" screenshot "$out/phone-after-watch.png"
+  data=$(xcrun simctl get_app_container "$phone" $id data)
+  python3 -c "import json,sys;t=json.load(open(sys.argv[1]))['timer'];print('timer on the iPhone after a press on the watch:',t);sys.exit(t!=3)" "$data/Library/Application Support/retro_sessions/settings.json" && note "ok watch press reached the iPhone" || note "NOT PROVEN watch press did not reach the iPhone in the simulator"
+else note "FAILED no watch app inside"; failed=1; fi
+cat "$out/result.txt"
+exit $failed

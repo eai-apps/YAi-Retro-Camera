@@ -1,18 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Easing, Image, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Easing, Image, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tap } from '../features/feel';
+import { SIDE, useStage } from './stage';
+import { hasSystemGlass, SystemGlass } from './SystemGlass';
+import { useKeyboard } from './useKeyboard';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const table = { ground: '#0B0D12', card: '#1B1E27', ink: '#F5F6F8', onInk: '#10131A', soft: '#A3ABBA', line: '#FFFFFF26', red: '#FF6B5E', gold: '#FFC65C' };
 /** Phones use the whole width; on a tablet controls and pages stay within reach. */
-export const useRoom = () => { const { width } = useWindowDimensions(); return Math.min(width, 640); };
+export const useRoom = () => Math.min(useStage().width, 640);
+/** Pages with many pictures take more of a big screen. */
+export const useWideRoom = () => Math.min(useStage().width, 960);
 
 /** Soft light of the current camera behind the glass. Drawn once, so it costs nothing while filming. */
 export function Aurora({ colors, dim = 1 }: { colors: [string, string]; dim?: number }) {
-    const { width, height } = useWindowDimensions(), size = Math.max(width, 380) * 1.5;
+    const { width, height } = useStage(), size = Math.max(width, 380) * 1.5;
     return <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none">
         <LinearGradient colors={['#171A22', '#0B0D12', '#0E1017']} style={StyleSheet.absoluteFill}/>
         <Image source={require('../../assets/brand/glow.png')} style={{ position: 'absolute', width: size, height: size, left: -size * .42, top: height * .5, tintColor: colors[0], opacity: .5 * dim }}/>
@@ -21,6 +26,10 @@ export function Aurora({ colors, dim = 1 }: { colors: [string, string]; dim?: nu
 }
 /** Clear pane with a bright rim: light comes from above, the lower edge catches a reflection. */
 export function Glass({ style, radius = 22, on, dark, children }: { style?: StyleProp<ViewStyle>; radius?: number; on?: boolean; /** over a live picture */ dark?: boolean; children?: React.ReactNode }) {
+    if (hasSystemGlass && !on) {
+        // The system draws the glass; our own colour would only make it dull.
+        return <View style={[{ borderRadius: radius, overflow: 'hidden' }, style, { backgroundColor: 'transparent' }]}><SystemGlass radius={radius} dark={dark}/>{children}</View>;
+    }
     return <View style={[{ borderRadius: radius, overflow: 'hidden', backgroundColor: on ? '#F5F6F8' : dark ? '#10131A8C' : '#FFFFFF14' }, style]}>
         {!on && <><LinearGradient pointerEvents="none" colors={['#FFFFFF33', '#FFFFFF0A', '#FFFFFF05', '#FFFFFF1C']} locations={[0, .38, .72, 1]} start={{ x: .1, y: 0 }} end={{ x: .55, y: 1 }} style={StyleSheet.absoluteFill}/>
             <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, borderWidth: 1, borderColor: '#FFFFFF2E' }]}/>
@@ -63,8 +72,8 @@ export function Button({ label, icon, onPress, disabled, tone = 'ink', style, na
     </Pressable>;
 }
 /** Full page that slides over the camera; Android's back button closes it. */
-export function Page({ visible, onClose, title, right, children }: { visible: boolean; onClose: () => void; title: string; right?: React.ReactNode; children: React.ReactNode }) {
-    const insets = useSafeAreaInsets(), room = useRoom();
+export function Page({ visible, onClose, title, right, wide, children }: { visible: boolean; onClose: () => void; title: string; right?: React.ReactNode; wide?: boolean; children: React.ReactNode }) {
+    const insets = useSafeAreaInsets(), narrow = useRoom(), broad = useWideRoom(), room = wide ? broad : narrow, { height } = useStage(), keyboard = useKeyboard();
     const slide = useRef(new Animated.Value(visible ? 0 : 1)).current;
     const [mounted, setMounted] = useState(visible);
     useEffect(() => {
@@ -77,9 +86,9 @@ export function Page({ visible, onClose, title, right, children }: { visible: bo
         return () => sub.remove();
     }, [visible, onClose]);
     if (!mounted) return null;
-    return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: table.ground, opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [1, .4] }), transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 900] }) }] }]}>
+    return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: table.ground, opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [1, .4] }), transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [0, Math.max(900, height)] }) }] }]}>
         <Aurora colors={['#7A3B12', '#1E3F74']} dim={.7}/>
-        <View style={{ flex: 1, width: room, alignSelf: 'center', paddingTop: insets.top }}>
+        <View style={{ flex: 1, width: room, alignSelf: 'center', paddingTop: insets.top, paddingBottom: keyboard }}>
             <View style={s.head}>
                 <Round icon="chevron-down" label="Назад к камере" size={40} onPress={onClose}/>
                 <T face="title" size={26} style={{ flex: 1 }} numberOfLines={1}>{title}</T>
@@ -91,16 +100,20 @@ export function Page({ visible, onClose, title, right, children }: { visible: bo
 }
 /** Panel for tuning while the picture stays visible. */
 export function Drawer({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
-    const insets = useSafeAreaInsets(), room = useRoom();
+    const insets = useSafeAreaInsets(), room = useRoom(), { side, height } = useStage(), keyboard = useKeyboard();
     useEffect(() => {
         if (!visible) return;
         const sub = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; });
         return () => sub.remove();
     }, [visible, onClose]);
     if (!visible) return null;
+    // On a lying tablet the panel covers the controls, never the picture.
+    const place = side ? { width: SIDE - 12, alignSelf: 'flex-end' as const, marginRight: 6, maxHeight: height - insets.top - 12 - Math.max(6, insets.bottom, keyboard + 6) }
+        : keyboard ? { width: room - 12, maxHeight: Math.min(height * .62, height - insets.top - 20 - keyboard) } : { width: room - 12 };
     return <View style={StyleSheet.absoluteFill}>
         <Pressable accessibilityLabel="Закрыть панель" style={{ flex: 1 }} onPress={onClose}/>
-        <Glass radius={28} style={[s.drawer, { width: room - 12, marginBottom: Math.max(6, insets.bottom) }]}><View style={s.handle}/>
+        {/* Glass over a live picture is too restless for reading, so the panel gets a dark ground. */}
+        <Glass radius={28} dark style={[s.drawer, place, { marginBottom: Math.max(6, insets.bottom, keyboard && keyboard + 6) }]}>{hasSystemGlass && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#14171FB8' }]}/>}<View style={s.handle}/>
             {!!title && <T face="title" size={23} style={{ paddingHorizontal: 18, paddingTop: 8 }}>{title}</T>}
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 18, paddingTop: 4 }}>{children}</ScrollView></Glass>
     </View>;

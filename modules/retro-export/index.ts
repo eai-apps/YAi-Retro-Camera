@@ -17,7 +17,15 @@ export interface FoundPlace { lat: number; lon: number; /** '' when the phone ha
 export interface JoinRequest { parts: string[]; /** Refuse instead of encoding again. */ onlyGlue?: boolean; volume: number; musicUri: string; musicVolume: number; /** Words recorded over the film; '' = none. */ voiceUri: string; voiceVolume: number; /** Stay inside the app instead of the gallery. */ private: boolean }
 export interface CameraLimits { sensor?: boolean; minIso?: number; maxIso?: number; minNs?: number; maxNs?: number; near?: number; balance?: number[] }
 export interface ManualValues { iso?: number; ns?: number; balance?: number; focus?: number }
+/** What the watch shows; the watch app has no memory of its own. */
+export interface WatchState { ready: boolean; mode: 'photo' | 'video'; recording: boolean; /** seconds already filmed by this clip */ seconds: number; busy: boolean; timer: number; countdown: number; camera: string; accent: string; front: boolean; pieces: number }
 interface NativeModule {
+    /** iPhone only */
+    limitsOf?(device: string): Promise<CameraLimits>;
+    manualOf?(device: string, values: ManualValues): Promise<void>;
+    focusAt?(device: string, x: number, y: number, keepLight: boolean): Promise<void>;
+    playSound?(uri: string): Promise<void>;
+    tellWatch?(state: WatchState): Promise<void>;
     personMask(uri: string): Promise<{ uri: string; coverage: number }>;
     cameraLimits(): Promise<CameraLimits>;
     cameraManual(values: ManualValues): Promise<void>;
@@ -84,8 +92,15 @@ export const RetroExport = {
     exportProgress: () => native().exportProgress(),
     cancelExport: () => native().cancelExport(),
     personMask: (uri: string) => native().personMask(uri),
-    cameraLimits: () => native().cameraLimits(),
-    cameraManual: (values: ManualValues) => native().cameraManual(values),
+    cameraLimits: (device = ''): Promise<CameraLimits> => { const n = native(); return n.limitsOf ? n.limitsOf(device) : n.cameraLimits(); },
+    cameraManual: (values: ManualValues, device = ''): Promise<void> => { const n = native(); return n.manualOf ? n.manualOf(device, values) : n.cameraManual(values); },
+    /** iPhone: the film viewfinder is drawn by us, so the camera library does not know where the finger is. */
+    get canFocusAt() { return !!native().focusAt; },
+    focusAt: async (device: string, x: number, y: number, keepLight: boolean) => { await native().focusAt?.(device, x, y, keepLight); },
+    playSound: async (uri: string) => { await native().playSound?.(uri); },
+    /** Apple Watch app; nothing happens where there is none. */
+    get hasWatchApp() { return !!native().tellWatch; },
+    tellWatch: async (state: WatchState) => { await native().tellWatch?.(state); },
     downloadUpdate: (url: string, sha256: string, size: number) => native().downloadUpdate(url, sha256, size),
     updateProgress: () => native().updateProgress(),
     stopUpdate: () => native().stopUpdate(),

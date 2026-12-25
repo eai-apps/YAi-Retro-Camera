@@ -1,3 +1,4 @@
+import AudioToolbox
 import AVKit
 import ExpoModulesCore
 import UIKit
@@ -9,13 +10,31 @@ public class RetroExportModule: Module {
   private var exporter: VideoExporter?
   private let keys = ShutterKeys()
   private var finder: PlaceFinder?
+  private let watch = WatchLink()
+  private var sounds: [String: SystemSoundID] = [:]
 
   public func definition() -> ModuleDefinition {
     Name("RetroExport")
     Events("onShutter")
+    OnCreate { DispatchQueue.main.async { self.watch.start { [weak self] key in self?.sendEvent("onShutter", ["key": key]) } } }
+    OnDestroy { for id in self.sounds.values { AudioServicesDisposeSystemSoundID(id) } }
+    View(SystemGlassView.self) {
+      Prop("radius") { (view: SystemGlassView, radius: Double) in view.radius = radius }
+      Prop("dark") { (view: SystemGlassView, dark: Bool) in view.dark = dark }
+    }
+    AsyncFunction("tellWatch") { (state: [String: Any]) -> Void in DispatchQueue.main.async { self.watch.tell(state) } }
+    // System sounds leave the audio session alone, stay silent with the silent switch and are never heard in a recording.
+    AsyncFunction("playSound") { (uri: String) -> Void in
+      guard let url = URL(string: uri), url.isFileURL else { return }
+      DispatchQueue.main.async {
+        var id = self.sounds[uri] ?? 0
+        if id == 0 { AudioServicesCreateSystemSoundID(url as CFURL, &id); self.sounds[uri] = id }
+        if id != 0 { AudioServicesPlaySystemSound(id) }
+      }
+    }
     AsyncFunction("listenShutter") { (on: Bool, promise: Promise) in
       DispatchQueue.main.async {
-        self.keys.listen(on, in: self.appContext?.utilities?.currentViewController()) { [weak self] key in self?.sendEvent("onShutter", ["key": key]) }
+        self.keys.listen(on) { [weak self] key in self?.sendEvent("onShutter", ["key": key]) }
         promise.resolve(nil)
       }
     }
@@ -53,9 +72,9 @@ public class RetroExportModule: Module {
     AsyncFunction("renderPart") { (options: [String: Any], promise: Promise) in self.film(promise) { try $0.render(options) } }
     AsyncFunction("joinParts") { (options: [String: Any], promise: Promise) in self.film(promise) { try $0.join(options) } }
     AsyncFunction("personMask") { (uri: String, promise: Promise) in self.run(promise) { try PersonMask(files: $0).create(uri) } }
-    // ISO and shutter by hand are not connected on iPhone yet; the app hides what the phone does not report.
-    AsyncFunction("cameraLimits") { () -> [String: Any] in [:] }
-    AsyncFunction("cameraManual") { (_: [String: Any]) -> Void in }
+    AsyncFunction("limitsOf") { (device: String) -> [String: Any] in ManualCamera.limits(device) }
+    AsyncFunction("manualOf") { (device: String, values: [String: Any]) -> Void in try ManualCamera.apply(device, values) }
+    AsyncFunction("focusAt") { (device: String, x: Double, y: Double, keepLight: Bool) -> Void in try ManualCamera.focus(device, x: x, y: y, keepLight: keepLight) }
     // iPhone apps are updated by TestFlight or the App Store only.
     AsyncFunction("downloadUpdate") { (_: String, _: String, _: Double, promise: Promise) in promise.reject("UPDATE", "На iPhone приложение обновляется через App Store") }
     AsyncFunction("updateProgress") { () -> Int in -1 }
@@ -85,9 +104,26 @@ public class RetroExportModule: Module {
         let job = VideoExporter(files: try self.files.get())
         self.exporter = job
         defer { self.exporter = nil }
-        promise.resolve(try work(job))
+        do { promise.resolve(try work(job)) } catch {
+          // iOS takes the graphics chip away when the person leaves the app. Wait for the return and do this piece again.
+          guard !job.stopped, self.waitForScreen() else { throw error }
+          promise.resolve(try work(job))
+        }
       } catch { promise.reject("EXPORT", error.localizedDescription) }
     }
+  }
+  /// True if the app was away and is back again. Never called on the main thread.
+  private func waitForScreen() -> Bool {
+    let gate = DispatchSemaphore(value: 0)
+    var away = false
+    var token: NSObjectProtocol?
+    DispatchQueue.main.sync {
+      away = UIApplication.shared.applicationState != .active
+      if away { token = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in gate.signal() } }
+    }
+    if away { gate.wait() }
+    if let token = token { NotificationCenter.default.removeObserver(token) }
+    return away
   }
   private func run(_ promise: Promise, _ work: @escaping (MediaFiles) throws -> Any?) {
     io.async { do { promise.resolve(try work(self.files.get())) } catch { promise.reject("MEDIA", error.localizedDescription) } }

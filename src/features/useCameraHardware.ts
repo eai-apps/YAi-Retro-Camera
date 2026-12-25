@@ -1,10 +1,12 @@
 import {useEffect,useMemo,useState} from 'react';
-import {NativeModules} from 'react-native';
-import {Camera,CameraDevice,getCameraDevice} from 'react-native-vision-camera';
+import {NativeModules,Platform} from 'react-native';
+import {Camera,CameraDevice,getCameraDevice,PhysicalCameraDeviceType} from 'react-native-vision-camera';
 
 // The native provider may finish before JS has subscribed to its first event.
 // Read a snapshot as well as listening; retry only while initialization is empty.
-export function useCameraHardware(position:'front'|'back'){
+/** All lenses of an iPhone work as one camera, so 0.5x and the telephoto are under one zoom. Settings by hand need a single lens. */
+const together:PhysicalCameraDeviceType[]=['ultra-wide-angle-camera','wide-angle-camera','telephoto-camera'];
+export function useCameraHardware(position:'front'|'back',single=false){
   const [devices,setDevices]=useState<CameraDevice[]>(()=>Camera.getAvailableCameraDevices());
   useEffect(()=>{
     let alive=true;let timer:ReturnType<typeof setTimeout>|undefined;
@@ -17,8 +19,9 @@ export function useCameraHardware(position:'front'|'back'){
         if(!list.length)timer=setTimeout(()=>{void refresh()},300);
       }catch{if(alive)timer=setTimeout(()=>{void refresh()},600)}
     };
-    void refresh();
+    // Only the patched Android part has this call; an iPhone knows its cameras at once.
+    if(Platform.OS!=='ios')void refresh();
     return()=>{alive=false;if(timer)clearTimeout(timer);listener.remove()};
   },[]);
-  return useMemo(()=>getCameraDevice(devices,position),[devices,position]);
+  return useMemo(()=>getCameraDevice(devices,position,Platform.OS==='ios'&&position==='back'&&!single?{physicalDevices:together}:{}),[devices,position,single]);
 }

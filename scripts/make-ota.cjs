@@ -18,9 +18,10 @@ for (const platform of ['android', 'ios']) {
   const part = meta.fileMetadata[platform];
   if (!part) continue;
   const launchAsset = put(part.bundle, 'bundle', true), assets = part.assets.map(a => put(a.path, a.ext, false));
+  const runtime = platform === 'ios' ? app.ios.runtimeVersion : app.runtimeVersion;
   const id = crypto.createHash('sha256').update(platform + createdAt + launchAsset.hash).digest('hex');
-  const manifest = { id: [id.slice(0, 8), id.slice(8, 12), '4' + id.slice(13, 16), '8' + id.slice(17, 20), id.slice(20, 32)].join('-'), createdAt, runtimeVersion: app.runtimeVersion, launchAsset, assets, metadata: {}, extra: { version: release.version, notes: release.notes } };
-  const folder = path.join(out, app.runtimeVersion);
+  const manifest = { id: [id.slice(0, 8), id.slice(8, 12), '4' + id.slice(13, 16), '8' + id.slice(17, 20), id.slice(20, 32)].join('-'), createdAt, runtimeVersion: runtime, launchAsset, assets, metadata: {}, extra: { version: release.version, notes: release.notes } };
+  const folder = path.join(out, runtime);
   fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(path.join(folder, `${platform}.json`), JSON.stringify(manifest));
   console.log(platform, release.version, manifest.id, assets.length, 'assets');

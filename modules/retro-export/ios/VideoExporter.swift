@@ -7,11 +7,12 @@ import Photos
 final class VideoExporter {
   private var session: AVAssetExportSession?
   private var written: Double?
-  private var stopped = false
+  private(set) var stopped = false
+  private var reader: AVAssetReader?
   private let files: MediaFiles
   init(files: MediaFiles) { self.files = files }
   var progress: Int { written.map { Int($0 * 100) } ?? session.map { Int($0.progress * 100) } ?? -1 }
-  func cancel() { stopped = true; session?.cancelExport() }
+  func cancel() { stopped = true; session?.cancelExport(); reader?.cancelReading() }
 
   private func number(_ options: [String: Any], _ key: String, _ fallback: Double) -> Double {
     let value = (options[key] as? NSNumber)?.doubleValue ?? fallback
@@ -83,7 +84,61 @@ final class VideoExporter {
     plan.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
     plan.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
     plan.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
-    try export(composition, preset: AVAssetExportPresetHighestQuality, to: target) { $0.videoComposition = plan }
+    try develop(composition, plan: plan, size: size, to: target)
+  }
+
+  /// One recipe for clips and for photos: only equal pieces can be glued without encoding again.
+  private func pictureSettings(_ size: CGSize) -> [String: Any] {
+    let edge = max(size.width, size.height)
+    return [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: Int(size.width), AVVideoHeightKey: Int(size.height),
+      AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: edge >= 3840 ? 45_000_000 : edge <= 1280 ? 10_000_000 : 20_000_000, AVVideoProfileLevelKey: edge >= 3840 ? AVVideoProfileLevelH264HighAutoLevel : AVVideoProfileLevelH264High41,
+        AVVideoExpectedSourceFrameRateKey: 30, AVVideoMaxKeyFrameIntervalKey: 30],
+      AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2]]
+  }
+  /// Decoder, film engine and encoder work side by side; sound goes along.
+  private func develop(_ composition: AVComposition, plan: AVVideoComposition, size: CGSize, to target: URL) throws {
+    if stopped { throw RetroError("Сборка остановлена. Все куски на месте.") }
+    let reader = try AVAssetReader(asset: composition), writer = try AVAssetWriter(outputURL: target, fileType: .mp4)
+    self.reader = reader
+    defer { self.reader = nil }
+    let frames = AVAssetReaderVideoCompositionOutput(videoTracks: composition.tracks(withMediaType: .video), videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+    frames.videoComposition = plan
+    frames.alwaysCopiesSampleData = false
+    let picture = AVAssetWriterInput(mediaType: .video, outputSettings: pictureSettings(size))
+    guard reader.canAdd(frames), writer.canAdd(picture) else { throw RetroError("Кодек недоступен") }
+    reader.add(frames); writer.add(picture)
+    var pairs: [(AVAssetReaderOutput, AVAssetWriterInput)] = [(frames, picture)]
+    let tracks = composition.tracks(withMediaType: .audio)
+    if !tracks.isEmpty {
+      let heard = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: AudioTools.format)
+      let sound = AVAssetWriterInput(mediaType: .audio, outputSettings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 192_000])
+      if reader.canAdd(heard), writer.canAdd(sound) { reader.add(heard); writer.add(sound); pairs.append((heard, sound)) }
+    }
+    guard writer.startWriting(), reader.startReading() else { throw writer.error ?? reader.error ?? RetroError("Кодек недоступен") }
+    writer.startSession(atSourceTime: .zero)
+    let length = max(0.01, composition.duration.seconds), group = DispatchGroup()
+    for (output, input) in pairs {
+      input.expectsMediaDataInRealTime = false
+      group.enter()
+      var done = false
+      input.requestMediaDataWhenReady(on: DispatchQueue(label: "yai.retro.develop.\(input.mediaType.rawValue)")) {
+        while !done, input.isReadyForMoreMediaData {
+          let more: Bool = autoreleasepool {
+            guard !self.stopped, let sample = output.copyNextSampleBuffer(), input.append(sample) else { return false }
+            if input === picture { self.written = min(1, CMSampleBufferGetPresentationTimeStamp(sample).seconds / length) }
+            return true
+          }
+          if !more { done = true; input.markAsFinished(); group.leave() }
+        }
+      }
+    }
+    group.wait()
+    if stopped { reader.cancelReading(); writer.cancelWriting(); throw RetroError("Сборка остановлена. Все куски на месте.") }
+    guard reader.status != .failed, writer.status == .writing else { let error = reader.error ?? writer.error; writer.cancelWriting(); throw error ?? RetroError("Не удалось проявить клип") }
+    let gate = DispatchSemaphore(value: 0)
+    writer.finishWriting { gate.signal() }
+    gate.wait()
+    guard writer.status == .completed else { throw writer.error ?? RetroError("Не удалось проявить клип") }
   }
 
   /// A photo becomes moving film: grain, weave and camera move are drawn for every frame.
@@ -95,9 +150,7 @@ final class VideoExporter {
     if let overlay = overlay?.image(at: 0) { image = overlay.transformed(by: CGAffineTransform(scaleX: size.width / overlay.extent.width, y: size.height / overlay.extent.height)).composited(over: image) }
     image = image.cropped(to: CGRect(origin: .zero, size: size))
     let writer = try AVAssetWriter(outputURL: target, fileType: .mp4)
-    let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: Int(size.width), AVVideoHeightKey: Int(size.height),
-      AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: max(size.width, size.height) >= 3840 ? 45_000_000 : 20_000_000],
-      AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2]])
+    let input = AVAssetWriterInput(mediaType: .video, outputSettings: pictureSettings(size))
     input.expectsMediaDataInRealTime = false
     let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
       kCVPixelBufferWidthKey as String: Int(size.width), kCVPixelBufferHeightKey as String: Int(size.height), kCVPixelBufferMetalCompatibilityKey as String: true])
@@ -128,68 +181,91 @@ final class VideoExporter {
     guard writer.status == .completed else { throw writer.error ?? RetroError("Не удалось собрать фото в кино") }
   }
 
+  /// Codec header of a clip. Players of other companies stumble when it changes in the middle of a file.
+  private func header(_ track: AVAssetTrack) -> String {
+    let one = (track.formatDescriptions as? [CMFormatDescription] ?? []).map { d -> String in
+      let size = CMVideoFormatDescriptionGetDimensions(d), atoms = CMFormatDescriptionGetExtension(d, extensionKey: kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms) as? [String: Any]
+      let codec = (atoms?["avcC"] ?? atoms?["hvcC"]) as? Data
+      return "\(CMFormatDescriptionGetMediaSubType(d)) \(size.width)x\(size.height) \(codec?.base64EncodedString() ?? "")"
+    }
+    let t = track.preferredTransform
+    return one.joined(separator: ";") + " \([t.a, t.b, t.c, t.d].map { Int($0.rounded()) })"
+  }
   func join(_ options: [String: Any]) throws -> [String: Any] {
-    let parts = try (options["parts"] as? [String] ?? []).map { try files.privateFile($0) }
+    let parts = try (options["parts"] as? [String] ?? []).map { AVURLAsset(url: try files.privateFile($0)) }
     guard !parts.isEmpty else { throw RetroError("Нет кусков") }
-    let film = AVMutableComposition()
+    let pictures = try parts.map { part -> AVAssetTrack in
+      guard let track = part.tracks(withMediaType: .video).first else { throw RetroError("В куске нет изображения") }
+      return track
+    }
+    let same = Set(pictures.map(header)).count == 1
+    if !same, options["onlyGlue"] as? Bool ?? false { throw RetroError("Клипы записаны по-разному") }
+    let film = AVMutableComposition(), heard = AVMutableComposition()
     guard let video = film.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw RetroError("Не удалось создать дорожку") }
+    // Recordings lie on their side and carry a note how to turn them; the film needs the same note.
+    video.preferredTransform = pictures[0].preferredTransform
     var sound: AVMutableCompositionTrack?
     var cursor = CMTime.zero
-    for part in parts {
-      let asset = AVURLAsset(url: part)
-      guard let picture = asset.tracks(withMediaType: .video).first else { throw RetroError("В куске нет изображения") }
+    let own = Float(min(1, max(0, number(options, "volume", 1))))
+    for (part, picture) in zip(parts, pictures) {
       try video.insertTimeRange(picture.timeRange, of: picture, at: cursor)
-      if let track = asset.tracks(withMediaType: .audio).first {
-        if sound == nil { sound = film.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) }
+      if own > 0, let track = part.tracks(withMediaType: .audio).first {
+        if sound == nil { sound = heard.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) }
         try sound?.insertTimeRange(CMTimeRange(start: track.timeRange.start, duration: min(track.timeRange.duration, picture.timeRange.duration)), of: track, at: cursor)
       }
       cursor = cursor + picture.timeRange.duration
     }
-    let own = Float(min(1, max(0, number(options, "volume", 1))))
     let mix = AVMutableAudioMix()
-    if let sound = sound {
-      let level = AVMutableAudioMixInputParameters(track: sound)
-      level.setVolume(own, at: .zero)
-      mix.inputParameters.append(level)
+    func level(_ track: AVMutableCompositionTrack, _ volume: Float) -> AVMutableAudioMixInputParameters {
+      let made = AVMutableAudioMixInputParameters(track: track)
+      made.setVolume(volume, at: .zero)
+      mix.inputParameters.append(made)
+      return made
     }
+    if let sound = sound { _ = level(sound, own) }
     let music = try text(options, "musicUri").map { AVURLAsset(url: try files.privateFile($0)) }
-    if let tune = music?.tracks(withMediaType: .audio).first, let track = film.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid), tune.timeRange.duration.seconds > 0.2 {
+    if let tune = music?.tracks(withMediaType: .audio).first, tune.timeRange.duration.seconds > 0.2, let track = heard.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
       var at = CMTime.zero
       while at < cursor {
         try track.insertTimeRange(CMTimeRange(start: tune.timeRange.start, duration: min(tune.timeRange.duration, cursor - at)), of: tune, at: at)
         at = at + tune.timeRange.duration
       }
-      let volume = Float(min(1, max(0, number(options, "musicVolume", 0.7)))), level = AVMutableAudioMixInputParameters(track: track)
-      let tail = min(cursor, CMTime(value: 18, timescale: 10))
-      level.setVolume(volume, at: .zero)
-      level.setVolumeRamp(fromStartVolume: volume, toEndVolume: 0, timeRange: CMTimeRange(start: cursor - tail, duration: tail))
-      mix.inputParameters.append(level)
+      let volume = Float(min(1, max(0, number(options, "musicVolume", 0.7)))), tail = min(cursor, CMTime(value: 18, timescale: 10))
+      level(track, volume).setVolumeRamp(fromStartVolume: volume, toEndVolume: 0, timeRange: CMTimeRange(start: cursor - tail, duration: tail))
     }
     let voice = try text(options, "voiceUri").map { AVURLAsset(url: try files.privateFile($0)) }
-    if let words = voice?.tracks(withMediaType: .audio).first, let track = film.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+    if let words = voice?.tracks(withMediaType: .audio).first, let track = heard.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
       try track.insertTimeRange(CMTimeRange(start: words.timeRange.start, duration: min(words.timeRange.duration, cursor)), of: words, at: .zero)
-      let level = AVMutableAudioMixInputParameters(track: track)
-      level.setVolume(Float(min(1, max(0, number(options, "voiceVolume", 1)))), at: .zero)
-      mix.inputParameters.append(level)
+      _ = level(track, Float(min(1, max(0, number(options, "voiceVolume", 1)))))
+    }
+    defer { session = nil }
+    // Only the sound is mixed anew; the picture is never encoded twice.
+    let mixed = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
+    defer { try? FileManager.default.removeItem(at: mixed) }
+    var songs: AVAsset = heard
+    if !heard.tracks.isEmpty, music != nil || voice != nil || own < 1 || !same {
+      try export(heard, preset: AVAssetExportPresetAppleM4A, type: .m4a, to: mixed) { $0.audioMix = mix }
+      songs = AVURLAsset(url: mixed)
+    }
+    if let track = songs.tracks(withMediaType: .audio).first, let target = film.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+      let length = min(track.timeRange.duration, cursor)
+      try target.insertTimeRange(CMTimeRange(start: track.timeRange.start, duration: length), of: track, at: .zero)
     }
     let hidden = options["private"] as? Bool ?? false
     let name = hidden ? "film_\(UUID().uuidString).mp4" : "YAi_Retro_\(Int(Date().timeIntervalSince1970 * 1000)).mp4"
     let target = try files.folder(hidden ? "parts" : "films").appendingPathComponent(name)
-    defer { session = nil }
-    // Without mixing nothing has to be encoded at all.
-    let glue = music == nil && voice == nil && own == 1
-    try export(film, preset: glue ? AVAssetExportPresetPassthrough : AVAssetExportPresetHighestQuality, to: target) { if !glue { $0.audioMix = mix } }
+    try export(film, preset: same ? AVAssetExportPresetPassthrough : AVAssetExportPresetHighestQuality, type: .mp4, to: target) { _ in }
     let info = try files.inspect(target)
     if !hidden { try files.addToPhotos { PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: target, options: nil) } }
     return ["success": true, "outputUri": target.absoluteString, "durationMs": info["durationMs"] ?? 0, "width": info["width"] ?? 0, "height": info["height"] ?? 0,
-            "hasAudio": info["hasAudio"] ?? false, "fileSizeBytes": info["sizeBytes"] ?? 0]
+            "hasAudio": info["hasAudio"] ?? false, "fileSizeBytes": info["sizeBytes"] ?? 0, "glued": same]
   }
 
-  private func export(_ asset: AVAsset, preset: String, to target: URL, setup: (AVAssetExportSession) -> Void) throws {
+  private func export(_ asset: AVAsset, preset: String, type: AVFileType, to target: URL, setup: (AVAssetExportSession) -> Void) throws {
     if stopped { throw RetroError("Сборка остановлена. Все куски на месте.") }
     guard let job = AVAssetExportSession(asset: asset, presetName: preset) else { throw RetroError("Кодек недоступен") }
     job.outputURL = target
-    job.outputFileType = .mp4
+    job.outputFileType = type
     setup(job)
     session = job
     let gate = DispatchSemaphore(value: 0)

@@ -6,7 +6,8 @@
     "orientation": "portrait",
     "ios": {
       "supportsTablet": true,
-      "requireFullScreen": true,
+      "requireFullScreen": false,
+      "runtimeVersion": "iphone-1",
       "bundleIdentifier": "com.eai.retrocamera",
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Чтобы сохранять готовые снимки и фильмы в «Фото».",
@@ -46,6 +47,7 @@
         }
       ],
       "./plugins/withStageZeroAndroid",
+      "./plugins/withIphone",
       [
         "expo-image-picker",
         {

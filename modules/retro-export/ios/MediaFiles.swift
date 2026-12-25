@@ -54,12 +54,19 @@ final class MediaFiles {
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: 4096] as CFDictionary) else { throw RetroError("Не удалось прочитать фото") }
     let target = try folder("photos").appendingPathComponent(UUID().uuidString + ".jpg")
-    guard let data = UIImage(cgImage: upright).jpegData(compressionQuality: 0.97) else { throw RetroError("Не удалось сохранить фото") }
+    guard let data = UIImage(cgImage: plainColour(upright)).jpegData(compressionQuality: 0.97) else { throw RetroError("Не удалось сохранить фото") }
     try data.write(to: target, options: .atomic)
     try? FileManager.default.removeItem(at: source)
     return ["uri": target.absoluteString, "width": upright.width, "height": upright.height, "sizeBytes": data.count]
   }
 
+  /// iPhone photos use Display P3. The film engine counts in sRGB, so the colours are translated once, here.
+  private func plainColour(_ image: CGImage) -> CGImage {
+    guard let space = CGColorSpace(name: CGColorSpace.sRGB), image.colorSpace?.name != CGColorSpace.sRGB,
+          let sheet = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return image }
+    sheet.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    return sheet.makeImage() ?? image
+  }
   private func importAudio(_ source: URL) throws -> [String: Any] {
     let target = try folder("music").appendingPathComponent(source.deletingPathExtension().lastPathComponent.filter { $0.isLetter || $0.isNumber } + "_\(size(source)).m4a")
     if !FileManager.default.fileExists(atPath: target.path) { try FileManager.default.copyItem(at: source, to: target) }

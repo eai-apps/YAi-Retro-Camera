@@ -3,9 +3,9 @@ name: iPhone build check
 on:
   workflow_dispatch:
   push:
-    branches: [beta, next]
-    paths: ['modules/retro-export/ios/**', 'effects/**', 'scripts/generate-shaders.cjs', 'tools/ios/**', 'package.json', 'app.json', 'app.config.js', '.github/workflows/ios.yml']
-concurrency: { group: ios, cancel-in-progress: true }
+    branches: [beta, next, ios]
+    paths: ['modules/retro-export/ios/**', 'modules/retro-export/index.ts', 'watch/**', 'plugins/withIphone.js', 'scripts/watch-target.rb', 'src/**', 'App.tsx', 'effects/**', 'scripts/generate-shaders.cjs', 'tools/ios/**', 'package.json', 'app.json', 'app.config.js', '.github/workflows/ios.yml']
+concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
 env: { EXPO_NO_TELEMETRY: '1', OTA_PLATFORM: ios }
 jobs:
   engine:
@@ -20,20 +20,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios-engine, path: /tmp/engine-out }
+  # The newest Xcode, because the owner's MacBook will have it too. Simulator: the app is started and walked through. Device: the same code for a real iPhone and watch.
   app:
-    runs-on: macos-15
-    timeout-minutes: 90
+    runs-on: xcode-27
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix: { target: [simulator, device] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm }
-      - run: ls -d /Applications/Xcode_16*.app | sort -V | tail -1 | xargs -I{} sudo xcode-select -s {} && xcodebuild -version
+      - run: xcodebuild -version && xcodebuild -showsdks | grep -E "ios|watch" && xcrun simctl list runtimes
       - run: npm ci --no-audit --no-fund --legacy-peer-deps
       - run: npx expo prebuild --clean --platform ios --no-install && cd ios && pod install
-      - run: |
-          cd ios && ls && scheme=$(basename *.xcworkspace .xcworkspace)
+      - name: Build
+        run: |
+          cd ios && scheme=$(basename *.xcworkspace .xcworkspace)
+          if [ "${{ matrix.target }}" = simulator ]; then where='generic/platform=iOS Simulator'; else where='generic/platform=iOS'; fi
           set -o pipefail
-          xcodebuild -workspace "$scheme.xcworkspace" -scheme "$scheme" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES > /tmp/xcode.log 2>&1 || { grep -E "error:|error " /tmp/xcode.log | sort -u | head -40; exit 1; }
-          tail -3 /tmp/xcode.log; ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/*.app /tmp/simulator-app.zip
+          xcodebuild -workspace "$scheme.xcworkspace" -scheme "$scheme" -configuration Release -destination "$where" -derivedDataPath build CODE_SIGNING_ALLOWED=NO $([ "${{ matrix.target }}" = simulator ] && echo ARCHS=arm64 ONLY_ACTIVE_ARCH=YES) > /tmp/xcode.log 2>&1 || { grep -E "error:|error |BUILD FAILED" /tmp/xcode.log | sort -u | head -60; tail -40 /tmp/xcode.log; exit 1; }
+          tail -3 /tmp/xcode.log
+          app=$(ls -d build/Build/Products/Release-iphone*/*.app | head -1); echo "APP=$PWD/$app" >> "$GITHUB_ENV"
+          ls "$app" "$app/Watch"; du -sh "$app"; /usr/libexec/PlistBuddy -c Print "$app/Watch/YAiWatch.app/Info.plist"
+          ditto -c -k --keepParent "$app" /tmp/app.zip
       - uses: actions/upload-artifact@v4
-        with: { name: ios-simulator-app, path: /tmp/simulator-app.zip }
+        if: always()
+        with: { name: 'ios-${{ matrix.target }}-log', path: /tmp/xcode.log }
+      - uses: actions/upload-artifact@v4
+        with: { name: 'ios-${{ matrix.target }}-app', path: /tmp/app.zip }
+      - name: Walk through the app
+        if: matrix.target == 'simulator'
+        timeout-minutes: 45
+        env: { MAESTRO_CLI_NO_ANALYTICS: '1' }
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          bash tools/ios/check.sh "$APP" /tmp/walk
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.target == 'simulator'
+        with: { name: ios-walk, path: /tmp/walk }

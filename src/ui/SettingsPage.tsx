@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import { Platform, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppSettings } from '../features/settings';
 import { AppUpdate } from '../features/useAppUpdate';
@@ -20,7 +20,7 @@ export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout
         <Toggle label="Звуки камеры" hint="Затвор, перемотка и щелчки. В запись видео они не попадают." value={settings.sounds} onChange={sounds => update({ sounds })}/>
         <Toggle label="Сетка" hint="Помогает держать горизонт. На снимке её не будет." value={settings.grid} onChange={grid => update({ grid })}/>
         <Toggle label="Помехи от удара" hint="На кассетных камерах картинка рвётся, если стукнуть по телефону." value={settings.shake} onChange={shake => update({ shake })}/>
-        <Toggle label="Кнопки громкости, пульт и часы" hint="Снимают кнопки громкости, Bluetooth-пульт и наушники. На часах открой управление музыкой: «пуск» нажимает затвор, «дальше» меняет камеру, «назад» поворачивает." value={settings.remote} onChange={remote => update({ remote })}/>
+        <Toggle label="Кнопки громкости, пульт и часы" hint={Platform.OS === 'ios' ? 'Снимают кнопки громкости, кнопка камеры и Bluetooth-пульт. Для Apple Watch есть своё приложение.' : 'Снимают кнопки громкости, Bluetooth-пульт и наушники. На часах открой управление музыкой: «пуск» нажимает затвор, «дальше» меняет камеру, «назад» поворачивает.'} value={settings.remote} onChange={remote => update({ remote })}/>
         <T face="title" size={22} style={{ marginTop: 26 }}>Проявка</T>
         <T size={15} color={table.soft} style={{ lineHeight: 20, marginBottom: 10 }}>{{ off: 'Снимок виден сразу.', hour: 'Снимок откроется через час, как у срочной лаборатории.', morning: 'Всё снятое сегодня откроется завтра в девять утра.', roll: 'Плёнка на 24 кадра. Снимки откроются, когда она закончится или когда ты сам её проявишь.' }[settings.darkroom]}</T>
         <Chips>{([['off', 'Сразу'], ['hour', 'Через час'], ['morning', 'Утром'], ['roll', 'Плёнка 24 кадра']] as const).map(([id, label]) => <Chip key={id} label={label} on={settings.darkroom === id} onPress={() => update({ darkroom: id })}/>)}</Chips>

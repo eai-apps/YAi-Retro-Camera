@@ -6,13 +6,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera } from 'react-native-vision-camera';
 import { CameraLimits, RetroExport } from '../../modules/retro-export';
 import { cameraById, cameras, Paper } from '../cameras';
-import { aspectRatio, lookFor } from '../engine/effect';
+import { Aspect, aspectRatio, lookFor } from '../engine/effect';
+import { Held, heldQuarters, sensorPoint } from '../engine/turn';
 import { placeOf, stampChoice } from '../features/stamp';
 import { RetroCameraPreview } from '../engine/RetroCameraPreview';
 import { stampLines } from '../engine/stampText';
 import { drives, Scene, scenes } from '../features/drive';
 import { dayNumber, finishTask, isHidden, NEVER, readyTime, ROLL, Story, taskOf } from '../features/extras';
-import { feel, setSounds } from '../features/feel';
+import { feel, openEars, setSounds } from '../features/feel';
 import { buildFilm } from '../features/filmExport';
 import { AppSettings, Drive, Quality, useAppSettings } from '../features/settings';
 import { useAppUpdate } from '../features/useAppUpdate';
@@ -32,15 +33,18 @@ import { Aurora, clock, Drawer, Glass, Page, Round, T, table, Tool, useRoom } fr
 import { LabScreen } from './LabScreen';
 import { SettingsPage } from './SettingsPage';
 import { Shelf } from './Shelf';
+import { SIDE, useStage } from './stage';
 import { StoryDrawer } from './StoryDrawer';
 import { Welcome } from './Welcome';
 
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 const problem = (e: unknown) => Alert.alert('Не получилось', e instanceof Error ? e.message : String(e));
+/** A lying iPad takes lying pictures. */
+const lieDown: Partial<Record<Aspect, Aspect>> = { '3:4': '4:3', '9:16': '16:9' };
 type View_ = 'camera' | 'shelf' | 'lab' | 'cut' | 'settings' | 'about';
 
 export function CameraScreen() {
-    const insets = useSafeAreaInsets(), room = useRoom();
+    const insets = useSafeAreaInsets(), { side } = useStage(), wideRoom = useRoom(), room = side ? SIDE : wideRoom;
     const { settings, loaded, update } = useAppSettings();
     const lab = useLab(settings);
     const cameraRef = useRef<Camera>(null);
@@ -81,7 +85,8 @@ export function CameraScreen() {
     const [restart, setRestart] = useState(0);
     const cancel = useRef(false), reopened = useRef(0);
     const reopen = useCallback(() => { if (Date.now() - reopened.current < 20000) return; reopened.current = Date.now(); setRestart(v => v + 1); }, []);
-    const device = useCameraHardware(settings.position);
+    const device = useCameraHardware(settings.position, settings.manual.on), deviceId = device?.id ?? '';
+    const held = useRef<Held>('portrait');
     const deviceRef = useRef(device);
     deviceRef.current = device;
     const snapMarks = useRef<number[]>([]);
@@ -97,7 +102,8 @@ export function CameraScreen() {
     const locked = recording || working || shooting;
     const appUpdate = useAppUpdate(locked);
     const audio = settings.audioMode !== 'mute' && permission.microphone;
-    const aspect = mode === 'photo' ? settings.photoAspect : settings.videoAspect;
+    const photoAspect = side && !booth ? lieDown[settings.photoAspect] ?? settings.photoAspect : settings.photoAspect;
+    const aspect = mode === 'photo' ? photoAspect : settings.videoAspect;
     const ratio = aspectRatio(aspect);
     const today = dayNumber(now), hiddenCount = lab.shots.filter(s => s.readyAt === NEVER).length;
     // A knock tears the tape for a moment and stays in the recording at the same second.
@@ -108,15 +114,23 @@ export function CameraScreen() {
         setTimeout(() => setJolt(0), 650);
     });
     const { manual } = settings, bound = session.ready;
-    useEffect(() => { if (bound) RetroExport.cameraLimits().then(setLimits).catch(() => setLimits({})); }, [bound, settings.position]);
+    useEffect(() => { if (bound) RetroExport.cameraLimits(deviceId).then(setLimits).catch(() => setLimits({})); }, [bound, settings.position, deviceId]);
     useEffect(() => {
         if (!bound) return;
-        RetroExport.cameraManual(manual.on ? { ...limits.sensor ? { iso: manual.iso, ns: settings.mode === 'video' || live ? Math.min(manual.ns, 1e9 / 30) : manual.ns } : {}, balance: manual.balance, ...manual.focus >= 0 ? { focus: manual.focus } : {} } : {}).catch(e => console.warn('manual', e));
-    }, [bound, manual, limits.sensor, settings.mode, live]);
+        RetroExport.cameraManual(manual.on ? { ...limits.sensor ? { iso: manual.iso, ns: settings.mode === 'video' || live ? Math.min(manual.ns, 1e9 / 30) : manual.ns } : {}, balance: manual.balance, ...manual.focus >= 0 ? { focus: manual.focus } : {} } : {}, deviceId).catch(e => console.warn('manual', e));
+    }, [bound, manual, limits.sensor, settings.mode, live, deviceId]);
     const say = useCallback((words: string) => { setNotice(words); setTimeout(() => setNotice(n => n === words ? '' : n), 2600); }, []);
     const change = useCallback((patch: Partial<AppSettings>) => { if (!locked) update(patch); }, [locked, update]);
 
     useEffect(() => { setSounds(settings.sounds); }, [settings.sounds]);
+    useEffect(openEars, []);
+    // An empty film follows the iPad: lying down it becomes wide. A film with clips keeps its shape.
+    const empty = session.restored && !session.film.length, turned = useRef(false);
+    useEffect(() => {
+        if (!loaded || !empty || turned.current === side) return;
+        turned.current = side;
+        if (settings.videoAspect === (side ? '9:16' : '16:9')) update({ videoAspect: side ? '16:9' : '9:16' });
+    }, [side, loaded, empty, settings.videoAspect, update]);
     useEffect(() => { setPaper(camera.paper); }, [camera]);
     useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
     useEffect(() => { if (!session.foreground) cancel.current = true; else setPermission({ camera: Camera.getCameraPermissionStatus() === 'granted', microphone: Camera.getMicrophonePermissionStatus() === 'granted' }); }, [session.foreground]);
@@ -203,7 +217,7 @@ export function CameraScreen() {
         return { negativeUri: still.uri, motionUri: motion.uri };
     };
     const recipe = (negativeUri: string, at: number) => ({
-        negativeUri, cameraId: camera.id, strength: settings.strength, exposure: settings.exposure, adjust: settings.adjust, lens: settings.lens, jolt: jolt || undefined, readyAt: readyTime(settings.darkroom, at), aspect: settings.photoAspect, caption, seed: at % 100000,
+        negativeUri, cameraId: camera.id, strength: settings.strength, exposure: settings.exposure, adjust: settings.adjust, lens: settings.lens, jolt: jolt || undefined, readyAt: readyTime(settings.darkroom, at), aspect: photoAspect, caption, seed: at % 100000,
         paper: booth || paper === 'half' ? 'none' as const : paper, stamp: stampLines(camera.stamp, camera.year, stampChoice(settings, camera, where.place, where.coords), at),
     });
     const shoot = async () => {
@@ -352,8 +366,20 @@ export function CameraScreen() {
             if (working || shooting || !session.ready && !recording) return;
             void (mode === 'photo' ? shoot() : roll());
         } else if (key === 'turn') change({ position: settings.position === 'back' ? 'front' : 'back' });
-        else if (key === 'next') { const i = cameras.findIndex(c => c.id === camera.id); change({ cameraId: cameras[(i + 1) % cameras.length].id }); }
+        else if (key === 'next' || key === 'prev') { const i = cameras.findIndex(c => c.id === camera.id); change({ cameraId: cameras[(i + (key === 'next' ? 1 : cameras.length - 1)) % cameras.length].id }); }
+        else if (key === 'timer') change({ timer: settings.timer === 0 ? 3 : settings.timer === 3 ? 10 : 0 });
+        else if (key === 'mode') void setMode(mode === 'photo' ? 'video' : 'photo').catch(problem);
+        else if (key === 'sync') setAsked(n => n + 1);
+        // The watch is used from afar, so it brings the viewfinder back by itself.
+        if (key !== 'sync' && view !== 'camera' && RetroExport.hasWatchApp) { setDrawer(''); setView('camera'); }
     };
+    const [asked, setAsked] = useState(0);
+    const watchReady = session.ready && view === 'camera', watchBusy = working || shooting;
+    useEffect(() => {
+        if (!RetroExport.hasWatchApp || !loaded) return;
+        RetroExport.tellWatch({ ready: watchReady || recording, mode, recording, seconds: session.recordingSince ? Math.max(0, (Date.now() - session.recordingSince) / 1000) : 0, busy: watchBusy, timer: settings.timer, countdown,
+            camera: camera.name, accent: skin.accent, front: settings.position === 'front', pieces: mode === 'video' ? session.film.length : lab.shots.length }).catch(e => console.warn('watch', e));
+    }, [asked, loaded, watchReady, recording, mode, session.recordingSince, watchBusy, settings.timer, countdown, camera, skin.accent, settings.position, session.film.length, lab.shots.length]);
     const listening = settings.remote && settings.welcomed && view === 'camera' && !drawer && session.foreground;
     useEffect(() => { RetroExport.listenShutter(listening).catch(e => console.warn('remote', e)); }, [listening]);
     useEffect(() => { const sub = RetroExport.onShutter(e => pressRef.current(e.key)); return () => sub.remove(); }, []);
@@ -385,24 +411,32 @@ export function CameraScreen() {
     const filmMs = session.totalDurationMs, pieces = session.film.length;
     const press = () => { if (running) { cancel.current = true; return; } void (mode === 'photo' ? shoot() : roll()); };
     const aspects = mode === 'photo' ? ['3:4', '1:1', '9:16'] as const : ['9:16', '3:4', '1:1', '16:9'] as const;
-    const nextAspect = () => { const next = aspects[(aspects.indexOf(aspect as never) + 1) % aspects.length]; change(mode === 'photo' ? { photoAspect: next } : { videoAspect: next }); };
-    return <View style={{ flex: 1, backgroundColor: table.ground }}>
-        <StatusBar translucent backgroundColor="transparent" barStyle="light-content"/>
-        <Aurora colors={[skin.leather[0], skin.accent]}/>
-        <View style={{ flex: 1, paddingTop: insets.top + 2 }}>
-            <View style={[s.top, { width: room }]}>
+    const nextAspect = () => { const next = aspects[(aspects.indexOf((mode === 'photo' ? settings.photoAspect : aspect) as never) + 1) % aspects.length]; change(mode === 'photo' ? { photoAspect: next } : { videoAspect: next }); };
+    const focus = (x: number, y: number) => {
+        if (!RetroExport.canFocusAt || !device) { cameraRef.current?.focus({ x, y }).catch(() => undefined); return; }
+        const long = Math.max(format.width, format.height, 4), short = Math.min(format.width, format.height) || 3, quarters = heldQuarters(held.current, false), own = quarters % 2 ? long / short : short / long;
+        const w = own > ratio ? ratio / own : 1, h = own > ratio ? 1 : own / ratio, spot = sensorPoint(x / box.width, y / box.height, { x: (1 - w) / 2, y: (1 - h) / 2, w, h }, quarters, device.position === 'front');
+        RetroExport.focusAt(device.id, spot.x, spot.y, settings.manual.on && !!limits.sensor).catch(() => undefined);
+    };
+    const top = <View style={[s.top, { width: room }]}>
                 <Round icon="settings-outline" label="Настройки" size={40} disabled={locked} onPress={() => setView('settings')}/>
                 <View style={{ flex: 1, alignItems: 'center' }}>{recording ? <RecordTime since={session.recordingSince} limitMs={(seconds ?? 0) * 1000}/>
                     : <Pressable accessibilityRole="button" accessibilityLabel="Полка камер" disabled={locked} onPress={() => setView('shelf')}><Glass radius={20} style={s.name}><T face="title" size={19} numberOfLines={1} style={{ flexShrink: 1 }}>{camera.name}</T>{camera.id !== 'clean' && camera.year !== 'сейчас' && <T face="label" size={15} color={table.soft}>{camera.year}</T>}<Ionicons name="chevron-down" size={15} color={table.soft}/></Glass></Pressable>}</View>
                 <Glass radius={20} style={s.count}><View accessible accessibilityLabel={mode === 'photo' ? `Снято кадров ${lab.shots.length}` : `Снято ${clock(filmMs)}`}>{mode === 'photo' ? <T face="label" size={16}>{lab.shots.length}</T> : <FilmTime since={session.recordingSince} baseMs={filmMs}/>}</View></Glass>
-            </View>
+            </View>;
+    return <View style={{ flex: 1, backgroundColor: table.ground }}>
+        <StatusBar translucent backgroundColor="transparent" barStyle="light-content"/>
+        <Aurora colors={[skin.leather[0], skin.accent]}/>
+        <View style={{ flex: 1, paddingTop: insets.top + 2, flexDirection: side ? 'row' : 'column' }}>
+            {/* The viewfinder never changes its parent, so turning an iPad does not restart the camera. */}
+            <View style={{ flex: 1 }}>{!side && top}
             <View style={s.finder} onLayout={e => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
                 <View style={[box, { overflow: 'hidden', borderRadius: 18, backgroundColor: '#000' }]}>
                     {permission.camera && device && box.width > 0 && <RetroCameraPreview key={restart} look={look} ratio={ratio} device={device} cameraRef={cameraRef} isActive={active} mode={live ? 'video' : mode} audio={audio} quality={live ? '1080' : settings.quality} steady={settings.steady} fast={settings.fps60 && mode === 'video'}
-                        zoom={zoom} torch={(mode === 'video' || live) && flash === 'on'} onLost={reopen} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
+                        zoom={zoom} torch={(mode === 'video' || live) && flash === 'on'} onLost={reopen} onHeld={h => { held.current = h; }} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
                     <FinderGlass prompt={prompt || (task && mode === 'photo' ? taskOf(today) : '') || (story && mode === 'video' && !recording ? story.story.shots[story.step].text : '')} camera={camera} stamp={stamp} tapeMs={mode === 'video' ? session.chunks.reduce((t, c) => t + (c.kind ? 0 : c.durationMs), 0) : 0} since={mode === 'video' ? session.recordingSince : 0} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={Math.min(device?.maxZoom ?? 1, neutralZoom * 10)}
                         exposure={settings.exposure} recording={recording} onZoom={setZoom} onExposure={exposure => { if (!recording) update({ exposure }); }}
-                        onFocus={(x, y) => { cameraRef.current?.focus({ x, y }).catch(() => undefined); }}/>
+                        onFocus={focus}/>
                     {blink > 0 && <Blink key={blink}/>}
                     {permission.camera && !!device && !shooting && <ZoomBar zoom={zoom} neutral={neutralZoom} min={device.minZoom} max={Math.min(device.maxZoom, neutralZoom * 10)} onZoom={setZoom}/>}
                 </View>
@@ -419,8 +453,8 @@ export function CameraScreen() {
                 {fresh && <Developing key={fresh.key} uri={fresh.uri} slow={paper === 'instant'} onOpen={() => { setOpenShot(fresh.id); setView('lab'); setFresh(null); }} onDone={() => setFresh(null)}/>}
                 {!appUpdate.ready && !!appUpdate.apk && !locked && <Pressable accessibilityRole="button" accessibilityLabel="Скачать новую версию" onPress={() => { setView('about'); void appUpdate.download().catch(problem); }} style={s.update}><Ionicons name="download" size={17} color={table.onInk}/><T face="label" size={16} color={table.onInk}>{appUpdate.progress >= 0 ? `Скачиваем ${appUpdate.progress}%` : `Вышла версия ${appUpdate.apk.version}. Обновить`}</T></Pressable>}
                 {appUpdate.ready && <Pressable accessibilityRole="button" accessibilityLabel="Обновить приложение" onPress={() => { void appUpdate.apply(); }} style={s.update}><Ionicons name="sparkles" size={17} color={table.onInk}/><T face="label" size={16} color={table.onInk}>Обновление готово. Перезапустить</T></Pressable>}
-            </View>
-            <View style={{ width: room, alignSelf: 'center', paddingBottom: insets.bottom + 6 }}>
+            </View></View>
+            <View style={{ width: room, alignSelf: 'center', paddingBottom: insets.bottom + 6, ...side ? { alignSelf: 'stretch' as const, justifyContent: 'space-between' as const } : {} }}>{side && top}<View>
                 <Glass radius={24} style={{ marginHorizontal: 8, opacity: recording ? 0 : 1 }}><View style={s.tools} pointerEvents={recording ? 'none' : 'auto'}>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 4 }}>
                         <Tool icon={flash === 'off' ? 'flash-off-outline' : 'flash'} label={mode === 'video' ? 'Свет' : flash === 'auto' ? 'Авто' : 'Вспышка'} on={flash !== 'off'} accent={skin.accent} disabled={locked} onPress={() => setFlash(f => mode === 'video' ? f === 'on' ? 'off' : 'on' : f === 'off' ? 'on' : f === 'on' ? 'auto' : 'off')}/>
@@ -451,7 +485,7 @@ export function CameraScreen() {
                     <Glass radius={19} style={s.lever}>{(['photo', 'video'] as const).map(m => <Pressable key={m} accessibilityRole="button" accessibilityLabel={m === 'photo' ? 'Фото' : 'Видео'} accessibilityState={{ selected: mode === m }} disabled={locked}
                         onPress={() => { void setMode(m).catch(problem); }} style={[s.leverSide, mode === m && { backgroundColor: '#F5F6F8' }]}><T face="label" size={17} color={mode === m ? table.onInk : table.ink}>{m === 'photo' ? 'Фото' : 'Видео'}</T></Pressable>)}</Glass>
                     <Pressable accessibilityRole="button" accessibilityLabel={`Формат кадра ${aspect}`} disabled={locked} hitSlop={6} onPress={() => { feel('dial'); nextAspect(); }} style={[s.corner, { alignItems: 'flex-end' }]}><Glass radius={17} style={[s.pill, { alignSelf: 'flex-end' }]}><Ionicons name="crop" size={15} color={table.ink}/><T face="label" size={14}>{aspect}</T></Glass></Pressable>
-                </View>
+                </View></View>
             </View>
         </View>
         <Drawer visible={drawer === 'film'} title={camera.name} onClose={() => setDrawer('')}><FilmDrawer camera={camera} settings={settings} update={update} paper={paper} setPaper={p => { setPaper(p); setHalfId(''); }} caption={caption} setCaption={setCaption} format={format} limits={limits}/></Drawer>

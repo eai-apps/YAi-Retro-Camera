@@ -9,7 +9,7 @@ Pod::Spec.new do |s|
   s.source         = { :git => '' }
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
-  s.frameworks     = 'AVFoundation', 'CoreImage', 'Metal', 'Photos', 'ImageIO', 'AVKit'
+  s.frameworks     = 'AVFoundation', 'CoreImage', 'Metal', 'Photos', 'ImageIO', 'AVKit', 'AudioToolbox', 'WatchConnectivity', 'Vision', 'CoreLocation'
   s.swift_version  = '5.4'
   s.source_files   = '**/*.swift'
 end

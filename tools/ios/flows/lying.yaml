@@ -1,0 +1,19 @@
+# iPad on its side: the picture on the left, the controls on the right.
+appId: com.eai.retrocamera
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/a-camera
+- tapOn: "Настроить"
+- extendedWaitUntil: { visible: "Сила плёнки.*", timeout: 10000 }
+- takeScreenshot: ${OUT}/b-tune
+- tapOn: "Закрыть панель"
+- tapOn: "Лаборатория"
+- extendedWaitUntil: { visible: "Из галереи", timeout: 10000 }
+- takeScreenshot: ${OUT}/c-lab
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/d-lab-upright

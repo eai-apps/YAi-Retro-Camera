@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Camera, CameraDevice, useCameraFormat, useSkiaFrameProcessor } from 'react-native-vision-camera';
 import { FilterMode, MipmapMode, Skia, SkImage, TileMode } from '@shopify/react-native-skia';
 import { CameraFilterConfig } from '../cameras/types';
 import { Quality } from '../features/settings';
 import { effectValues, isNeutral } from './effect';
+import { Held, heldQuarters } from './turn';
 import { filmProgram } from './films';
 
 interface Props {
@@ -25,9 +26,11 @@ interface Props {
     onReady: (ready: boolean) => void;
     onError: (error: Error) => void;
     onFormat: (width: number, height: number) => void;
+    /** iPad: the window was turned. */
+    onHeld?: (held: Held) => void;
 }
 /** Live picture through the selected film. The same shader prints photos and films. */
-export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, steady, fast, onLost, onReady, onError, onFormat }: Props) {
+export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, mode, audio, quality, zoom, torch, steady, fast, onLost, onReady, onError, onFormat, onHeld }: Props) {
     const width = quality === '4k' ? 3840 : quality === '720' ? 1280 : 1920;
     // A photo must be framed by the full 4:3 sensor, not by the narrower 16:9 video crop.
     const format = useCameraFormat(device.formats.length ? device : undefined, mode === 'photo'
@@ -41,11 +44,15 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
     const paint = useMemo(() => Skia.Paint(), []);
     const { effect, live: values } = useMemo(() => filmProgram(effectValues(look), true), [look]);
     const front = device.position === 'front';
+    const [held, setHeld] = useState<Held>('portrait');
+    // Only an iPad turns its window; everywhere else this stays 0 and nothing changes.
+    const aside = Platform.OS === 'ios' ? heldQuarters(held, front) : 0;
     const clamp = TileMode.Clamp, linear = FilterMode.Linear, noMips = MipmapMode.None;
     // One pass on purpose: a saveLayer with a runtime filter silently shows the bare picture (seen on Android 10, run 6).
     const processor = useSkiaFrameProcessor(frame => {
         'worklet';
-        const turn = frame.orientation === 'landscape-right' ? 1 : frame.orientation === 'portrait-upside-down' ? 2 : frame.orientation === 'landscape-left' ? 3 : 0;
+        const lying = frame.orientation === 'landscape-right' ? 1 : frame.orientation === 'portrait-upside-down' ? 2 : frame.orientation === 'landscape-left' ? 3 : 0;
+        const turn = (lying + aside) % 4;
         const upright = turn === 1 || turn === 3;
         const w = upright ? frame.height : frame.width, h = upright ? frame.width : frame.height;
         const own = w / h;
@@ -56,12 +63,20 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
         const picture = image.makeShaderOptions(clamp, clamp, linear, noMips);
         const shader = effect.makeShaderWithChildren(uniforms, [picture]);
         paint.setShader(shader);
-        frame.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
+        if (aside % 2 === 1) {
+            // The canvas keeps the proportions of an upright phone: put the visible part of the picture into the middle, where the viewfinder looks.
+            const W = h, H = w, room = Math.min(W, H * ratio), k = room / (w * cw);
+            frame.save();
+            frame.translate((W - room) / 2 - w * (1 - cw) / 2 * k, (H - room / ratio) / 2 - h * (1 - ch) / 2 * k);
+            frame.scale(k, k);
+            frame.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
+            frame.restore();
+        } else frame.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
         // The shader holds the camera's hardware buffer; let it go right after drawing.
         paint.setShader(null);
         shader.dispose();
         picture.dispose();
-    }, [effect, paint, values, ratio, front]);
+    }, [effect, paint, values, ratio, front, aside]);
     useEffect(() => {
         if (!format) onFormat(0, 0);
         else onFormat(mode === 'photo' ? format.photoWidth : format.videoWidth, mode === 'photo' ? format.photoHeight : format.videoHeight);
@@ -75,6 +90,7 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
             zoom={Math.max(device.minZoom, Math.min(device.maxZoom, zoom))} torch={torch && device.hasTorch ? 'on' : 'off'}
             frameProcessor={plain ? undefined : processor} pixelFormat="yuv" outputOrientation="preview" resizeMode="cover"
             videoBitRate={quality === '4k' ? 45 : quality === '1080' ? 20 : 9}
+            onPreviewOrientationChanged={Platform.OS === 'ios' ? next => { setHeld(next as Held); onHeld?.(next as Held); } : undefined}
             onInitialized={() => setReadyKey(key)} onStarted={() => setReadyKey(key)} onError={error => {
                 setReadyKey('');
                 if (mode === 'video' && !plain && /No supported surface combination|too many use cases/i.test(error.message)) { setPlain(true); return; }
