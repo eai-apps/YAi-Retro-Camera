@@ -4,14 +4,13 @@ set -uo pipefail
 app=$1 out=$2 id=com.eai.retrocamera failed=0
 mkdir -p "$out"
 note() { echo "$1" | tee -a "$out/result.txt"; }
-runtime() { xcrun simctl list runtimes available -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='$1'];print(sorted(r,key=lambda x:[int(n) for n in x['version'].split('.')])[-1]['identifier'])"; }
-kind() { xcrun simctl list devicetypes -j | python3 -c "import json,re,sys;r=[x for x in json.load(sys.stdin)['devicetypes'] if re.search(r'$1',x['name'])];print(r[-1]['identifier'])"; }
-ios=$(runtime iOS)
-phone=$(xcrun simctl create YAiPhone "$(kind '^iPhone 17 Pro$|^iPhone 17$')" "$ios")
-pad=$(xcrun simctl create YAiPad "$(kind '^iPad Air 11')" "$ios")
+read -r type system major <<< "$(python3 tools/ios/pick.py iOS '^iPhone (17|18)( Pro)?$')"
+phone=$(xcrun simctl create YAiPhone "$type" "$system") || { note "FAILED no iPhone simulator"; exit 1; }
+read -r type system _ <<< "$(python3 tools/ios/pick.py iOS '^iPad (Air|Pro) 11')"
+pad=$(xcrun simctl create YAiPad "$type" "$system") || { note "FAILED no iPad simulator"; exit 1; }
 xcrun simctl boot "$phone"; xcrun simctl bootstatus "$phone" -b > /dev/null
 # 1. Film road with the real Swift files.
-target="arm64-apple-ios$(echo "$ios" | sed -E 's/.*iOS-([0-9]+)-.*/\1/').0-simulator"
+target="arm64-apple-ios$major.0-simulator"
 (cd modules/retro-export/ios && xcrun --sdk iphonesimulator swiftc -O -suppress-warnings -target "$target" -o /tmp/film RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift AudioTools.swift MediaFiles.swift VideoExporter.swift ../../../tools/ios/film/main.swift) || { note "FAILED film test does not compile"; exit 1; }
 xcrun simctl spawn "$phone" /tmp/film 2>&1 | tee "$out/film.txt"
 grep -q "iPhone film road works" "$out/film.txt" && note "ok film road" || { note "FAILED film road"; failed=1; }
@@ -35,7 +34,8 @@ walk "$pad" pad lying
 xcrun simctl shutdown "$pad"
 # 3. The watch: how it looks, and one real press that travels to the iPhone and back.
 if [ -d "$app/Watch/YAiWatch.app" ]; then
-  watch=$(xcrun simctl create YAiWatchSim "$(kind '^Apple Watch Series 1[01] .*46mm|^Apple Watch Series 1[01]')" "$(runtime watchOS)")
+  read -r type system _ <<< "$(python3 tools/ios/pick.py watchOS '^Apple Watch Series .*46mm')"
+  watch=$(xcrun simctl create YAiWatchSim "$type" "$system")
   xcrun simctl shutdown "$phone"; pair=$(xcrun simctl pair "$watch" "$phone")
   xcrun simctl boot "$phone"; xcrun simctl boot "$watch"; xcrun simctl pair_activate "$pair" || true; xcrun simctl bootstatus "$phone" -b > /dev/null; xcrun simctl bootstatus "$watch" -b > /dev/null
   xcrun simctl install "$watch" "$app/Watch/YAiWatch.app" && note "ok watch installed" || { note "FAILED watch install"; failed=1; }

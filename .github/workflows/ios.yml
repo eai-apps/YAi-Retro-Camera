@@ -73,7 +73,7 @@ jobs:
           for scheme in iPhone iPhone+Watch; do
             xcodebuild -project /tmp/mac/YAi.xcodeproj -scheme "$scheme" -configuration Release -destination "$where" -derivedDataPath /tmp/macbuild CODE_SIGNING_ALLOWED=NO build > /tmp/mac.log 2>&1 || { grep -E "error:" /tmp/mac.log | sort -u | head; exit 1; }
             made=$(ls -d /tmp/macbuild/Build/Products/Release-iphone*/YAiRetroCamera.app); cmp "$made/YAiRetroCamera" "$APP/YAiRetroCamera"
-            for key in NSCameraUsageDescription NSMicrophoneUsageDescription UIApplicationSceneManifest CFBundleIcons; do [ "$(plutil -extract $key json -o - "$made/Info.plist" 2>&1)" = "$(plutil -extract $key json -o - "$APP/Info.plist" 2>&1)" ] || { echo "$scheme lost $key"; exit 1; }; done
+            for key in NSCameraUsageDescription NSMicrophoneUsageDescription UIApplicationSceneManifest CFBundleIcons; do [ "$(plutil -extract $key xml1 -o - "$made/Info.plist" 2>&1)" = "$(plutil -extract $key xml1 -o - "$APP/Info.plist" 2>&1)" ] || { echo "$scheme lost $key"; exit 1; }; done
             [ "$scheme" = iPhone ] || ls "$made/Watch/YAiWatch.app/YAiWatch"
             echo "$scheme carries the finished app"; rm -rf /tmp/macbuild
           done
