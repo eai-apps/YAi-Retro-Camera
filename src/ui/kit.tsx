@@ -110,8 +110,8 @@ export function Drawer({ visible, onClose, title, children }: { visible: boolean
     // On a lying tablet the panel covers the controls, never the picture.
     const place = side ? { width: SIDE - 12, alignSelf: 'flex-end' as const, marginRight: 6, maxHeight: height - insets.top - 12 - Math.max(6, insets.bottom, keyboard + 6) }
         : keyboard ? { width: room - 12, maxHeight: Math.min(height * .62, height - insets.top - 20 - keyboard) } : { width: room - 12 };
-    return <View style={StyleSheet.absoluteFill}>
-        <Pressable accessibilityLabel="Закрыть панель" style={{ flex: 1 }} onPress={onClose}/>
+    return <View style={[StyleSheet.absoluteFill, side && { justifyContent: 'flex-end' }]}>
+        <Pressable accessibilityLabel="Закрыть панель" style={side ? StyleSheet.absoluteFill : { flex: 1 }} onPress={onClose}/>
         {/* Glass over a live picture is too restless for reading, so the panel gets a dark ground. */}
         <Glass radius={28} dark style={[s.drawer, place, { marginBottom: Math.max(6, insets.bottom, keyboard && keyboard + 6) }]}>{hasSystemGlass && <View style={[StyleSheet.absoluteFill, { backgroundColor: '#14171FB8' }]}/>}<View style={s.handle}/>
             {!!title && <T face="title" size={23} style={{ paddingHorizontal: 18, paddingTop: 8 }}>{title}</T>}

@@ -4,6 +4,10 @@ const { withInfoPlist, withAppDelegate, withPodfile } = require('@expo/config-pl
 const SCENE = `
 // YAi: apps built with Xcode 27 must live in a scene, Expo 52 does not know scenes yet.
 // The scene opens the React Native window and passes on what UIKit no longer tells the app delegate.
+@interface RCTAppDelegate (YAiScene)
+- (void)loadReactNativeWindow:(NSDictionary *)launchOptions;
+@end
+
 @interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @end

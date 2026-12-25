@@ -39,7 +39,7 @@ jobs:
           cd ios && scheme=$(basename *.xcworkspace .xcworkspace)
           if [ "${{ matrix.target }}" = simulator ]; then where='generic/platform=iOS Simulator'; else where='generic/platform=iOS'; fi
           set -o pipefail
-          xcodebuild -workspace "$scheme.xcworkspace" -scheme "$scheme" -configuration Release -destination "$where" -derivedDataPath build CODE_SIGNING_ALLOWED=NO $([ "${{ matrix.target }}" = simulator ] && echo ARCHS=arm64 ONLY_ACTIVE_ARCH=YES) > /tmp/xcode.log 2>&1 || { grep -E "error:|error |BUILD FAILED" /tmp/xcode.log | sort -u | head -60; tail -40 /tmp/xcode.log; exit 1; }
+          xcodebuild -workspace "$scheme.xcworkspace" -scheme "$scheme" -configuration Release -destination "$where" -derivedDataPath build CODE_SIGNING_ALLOWED=NO $([ "${{ matrix.target }}" = simulator ] && echo ARCHS=arm64 ONLY_ACTIVE_ARCH=YES) > /tmp/xcode.log 2>&1 || { grep -E "[0-9]: (fatal )?error:|^(ld|error|clang|Undefined)" /tmp/xcode.log | sort -u | head -60; grep -A8 "following build commands failed" /tmp/xcode.log; exit 1; }
           tail -3 /tmp/xcode.log
           app=$(ls -d build/Build/Products/Release-iphone*/*.app | head -1); echo "APP=$PWD/$app" >> "$GITHUB_ENV"
           ls "$app" "$app/Watch"; du -sh "$app"; /usr/libexec/PlistBuddy -c Print "$app/Watch/YAiWatch.app/Info.plist"
@@ -60,3 +60,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && matrix.target == 'simulator'
         with: { name: ios-walk, path: /tmp/walk }
+  # Pictures of the walk for the next helper: branch ci-shots, folder ios.
+  shots:
+    needs: app
+    if: always()
+    runs-on: ubuntu-22.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ios-walk, path: walk }
+      - run: |
+          mkdir -p smoke-output && cd walk && find . -name '*.png' | while read f; do cp "$f" "../smoke-output/$(echo "${f#./}" | tr '/' '-')"; done
+          cat $(find . -name '*.txt') > ../smoke-output/logcat.txt; ls ../smoke-output
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: bash scripts/keep-shots.sh ios
