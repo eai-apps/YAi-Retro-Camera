@@ -2,7 +2,7 @@ import parameters from '../../effects/parameters.json';
 import { CameraFilterConfig } from '../cameras/types';
 
 /** Technical numbers that must not fade with the strength slider. */
-const FIXED = ['grainScale', 'grainSpeed', 'hue', 'move', 'length', 'enter', 'leave', 'jolt', 'joltA', 'joltB', 'joltC'];
+const FIXED = ['grainScale', 'grainSpeed', 'hue', 'move', 'length', 'enter', 'leave', 'jolt', 'joltA', 'joltB', 'joltC', 'seed'];
 const cap = (n: string) => 'u' + n[0].toUpperCase() + n.slice(1);
 export const effectKeys = parameters.map(p => String(p[0]));
 export const uniformNames = effectKeys.map(cap);
@@ -32,9 +32,9 @@ export function parseAdjust(raw: unknown): Adjust {
     for (const k of adjustKeys) { const n = v[k]; if (typeof n === 'number' && Number.isFinite(n) && Math.abs(n) > .02) out[k] = Math.max(-1, Math.min(1, n)); }
     return out;
 }
-export interface Look { /** 0..1, the camera was hit at this moment */ jolt?: number; strength?: number; exposure?: number; adjust?: Adjust; lens?: LensId }
+export interface Look { /** 0..1, the camera was hit at this moment */ jolt?: number; strength?: number; exposure?: number; adjust?: Adjust; lens?: LensId; /** black bars of the wide screen */ bars?: boolean }
 /** Camera + strength + hand tuning + glass in front of the lens = final numbers for the engine. */
-export function lookFor(config: CameraFilterConfig, { strength = 1, exposure = 0, adjust = {}, lens = 'none', jolt = 0 }: Look): CameraFilterConfig {
+export function lookFor(config: CameraFilterConfig, { strength = 1, exposure = 0, adjust = {}, lens = 'none', jolt = 0, bars = false }: Look): CameraFilterConfig {
     const look = resolveEffect(config, strength);
     const add = (key: string, delta: number) => { const l = limits[key]; look[key] = Math.max(l.min, Math.min(l.max, look[key] + delta)); };
     const a = parseAdjust(adjust);
@@ -50,6 +50,7 @@ export function lookFor(config: CameraFilterConfig, { strength = 1, exposure = 0
     if (a.hdr) add('hdr', Math.max(0, a.hdr));
     if (a.sharp) add('sharpen', a.sharp * .7);
     if (a.leak) add('leak', a.leak * .8);
+    if (bars) look.bars = Math.max(look.bars, .1);
     look.jolt = Math.max(0, Math.min(1, jolt));
     for (const [key, value] of Object.entries(lensParts[lens] ?? {})) look[key] = key === 'hue' ? value : Math.max(look[key], value);
     return look;

@@ -91,7 +91,11 @@ do {
   try upright(clip, "developed clip", 720, 1280, 2000)
   let old = try part("aaaaaa2", two, "video", ["audioMode": "vintage", "sound": ["lowpass": 0.3, "highpass": 0.1, "hiss": 0.05, "motor": 0.1], "fps": 18, "speed": 2, "uniforms": ["uGrain": 0.3, "uWeave": 0.3]])
   try upright(old, "old camera, twice as fast", 720, 1280, 750)
+  // Cinema effect inside the whole road: nobody is in the picture, so it must come out as sharp as before.
+  let cine = try part("aaaaaa4", one, "video", ["depth": 0.7, "fps": 24])
+  try upright(cine, "cinema effect", 720, 1280, 2000)
   let photo = try look(one, at: 100).2
+  try upright(part("aaaaaa5", photo, "image", ["depth": 1.0]), "cinema effect on a photo", 720, 1280, 1200)
   let still = try part("aaaaaa3", photo, "image")
   try upright(still, "photo as film", 720, 1280, 1200)
   let parts = [clip, old, still].map { $0["uri"] as! String }

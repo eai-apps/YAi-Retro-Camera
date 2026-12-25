@@ -13,7 +13,7 @@ export interface NativeExporterAdapter {
   exportChunks(options: {inputUris: string[]; chunks: RecordedChunk[]; plan: FilmPlan}): Promise<ExportResult>;
 }
 export interface FinalizedVideo {uri: string; durationMs: number; sizeBytes: number;thumbnailUri?:string;hasAudio?:boolean;width?:number;height?:number}
-export interface ShotLook {strength?:number;exposure?:number;adjust?:Adjust;lens?:LensId;place?:string;coords?:string;event?:string}
+export interface ShotLook {strength?:number;exposure?:number;adjust?:Adjust;lens?:LensId;place?:string;coords?:string;event?:string;cine?:number;bars?:boolean}
 export interface CameraDriver {startRecording(): Promise<void>; stopRecording(): Promise<FinalizedVideo>; isRecording?(): boolean}
 const message = (e: unknown) => { const text = (e as { message?: unknown } | null)?.message; return typeof text === 'string' && text ? text : String(e); };
 /** The camera library speaks English to programmers; a person needs to know what happened and what to do. */
@@ -173,7 +173,7 @@ export class SessionManager {
     this.currentSessionId=catalog.sessionId; this.createdAt=catalog.createdAt; this.chunks=catalog.chunks.map(c=>({...c})); this.plan=catalog.plan ?? {}; this.builtAt=catalog.builtAt ?? 0;
     this.setState(this.chunks.length ? 'stopped' : 'idle'); return true;
   }
-  configure(profile:CameraProfile,look:ShotLook={}){if(!this.isTransitioning&&!['recording','starting','finalizing','exporting'].includes(this.state)){this.cameraProfile=profile;this.look={strength:look.strength,exposure:look.exposure,adjust:look.adjust,lens:look.lens,place:look.place,coords:look.coords,...look.event?{event:look.event}:{}};}}
+  configure(profile:CameraProfile,look:ShotLook={}){if(!this.isTransitioning&&!['recording','starting','finalizing','exporting'].includes(this.state)){this.cameraProfile=profile;this.look={strength:look.strength,exposure:look.exposure,adjust:look.adjust,lens:look.lens,place:look.place,coords:look.coords,...look.event?{event:look.event}:{},...look.cine?{cine:look.cine}:{},...look.bars?{bars:true}:{}};}}
   async importChunk(video:FinalizedVideo):Promise<boolean>{
     if(this.isTransitioning||['recording','starting','finalizing','exporting'].includes(this.state))return false;
     this.isTransitioning=true;try{await this.handleFinalizedChunk(video,false);this.errorMessage=null;this.setState('stopped');return true}

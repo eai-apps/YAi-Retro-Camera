@@ -6,7 +6,7 @@ appId: com.eai.retrocamera
 - extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
 - takeScreenshot: 1-camera
 - tapOn: "Полка камер"
-- extendedWaitUntil: { visible: "Фильтры и камеры", timeout: 10000 }
+- extendedWaitUntil: { visible: "Камеры и фильтры", timeout: 10000 }
 - waitForAnimationToEnd
 - takeScreenshot: 2-shelf
 - tapOn: "Назад к камере"
@@ -14,6 +14,7 @@ appId: com.eai.retrocamera
 - extendedWaitUntil: { visible: "Сила плёнки.*", timeout: 10000 }
 - takeScreenshot: 3-tune
 - tapOn: "Закрыть панель"
+- swipe: { from: { text: "Рамка" }, direction: LEFT }
 - tapOn: "Надписи"
 - extendedWaitUntil: { visible: "Город на записи", timeout: 10000 }
 - tapOn: "Город или место"

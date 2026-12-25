@@ -7,7 +7,7 @@ photo = sorted((source / 'photos').glob('*.jpg'))[0]
 chunks = []
 for i, (name, ms, camera) in enumerate([('one', 2000, 'vhs-80'), ('two', 1500, 'film-8')]):
     shutil.copy(source / f'chunks/{name}.mp4', target / 'chunks')
-    chunks.append(dict(id=f'c{i}', uri=f'{uri}chunks/{name}.mp4', cameraId=camera, strength=1, durationMs=ms, fileSizeBytes=(source / f'chunks/{name}.mp4').stat().st_size, hasAudio=True, width=720, height=1280, createdAt=now - (3 - i) * 60000, place='Берлин', event='С Новым годом', tapeMs=i * 2000))
+    chunks.append(dict(id=f'c{i}', uri=f'{uri}chunks/{name}.mp4', cameraId=camera, strength=1, durationMs=ms, fileSizeBytes=(source / f'chunks/{name}.mp4').stat().st_size, hasAudio=True, width=720, height=1280, createdAt=now - (3 - i) * 60000, place='Берлин', event='С Новым годом', cine=.7, tapeMs=i * 2000))
 (target / 'current.json').write_text(json.dumps(dict(sessionId='s1', createdAt=1, cameraProfileId='film-8', totalDurationMs=3500, picks=True, chunks=chunks)))
 items = []
 for i, camera in enumerate(['golden-77', 'polaroid', 'noir-400', 'techni-55', 'tv-79', 'fish-85', 'cam-94', 'film-8']):

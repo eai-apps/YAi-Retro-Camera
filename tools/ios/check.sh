@@ -17,15 +17,15 @@ for lang in ru de en uk; do for key in NSCameraUsageDescription NSMicrophoneUsag
 done; done; cat "$out/asks.txt"
 # 1. Film road with the real Swift files.
 target="arm64-apple-ios$major.0-simulator"
-(cd modules/retro-export/ios && xcrun --sdk iphonesimulator swiftc -O -suppress-warnings -target "$target" -o /tmp/film RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift VideoExporter.swift ../../../tools/ios/film/main.swift) || { note "FAILED film test does not compile"; exit 1; }
+(cd modules/retro-export/ios && xcrun --sdk iphonesimulator swiftc -O -suppress-warnings -target "$target" -o /tmp/film RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift VideoExporter.swift ../../../tools/ios/film/main.swift) || { note "FAILED film test does not compile"; exit 1; }
 xcrun simctl spawn "$phone" /tmp/film 2>&1 | tee "$out/film.txt"
 grep -q "iPhone film road works" "$out/film.txt" && note "ok film road" || { note "FAILED film road"; failed=1; }
 pairs=$(find ~/Library/Developer/CoreSimulator/Devices/"$phone"/data -type d -name retro_sessions | head -1)
 for f in "$pairs"/pair-*.jpg; do sips -s format png "$f" --out "$out/$(basename "$f" .jpg).png" > /dev/null; done
 # Every camera of the shelf through Metal, next to the pictures of the Android engine.
 node tools/ios/cameras.cjs > /tmp/cameras.json
-(cd modules/retro-export/ios && xcrun --sdk macosx swiftc -O -suppress-warnings -o /tmp/engine RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift AudioTools.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift ../../../tools/ios/Looks.swift ../../../tools/ios/main.swift) && /tmp/engine /tmp/engine-out "$PWD" /tmp/cameras.json > "$out/engine.txt" 2>&1 && note "ok 62 cameras" || { note "FAILED cameras"; tail -5 "$out/engine.txt"; failed=1; }
-cp /tmp/engine-out/cameras.png "$out/"
+(cd modules/retro-export/ios && xcrun --sdk macosx swiftc -O -suppress-warnings -o /tmp/engine RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift ../../../tools/ios/Looks.swift ../../../tools/ios/main.swift) && /tmp/engine /tmp/engine-out "$PWD" /tmp/cameras.json > "$out/engine.txt" 2>&1 && note "ok all cameras" || { note "FAILED cameras"; tail -5 "$out/engine.txt"; failed=1; }
+cp /tmp/engine-out/cameras.png /tmp/engine-out/cine-*.png "$out/"
 films=$(find ~/Library/Developer/CoreSimulator/Devices/"$phone"/data -type d -name retro_sessions | head -1)
 # 2. The app itself, walked through by a robot.
 walk() { # device, folder, flow
@@ -48,6 +48,7 @@ walk() { # device, folder, flow
 }
 walk "$phone" phone walk
 walk "$phone" phone new
+walk "$phone" phone album
 # The same app on a German phone: the system language and the question about the camera.
 python3 tools/ios/fixtures.py "$films" "$(xcrun simctl get_app_container "$phone" $id data)"; xcrun simctl privacy "$phone" reset all $id
 xcrun simctl launch --terminate-running-process "$phone" $id -AppleLanguages "(de)" -AppleLocale de_DE; sleep 12; xcrun simctl io "$phone" screenshot "$out/phone/german.png"
@@ -56,6 +57,7 @@ xcrun simctl shutdown "$phone"
 xcrun simctl boot "$pad"; xcrun simctl bootstatus "$pad" -b > /dev/null; russian "$pad"
 walk "$pad" pad walk
 walk "$pad" pad new
+walk "$pad" pad album
 walk "$pad" pad lying
 xcrun simctl shutdown "$pad"
 # 3. The watch: how it looks, and one real press that travels to the iPhone and back.

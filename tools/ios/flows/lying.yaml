@@ -17,3 +17,12 @@ appId: com.eai.retrocamera
 - setOrientation: PORTRAIT
 - waitForAnimationToEnd
 - takeScreenshot: d-lab-upright
+# The same print stays on the screen while the iPad turns.
+- tapOn: { text: "Снимок, .*", index: 1 }
+- extendedWaitUntil: { visible: ".*2 из 8.*", timeout: 10000 }
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- assertVisible: ".*2 из 8.*"
+- takeScreenshot: e-viewer-lying
+- tapOn: "Закрыть снимок"
+- setOrientation: PORTRAIT

@@ -30,14 +30,15 @@ class FilmLook(uniforms: Map<*, *>, val fragment: String) {
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-class FilmGlEffect(private val look: FilmLook, private val fps: Float, private val onFrame: () -> Unit = {}) : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = FilmShaderProgram(useHdr, look, fps, onFrame)
+class FilmGlEffect(private val look: FilmLook, private val fps: Float, private val depth: Float = 0f, private val onFrame: () -> Unit = {}) : GlEffect {
+    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = FilmShaderProgram(useHdr, look, fps, onFrame, context, depth)
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
-private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, private val fps: Float, private val onFrame: () -> Unit) : BaseGlShaderProgram(useHdr, 1) {
+private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, private val fps: Float, private val onFrame: () -> Unit, private val context: Context, private val depth: Float) : BaseGlShaderProgram(useHdr, 1) {
     private val program = GlProgram(FilmShaderSource.VERTEX, look.fragment)
     private var size = floatArrayOf(1f, 1f)
+    private var portrait: Portrait? = null
     init {
         require(!useHdr) { "Для HDR сначала требуется преобразование в SDR" }
         program.setBufferAttribute("aFramePosition", GlUtil.getNormalizedCoordinateBounds(), GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE)
@@ -62,12 +63,14 @@ private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, pri
     override fun flush() { exposed = Long.MIN_VALUE; super.flush() }
     override fun configure(inputWidth: Int, inputHeight: Int): Size {
         size = floatArrayOf(inputWidth.toFloat(), inputHeight.toFloat())
+        portrait?.release(); portrait = if (depth > 0f) Portrait(context, inputWidth, inputHeight, depth) else null
         return Size(inputWidth, inputHeight)
     }
     override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
         try {
+            val picture = portrait?.develop(inputTexId) ?: inputTexId
             program.use()
-            program.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
+            program.setSamplerTexIdUniform("uTexSampler", picture, 0)
             program.setFloatsUniformIfPresent("uCanvas", size)
             program.setFloatsUniformIfPresent("uTime", floatArrayOf(((presentationTimeUs / 1000L) % 600_000L) / 1000f))
             FilmShaderSource.names.forEachIndexed { i, name -> program.setFloatsUniformIfPresent(name, floatArrayOf(look.values[i])) }
@@ -80,6 +83,7 @@ private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, pri
     }
     override fun release() {
         super.release()
+        portrait?.release(); portrait = null
         try { program.delete() } catch (e: GlUtil.GlException) { throw VideoFrameProcessingException(e) }
     }
 }

@@ -2,12 +2,12 @@
   "expo": {
     "name": "YAi Retro Camera",
     "slug": "yai-retro-camera",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "ios": {
       "supportsTablet": true,
       "requireFullScreen": false,
-      "runtimeVersion": "iphone-2",
+      "runtimeVersion": "iphone-3",
       "userInterfaceStyle": "dark",
       "bundleIdentifier": "com.eai.retrocamera",
       "infoPlist": {
@@ -81,7 +81,7 @@
       "bundler": "metro",
       "output": "single"
     },
-    "runtimeVersion": "retro-6",
+    "runtimeVersion": "retro-7",
     "userInterfaceStyle": "light",
     "updates": {
       "enabled": true,

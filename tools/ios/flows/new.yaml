@@ -16,7 +16,7 @@ appId: com.eai.retrocamera
 - tapOn: "Камера Смартфон 2009"
 - waitForAnimationToEnd
 # The simulator has no two cameras: the native part must say so and the app must go over to filming by turns.
-- swipe: { from: { text: "Надписи" }, direction: LEFT }
+- swipe: { from: { text: "Рамка" }, direction: LEFT }
 - tapOn: "Две камеры"
 - extendedWaitUntil: { visible: "Вид и ты в одном кадре", timeout: 10000 }
 - tapOn: { text: "Две камеры", below: "Вид и ты в одном кадре", rightOf: "Выключено" }
@@ -54,6 +54,6 @@ appId: com.eai.retrocamera
 - waitForAnimationToEnd
 - takeScreenshot: r-english
 - tapOn: "Camera shelf"
-- extendedWaitUntil: { visible: "Filters and cameras", timeout: 10000 }
+- extendedWaitUntil: { visible: "Cameras and filters", timeout: 10000 }
 - waitForAnimationToEnd
 - takeScreenshot: s-english-shelf

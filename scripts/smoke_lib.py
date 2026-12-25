@@ -83,6 +83,19 @@ def find(label):
         scroll()
     raise AssertionError(f'Not found after scrolling: {label}')
 
+def aside(label, row):
+    """Moves a row sideways until the control is on the screen and taps it; [row] is any control of that row."""
+    for _ in range(8):
+        if nodes(label):
+            tap(label)
+            return
+        where = next(n for name in row for n in nodes(name))
+        x0, y0, x1, y1 = map(int, re.findall(r'-?\d+', where.get('bounds')))
+        width = int(adb('shell', 'wm', 'size').decode().split()[-1].split('x')[0])
+        adb('shell', 'input', 'swipe', str(width * 7 // 10), str((y0 + y1) // 2), str(width // 4), str((y0 + y1) // 2), '500')
+        time.sleep(1)
+    raise AssertionError(f'Not found in the row: {label}')
+
 def shot(name):
     print(f'APK UI checkpoint: {name}', flush=True)
     (OUT / f'{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))

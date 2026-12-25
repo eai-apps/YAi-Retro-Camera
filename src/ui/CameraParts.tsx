@@ -3,10 +3,11 @@ import { FlatList, Image, StyleSheet, View } from 'react-native';
 import { Pressable, TextInput } from './speak';
 import Slider from '@react-native-community/slider';
 import { Canvas, Path, Skia } from '@shopify/react-native-skia';
-import { CameraProfile, cameras } from '../cameras';
+import { CameraProfile, cameras, nameOf } from '../cameras';
 import { drives, Scene, scenes } from '../features/drive';
 import { feel } from '../features/feel';
 import { AppSettings, Drive, Quality } from '../features/settings';
+import { art } from './art';
 import { looks } from './looks';
 import { DuoLayout } from '../../modules/retro-export';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -14,19 +15,19 @@ import { Chip, Chips, clock, Field, Glass, T, table, useRoom } from './kit';
 import { taskOf } from '../features/extras';
 import { useElapsed } from './ticking';
 
-const ITEM = 70;
-/** All looks in one row under the picture: a tap changes the camera at once. The ordinary camera is always first. */
+const ITEM = 84;
+/** Every camera with its own body in one row under the picture; colour filters without a body stand at the end. The ordinary camera is always first. */
 export const LookStrip = React.memo(function LookStrip({ value, favorites, accent, disabled, onPick, onAll }: { value: string; favorites: string[]; accent: string; disabled: boolean; onPick: (id: string) => void; onAll: () => void }) {
     const list = useRef<FlatList<CameraProfile>>(null), room = useRoom() - 62;
-    const row = useMemo(() => { const first = cameras.filter(c => c.id === 'clean'), liked = cameras.filter(c => c.id !== 'clean' && favorites.includes(c.id)); return [...first, ...liked, ...cameras.filter(c => c.id !== 'clean' && !favorites.includes(c.id))]; }, [favorites]);
+    const row = useMemo(() => { const first = cameras.filter(c => c.id === 'clean'), liked = cameras.filter(c => c.id !== 'clean' && favorites.includes(c.id)); return [...first, ...liked, ...cameras.filter(c => c.id !== 'clean' && c.group !== 'Фильтры' && !favorites.includes(c.id)), ...cameras.filter(c => c.group === 'Фильтры' && !favorites.includes(c.id))]; }, [favorites]);
     const at = row.findIndex(c => c.id === value);
     useEffect(() => { if (at >= 0) list.current?.scrollToOffset({ offset: Math.max(0, at * ITEM + ITEM / 2 + 8 - room / 2), animated: true }); }, [at, room]);
-    return <View style={{ flexDirection: 'row' }}><Pressable accessibilityRole="button" accessibilityLabel="Все фильтры" disabled={disabled} onPress={onAll} style={[s.look, { width: 62, opacity: disabled ? .3 : 1 }]}><Glass radius={14} style={s.lookArt}><Ionicons name="grid" size={22} color="#F5F6F8"/></Glass><T face="label" size={12.5}>Все</T></Pressable>
+    return <View style={{ flexDirection: 'row' }}><Pressable accessibilityRole="button" accessibilityLabel="Все камеры и фильтры" disabled={disabled} onPress={onAll} style={[s.look, { width: 62, opacity: disabled ? .3 : 1 }]}><Glass radius={14} style={[s.lookArt, { width: 54 }]}><Ionicons name="grid" size={22} color="#F5F6F8"/></Glass><T face="label" size={12.5}>Все</T></Pressable>
         <FlatList ref={list} horizontal data={row} keyExtractor={c => c.id} showsHorizontalScrollIndicator={false} extraData={value} style={{ flex: 1, opacity: disabled ? .3 : 1 }} contentContainerStyle={{ paddingHorizontal: 8 }}
         initialNumToRender={9} getItemLayout={(_, i) => ({ length: ITEM, offset: 8 + ITEM * i, index: i })}
         renderItem={({ item }) => { const on = item.id === value; return <Pressable accessibilityRole="button" accessibilityLabel={`Фильтр ${item.name}`} accessibilityState={{ selected: on }} disabled={disabled} onPress={() => onPick(item.id)} style={s.look}>
-            <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={looks[item.id]} style={{ width: '100%', height: '100%' }} resizeMode="cover"/></View>
-            <T face="label" size={12.5} numberOfLines={1} color={on ? accent : '#C6CCD8'} style={{ maxWidth: ITEM - 4 }}>{item.name}</T></Pressable>; }}/></View>;
+            <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={art[item.id] ?? looks[item.id]} style={art[item.id] ? { width: 72, height: 54 } : { width: '100%', height: '100%' }} resizeMode={art[item.id] ? 'contain' : 'cover'}/></View>
+            <T face="label" size={12.5} numberOfLines={1} color={on ? accent : '#C6CCD8'} style={{ maxWidth: ITEM - 4 }}>{nameOf(item)}</T></Pressable>; }}/></View>;
 });
 /** Red time of the running clip. */
 export function RecordTime({ since, limitMs }: { since: number; limitMs: number }) {
@@ -84,6 +85,17 @@ export function ClipDrawer({ settings, update, qualities, steadyPossible, fastPo
         {fastPossible && <Field label="Плавность" hint="60 кадров нужны для красивого замедления. Плёночные камеры всё равно покажут свои 16–24."><Chips><Chip label="30 кадров" on={!settings.fps60} onPress={() => update({ fps60: false })}/><Chip label="60 кадров" on={settings.fps60} onPress={() => update({ fps60: true })}/></Chips></Field>}
     </View>;
 }
+/** Cinema effect: a large lens the phone does not have. */
+export function CineDrawer({ settings, update, video, possible }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; video: boolean; /** this build melts the background in films */ possible: boolean }) {
+    const { cine } = settings, set = (patch: Partial<AppSettings['cine']>) => update({ cine: { ...cine, ...patch } });
+    return <View>
+        <Field label="Киноэффект" hint={video && !possible ? 'Для видео нужна новая версия приложения. На фото уже работает.' : video ? 'Человек остаётся резким, фон мягко размывается, 24 кадра в секунду, как в кино. В кадре пока всё обычно: фон размоется в готовом видео.' : 'Человек остаётся резким, а фон мягко размывается, как у большого объектива. Видно на готовом снимке.'}>
+            <Chips><Chip label="Выключен" on={!cine.on} onPress={() => set({ on: false })}/><Chip icon="film-outline" label="Включён" on={cine.on} onPress={() => set({ on: true })}/></Chips></Field>
+        {cine.on && video && <Field label="Размытие фона"><Chips>{([[.4, 'Лёгкое'], [.7, 'Среднее'], [1, 'Сильное']] as const).map(([blur, label]) => <Chip key={blur} label={label} on={Math.abs(cine.blur - blur) < .16} onPress={() => set({ blur })}/>)}</Chips></Field>}
+        <Field label="Широкий экран" hint="Чёрные полосы сверху и снизу, как в кинотеатре."><Chips><Chip label="Без полос" on={!cine.bars} onPress={() => set({ bars: false })}/><Chip label="Чёрные полосы" on={cine.bars} onPress={() => set({ bars: true })}/></Chips></Field>
+        <T size={15} color={table.soft} style={{ marginTop: 14, lineHeight: 19 }}>Если людей в кадре нет, фон остаётся резким. Для цвета возьми камеру из раздела «Кино»: «Широкий экран», «Блокбастер» или «Золотой час».</T>
+    </View>;
+}
 /** Date, city and the camcorder screen: everything that is written on the picture. */
 export function WordsDrawer({ settings, update, camera, looking, onFind }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; camera: CameraProfile; looking: boolean; onFind: () => void }) {
     const { place } = settings, screen = settings.tapeScreen === 'on', dated = settings.stampMode === 'on', none = settings.stampMode === 'off';
@@ -138,8 +150,8 @@ export function DriveDrawer({ settings, update, scene, setScene, today, onTask, 
     </View>;
 }
 const s = StyleSheet.create({
-    look: { width: ITEM, height: 62, alignItems: 'center', gap: 3 },
-    lookArt: { width: 56, height: 42, overflow: 'hidden', borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: '#FFFFFF0F', alignItems: 'center', justifyContent: 'center' },
+    look: { width: ITEM, height: 78, alignItems: 'center', gap: 3 },
+    lookArt: { width: 76, height: 58, overflow: 'hidden', borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: '#FFFFFF0F', alignItems: 'center', justifyContent: 'center' },
     time: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#E5372CE6' },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },
     hint: { paddingHorizontal: 14, paddingVertical: 7 },

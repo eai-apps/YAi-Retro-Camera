@@ -1,5 +1,8 @@
 import React from 'react';
-import { Platform, ScrollView, Switch, View } from 'react-native';
+import { Image, Platform, ScrollView, Switch, View } from 'react-native';
+import { cameras, cameraById, nameOf } from '../cameras';
+import { art } from './art';
+import { Pressable } from './speak';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppSettings } from '../features/settings';
 import { AppUpdate } from '../features/useAppUpdate';
@@ -12,12 +15,25 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint: string;
         <Switch style={Platform.OS === 'ios' ? { marginRight: 14 } : undefined /* iOS 26 draws it wider than React Native measures */} accessibilityLabel={tr(label)} value={value} onValueChange={onChange} trackColor={{ true: '#FF9D4D', false: '#FFFFFF33' }} thumbColor="#FFFFFF"/>
     </View>;
 }
-export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout: () => void; settings: AppSettings; update: (p: Partial<AppSettings>) => void; appUpdate: AppUpdate }) {
+/** Every camera once more, by kind, for those who look for it in the settings. */
+function CameraChoice({ settings, update, onAll }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; onAll: () => void }) {
+    const now = cameraById(settings.cameraId);
+    return <View><T face="title" size={22} style={{ marginTop: 18, marginBottom: 4 }}>Камера</T>
+        <T size={15} color={table.soft} style={{ marginBottom: 10 }}>Сейчас: {nameOf(now)}</T>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18 }}>{cameras.filter(c => art[c.id]).map(c => { const on = c.id === now.id; return <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Выбрать камеру ${c.name}`} accessibilityState={{ selected: on }} onPress={() => update({ cameraId: c.id })}
+            style={{ width: 104, padding: 7, borderRadius: 16, borderWidth: 2, borderColor: on ? c.skin.accent : '#FFFFFF1F', backgroundColor: '#FFFFFF10', alignItems: 'center' }}><Image source={art[c.id]} style={{ width: 88, height: 74 }} resizeMode="contain"/><T face="label" size={13.5} numberOfLines={2} color={on ? c.skin.accent : table.ink} style={{ textAlign: 'center', lineHeight: 15, marginTop: 4, height: 30 }}>{nameOf(c)}</T>{c.year !== 'сейчас' && <T size={13} color={table.soft}>{c.year}</T>}</Pressable>; })}</ScrollView>
+        <Button tone="line" icon="grid-outline" label="Все камеры с примерами" style={{ marginTop: 10 }} onPress={onAll}/>
+        <T face="label" size={17} style={{ marginTop: 16, marginBottom: 8 }}>Названия камер</T>
+        <Chips><Chip label="Понятные" on={!settings.marks} onPress={() => update({ marks: false })}/><Chip label="Как на корпусе: Kino 16" on={settings.marks} onPress={() => update({ marks: true })}/></Chips>
+    </View>;
+}
+export function SettingsPage({ settings, update, appUpdate, onAbout, onAll }: { onAll: () => void; onAbout: () => void; settings: AppSettings; update: (p: Partial<AppSettings>) => void; appUpdate: AppUpdate }) {
     const insets = useSafeAreaInsets();
     return <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 30 }}>
         <Button tone={appUpdate.apk || appUpdate.ready ? 'ink' : 'line'} icon="information-circle-outline" label={appUpdate.apk ? `О приложении: вышла ${appUpdate.apk.version}` : 'О приложении'} style={{ marginTop: 6 }} onPress={onAbout}/>
         <T size={15} color={table.soft} style={{ marginTop: 8, marginBottom: 6, textAlign: 'center' }}>Версия {appUpdate.version}</T>
-        <T face="title" size={22} style={{ marginTop: 14, marginBottom: 10 }}>Язык</T>
+        <CameraChoice settings={settings} update={update} onAll={onAll}/>
+        <T face="title" size={22} style={{ marginTop: 22, marginBottom: 10 }}>Язык</T>
         <Chips><Chip label="Как в телефоне" on={settings.language === 'auto'} onPress={() => update({ language: 'auto' })}/>{langs.map(l => <Chip key={l.id} label={l.label} on={settings.language === l.id} onPress={() => update({ language: l.id })}/>)}</Chips>
         <View style={{ height: 10 }}/>
         <Toggle label="Сразу сохранять фото" hint="Готовый снимок попадает в галерею телефона без лишних нажатий." value={settings.autoSave} onChange={autoSave => update({ autoSave })}/>

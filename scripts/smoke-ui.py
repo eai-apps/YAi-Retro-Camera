@@ -2,7 +2,7 @@
 """Whole journey: permissions, photo, reprint, every camera, clips on two cameras, one film, front camera."""
 import subprocess
 import time
-from smoke_lib import OUT, adb, begin, find, grant_permission, nodes, shot, tap, wait_text, window
+from smoke_lib import OUT, adb, aside, begin, find, grant_permission, nodes, shot, tap, wait_text, window
 
 def ready(label, seconds=60):
     for _ in range(seconds):
@@ -23,8 +23,10 @@ GROUPS = {'Супер 8': 'Кино', 'Моментальная': 'Плёнка'
 
 def pick(camera):
     tap('Полка камер')
-    tap(f'Раздел {GROUPS[camera]}')
+    aside(f'Раздел {GROUPS[camera]}', ('Раздел Старые снимки', 'Раздел Кино', 'Раздел Плёнка', 'Раздел Кассета и цифра', 'Раздел Старые телефоны', 'Раздел Необычные'))
     find(f'Камера {camera}')
+
+TOOLS = ('Режим', 'Живое', 'Рамка', 'Киноэффект', 'Надписи', 'Две камеры', 'Сюжет')
 
 def film_ready(seconds=900):
     wait_text('Фильм готов', timeout=seconds)
@@ -43,6 +45,10 @@ try:
     shot('03-developed')
     tap('Лаборатория')
     tap('Снимок, Супер 8')
+    wait_text('Снимок на весь экран')
+    time.sleep(2)
+    shot('04-full-screen')
+    tap('Изменить')
     wait_text('Готовый снимок')
     time.sleep(2)
     shot('04-print')
@@ -56,6 +62,8 @@ try:
     time.sleep(6)
     shot('05-reprint')
     tap('Назад к камере')
+    wait_text('Снимок на весь экран')
+    tap('Закрыть снимок')
     time.sleep(1)
     tap('Назад к камере')
     for name, tag in (('Моментальная', 'instant'), ('Кассета', 'tape'), ('Репортаж 400', 'noir')):
@@ -73,8 +81,19 @@ try:
                 shot(f'06-{tag}')
             print(f'live noir: colour {colour:.1f}, light {light:.1f}')
             assert colour < 14, 'the film must be visible in the live viewfinder, not only on prints'
+    # An old frame chosen by hand stays with every camera until it is given back.
+    tap('Рамка')
+    time.sleep(1)
+    shot('06-frames')
+    tap('Рамка Фигурный край')
+    adb('shell', 'input', 'keyevent', '4')
     tap('Сделать фото')
     wait_text('Снято кадров 2', timeout=120)
+    time.sleep(2)
+    shot('06-deckle')
+    tap('Рамка')
+    tap('Рамка Как у камеры')
+    adb('shell', 'input', 'keyevent', '4')
     tap('Настроить')
     time.sleep(1)
     shot('07-drawer')
@@ -102,7 +121,7 @@ try:
     tap('Живое')
     tap('Режим Один кадр')
     # The view and the person in one picture: at once or one after another, as the phone allows.
-    tap('Две камеры')
+    aside('Две камеры', TOOLS)
     tap('Две камеры', last=True)
     time.sleep(1)
     shot('08-duo')
@@ -114,7 +133,7 @@ try:
     wait_text('Снято кадров 4', timeout=300)
     ready('Сделать фото', 90)
     shot('08-duo-taken')
-    tap('Две камеры')
+    aside('Две камеры', TOOLS)
     tap('Выключено')
     adb('shell', 'input', 'keyevent', '4')
     ready('Сделать фото', 90)
@@ -122,12 +141,21 @@ try:
     # One video: pause, turn the camera, go on, done.
     pick('Ч/Б классика')
     ready('Начать запись')
+    aside('Киноэффект', TOOLS)
+    tap('Включён')
+    shot('09-cinema')
+    adb('shell', 'input', 'keyevent', '4')
+    ready('Начать запись')
     time.sleep(2)
     tap('Начать запись')
     ready('Пауза')
     time.sleep(3)
     tap('Пауза')
     ready('Продолжить запись', 90)
+    # Another camera for the rest of the same video.
+    tap('Фильтр Ч/Б контраст')
+    ready('Продолжить запись', 90)
+    time.sleep(1)
     shot('09-paused')
     tap('Повернуть камеру')
     ready('Продолжить запись', 90)
@@ -144,6 +172,9 @@ try:
     tap('Назад к камере')
     if not nodes('Начать запись'): tap('Назад к камере')
     tap('Повернуть камеру')
+    aside('Киноэффект', TOOLS)
+    tap('Выключен')
+    adb('shell', 'input', 'keyevent', '4')
     # The other way of filming: every pause is a separate clip.
     tap('Запись')
     find('Отдельные клипы')
@@ -188,6 +219,14 @@ try:
     tap('Фото')
     ready('Сделать фото')
     tap('Лаборатория')
+    # The prints are leafed through with a finger on the full screen.
+    tap('Снимок, Супер 8')
+    wait_text('1 из 4', contains=True)
+    width, height = (int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x'))
+    adb('shell', 'input', 'swipe', str(width * 8 // 10), str(height // 2), str(width * 2 // 10), str(height // 2), '250')
+    wait_text('2 из 4', contains=True)
+    shot('14-next-print')
+    tap('Закрыть снимок')
     tap('Мини-фильм')
     tap('Снимок, Синема 16')
     tap('Снимок, Репортаж 400')

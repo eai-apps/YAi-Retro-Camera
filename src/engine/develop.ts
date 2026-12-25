@@ -8,6 +8,7 @@ import { locale, tr } from '../i18n';
 import { Adjust, Aspect, aspectRatio, centreCrop, effectValues, LensId, lookFor } from './effect';
 import { Backdrop, paintBackdrop } from './backdrop';
 import { filmProgram } from './films';
+import { drawOldFrame, oldFrames } from './frames';
 import { counterText, daySeconds, isQuartzDate, StampLines, Ticks, TickSlot, unitSlot } from './stampText';
 
 /** Photo laboratory. Pure Skia, so Android and iPhone print identical pictures and new papers arrive over the air. */
@@ -244,7 +245,10 @@ export async function developFrame(uri: string, options: DevelopOptions): Promis
     }
     if (options.stamp) drawStamp(canvas, w, h, options.stamp);
     const exposed = take(frame);
-    const look = filmProgram(effectValues(lookFor(options.camera.filterConfig, options)));
+    const numbers = lookFor(options.camera.filterConfig, options);
+    // Stains and folds lie differently on every print and stay the same when it is printed again.
+    if (numbers.aged || numbers.wear || numbers.plate) numbers.seed = options.seed % 97 + 1;
+    const look = filmProgram(effectValues(numbers));
     const film = Skia.Paint();
     const child = exposed.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.None);
     film.setShader(look.effect.makeShaderWithChildren([w, h, w, h, 0, 0, 1, 1, 0, 0, (options.seed % 997) / 7, ...look.live], [child]));
@@ -280,7 +284,10 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
     const first = frames[0];
     const note = caption.trim().slice(0, 40);
     let made: SkSurface;
-    if (paper === 'instant') {
+    if (oldFrames.includes(paper)) {
+        made = drawOldFrame(paper, first, note, longSide, at, { make: surface, text, words: { studio: tr('Фотография YAi'), plate: tr('Пластинка') },
+            month: t => new Date(t).toLocaleDateString(locale(), { month: 'short', year: '2-digit' }).replace('.', '').toUpperCase() });
+    } else if (paper === 'instant') {
         // Square picture, thin sides, wide chin for a handwritten line.
         const w = Math.round(longSide * .835), m = w * .062, side = w - m * 2;
         made = sheet(w, longSide, PAPER);

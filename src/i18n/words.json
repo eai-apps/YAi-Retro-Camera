@@ -5649,6 +5649,566 @@
 "Die Handykamera hat die Aufnahme abgebrochen",
 "The phone’s camera interrupted the recording",
 "Камера телефона перервала запис"
+],
+"Дагеротип": [
+"Daguerreotypie",
+"Daguerreotype",
+"Дагеротип"
+],
+"Старые снимки": [
+"Alte Bilder",
+"Old photos",
+"Старі знімки"
+],
+"Посеребрённая пластина: холодное серебро, светлое небо, тёмный налёт по краям.": [
+"Versilberte Platte: kühles Silber, heller Himmel, dunkler Belag am Rand.",
+"A silvered plate: cold silver, pale sky, dark tarnish along the edges.",
+"Посріблена пластина: холодне срібло, світле небо, темний наліт по краях."
+],
+"Ферротип": [
+"Ferrotypie",
+"Tintype",
+"Феротип"
+],
+"Снимок на чёрной жести: тёмная кожа, белёсые глаза, подтёки эмульсии по краям.": [
+"Bild auf schwarzem Blech: dunkle Haut, helle Augen, Schlieren am Rand.",
+"A picture on black tin: dark skin, pale eyes, emulsion runs along the edges.",
+"Знімок на чорній блясі: темна шкіра, білясті очі, патьоки емульсії по краях."
+],
+"Кабинетный портрет": [
+"Kabinettporträt",
+"Cabinet portrait",
+"Кабінетний портрет"
+],
+"Альбуминовый отпечаток на картоне: шоколадные тени, кремовые света, выцветшие края.": [
+"Albuminabzug auf Karton: Schokoladenschatten, cremige Lichter, verblasste Ränder.",
+"An albumen print on card: chocolate shadows, creamy highlights, faded edges.",
+"Альбуміновий відбиток на картоні: шоколадні тіні, кремові світла, вицвілі краї."
+],
+"Автохром": [
+"Autochrom",
+"Autochrome",
+"Автохром"
+],
+"Первые цветные пластинки: картина из рыжих, зелёных и фиолетовых зёрен крахмала.": [
+"Die ersten Farbplatten: ein Bild aus orangen, grünen und violetten Stärkekörnern.",
+"The first colour plates: a picture made of orange, green and violet starch grains.",
+"Перші кольорові пластинки: картина з рудих, зелених і фіолетових зерен крохмалю."
+],
+"Раскрашенная вручную": [
+"Von Hand koloriert",
+"Hand-coloured",
+"Розфарбована вручну"
+],
+"Чёрно-белый отпечаток, по которому прошлись акварелью: щёки, небо, платья.": [
+"Schwarz-weißer Abzug, mit Aquarell übermalt: Wangen, Himmel, Kleider.",
+"A black-and-white print touched with watercolour: cheeks, sky, dresses.",
+"Чорно-білий відбиток, яким пройшлися аквареллю: щоки, небо, сукні."
+],
+"Кинозвезда": [
+"Filmstar",
+"Film star",
+"Кінозірка"
+],
+"Портрет из ателье: свет сияет в волосах, кожа как фарфор, тени бархатные.": [
+"Atelierporträt: Licht glänzt im Haar, Haut wie Porzellan, samtige Schatten.",
+"A studio portrait: light glows in the hair, skin like porcelain, velvet shadows.",
+"Портрет з ательє: світло сяє у волоссі, шкіра як порцеляна, тіні оксамитові."
+],
+"Слайд сороковых": [
+"Dia der Vierziger",
+"Forties slide",
+"Слайд сорокових"
+],
+"Ранняя цветная обратимая плёнка: густой красный, бронзовая кожа, чернильные тени.": [
+"Früher Farbdiafilm: sattes Rot, bronzene Haut, tintige Schatten.",
+"Early colour slide film: rich red, bronze skin, inky shadows.",
+"Рання кольорова оборотна плівка: густий червоний, бронзова шкіра, чорнильні тіні."
+],
+"Ящичная камера": [
+"Boxkamera",
+"Box camera",
+"Ящикова камера"
+],
+"Семейный снимок с фигурным краем: резко в середине, мягко по углам, тёплый серый.": [
+"Familienbild mit Büttenrand: in der Mitte scharf, in den Ecken weich, warmes Grau.",
+"A family snap with a deckle edge: sharp in the middle, soft in the corners, warm grey.",
+"Сімейний знімок з фігурним краєм: різко посередині, м’яко по кутах, теплий сірий."
+],
+"Журнал пятидесятых": [
+"Magazin der Fünfziger",
+"Fifties magazine",
+"Журнал п’ятдесятих"
+],
+"Цветная вкладка старого журнала: точки растра, плотные краски, пожелтевшая бумага.": [
+"Farbseite aus einem alten Magazin: Rasterpunkte, satte Farben, vergilbtes Papier.",
+"A colour page from an old magazine: halftone dots, dense inks, yellowed paper.",
+"Кольорова вкладка старого журналу: точки растра, щільні фарби, пожовклий папір."
+],
+"Цветной отпечаток": [
+"Farbabzug",
+"Colour print",
+"Кольоровий відбиток"
+],
+"Голубой слой ушёл первым: тёплые лица, зеленоватое небо, кремовые поля с датой.": [
+"Die Cyanschicht ging zuerst: warme Gesichter, grünlicher Himmel, cremiger Rand mit Datum.",
+"The cyan layer went first: warm faces, greenish sky, cream borders with a date.",
+"Блакитний шар зник першим: теплі обличчя, зеленкувате небо, кремові поля з датою."
+],
+"Моментальная Ч/Б": [
+"Sofortbild S/W",
+"Instant B&W",
+"Миттєва Ч/Б"
+],
+"Отрывная карточка: серебристые света, рваный край проявителя.": [
+"Abziehbild: silbrige Lichter, ausgefranster Entwicklerrand.",
+"A peel-apart card: silvery highlights, ragged developer edge.",
+"Відривна картка: сріблясті світла, рваний край проявника."
+],
+"Кассетная мыльница: мягкий квадрат с круглыми углами, малиновая тень, жёлтый свет.": [
+"Kassettenkamera: weiches Quadrat mit runden Ecken, himbeerrote Schatten, gelbes Licht.",
+"A cartridge camera: a soft square with round corners, raspberry shadows, yellow light.",
+"Касетна мильниця: м’який квадрат з круглими кутами, малинова тінь, жовте світло."
+],
+"Плёнка из ГДР": [
+"Film aus der DDR",
+"East German film",
+"Плівка з НДР"
+],
+"Холодная зелень, приглушённый красный, молочное небо: цвет наших семейных слайдов.": [
+"Kühles Grün, gedämpftes Rot, milchiger Himmel: die Farben alter Familiendias.",
+"Cool greens, muted red, milky sky: the colour of old family slides.",
+"Холодна зелень, приглушений червоний, молочне небо: колір наших сімейних слайдів."
+],
+"Моментальная выцветшая": [
+"Verblasstes Sofortbild",
+"Faded instant",
+"Миттєва вицвіла"
+],
+"Карточка с солнечного подоконника: горчичные света, бирюзовые тени, стёртые углы.": [
+"Ein Bild von der sonnigen Fensterbank: senfgelbe Lichter, türkise Schatten, abgeriebene Ecken.",
+"A card from a sunny windowsill: mustard highlights, turquoise shadows, rubbed corners.",
+"Картка із сонячного підвіконня: гірчичні світла, бірюзові тіні, стерті кути."
+],
+"Порозовевший снимок": [
+"Rosa verfärbtes Bild",
+"Photo gone pink",
+"Порожевілий знімок"
+],
+"Голубой и жёлтый красители почти пропали, остался пурпур. Так выглядят забытые альбомы.": [
+"Cyan und Gelb sind fast verschwunden, Magenta blieb. So sehen vergessene Alben aus.",
+"Cyan and yellow dyes are almost gone, magenta remains. This is what forgotten albums look like.",
+"Блакитний і жовтий барвники майже зникли, лишився пурпур. Такий вигляд мають забуті альбоми."
+],
+"Кинокопия": [
+"Kinokopie",
+"Release print",
+"Кінокопія"
+],
+"Прокатная плёнка, которую крутили сотню раз: порозовела, дрожит, вся в царапинах.": [
+"Eine Verleihkopie nach hundert Vorführungen: rosa, zittrig, voller Kratzer.",
+"A cinema print shown a hundred times: pink, shaky, covered in scratches.",
+"Прокатна плівка, яку крутили сотню разів: порожевіла, тремтить, уся в подряпинах."
+],
+"Широкий экран": [
+"Breitwand",
+"Widescreen",
+"Широкий екран"
+],
+"Большая фантастика семидесятых: чёрные полосы, синие лучи от ламп, мягкие лица.": [
+"Große Science-Fiction der Siebziger: schwarze Balken, blaue Lichtstreifen, weiche Gesichter.",
+"Big seventies sci-fi: black bars, blue streaks from lamps, soft faces.",
+"Велика фантастика сімдесятих: чорні смуги, сині промені від ламп, м’які обличчя."
+],
+"Шёлковая бумага": [
+"Seidenpapier",
+"Silk paper",
+"Шовковий папір"
+],
+"Матовый отпечаток с тиснением: оранжевые щёки, коричневые тени, вспышка в лоб.": [
+"Matter Abzug mit Prägung: orange Wangen, braune Schatten, direkter Blitz.",
+"A matte embossed print: orange cheeks, brown shadows, direct flash.",
+"Матовий відбиток з тисненням: помаранчеві щоки, коричневі тіні, спалах в обличчя."
+],
+"Просроченная плёнка": [
+"Abgelaufener Film",
+"Expired film",
+"Прострочена плівка"
+],
+"Коробка, пролежавшая двадцать лет: сиреневый туман в тенях, крупное зерно, пятна света.": [
+"Zwanzig Jahre in der Schachtel: lila Schleier in den Schatten, grobes Korn, Lichtflecken.",
+"Twenty years in a box: lilac fog in the shadows, coarse grain, spots of light.",
+"Коробка, що пролежала двадцять років: бузковий туман у тінях, велике зерно, плями світла."
+],
+"Кросс-процесс": [
+"Crossentwicklung",
+"Cross process",
+"Крос-процес"
+],
+"Слайд, проявленный не в той химии: лимонный свет, бирюзовые тени, жёсткий контраст.": [
+"Ein Dia aus der falschen Chemie: zitronengelbes Licht, türkise Schatten, harter Kontrast.",
+"A slide developed in the wrong chemistry: lemon light, turquoise shadows, hard contrast.",
+"Слайд, проявлений не в тій хімії: лимонне світло, бірюзові тіні, жорсткий контраст."
+],
+"Проявка за час": [
+"Entwicklung in einer Stunde",
+"One-hour photo",
+"Проявка за годину"
+],
+"Последняя плёнка перед цифрой: чистая кожа, спокойная зелень, мелкое зерно.": [
+"Der letzte Film vor der Digitalzeit: reine Haut, ruhiges Grün, feines Korn.",
+"The last film before digital: clean skin, calm greens, fine grain.",
+"Остання плівка перед цифрою: чиста шкіра, спокійна зелень, дрібне зерно."
+],
+"Хром 100": [
+"Chrom 100",
+"Chrome 100",
+"Хром 100"
+],
+"Плёнка путешественников: бездонная синева, сочная листва, чистые света.": [
+"Der Film der Reisenden: tiefes Blau, saftiges Laub, reine Lichter.",
+"The travellers’ film: endless blue, lush leaves, clean highlights.",
+"Плівка мандрівників: бездонна синява, соковите листя, чисті світла."
+],
+"Ночные чаты и первый интернет: мыльная картинка, бледная кожа, рывки.": [
+"Nächtliche Chats und das erste Internet: weiches Bild, blasse Haut, Ruckeln.",
+"Night chats and the first internet: a mushy picture, pale skin, stutter.",
+"Нічні чати й перший інтернет: мильна картинка, бліда шкіра, ривки."
+],
+"Первый камерофон": [
+"Erstes Kamerahandy",
+"First camera phone",
+"Перший камерофон"
+],
+"Первые снимки телефоном: мягкая маленькая картинка, бледный цвет, рывки и сиплый звук.": [
+"Die ersten Handybilder: klein und weich, blasse Farben, Ruckeln und heiserer Ton.",
+"The first phone pictures: small and soft, pale colour, stutter and hoarse sound.",
+"Перші знімки телефоном: м’яка маленька картинка, блідий колір, ривки й сиплий звук."
+],
+"Кнопочный телефон": [
+"Tastenhandy",
+"Keypad phone",
+"Кнопковий телефон"
+],
+"Фотография YAi": [
+"Fotografie YAi",
+"YAi Photography",
+"Фотографія YAi"
+],
+"Пластинка": [
+"Platte",
+"Plate",
+"Пластинка"
+],
+"Не удалось подготовить бумагу": [
+"Papier konnte nicht vorbereitet werden",
+"Could not prepare the paper",
+"Не вдалося підготувати папір"
+],
+"Все камеры и фильтры": [
+"Alle Kameras und Filter",
+"All cameras and filters",
+"Усі камери та фільтри"
+],
+"Киноэффект": [
+"Kinoeffekt",
+"Cinematic",
+"Кіноефект"
+],
+"Для видео нужна новая версия приложения. На фото уже работает.": [
+"Für Videos brauchst du die neue App-Version. Bei Fotos geht es schon.",
+"Video needs a newer version of the app. Photos already work.",
+"Для відео потрібна нова версія застосунку. На фото вже працює."
+],
+"Человек остаётся резким, фон мягко размывается, 24 кадра в секунду, как в кино. В кадре пока всё обычно: фон размоется в готовом видео.": [
+"Der Mensch bleibt scharf, der Hintergrund wird weich, 24 Bilder pro Sekunde wie im Kino. Im Sucher sieht noch alles normal aus: Unscharf wird es im fertigen Video.",
+"The person stays sharp, the background softens, 24 frames a second like in the cinema. The viewfinder looks normal: the blur appears in the finished video.",
+"Людина лишається різкою, тло м’яко розмивається, 24 кадри на секунду, як у кіно. У кадрі поки все звичайно: тло розмиється в готовому відео."
+],
+"Человек остаётся резким, а фон мягко размывается, как у большого объектива. Видно на готовом снимке.": [
+"Der Mensch bleibt scharf, der Hintergrund wird weich wie bei einem großen Objektiv. Zu sehen auf dem fertigen Bild.",
+"The person stays sharp and the background softens, as with a large lens. You will see it on the finished photo.",
+"Людина лишається різкою, а тло м’яко розмивається, як у великого об’єктива. Видно на готовому знімку."
+],
+"Выключен": [
+"Aus",
+"Off",
+"Вимкнено"
+],
+"Включён": [
+"An",
+"On",
+"Увімкнено"
+],
+"Размытие фона": [
+"Hintergrundunschärfe",
+"Background blur",
+"Розмиття тла"
+],
+"Лёгкое": [
+"Leicht",
+"Light",
+"Легке"
+],
+"Среднее": [
+"Mittel",
+"Medium",
+"Середнє"
+],
+"Сильное": [
+"Stark",
+"Strong",
+"Сильне"
+],
+"Чёрные полосы сверху и снизу, как в кинотеатре.": [
+"Schwarze Balken oben und unten wie im Kino.",
+"Black bars above and below, like in a cinema.",
+"Чорні смуги зверху і знизу, як у кінотеатрі."
+],
+"Без полос": [
+"Ohne Balken",
+"No bars",
+"Без смуг"
+],
+"Чёрные полосы": [
+"Schwarze Balken",
+"Black bars",
+"Чорні смуги"
+],
+"Если людей в кадре нет, фон остаётся резким. Для цвета возьми камеру из раздела «Кино»: «Широкий экран», «Блокбастер» или «Золотой час».": [
+"Ohne Menschen im Bild bleibt der Hintergrund scharf. Für die Farbe nimm eine Kamera aus «Kino»: «Breitwand», «Blockbuster» oder «Goldene Stunde».",
+"With no people in the picture the background stays sharp. For the colour take a camera from “Cinema”: “Widescreen”, “Blockbuster” or “Golden hour”.",
+"Якщо людей у кадрі немає, тло лишається різким. Для кольору візьми камеру з розділу «Кіно»: «Широкий екран», «Блокбастер» або «Золота година»."
+],
+"Пауза, снято {}. Можно сменить камеру или повернуть её на себя": [
+"Pause, {} gefilmt. Du kannst die Kamera wechseln oder umdrehen",
+"Paused, {} filmed. You can change the camera or turn it round",
+"Пауза, знято {}. Можна змінити камеру або повернути її на себе"
+],
+"Киноэффект: фон размоется, когда будет готово": [
+"Kinoeffekt: Der Hintergrund wird im fertigen Bild weich",
+"Cinematic: the background softens in the finished result",
+"Кіноефект: тло розмиється, коли буде готово"
+],
+"Рамка": [
+"Rahmen",
+"Frame",
+"Рамка"
+],
+"Рамка снимка": [
+"Rahmen des Bildes",
+"Photo frame",
+"Рамка знімка"
+],
+"Лёгкое размытие фона": [
+"Leichte Unschärfe",
+"Light blur",
+"Легке розмиття тла"
+],
+"Фигурный край": [
+"Büttenrand",
+"Deckle edge",
+"Фігурний край"
+],
+"Поля с датой": [
+"Rand mit Datum",
+"Dated border",
+"Поля з датою"
+],
+"Круглые углы": [
+"Runde Ecken",
+"Round corners",
+"Круглі кути"
+],
+"Потёртый снимок": [
+"Abgenutztes Bild",
+"Worn print",
+"Потертий знімок"
+],
+"Страница альбома": [
+"Albumseite",
+"Album page",
+"Сторінка альбому"
+],
+"Кабинетная карточка": [
+"Kabinettkarte",
+"Cabinet card",
+"Кабінетна картка"
+],
+"Овальное паспарту": [
+"Ovales Passepartout",
+"Oval mat",
+"Овальне паспарту"
+],
+"Латунный футляр": [
+"Messingetui",
+"Brass case",
+"Латунний футляр"
+],
+"Золочёная рама": [
+"Goldrahmen",
+"Gilt frame",
+"Позолочена рама"
+],
+"Стеклянная пластинка": [
+"Glasplatte",
+"Glass plate",
+"Скляна пластинка"
+],
+"Отрывная карточка": [
+"Abziehbild",
+"Peel-apart card",
+"Відривна картка"
+],
+"Негатив 120": [
+"Negativ 120",
+"120 negative",
+"Негатив 120"
+],
+"Рамка {}": [
+"Rahmen {}",
+"Frame {}",
+"Рамка {}"
+],
+"Каждая камера сама приносит рамку своего времени.": [
+"Jede Kamera bringt den Rahmen ihrer Zeit mit.",
+"Every camera brings the frame of its own time.",
+"Кожна камера сама приносить рамку свого часу."
+],
+"Рамка останется, даже если сменить камеру. Поменять её можно и на готовом снимке.": [
+"Der Rahmen bleibt, auch wenn du die Kamera wechselst. Ändern kannst du ihn auch am fertigen Bild.",
+"The frame stays even if you change the camera. You can also change it on a finished photo.",
+"Рамка лишиться, навіть якщо змінити камеру. Змінити її можна й на готовому знімку."
+],
+"Камера": [
+"Kamera",
+"Camera",
+"Камера"
+],
+"Сейчас: {}": [
+"Jetzt: {}",
+"Now: {}",
+"Зараз: {}"
+],
+"Выбрать камеру {}": [
+"Kamera {} wählen",
+"Choose camera {}",
+"Обрати камеру {}"
+],
+"Все камеры с примерами": [
+"Alle Kameras mit Beispielen",
+"All cameras with examples",
+"Усі камери з прикладами"
+],
+"Названия камер": [
+"Namen der Kameras",
+"Camera names",
+"Назви камер"
+],
+"Понятные": [
+"Verständlich",
+"Plain",
+"Зрозумілі"
+],
+"Как на корпусе: Kino 16": [
+"Wie auf dem Gehäuse: Kino 16",
+"As on the body: Kino 16",
+"Як на корпусі: Kino 16"
+],
+"Камеры и фильтры": [
+"Kameras und Filter",
+"Cameras and filters",
+"Камери та фільтри"
+],
+"На каждой карточке настоящий пример: так эта камера снимает один и тот же вид.": [
+"Auf jeder Karte ein echtes Beispiel: So nimmt diese Kamera dieselbe Ansicht auf.",
+"Every card is a real example of how this camera shoots the same view.",
+"На кожній картці справжній приклад: так ця камера знімає той самий краєвид."
+],
+"По настоящим старым фотографиям: пластинки, выцветшие отпечатки, карточки из альбомов. С каждой идёт рамка её времени.": [
+"Nach echten alten Fotografien: Platten, verblasste Abzüge, Albumbilder. Zu jeder gehört der Rahmen ihrer Zeit.",
+"After real old photographs: plates, faded prints, album cards. Each comes with the frame of its time.",
+"За справжніми старими фотографіями: пластинки, вицвілі відбитки, картки з альбомів. З кожною йде рамка її часу."
+],
+"Снимок на весь экран": [
+"Bild im Vollbild",
+"Full-screen photo",
+"Знімок на весь екран"
+],
+"Закрыть снимок": [
+"Bild schließen",
+"Close photo",
+"Закрити знімок"
+],
+"{} из {}": [
+"{} von {}",
+"{} of {}",
+"{} з {}"
+],
+"Изменить": [
+"Ändern",
+"Edit",
+"Змінити"
+],
+"Исправлено: у камер снова свои иконки, 66 штук, и настоящие примеры снимков вместо животных.": [
+"Behoben: Jede Kamera hat wieder ihr eigenes Bild, 66 Stück, und echte Beispielfotos statt Tieren.",
+"Fixed: cameras have their own icons again, 66 of them, and real sample photos instead of animals.",
+"Виправлено: у камер знову свої іконки, 66 штук, і справжні приклади знімків замість тварин."
+],
+"Добавлено: снимки в лаборатории листаются пальцем и увеличиваются до шести раз.": [
+"Neu: Bilder im Labor lassen sich mit dem Finger blättern und bis zu sechsfach vergrößern.",
+"Added: photos in the lab can be swiped through and enlarged up to six times.",
+"Додано: знімки в лабораторії гортаються пальцем і збільшуються до шести разів."
+],
+"Добавлено: 22 новые камеры по настоящим старым фотографиям, от дагеротипа 1845 года до плёнки 2003-го.": [
+"Neu: 22 Kameras nach echten alten Fotografien, von der Daguerreotypie von 1845 bis zum Film von 2003.",
+"Added: 22 new cameras based on real old photographs, from an 1845 daguerreotype to film of 2003.",
+"Додано: 22 нові камери за справжніми старими фотографіями, від дагеротипа 1845 року до плівки 2003-го."
+],
+"Изменено: все фильтры переделаны. Цвет выцветает слоями, как на старых отпечатках, зерно живое, объектив мягче к краям.": [
+"Geändert: Alle Filter sind überarbeitet. Farben verblassen schichtweise wie auf alten Abzügen, das Korn lebt, das Objektiv wird zum Rand weicher.",
+"Changed: all filters are reworked. Colour fades layer by layer as on old prints, the grain is alive, the lens softens towards the edges.",
+"Змінено: усі фільтри перероблено. Колір вицвітає шарами, як на старих відбитках, зерно живе, об’єктив м’якший до країв."
+],
+"Изменено: старые телефоны больше не рисуют квадраты.": [
+"Geändert: Alte Handys zeigen keine Klötzchen mehr.",
+"Changed: old phones no longer draw squares.",
+"Змінено: старі телефони більше не малюють квадрати."
+],
+"Добавлено: 12 старинных рамок, от фигурного края до латунного футляра. Кнопка «Рамка».": [
+"Neu: 12 alte Rahmen, vom Büttenrand bis zum Messingetui. Taste «Rahmen».",
+"Added: 12 vintage frames, from a deckle edge to a brass case. The “Frame” button.",
+"Додано: 12 старовинних рамок, від фігурного краю до латунного футляра. Кнопка «Рамка»."
+],
+"Добавлено: киноэффект. Человек резкий, фон размыт, на фото и в готовом видео.": [
+"Neu: Kinoeffekt. Der Mensch ist scharf, der Hintergrund weich, auf Fotos und im fertigen Video.",
+"Added: cinematic effect. The person is sharp and the background soft, on photos and in the finished video.",
+"Додано: кіноефект. Людина різка, тло розмите, на фото і в готовому відео."
+],
+"Добавлено: выбор камеры в настройках и названия как на корпусе.": [
+"Neu: Kameraauswahl in den Einstellungen und Namen wie auf dem Gehäuse.",
+"Added: camera choice in the settings and names as on the body.",
+"Додано: вибір камери в налаштуваннях і назви як на корпусі."
+],
+"Исправлено: на паузе видео можно сменить камеру, повернуть её на себя и включить две камеры.": [
+"Behoben: In der Videopause kannst du die Kamera wechseln, umdrehen und zwei Kameras einschalten.",
+"Fixed: while a video is paused you can change the camera, turn it round and switch on two cameras.",
+"Виправлено: на паузі відео можна змінити камеру, повернути її на себе й увімкнути дві камери."
+],
+"Режим": [
+"Modus",
+"Mode",
+"Режим"
+],
+"Живое": [
+"Live",
+"Live",
+"Живе"
+],
+"Двойная": [
+"Doppelt",
+"Double",
+"Подвійна"
 ]
 },
 "plurals": {

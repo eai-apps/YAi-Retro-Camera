@@ -58,3 +58,8 @@ FFmpeg/FFmpegKit, GPL-код, платные SDK и закрытый код Blac
 Версия 1.4.0: `modules/retro-export/android/src/main/assets/scene.tflite` — MobileNet v1 (классы ImageNet), Apache-2.0, из https://github.com/googlecodelabs/tensorflow-for-poets-2. Фото-образцы в `assets/samples` из набора scikit-image/SciPy: `cat.jpg` (chelsea) и `cup.jpg` (coffee) — CC0, `raccoon.jpg` (scipy face) — общественное достояние. Картинки `assets/looks` нарисованы движком приложения на этих фото. Мелодии и звуки места в `assets/music` синтезированы скриптом `scripts/make-music.py`, чужих записей в них нет. Названия смартфонов заменены на год выпуска: чужие товарные знаки в приложении не используются.
 
 Студия на сайте: ONNX Runtime Web (MIT), Mediabunny (MPL-2.0, без изменений), модели Real-ESRGAN (BSD-3-Clause), U²-Net (Apache-2.0), MI-GAN (MIT), DeOldify (MIT), MiDaS (MIT). Подробности: README ветки `models`.
+
+## Версия 1.5
+
+- `assets/samples/canal.jpg`, `dawn.jpg`, `night.jpg` и примеры в `assets/looks`, `assets/frames`: вырезаны из тех же панорам Poly Haven (CC0), что лежат в `site/assets`.
+- Иконки камер, рамки, бумага, латунь и все эффекты старых процессов нарисованы и написаны для этого приложения.

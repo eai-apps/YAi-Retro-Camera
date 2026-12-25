@@ -4,16 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import org.tensorflow.lite.Interpreter
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.UUID
 import kotlin.math.max
 
 /** Separates people from the background on the phone itself. Model: see assets/LICENSES.md, made by scripts/make-person-model.py. */
 class PersonMask(private val context: Context, private val files: MediaFiles) {
-    private val side = 256
+    private val side = PersonFinder.SIDE
 
     /** PNG whose transparency is the person. "coverage" tells how much of the picture people take, 0..1. */
     fun create(uri: String): Map<String, Any> {
@@ -44,16 +41,9 @@ class PersonMask(private val context: Context, private val files: MediaFiles) {
     }
 
     private fun predict(picture: Bitmap): FloatArray {
-        val bytes = context.assets.open("person.tflite").use { it.readBytes() }
-        val model = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).apply { rewind() }
         val small = Bitmap.createScaledBitmap(picture, side, side, true)
         val colours = IntArray(side * side); small.getPixels(colours, 0, side, 0, 0, side, side); if (small !== picture) small.recycle()
-        val input = ByteBuffer.allocateDirect(side * side * 12).order(ByteOrder.nativeOrder())
-        for (p in colours) { input.putFloat((p shr 16 and 255) / 255f); input.putFloat((p shr 8 and 255) / 255f); input.putFloat((p and 255) / 255f) }
-        input.rewind()
-        val output = ByteBuffer.allocateDirect(side * side * 4).order(ByteOrder.nativeOrder())
-        Interpreter(model, Interpreter.Options().setNumThreads(4)).use { it.run(input, output) }
-        output.rewind(); return FloatArray(side * side).also { output.asFloatBuffer().get(it) }
+        return PersonFinder(context).use { it.look { i -> colours[i] }.copyOf() }
     }
     private fun resize(source: FloatArray, sw: Int, sh: Int, w: Int, h: Int) = FloatArray(w * h) { i ->
         val x = ((i % w + .5f) * sw / w - .5f).coerceIn(0f, sw - 1f); val y = ((i / w + .5f) * sh / h - .5f).coerceIn(0f, sh - 1f)

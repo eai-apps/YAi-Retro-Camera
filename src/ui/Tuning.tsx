@@ -5,11 +5,12 @@ import Slider from '@react-native-community/slider';
 import { Audio } from 'expo-av';
 import * as DocumentPicker from 'expo-document-picker';
 import { RetroExport } from '../../modules/retro-export';
-import { cameras } from '../cameras';
+import { cameras, nameOf } from '../cameras';
 import { Adjust, LensId } from '../engine/effect';
 import { feel } from '../features/feel';
 import { ambience, tunes } from '../features/music';
 import { FilmPlan } from '../recorder/types';
+import { art } from './art';
 import { looks } from './looks';
 import { Button, Chip, T, table } from './kit';
 
@@ -41,7 +42,7 @@ export function AdjustPanel({ value, onChange }: { value: Adjust; onChange: (v: 
 }
 export function CameraStrip({ value, prefix, onPick }: { value: string; prefix: string; onPick: (id: string) => void }) {
     return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 10 }}>{cameras.map(c => { const on = c.id === value; return <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${prefix} ${c.name}`} accessibilityState={{ selected: on }}
-        onPress={() => { feel('dial'); onPick(c.id); }} style={[s.option, on && { backgroundColor: '#FFFFFF1F', borderColor: '#FFFFFF80' }]}><Image source={looks[c.id]} style={{ width: 72, height: 90, borderRadius: 12 }} resizeMode="cover"/><T face="label" size={14} numberOfLines={1}>{c.name}</T></Pressable>; })}</ScrollView>;
+        onPress={() => { feel('dial'); onPick(c.id); }} style={[s.option, on && { backgroundColor: '#FFFFFF1F', borderColor: '#FFFFFF80' }]}><Image source={looks[c.id]} style={{ width: 80, height: 100, borderRadius: 12 }} resizeMode="cover"/>{!!art[c.id] && <View style={s.body}><Image source={art[c.id]} style={{ width: 42, height: 36 }} resizeMode="contain"/></View>}<T face="label" size={13.5} numberOfLines={2} style={{ textAlign: 'center', lineHeight: 15, marginTop: art[c.id] ? 0 : 4 }}>{nameOf(c)}</T></Pressable>; })}</ScrollView>;
 }
 /** Tune under the film: built-in or the person's own file. Tapping plays a piece of it. */
 export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (patch: FilmPlan) => void }) {
@@ -75,5 +76,6 @@ export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (pat
 }
 const s = StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    option: { width: 90, alignItems: 'center', paddingVertical: 7, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent' },
+    body: { width: 52, height: 40, borderRadius: 14, marginTop: -26, marginBottom: 2, backgroundColor: '#1B1E27', alignItems: 'center', justifyContent: 'center' },
+    option: { width: 98, alignItems: 'center', paddingVertical: 7, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent' },
 });

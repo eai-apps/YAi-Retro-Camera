@@ -115,6 +115,62 @@ ART = {
 }
 ICON = lambda bg: (box(0, 0, 1024, 1024, 0, '#38221A') + box(0, 0, 1024, 1024, 0, '#6E4633', 'filter="url(#leather)"') + box(0, 0, 1024, 250, 0, 'url(#silver)') + box(0, 246, 1024, 8, 0, '#000', 'opacity=".45"') if bg else '') + f'<g transform="translate(512 {560 if bg else 512}) scale({1 if bg else .72}) translate(-512 -512)">' + lens(512, 512, 350, 'ringS', 2) + lens(512, 512, 284, 'ring', 3) + '<circle cx="512" cy="512" r="150" fill="none" stroke="#F0A33A" stroke-width="10" opacity=".9"/></g>' + (dot(872, 126, 44, '#F05A47') + window(96, 82, 190, 88, 14) if bg else '')
 
+# --- version 1.5: bodies for the old processes, home reels and phones
+def view(front, frame, plate, cap='', tripod=True):
+    """Studio view camera with bellows, seen from the front."""
+    legs = ''.join(f'<path d="M {x} 392 L {x2} 452 L {x2+16} 452 L {x+18} 392 Z" fill="url(#{frame})" stroke="#000" stroke-opacity=".5"/>' for x, x2 in ((196, 168), (416, 446), (306, 306))) if tripod else ''
+    bellows = ''.join(box(176 + i * 9, 132 + i * 9, 278 - i * 18, 238 - i * 18, 4, front if i % 2 else '#0f0d0c', 'stroke="#000" stroke-opacity=".6"') for i in range(6))
+    return legs + body(156, 112, 318, 278, 8, frame) + bellows + body(240, 190, 150, 124, 6, frame) + lens(315, 252, 54, 'ringS', 3) + ''.join(dot(x, y, 5, '#E9CB82') for x in (170, 460) for y in (126, 376)) + (body(268, 82, 94, 28, 4, 'brass') + txt(315, 102, plate, 17, '#3A2508') if plate else '') + cap
+def rangefinder(top, skin2, word, ink='#2A2724', ring='ringS', accent='#E0482F', tint='url(#coat)'):
+    return body(120, 170, 390, 210, 28, top) + leather(120, 228, 390, 110, 2, skin2) + window(160, 188, 44, 26) + window(396, 186, 74, 30) + window(286, 188, 38, 24) + lens(308, 286, 82, ring, 4, '', tint) + dial(186, 150, 54, 24, top) + dial(440, 152, 46, 22, top) + dot(474, 352, 7, accent) + txt(150, 362, word, 19, ink, 'start')
+def reflex(top, skin2, word, ink, accent, prism=None, tint='url(#coat)'):
+    return body(120, 182, 390, 204, 16, top) + leather(120, 230, 390, 116, 2, skin2) + f'<path d="M 234 182 L 260 122 Q 264 114 274 114 L 356 114 Q 366 114 370 122 L 396 182 Z" fill="url(#{prism or top})" stroke="#000" stroke-opacity=".5"/>' + txt(315, 160, word, 24, ink) + lens(315, 290, 90, 'ring', 4, '', tint) + dial(176, 160, 56, 26, 'silver') + dial(456, 162, 48, 24, 'silver') + dot(150, 204, 6, accent)
+def pocket(top, word, ink, accent, flashx=390, tint='url(#coat)'):
+    return body(130, 192, 370, 176, 30, top) + box(144, 204, 342, 50, 20, 'url(#sheen)', 'opacity=".3"') + flash(flashx, 212, 86, 38) + window(290, 216, 62, 28) + lens(240, 292, 66, 'ring', 3, '', tint) + txt(474, 344, word, 25, ink, 'end') + dot(364, 232, 6, accent) + dial(430, 176, 52, 16, 'silver')
+def cine(top, skin2, word, ink, reels='steel', two=True, accent='#F0A33A'):
+    return (reel(238, 122, 62, reels) + reel(376, 114, 70, reels) if two else reel(310, 116, 74, reels)) + body(150, 178, 326, 190, 16, top) + leather(164, 226, 298, 128, 6, skin2) + lens(262, 288, 84, 'ring', 4) + window(386, 190, 60, 24) + txt(168, 212, word, 22, ink, 'start') + dot(420, 322, 11, accent) + body(286, 366, 60, 84, 12, 'black')
+def slab(front, screen, word, ink, keys=True, cam=True):
+    """Phone of the first touch years or with a keypad."""
+    x, w = 222, 186
+    grid = ''.join(box(x + 22 + c * 50, 300 + r * 29, 42, 20, 7, 'url(#pearl)', 'stroke="#000" stroke-opacity=".35"') for r in range(4) for c in range(3)) if keys else dot(x + w / 2, 414, 13, '#2A2C30')
+    return body(x, 54, w, 388, 30 if keys else 38, front) + box(x + 18, 96, w - 36, 152 if keys else 286, 8, '#0a0b0d') + box(x + 24, 102, w - 48, 140 if keys else 274, 5, screen) + (body(x + w / 2 - 26, 258, 52, 30, 12, 'pearl') if keys else '') + grid + (lens(x + w / 2, 76, 11, 'ringS', 1) if cam else '') + txt(x + w / 2, 230 if keys else 360, word, 19, ink)
+SKY = '<linearGradient id="%s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+def scr(i, a, b): return '<defs>' + SKY % (i, a, b) + '</defs>'
+ART.update({
+ 'dag-45': view('#3A1C14', 'brass', '1845'),
+ 'tin-63': view('#26211D', 'steel', '1863', tripod=False) + ''.join(lens(x, y, 24, 'ringS', 2) for x, y in ((206, 160), (424, 160), (206, 344), (424, 344))),
+ 'album-85': view('#6B1F1C', 'wood', '1885'),
+ 'auto-10': view('#1D2E22', 'wood', '') + ''.join(dot(258 + i * 57, 96, 15, c) for i, c in enumerate(('#E2622E', '#58A03F', '#6C4BC0'))),
+ 'hand-20': body(168, 112, 290, 276, 10, 'black') + leather(182, 126, 262, 248, 4, '#57302A') + lens(313, 250, 84, 'ringS', 4) + '<g transform="rotate(38 440 150)">' + box(432, 52, 14, 190, 6, 'url(#wood)') + box(430, 214, 18, 26, 2, 'url(#brass)') + '<path d="M 430 240 Q 439 292 448 240 Z" fill="#E0567A"/></g>',
+ 'studio-35': body(170, 150, 260, 220, 8, 'black') + leather(182, 162, 236, 196, 4, '#201E1D') + lens(300, 260, 84, 'ringS', 4) + '<circle cx="452" cy="128" r="66" fill="url(#silver)" stroke="#000" stroke-opacity=".5" stroke-width="2"/><circle cx="452" cy="128" r="50" fill="#FFF7DF"/><circle cx="452" cy="128" r="20" fill="#FFFFFF"/>' + box(446, 194, 12, 190, 4, 'url(#steel)') + body(262, 372, 76, 70, 6, 'black'),
+ 'slide-42': rangefinder('silver', '#1F2023', 'CHROME 42', accent='#E2523A') + box(120, 222, 390, 5, 0, '#C2382E'),
+ 'box-48': body(190, 106, 250, 290, 8, 'black') + leather(202, 118, 226, 266, 4, '#23211F') + window(222, 134, 40, 28) + window(368, 134, 40, 28) + lens(315, 264, 62, 'ringS', 3) + txt(315, 362, 'BOX SIX', 24, '#D9CDB4') + '<path d="M 232 106 Q 315 58 398 106" fill="none" stroke="#3A332C" stroke-width="13"/>',
+ 'news-55': reflex('silver', '#6B1F1A', 'PRESS', '#2A2724', '#E8553A') + '<circle cx="146" cy="150" r="58" fill="url(#silver)" stroke="#000" stroke-opacity=".5" stroke-width="2"/><circle cx="146" cy="150" r="16" fill="#FFF9E2"/>' + box(138, 206, 16, 178, 4, 'url(#black)'),
+ 'print-63': rangefinder('silver', '#7A5A2E', 'COLOR 63', accent='#F0C06A'),
+ 'pack-65': '<path d="M 200 208 L 252 112 L 412 112 L 432 208 Z" fill="url(#silver)" stroke="#000" stroke-opacity=".5"/>' + body(130, 204, 370, 196, 10, 'silver') + leather(130, 250, 370, 104, 2, '#26241F') + lens(300, 296, 78, 'ringS', 4) + window(278, 128, 90, 34) + '<path d="M 500 300 L 556 284 L 556 392 L 500 376 Z" fill="#F4EFE4" stroke="#8d8578"/>' + txt(150, 236, 'PACK', 24, '#1C1A18', 'start'),
+ 'square-69': pocket('silver', '126', '#22303F', '#F2A35C') + ''.join(box(224 + i * 34, 150, 28, 40, 4, 'url(#flash)', 'stroke="#555"') for i in range(4)),
+ 'orwo-72': reflex('silver', '#1E3A4C', 'NC 72', '#24262A', '#7FC1C9'),
+ 'insta-74': '<path d="M 170 214 L 214 92 L 400 92 L 452 214 Z" fill="url(#wood)" stroke="#000" stroke-opacity=".5"/>' + body(134, 210, 362, 110, 10, 'brass') + leather(150, 222, 330, 84, 4, '#5B4027') + lens(262, 262, 46, 'ringS', 3) + window(368, 238, 80, 44) + '<path d="M 176 320 H 454 V 420 H 176 Z" fill="#F7F0DD" stroke="#A89B7C"/><path d="M 194 320 H 436 V 396 H 194 Z" fill="#8FB0A2"/><path d="M 194 396 L 268 344 L 330 382 L 376 352 L 436 396 Z" fill="#B98A3E"/>',
+ 'pink-76': pocket('silver', 'COLOR 76', '#6E2F3A', '#FF8F8A', tint='#FF7F9A40'),
+ 'kin-75': cine('steel', '#4A2424', 'KINO 75', '#14191C', 'steel', True, '#FF7F62'),
+ 'anam-79': cine('black', '#1A242E', 'SCOPE', '#DDE8F0', 'charcoal', True, '#6FB4FF') + '<rect x="110" y="276" width="300" height="5" fill="#6FB4FF" opacity=".75"/>',
+ 'silk-81': pocket('black', 'AF 81', '#F6E9D6', '#F0953C'),
+ 'gone-89': reflex('black', '#3B2450', 'EXP 89', '#E9E3EC', '#B78BFF', tint='#B78BFF44'),
+ 'cross-97': reflex('black', '#5A6B12', 'X-PRO', '#E8F0D8', '#D8F04A', tint='#D8F04A33'),
+ 'lab-03': pocket('pearl', 'LAB 400', '#1F5C3E', '#7BD69A'),
+ 'chrome-86': reflex('black', '#1C1C1E', 'F-86', '#F0E6E6', '#FF4D4D'),
+ 'reel-62': cine('olive', '#3A2F22', '8 MM', '#F1E4D0', 'silver', False),
+ 'beach-71': cine('cream', '#1D5F7A', 'HOLIDAY', '#23303A', 'steel', False, '#FF7A4D'),
+ 'family-59': cine('charcoal', '#26282A', 'FAMILY', '#E9EAEA', 'silver', True, '#D8DADB'),
+ 'cam-89': body(170, 150, 330, 176, 14, 'charcoal') + box(190, 168, 210, 96, 6, '#101113') + txt(295, 226, 'VIDEO', 40, '#E9EDF0') + body(120, 186, 76, 100, 10, 'black') + lens(138, 238, 58, 'ring', 4) + body(236, 100, 150, 40, 12, 'black') + body(420, 96, 96, 62, 14, 'charcoal') + body(250, 322, 170, 44, 16, 'black') + dot(462, 210, 10, '#E23B3B') + txt(462, 252, 'REC', 20, '#E9EDF0'),
+ 'phone-03': scr('s1', '#9FD0E8', '#3F7BA0') + slab('steel', 'url(#s1)', 'VGA', '#0E2433'),
+ 'phone-05': scr('s2', '#F6B0A0', '#7B2230') + slab('red', 'url(#s2)', '1.3', '#FFF0F2'),
+ 'smart-07': scr('s3', '#BFD6E6', '#4E6A80') + slab('black', 'url(#s3)', '2007', '#FFFFFF', False),
+ 'smart-09': scr('s4', '#C8E9C9', '#3E7A5C') + slab('pearl', 'url(#s4)', '2009', '#FFFFFF', False),
+ 'smart-10': scr('s5', '#FBE0A0', '#B8702A') + slab('silver', 'url(#s5)', '2010', '#FFFFFF', False),
+ 'smart-12': scr('s6', '#B9A8F2', '#273A78') + slab('charcoal', 'url(#s6)', '2012', '#FFFFFF', False),
+})
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     font = base64.b64encode((ROOT / 'assets/fonts/FiraSansExtraCondensed_600SemiBold.ttf').read_bytes()).decode()
@@ -126,12 +182,15 @@ def main():
             page.set_content(f'{style}<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{vb}"><defs>{DEFS}</defs>{svg}</svg>')
             page.evaluate('document.fonts.ready')
             return Image.open(io.BytesIO(page.screenshot(clip={'x': 0, 'y': 0, 'width': w, 'height': h}, omit_background=True)))
+        only = set(sys.argv[1:])
         for name, svg in ART.items():
+            if only and name not in only: continue
             image = shot(svg, 800, 720, '80 36 480 432')
             image = image.crop(image.getbbox()); side = Image.new('RGBA', (560, 480)); image.thumbnail((540, 452), Image.LANCZOS)
             shadow = Image.new('L', (560, 480)); ImageDraw.Draw(shadow).ellipse((280 - image.width * .47, 450, 280 + image.width * .47, 472), fill=150)
             side.putalpha(shadow.filter(ImageFilter.GaussianBlur(7)))
             side.alpha_composite(image, ((560 - image.width) // 2, 462 - image.height)); side.save(OUT / f'{name}.webp', quality=88, method=6)
+        if only: b.close(); return
         shot(ICON(True), 1024, 1024, '0 0 1024 1024').convert('RGB').save(ROOT / 'assets/brand/icon.png', optimize=True)
         shot(ICON(False), 1024, 1024, '0 0 1024 1024').save(ROOT / 'assets/brand/adaptive.png')
         b.close()

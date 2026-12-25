@@ -4,9 +4,11 @@ const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uSlip', 'uPixel'
 /** Light and colour, always kept adjustable. Sizes and speeds of grain do nothing without grain. */
 const BASIC = /^u(Exposure|Warmth|Tint|Contrast|Saturation|Lut\d|GrainScale|GrainSpeed)$/;
 /** Ready filters of the ordinary camera: colour only, no grain, no optics that read many pixels. */
-const COLOUR = /^u(Sh[RGB]|Hi[RGB]|Mono|Skin|Sharpen|Soft|Vignette|Halation|Bloom)$/;
+const COLOUR = /^u(Sh[RGB]|Hi[RGB]|Mono|Dens|Skin|Sharpen|Soft|Vignette|Halation|Bloom)$/;
 /** Damage of an old reel always comes together, so all old reels share one program. */
 const OLD = ['uBurn', 'uEdge', 'uStain'];
+/** Age of a paper print and processes older than film: they come together and share one program. */
+const PRINT = ['uDyeC', 'uDyeM', 'uDyeY', 'uPaper', 'uAged', 'uWear', 'uSilk', 'uSeed', 'uPlate', 'uStarch', 'uDots', 'uHand'];
 const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uHdr', 'uStreak', 'uBlock', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
 /**
  * For the live picture: most cameras share one compiled program, so changing the camera does not stop the viewfinder.
@@ -18,7 +20,8 @@ export function unusedLive(names: string[], values: number[]): boolean[] {
     if (names.every((n, i) => BASIC.test(n) || COLOUR.test(n) || values[i] === 0)) return names.map(n => !BASIC.test(n) && !COLOUR.test(n));
     const noTape = names.every((n, i) => !TAPE.includes(n) || values[i] === 0);
     const noOld = names.every((n, i) => !OLD.includes(n) || values[i] === 0);
-    return names.map((n, i) => RARE.includes(n) ? values[i] === 0 : OLD.includes(n) ? noOld : TAPE.includes(n) && noTape);
+    const noPrint = names.every((n, i) => !PRINT.includes(n) || n === 'uSeed' || values[i] === 0);
+    return names.map((n, i) => RARE.includes(n) ? values[i] === 0 : PRINT.includes(n) ? noPrint : OLD.includes(n) ? noOld : TAPE.includes(n) && noTape);
 }
 /** A switched-off effect becomes the constant 0, so the GPU compiler deletes its whole branch. */
 export function pruneShader(source: string, names: string[], off: boolean[]): string {

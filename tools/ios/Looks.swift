@@ -7,7 +7,7 @@ import Vision
 func checkCameras(list: URL, root: URL, sheet: URL) throws -> (count: Int, worst: String, difference: Double) {
   struct Camera: Decodable { let id: String, photo: String, uniforms: [String: Double] }
   let cameras = try JSONDecoder().decode([Camera].self, from: Data(contentsOf: list)), renderer = try FilmRenderer(source: FilmShaderSource.metal)
-  let width = 440, height = 550, small = (w: 22, h: 27)
+  let width = 600, height = 750, small = (w: 22, h: 27)
   let context = CIContext(options: [.workingColorSpace: NSNull(), .outputColorSpace: NSNull()])
   func picture(_ url: URL) throws -> CIImage { guard let image = CIImage(contentsOf: url, options: [.colorSpace: NSNull()]) else { throw RetroError("no picture \(url.lastPathComponent)") }; return image }
   // Grain falls differently on every chip, so the pictures are compared as soft patches of colour.
@@ -21,7 +21,7 @@ func checkCameras(list: URL, root: URL, sheet: URL) throws -> (count: Int, worst
     } }
     return all
   }
-  let across = 10, tile = (w: 176, h: 220)
+  let across = 10, tile = (w: 160, h: 200)
   let board = CGContext(data: nil, width: across * tile.w, height: (cameras.count + across - 1) / across * tile.h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
   var worst = ("", 0.0)
   for (i, camera) in cameras.enumerated() { try autoreleasepool {
@@ -31,7 +31,7 @@ func checkCameras(list: URL, root: URL, sheet: URL) throws -> (count: Int, worst
     image = image.transformed(by: CGAffineTransform(translationX: (CGFloat(width) - image.extent.width) / 2, y: (CGFloat(height) - image.extent.height) / 2))
     var made: CVPixelBuffer?
     CVPixelBufferCreate(nil, width, height, kCVPixelFormatType_32BGRA, [kCVPixelBufferMetalCompatibilityKey: true, kCVPixelBufferIOSurfacePropertiesKey: [:] as [String: Any]] as CFDictionary, &made)
-    try renderer.render(image.cropped(to: CGRect(x: 0, y: 0, width: width, height: height)), look: FilmLook(camera.uniforms.mapValues { NSNumber(value: $0) }), time: 4.4, to: made!)
+    try renderer.render(image.cropped(to: CGRect(x: 0, y: 0, width: width, height: height)), look: FilmLook(camera.uniforms.mapValues { NSNumber(value: $0) }), time: 3.37, to: made!)
     let ours = CIImage(cvPixelBuffer: made!, options: [.colorSpace: NSNull()]), theirs = try picture(root.appendingPathComponent("assets/looks/\(camera.id).webp"))
     let a = patches(ours), b = patches(theirs), difference = zip(a, b).reduce(0) { $0 + abs($1.0 - $1.1) } / Double(a.count)
     print("camera", camera.id, String(format: "%.1f", difference))

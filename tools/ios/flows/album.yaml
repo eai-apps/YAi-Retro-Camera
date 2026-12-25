@@ -1,0 +1,59 @@
+# What came with 1.5.0: prints on the whole screen, old frames, cinema effect, the camera in the settings.
+appId: com.eai.retrocamera
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
+- tapOn: "Лаборатория"
+- extendedWaitUntil: { visible: "Из галереи", timeout: 10000 }
+- waitForAnimationToEnd
+- tapOn: { text: "Снимок, .*", index: 0 }
+- extendedWaitUntil: { visible: "Закрыть снимок", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: t-viewer
+- swipe: { start: "85%,50%", end: "10%,50%", duration: 300 }
+- extendedWaitUntil: { visible: ".*2 из 8.*", timeout: 10000 }
+- doubleTapOn: { point: "50%,40%" }
+- waitForAnimationToEnd
+- takeScreenshot: u-viewer-near
+- doubleTapOn: { point: "50%,40%" }
+- waitForAnimationToEnd
+- tapOn: "Изменить"
+- extendedWaitUntil: { visible: "Готовый снимок", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: v-edit
+- tapOn: "Назад к камере"
+- extendedWaitUntil: { visible: "Закрыть снимок", timeout: 10000 }
+- tapOn: "Закрыть снимок"
+- waitForAnimationToEnd
+- tapOn: "Назад к камере"
+- waitForAnimationToEnd
+- tapOn: "Рамка"
+- extendedWaitUntil: { visible: "Рамка снимка", timeout: 10000 }
+- waitForAnimationToEnd
+- swipe: { from: { text: "Рамка Как у камеры" }, direction: LEFT }
+- waitForAnimationToEnd
+- takeScreenshot: w-frames
+- tapOn: "Закрыть панель"
+- waitForAnimationToEnd
+- tapOn: "Видео"
+- waitForAnimationToEnd
+- swipe: { from: { text: "Сюжет" }, direction: LEFT }
+- tapOn: "Киноэффект"
+- extendedWaitUntil: { visible: "Включён", timeout: 10000 }
+- tapOn: "Включён"
+- extendedWaitUntil: { visible: "Размытие фона", timeout: 10000 }
+- assertNotVisible: "Для видео нужна новая версия.*"
+- waitForAnimationToEnd
+- takeScreenshot: x-cinema
+- tapOn: "Выключен"
+- tapOn: "Закрыть панель"
+- waitForAnimationToEnd
+- tapOn: "Настройки"
+- extendedWaitUntil: { visible: "Названия камер", timeout: 10000 }
+- tapOn: "Как на корпусе.*"
+- waitForAnimationToEnd
+- takeScreenshot: y-settings-camera
+- tapOn: "Понятные"
+- waitForAnimationToEnd
+- tapOn: "Назад к камере"

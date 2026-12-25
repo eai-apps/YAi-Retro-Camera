@@ -1,7 +1,7 @@
 import { PartRequest, RetroExport } from '../../modules/retro-export';
 import { cameraById } from '../cameras';
 import { stampOverlay, titleCard } from '../engine/develop';
-import { aspectRatio, effectUniforms, effectValues, isNeutral, lookFor, resolveEffect, uniformNames } from '../engine/effect';
+import { aspectRatio, effectUniforms, effectValues, isNeutral, lookFor, uniformNames } from '../engine/effect';
 import { pruneShader, unused } from '../engine/program';
 import { FILM_GLSL, FILM_MSL } from '../engine/shaders.generated';
 import { StampLines, stampLines } from '../engine/stampText';
@@ -25,7 +25,7 @@ export function partKey(text: string): string {
 /** Full description of one piece. Equal descriptions give the same key, so nothing is developed twice. */
 export function describePart(chunk: RecordedChunk, settings: FilmSettings) {
     const camera = cameraById(chunk.cameraId ?? settings.cameraId), image = chunk.kind === 'image';
-    const look = chunk.plain ? resolveEffect({}) : lookFor(camera.filterConfig, { ...chunk, strength: chunk.strength ?? settings.strength });
+    const look = chunk.plain ? lookFor({}, { bars: chunk.bars }) : lookFor(camera.filterConfig, { ...chunk, strength: chunk.strength ?? settings.strength });
     look.move = image ? moves[chunk.move ?? 'none'] : 0;
     look.enter = cuts[chunk.enter ?? 'none'];
     look.leave = cuts[chunk.leave ?? 'none'];
@@ -39,7 +39,7 @@ export function describePart(chunk: RecordedChunk, settings: FilmSettings) {
     const sound = image ? 'mute' as const : chunk.plain ? soundMode(settings.audioMode, cameraById('clean')) : soundMode(settings.audioMode, camera);
     const request: PartRequest = {
         key: '', uri: chunk.uri, kind: image ? 'image' : 'video', aspect: settings.videoAspect, quality: settings.quality,
-        fps: chunk.plain ? 30 : camera.fps, speed: chunk.speed ?? 1, durationMs: Math.round(shownMs(chunk)), trimStartMs: Math.round(chunk.trimStartMs ?? 0), trimEndMs: Math.round(chunk.trimEndMs ?? 0),
+        fps: Math.min(chunk.plain ? 30 : camera.fps, chunk.cine ? 24 : 60), ...chunk.cine ? { depth: chunk.cine } : {}, speed: chunk.speed ?? 1, durationMs: Math.round(shownMs(chunk)), trimStartMs: Math.round(chunk.trimStartMs ?? 0), trimEndMs: Math.round(chunk.trimEndMs ?? 0),
         audioMode: sound, sound: sound === 'vintage' ? camera.sound : {}, uniforms: effectUniforms(look),
         fragmentShader: pruneShader(FILM_GLSL, uniformNames, off), metalShader: pruneShader(FILM_MSL, uniformNames, off), overlayUri: '',
     };
@@ -78,7 +78,7 @@ export function preparePart(chunk: RecordedChunk, settings: FilmSettings, inAdva
 }
 /** A clip of the ordinary camera that needs no work at all: the film can take the recording itself, every pixel of it. */
 export function isRaw(chunk: RecordedChunk, settings: FilmSettings): boolean {
-    if (chunk.kind || chunk.trimStartMs || chunk.trimEndMs || (chunk.speed ?? 1) !== 1 || (chunk.enter ?? 'none') !== 'none' || (chunk.leave ?? 'none') !== 'none' || !chunk.hasAudio) return false;
+    if (chunk.cine || chunk.bars || chunk.kind || chunk.trimStartMs || chunk.trimEndMs || (chunk.speed ?? 1) !== 1 || (chunk.enter ?? 'none') !== 'none' || (chunk.leave ?? 'none') !== 'none' || !chunk.hasAudio) return false;
     const camera = cameraById(chunk.cameraId ?? settings.cameraId), edge = settings.quality === '4k' ? 3840 : settings.quality === '720' ? 1280 : 1920, ratio = aspectRatio(settings.videoAspect);
     const w = Math.round(ratio >= 1 ? edge : edge * ratio), h = Math.round(ratio >= 1 ? edge / ratio : edge);
     if (chunk.width !== w || chunk.height !== h) return false;

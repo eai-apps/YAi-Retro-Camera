@@ -40,6 +40,10 @@ export interface RecordedChunk {
   move?: Move;
   adjust?: Adjust;
   lens?: LensId;
+  /** Cinema effect: how much the background melts, 0..1. */
+  cine?: number;
+  /** Black bars of the wide screen. */
+  bars?: boolean;
   /** Already printed picture: joins the film as it is. */
   plain?: boolean;
   noStamp?: boolean;

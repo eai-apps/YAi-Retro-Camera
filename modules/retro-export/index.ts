@@ -12,6 +12,8 @@ export interface AudioInfo { hasAudio: boolean; rmsDb: number; peakDb: number; s
 export interface PartRequest {
     key: string; uri: string; kind: 'video' | 'image'; aspect: string; quality: string; fps: number; speed: number; durationMs: number; trimStartMs: number; trimEndMs: number;
     audioMode: string; sound: Record<string, number>; uniforms: Record<string, number>; fragmentShader: string; metalShader: string; overlayUri: string;
+    /** Cinema effect: how much the background behind people melts, 0..1. */
+    depth?: number;
     /** Digits of the clock and the tape counter that run with the film. */
     ticks?: Ticks;
 }
@@ -33,6 +35,8 @@ interface NativeModule {
     focusAt?(device: string, x: number, y: number, keepLight: boolean): Promise<void>;
     playSound?(uri: string): Promise<void>;
     tellWatch?(state: WatchState): Promise<void>;
+    /** Present where renderPart understands "depth". */
+    knowsDepth?(): boolean;
     shareApps?(): Promise<string[]>;
     shareTo?(uris: string[], app: string): Promise<void>;
     sceneOf?(uri: string): Promise<SceneInfo>;
@@ -96,7 +100,7 @@ export function duoCamera(): React.ComponentType<DuoViewProps> | null {
 const need = <T,>(work: Promise<T> | undefined): Promise<T> => work ?? Promise.reject(new Error('Этого пока нет в твоей версии приложения'));
 export const RetroExport = {
     /** What this build can do: the two systems get new parts at different times. */
-    can: { pair: () => has('joinPair'), scene: () => has('sceneOf'), shareTo: () => has('shareTo') },
+    can: { depth: () => has('knowsDepth'), pair: () => has('joinPair'), scene: () => has('sceneOf'), shareTo: () => has('shareTo') },
     shareApps: (): Promise<string[]> => native().shareApps?.() ?? Promise.resolve([]),
     shareTo: (uris: string[], app: string): Promise<void> => native().shareTo?.(uris, app) ?? native().share(uris),
     sceneOf: (uri: string) => need(native().sceneOf?.(uri)),

@@ -17,8 +17,8 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund --legacy-peer-deps && node tools/ios/cameras.cjs > /tmp/cameras.json
           cd modules/retro-export/ios
           # The film test itself runs much later; a slip in it must show up here.
-          xcrun --sdk iphonesimulator swiftc -typecheck -suppress-warnings -target arm64-apple-ios17.0-simulator RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift VideoExporter.swift ../../../tools/ios/film/main.swift
-          xcrun --sdk macosx swiftc -O -o /tmp/engine RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift AudioTools.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift ../../../tools/ios/Looks.swift ../../../tools/ios/main.swift
+          xcrun --sdk iphonesimulator swiftc -typecheck -suppress-warnings -target arm64-apple-ios17.0-simulator RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift VideoExporter.swift ../../../tools/ios/film/main.swift
+          xcrun --sdk macosx swiftc -O -o /tmp/engine RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift ../../../tools/ios/Looks.swift ../../../tools/ios/main.swift
           /tmp/engine /tmp/engine-out "$GITHUB_WORKSPACE" /tmp/cameras.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -26,7 +26,7 @@ jobs:
   # The newest Xcode, because the owner's MacBook will have it too. Simulator: the app is started and walked through. Device: the same code for a real iPhone and watch.
   app:
     runs-on: xcode-27
-    timeout-minutes: 170
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       matrix: { target: [simulator, device] }
@@ -54,7 +54,7 @@ jobs:
         with: { name: 'ios-${{ matrix.target }}-app', path: /tmp/app.zip }
       - name: Walk through the app
         if: matrix.target == 'simulator'
-        timeout-minutes: 110
+        timeout-minutes: 140
         env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '400000' }
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
@@ -110,5 +110,8 @@ jobs:
         with: { name: mac-device }
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
-          gh release view iphone-beta >/dev/null 2>&1 || gh release create iphone-beta --prerelease --latest=false --target "$GITHUB_SHA" --title "iPhone: пробная версия" --notes "Для установки через Xcode, см. HANDOFF.md, раздел 23. Без подписи, просто скачать на iPhone нельзя."
+          # The tag keeps its old name: the command on the MacBook leads there. People see a release, "latest" stays with Android.
+          version=$(node -p "require('./app.json').expo.version")
+          gh release view iphone-beta >/dev/null 2>&1 || gh release create iphone-beta --latest=false --target "$GITHUB_SHA" --title "Релиз $version для iPhone и iPad" --notes ""
           gh release upload iphone-beta YAi-iPhone.zip --clobber
+          gh release edit iphone-beta --prerelease=false --latest=false --title "Релиз $version для iPhone и iPad" --notes "Ставится с MacBook, см. HANDOFF.md, раздел 23.4. Файл без подписи: просто скачать его на iPhone нельзя."

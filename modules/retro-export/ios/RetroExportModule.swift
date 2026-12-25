@@ -84,6 +84,8 @@ public class RetroExportModule: Module {
         finder.start()
       }
     }
+    // renderPart melts the background behind people.
+    Function("knowsDepth") { () -> Bool in true }
     AsyncFunction("freeSpace") { (promise: Promise) in self.run(promise) { files in
       try files.root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage.map { Double($0) } ?? -1
     } }

@@ -68,8 +68,57 @@ do {
   let root = URL(fileURLWithPath: CommandLine.arguments[2])
   let all = try checkCameras(list: URL(fileURLWithPath: CommandLine.arguments[3]), root: root, sheet: folder.appendingPathComponent("cameras.png"))
   print("cameras", all.count, "furthest from Android:", all.worst, all.difference)
-  demand(all.count == 62 && all.difference < 16, "a camera looks different from Android")
+  demand(all.count == 84 && all.difference < 16, "a camera looks different from Android")
   let wrong = try checkScenes(root: root)
   demand(wrong.isEmpty, "not recognised: \(wrong)")
 } catch { print("FAILED:", error); exit(1) }
 print("every camera looks like on Android")
+
+// Cinema effect: behind a person the wall melts, the person stays; without people nothing changes.
+do {
+  let root = URL(fileURLWithPath: CommandLine.arguments[2]), size = CGSize(width: 1080, height: 1440)
+  func fit(_ image: CIImage) -> CIImage {
+    let k = max(size.width / image.extent.width, size.height / image.extent.height), big = image.transformed(by: CGAffineTransform(scaleX: k, y: k))
+    return big.transformed(by: CGAffineTransform(translationX: (size.width - big.extent.width) / 2 - big.extent.minX, y: (size.height - big.extent.height) / 2 - big.extent.minY)).cropped(to: CGRect(origin: .zero, size: size))
+  }
+  func open(_ name: String) throws -> CIImage { guard let image = CIImage(contentsOf: root.appendingPathComponent(name), options: [.colorSpace: NSNull()]) else { throw RetroError(name) }; return image }
+  let paper = CIContext(options: [.workingColorSpace: NSNull(), .outputColorSpace: NSNull()])
+  func keep(_ image: CIImage, _ name: String) { let file = CGImageDestinationCreateWithURL(folder.appendingPathComponent(name) as CFURL, "public.png" as CFString, 1, nil)!; CGImageDestinationAddImage(file, paper.createCGImage(image, from: CGRect(origin: .zero, size: size))!, nil); CGImageDestinationFinalize(file) }
+  /// How much two pictures differ in a part of the frame, and how much fine detail one has there.
+  func mean(_ image: CIImage, _ part: CGRect) -> Double {
+    var p = [UInt8](repeating: 0, count: 4)
+    paper.render(image.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: part)]), toBitmap: &p, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
+    return Double(Int(p[0]) + Int(p[1]) + Int(p[2])) / 3
+  }
+  func change(_ a: CIImage, _ b: CIImage, _ part: CGRect) -> Double { mean(a.applyingFilter("CIDifferenceBlendMode", parameters: [kCIInputBackgroundImageKey: b]), part) }
+  // A chequered wall stands behind the person of the test photo, so that the melting can be measured.
+  let person = fit(try open("modules/retro-export/android/src/androidTest/assets/person.jpg")), cine = try Portrait(renderer: renderer, size: size, strength: 0.7)
+  var out = person
+  for _ in 0..<6 { out = try cine.develop(person) }
+  keep(person, "cine-before.png"); keep(out, "cine-after.png")
+  let whole = CGRect(origin: .zero, size: size)
+  print("cinema: people", cine.coverage, "blind", cine.blind, "change", change(out, person, whole))
+  demand(cine.blind == 0 && cine.coverage > 0.05, "the person was not found")
+  let city = fit(try open("assets/samples/canal.jpg")), empty = try Portrait(renderer: renderer, size: size, strength: 0.7)
+  var same = city
+  for _ in 0..<4 { same = try empty.develop(city) }
+  print("cinema without people:", empty.coverage, "change", change(same, city, whole))
+  demand(change(same, city, whole) < 1, "without people the picture must stay sharp")
+  // The person is moved over the city: sharp inside, melted outside.
+  let request = VNGeneratePersonSegmentationRequest()
+  request.qualityLevel = .accurate
+  request.outputPixelFormat = kCVPixelFormatType_OneComponent8
+  try VNImageRequestHandler(ciImage: person, options: [:]).perform([request])
+  let shape = CIImage(cvPixelBuffer: request.results!.first!.pixelBuffer), mask = shape.transformed(by: CGAffineTransform(scaleX: size.width / shape.extent.width, y: size.height / shape.extent.height))
+  let staged = person.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: city, kCIInputMaskImageKey: mask]).cropped(to: whole), stage = try Portrait(renderer: renderer, size: size, strength: 0.7)
+  var film = staged
+  for _ in 0..<6 { film = try stage.develop(staged) }
+  keep(staged, "cine-city-before.png"); keep(film, "cine-city-after.png")
+  // Weighted by the mask: how much changed on the person and around.
+  let gone = film.applyingFilter("CIDifferenceBlendMode", parameters: [kCIInputBackgroundImageKey: staged]), black = CIImage(color: .black).cropped(to: whole)
+  let part = mean(mask, whole) / 255, on = mean(gone.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: black, kCIInputMaskImageKey: mask]), whole) / part
+  let around = mean(black.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: gone, kCIInputMaskImageKey: mask]), whole) / (1 - part)
+  print("cinema over the city: person changed by", on, "background by", around)
+  demand(around > 3 && around > on * 3, "the background must melt and the person must not")
+} catch { print("FAILED:", error); exit(1) }
+print("cinema effect works")
