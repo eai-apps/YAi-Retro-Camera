@@ -77,8 +77,22 @@ const SCENE = `
 `;
 const replace = (text, from, to, what) => { if (text.includes(to)) return text; if (!text.includes(from)) throw Error(`Review the iPhone plugin: ${what}`); return text.replace(from, to); };
 
+// What the system asks before the first use, in the languages of the app. English also speaks to everybody else.
+const ASKS = {
+  NSCameraUsageDescription: ['Камера нужна, чтобы снимать фото и видео.', 'Die Kamera wird gebraucht, um Fotos und Videos aufzunehmen.', 'The camera is needed to take photos and videos.', 'Камера потрібна, щоб знімати фото й відео.'],
+  NSMicrophoneUsageDescription: ['Микрофон нужен, чтобы в фильмах был звук.', 'Das Mikrofon wird gebraucht, damit deine Filme Ton haben.', 'The microphone is needed so that your films have sound.', 'Мікрофон потрібен, щоб у фільмах був звук.'],
+  NSPhotoLibraryAddUsageDescription: ['Чтобы сохранять готовые снимки и фильмы в «Фото».', 'Damit fertige Fotos und Filme in „Fotos“ gespeichert werden.', 'To save your finished photos and films to Photos.', 'Щоб зберігати готові знімки та фільми у «Фото».'],
+  NSLocationWhenInUseUsageDescription: ['Чтобы подписать город на записи, если ты это включишь.', 'Damit die Stadt auf der Aufnahme steht, wenn du das einschaltest.', 'To print the city on your recording if you turn this on.', 'Щоб підписати місто на записі, якщо ти це ввімкнеш.'],
+  NSMotionUsageDescription: ['Чтобы заметить удар по телефону: на кассетных камерах от него рвётся картинка.', 'Um einen Stoß gegen das Handy zu bemerken: Bei Kassettenkameras reißt davon das Bild.', 'To notice a knock on the phone: on tape cameras it tears the picture.', 'Щоб помітити удар по телефону: на касетних камерах від нього рветься картинка.'],
+};
+const LANGS = ['ru', 'de', 'en', 'uk'];
+// ShareRow asks which of these apps are installed; the list repeats Sharing.swift.
+const FRIENDS = ['instagram', 'tg', 'whatsapp', 'youtube', 'snssdk1233', 'viber', 'vk'];
+
 module.exports = config => {
   const { version } = config;
+  // Not in app.json: there the texts would change the native generation of Android as well.
+  config.locales = Object.fromEntries(LANGS.map((lang, i) => [lang, Object.fromEntries(Object.entries(ASKS).map(([key, texts]) => [key, texts[i]]))]));
   config = withInfoPlist(config, c => {
     const plist = c.modResults;
     plist.UIApplicationSceneManifest = { UIApplicationSupportsMultipleScenes: false, UISceneConfigurations: { UIWindowSceneSessionRoleApplication: [{ UISceneConfigurationName: 'Main', UISceneDelegateClassName: 'SceneDelegate' }] } };
@@ -87,7 +101,9 @@ module.exports = config => {
     plist.UISupportedInterfaceOrientations = ['UIInterfaceOrientationPortrait'];
     plist['UISupportedInterfaceOrientations~ipad'] = ['UIInterfaceOrientationPortrait', 'UIInterfaceOrientationPortraitUpsideDown', 'UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight'];
     plist.UIStatusBarStyle = 'UIStatusBarStyleLightContent';
-    plist.NSMotionUsageDescription = 'Чтобы заметить удар по телефону: на кассетных камерах от него рвётся картинка.';
+    plist.LSApplicationQueriesSchemes = [...new Set([...(plist.LSApplicationQueriesSchemes ?? []), ...FRIENDS])];
+    plist.NSMotionUsageDescription = ASKS.NSMotionUsageDescription[0];
+    plist.CFBundleLocalizations = LANGS;
     return c;
   });
   config = withAppDelegate(config, c => {

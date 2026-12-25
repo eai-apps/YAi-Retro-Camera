@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Six loopable tunes for films, synthesized from scratch: no samples, no third-party rights.
+"""Loopable tunes and background sounds for films, synthesized from scratch: no samples, no third-party rights.
 python3 scripts/make-music.py  ->  assets/music/*.m4a (needs numpy and ffmpeg)"""
 import pathlib, subprocess, numpy as np
 SR = 44100
@@ -102,8 +102,69 @@ def dream():
         for j, k in enumerate(c): m.put(i * 4 - .5, low(saw(k, 5.2 * m.beat, 700, 1.2, 1.4, .005), 900), .2, (j - 1.5) * .4)
     for at, n in [(0, 79), (1, 84), (2, 83), (4, 76), (5.5, 81), (7, 79), (8, 77), (9, 81), (10, 84), (12, 83), (13, 79), (14, 74), (16, 76), (17, 79), (18, 88), (20, 86), (21, 83), (22, 79)]: m.put(at, box(n), .2, rng.uniform(-.5, .5))
     return room(m.b, .4, 2.4)
+def waltz():
+    m = Tape(150, 48); ch = [(43, 59, 62, 67), (43, 59, 62, 67), (38, 57, 62, 66), (38, 57, 60, 66), (43, 59, 62, 67), (40, 59, 64, 67), (45, 60, 64, 69), (38, 57, 60, 66)] * 2
+    for i, c in enumerate(ch):
+        m.put(i * 3, bass(c[0], .9 * m.beat), .3)
+        for b in (1, 2):
+            for k in c[1:]: m.put(i * 3 + b, piano(k, .28, .55), .16, -.25)
+    for at, n in [(0, 79), (2, 78), (3, 79), (5, 83), (6, 86), (8, 84), (9, 81), (11, 78), (12, 79), (14, 83), (15, 88), (17, 86), (18, 84), (20, 81), (21, 78), (24, 83), (26, 84), (27, 86), (30, 81), (32, 83), (33, 84), (36, 79), (38, 81), (39, 83), (42, 84), (44, 81), (45, 78)]: m.put(at, box(n), .22, .3)
+    return room(m.b, .3, 1.6)
+def party():
+    m = Tape(132, 32); ch = [(36, 60, 64, 67), (41, 60, 65, 69), (43, 59, 62, 67), (36, 60, 64, 67)] * 2
+    for i, c in enumerate(ch):
+        for b in range(4): m.put(i * 4 + b, bass(c[0] + (7 if b % 2 else 0), .5 * m.beat), .34)
+        for k in c[1:]:
+            for at in (.5, 1.5, 2.5, 3.5): m.put(i * 4 + at, pluck(k + 12, .2, 1), .22, .4)
+    for b in range(32): m.put(b, kick(), .6); m.put(b + .5, hat(), .2, .2); b % 2 and m.put(b, snare(), .36)
+    for at, n in [(0, 79), (.5, 79), (1, 81), (2, 79), (3, 84), (4, 81), (6, 77), (8, 79), (8.5, 79), (9, 83), (10, 86), (11, 83), (12, 84), (14, 79)]:
+        for r in (0, 16): m.put(at + r, piano(n, .4, 1), .3, -.2); m.put(at + r, piano(n + 12, .3, .5), .14, -.2)
+    return room(m.b, .14, .7)
+def chip():
+    m = Tape(140, 32); sq = lambda n, d, w=.5: (lambda x: (np.where((x * hz(n)) % 1 < w, 1., -1.)) * env(x, .002, .03) * np.exp(-x * 3))(t(d))
+    for i, c in enumerate([(45, 57, 60, 64), (41, 57, 60, 65), (48, 55, 60, 64), (43, 55, 59, 62)] * 2):
+        for s in range(8): m.put(i * 4 + s / 2, sq(c[0], m.beat * .4, .25), .16)
+        for s in range(16): m.put(i * 4 + s / 4, sq(c[1 + s % 3] + 12, m.beat * .22), .07, .5)
+    for at, n in [(0, 76), (.5, 72), (1, 76), (1.5, 81), (3, 79), (4, 77), (5, 76), (5.5, 74), (6, 72), (8, 79), (9, 76), (10, 84), (11, 83), (12, 79), (13, 74), (14, 79), (15, 71)]:
+        for r in (0, 16): m.put(at + r, sq(n, m.beat * .8), .15, -.3)
+    for b in range(32): m.put(b, kick(), .4); m.put(b + .5, hat(), .16)
+    return room(m.b, .06, .4)
+def detective():
+    m = Tape(84, 32); walk = [38, 41, 43, 44, 45, 44, 43, 41, 38, 36, 34, 33, 38, 41, 45, 49] * 2
+    for i, n in enumerate(walk): m.put(i * 2, bass(n, 1.7 * m.beat), .36); m.put(i * 2 + 1, hat(), .16, .3); i % 2 and m.put(i * 2 + .66, hat(), .1, .3)
+    for i, c in enumerate([(62, 65, 69, 76), (62, 65, 70, 76), (61, 64, 70, 73), (62, 65, 69, 74)] * 2):
+        for k in c: m.put(i * 4 + 1.5, piano(k, 1.2, .5), .12, -.4)
+    for at, n in [(0, 74), (1.5, 77), (2, 81), (5, 80), (6, 77), (8, 74), (11, 73), (12, 76), (14, 69), (16, 81), (17.5, 82), (18, 81), (21, 77), (22, 74), (25, 70), (26, 73), (28, 74)]: m.put(at, low(saw(n, 1.5 * m.beat, 1500, .09, .5, .012), 2200), .2, .15)
+    return room(m.b, .34, 2.2)
+def summer():
+    m = Tape(104, 32); ch = [(41, 60, 65, 69), (36, 60, 64, 67), (43, 59, 62, 67), (45, 60, 64, 69)] * 2
+    for i, c in enumerate(ch):
+        m.put(i * 4, bass(c[0], 1.4 * m.beat), .32); m.put(i * 4 + 2.5, bass(c[0], .8 * m.beat), .26)
+        for at in (0, 1, 1.5, 2.5, 3, 3.5):
+            for j, k in enumerate(c[1:]): m.put(i * 4 + at + j * .02, pluck(k, .7, .8), .16, -.4)
+    for at, n in [(0, 77), (1, 81), (1.5, 84), (3, 81), (4, 79), (6, 76), (8, 74), (9, 79), (10, 83), (12, 81), (14, 76), (16, 77), (17, 81), (18, 86), (19, 84), (20, 88), (22, 84), (24, 83), (26, 79), (28, 81), (30, 84)]: m.put(at, box(n), .2, .4)
+    for b in range(32): m.put(b, kick(), .34); m.put(b + .5, hat(), .14, .3)
+    return room(m.b, .22, 1.3)
+def noise(n): return rng.standard_normal(n)
+def wrap(w, k=SR):
+    """The end melts into the beginning, so the sound may repeat for ever."""
+    f = np.linspace(0, 1, k)[:, None]; b = w[:-k].copy(); b[:k] = w[:k] * np.sqrt(f) + w[-k:] * np.sqrt(1 - f); return b
+def stereo(make): return np.stack([make(), make()], 1)
+def projector():
+    n = 13 * SR; x = np.arange(n) / SR; w = stereo(lambda: low(high(noise(n), 300), 2600) * (.16 + .5 * np.maximum(0, np.sin(2 * np.pi * 18 * x)) ** 9)); hum = .05 * np.sin(2 * np.pi * 100 * x) + .03 * np.sin(2 * np.pi * 200 * x)
+    return wrap(w + hum[:, None])
+def vinyl():
+    n = 13 * SR; pops = np.zeros(n); pops[rng.integers(0, n, 420)] = rng.uniform(-1, 1, 420) ** 3 * 9; w = low(high(pops, 700), 6000) * 3 + low(noise(n), 900) * .09
+    return wrap(np.stack([w, np.roll(w, 30)], 1))
+def rain():
+    n = 17 * SR; drops = np.zeros(n); at = rng.integers(0, n, 5200); drops[at] = rng.uniform(.1, 1, 5200) ** 4 * 5
+    return wrap(stereo(lambda: high(noise(n), 1800) * .16 + low(noise(n), 500) * .22 + low(high(np.roll(drops, int(rng.integers(0, n))), 1500), 5200) * .8))
+def sea():
+    n = 25 * SR; x = np.arange(n) / SR; swell = (.16 + .84 * (.5 + .5 * np.sin(2 * np.pi * x / 8 - 1.2)) ** 2.4)
+    return wrap(stereo(lambda: (low(noise(n), 700) * .9 + high(low(noise(n), 5200), 1300) * .5 * swell) * swell))
 OUT.mkdir(parents=True, exist_ok=True)
-for name, make in dict(cinema=cinema, neon=neon, lofi=lofi, road=road, disco=disco, dream=dream).items():
+for name, make in dict(cinema=cinema, neon=neon, lofi=lofi, road=road, disco=disco, dream=dream, waltz=waltz, party=party, chip=chip, detective=detective, summer=summer, projector=projector, vinyl=vinyl, rain=rain, sea=sea).items():
+    if (OUT / f'{name}.m4a').exists() and '--all' not in __import__('sys').argv: continue
     b = np.tanh(make() * 1.1); b *= .8 / np.abs(b).max(); b *= min(1, .13 / np.sqrt((b ** 2).mean()))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'aac', '-b:a', '128k', str(OUT / f'{name}.m4a')], input=(np.clip(b, -1, 1) * 32767).astype('<i2').tobytes(), check=True)
     print(name, round(len(b) / SR, 1), 's rms', round(float(np.sqrt((b ** 2).mean())), 3), 'peak', round(float(np.abs(b).max()), 2))

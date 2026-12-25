@@ -111,5 +111,71 @@ do {
   let mute = try join(parts, ["volume": 0.0])
   demand(!(mute["hasAudio"] as! Bool), "a silent film has no sound")
   try upright(join([one, small]), "film of different clips", 720, 1280, 3000)
+  // Two recordings in one frame; the second one is shorter and smaller, as after a turn to the other camera.
+  func dot(_ uri: String, _ x: CGFloat, _ top: CGFloat, at ms: Double) throws -> [Int] {
+    let image = CIImage(contentsOf: URL(string: try files.frames(uri, [ms])[0]["uri"] as! String)!)!
+    var p = [UInt8](repeating: 0, count: 4)
+    CIContext().render(image, toBitmap: &p, rowBytes: 4, bounds: CGRect(x: image.extent.width * x, y: image.extent.height * (1 - top), width: 1, height: 1), format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+    return p.prefix(3).map(Int.init)
+  }
+  func isRed(_ c: [Int]) -> Bool { c[0] > 140 && c[2] < 90 }
+  func isBlue(_ c: [Int]) -> Bool { c[2] > 140 && c[0] < 90 }
+  func pair(_ layout: String, _ corner: Int, _ sound: String = "both") throws -> String {
+    let made = try VideoExporter(files: files).pair(["first": one, "second": small, "layout": layout, "corner": corner, "aspect": "9:16", "quality": "720", "sound": sound])
+    print("pair", layout, corner, made["width"]!, made["height"]!, made["durationMs"]!, "sound", made["hasAudio"]!)
+    demand(number(made, "width") == 720 && number(made, "height") == 1280 && abs(number(made, "durationMs") - 1000) < 80 && made["hasAudio"] as! Bool, "pair \(layout): size, length or sound")
+    let uri = made["uri"] as! String
+    try? FileManager.default.copyItem(at: URL(string: try files.frames(uri, [900])[0]["uri"] as! String)!, to: files.root.appendingPathComponent("pair-\(layout).jpg"))
+    return uri
+  }
+  let rows = try pair("rows", 1), sides = try pair("sides", 1), window = try pair("pip", 1), circle = try pair("round", 2, "second")
+  // Halves are cut from the middle: each keeps its own red above blue.
+  for at in [100.0, 900.0] {
+    demand(isRed(try dot(rows, 0.5, 0.1, at: at)) && isBlue(try dot(rows, 0.5, 0.4, at: at)) && isRed(try dot(rows, 0.5, 0.6, at: at)) && isBlue(try dot(rows, 0.5, 0.9, at: at)), "rows at \(at)")
+    demand(isRed(try dot(sides, 0.25, 0.2, at: at)) && isRed(try dot(sides, 0.75, 0.2, at: at)) && isBlue(try dot(sides, 0.25, 0.8, at: at)) && isBlue(try dot(sides, 0.75, 0.8, at: at)), "sides at \(at)")
+    // The window stands in the upper right corner: its lower half is blue over the red half of the big picture.
+    demand(isBlue(try dot(window, 0.79, 0.20, at: at)) && isRed(try dot(window, 0.79, 0.06, at: at)) && isRed(try dot(window, 0.4, 0.2, at: at)), "window at \(at)")
+    // The circle stands in the lower left corner over blue; its upper half is red and the corners of its square are free.
+    demand(isRed(try dot(circle, 0.225, 0.74, at: at)) && isBlue(try dot(circle, 0.225, 0.84, at: at)) && isBlue(try dot(circle, 0.055, 0.68, at: at)), "circle at \(at)")
+  }
+  // Both cameras at once: ready frames and a microphone go into one tape; the phone counts time from its start, not from zero.
+  let desk = DispatchQueue(label: "test.tape"), size = CGSize(width: 1080, height: 1920), painter = PairPainter(size: size), start = CMTime(seconds: 81234.5, preferredTimescale: 600)
+  func tape(_ sound: Bool, frames: Int) throws -> Result<String, Error> {
+    let tape = try DuoTape(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4"), size: size, sound: sound)
+    let red = CIImage(color: CIColor(red: 0.8, green: 0.1, blue: 0.1)).cropped(to: CGRect(x: 0, y: 0, width: 720, height: 1280)), blue = CIImage(color: CIColor(red: 0.1, green: 0.1, blue: 0.8)).cropped(to: red.extent)
+    var format: CMAudioFormatDescription?
+    var stream = AudioStreamBasicDescription(mSampleRate: 44100, mFormatID: kAudioFormatLinearPCM, mFormatFlags: kLinearPCMFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked, mBytesPerPacket: 2, mFramesPerPacket: 1, mBytesPerFrame: 2, mChannelsPerFrame: 1, mBitsPerChannel: 16, mReserved: 0)
+    CMAudioFormatDescriptionCreate(allocator: nil, asbd: &stream, layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil, extensions: nil, formatDescriptionOut: &format)
+    for frame in 0..<frames {
+      var made: CVPixelBuffer?
+      CVPixelBufferCreate(nil, 1080, 1920, kCVPixelFormatType_32BGRA, [kCVPixelBufferMetalCompatibilityKey: true, kCVPixelBufferIOSurfacePropertiesKey: [String: Any]()] as CFDictionary, &made)
+      painter.render(painter.paint(red, blue, layout: "rows", corner: 1), to: made!)
+      let at = start + CMTime(value: CMTimeValue(frame), timescale: 30)
+      tape.add(made!, at: at)
+      var samples = (0..<1470).map { Int16(9000 * sin(Double(frame * 1470 + $0) * 440 * 2 * .pi / 44100)) }, block: CMBlockBuffer?, sample: CMSampleBuffer?
+      CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: 2940, blockAllocator: nil, customBlockSource: nil, offsetToData: 0, dataLength: 2940, flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &block)
+      CMBlockBufferReplaceDataBytes(with: &samples, blockBuffer: block!, offsetIntoDestination: 0, dataLength: 2940)
+      CMAudioSampleBufferCreateReadyWithPacketDescriptions(allocator: nil, dataBuffer: block!, formatDescription: format!, sampleCount: 1470, presentationTimeStamp: at, packetDescriptions: nil, sampleBufferOut: &sample)
+      tape.add(sample!)
+      Thread.sleep(forTimeInterval: 0.033)
+    }
+    let gate = DispatchSemaphore(value: 0)
+    var answers: [Result<String, Error>] = []
+    desk.async { for _ in 0..<2 { tape.finish(on: desk) { answers.append($0); if answers.count == 2 { gate.signal() } } } }
+    gate.wait()
+    return answers[1]
+  }
+  let both = try files.commit(tape(true, frames: 45).get(), kind: "video")
+  try upright(both, "both cameras at once", 1080, 1920, 1500)
+  demand(both["hasAudio"] as! Bool, "both cameras have sound")
+  if case .success = try tape(false, frames: 0) { demand(false, "an empty tape must be refused") }
+  // A video with pauses: a piece of both cameras, a piece of the back one and a piece of the selfie camera become one film.
+  let pieces = try [(both["uri"] as! String, "bbbbbb1"), (one, "bbbbbb2"), (small, "bbbbbb3")].map { try part($0.1, $0.0, "video")["uri"] as! String }
+  let whole = try join(pieces)
+  try upright(whole, "one video of different cameras", 720, 1280, 4500)
+  demand(whole["glued"] as! Bool, "pieces of different cameras are glued without encoding again")
+  // The last frame of a minute-long story must be there too.
+  let story = try join((0..<15).flatMap { _ in pieces })
+  try upright(story, "story of a minute", 720, 1280, 67500)
   print("iPhone film road works")
 } catch { print("FAILED:", error.localizedDescription, error); exit(1) }

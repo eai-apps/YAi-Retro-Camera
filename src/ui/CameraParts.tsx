@@ -1,29 +1,32 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Image, StyleSheet, View } from 'react-native';
+import { Pressable, TextInput } from './speak';
 import Slider from '@react-native-community/slider';
 import { Canvas, Path, Skia } from '@shopify/react-native-skia';
 import { CameraProfile, cameras } from '../cameras';
 import { drives, Scene, scenes } from '../features/drive';
 import { feel } from '../features/feel';
 import { AppSettings, Drive, Quality } from '../features/settings';
-import { art } from './art';
+import { looks } from './looks';
+import { DuoLayout } from '../../modules/retro-export';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Chip, Chips, clock, Field, Glass, T, table, useRoom } from './kit';
 import { taskOf } from '../features/extras';
 import { useElapsed } from './ticking';
 
-const ITEM = 68;
+const ITEM = 70;
 /** All looks in one row under the picture: a tap changes the camera at once. The ordinary camera is always first. */
 export const LookStrip = React.memo(function LookStrip({ value, favorites, accent, disabled, onPick, onAll }: { value: string; favorites: string[]; accent: string; disabled: boolean; onPick: (id: string) => void; onAll: () => void }) {
-    const list = useRef<FlatList<CameraProfile>>(null), room = useRoom();
+    const list = useRef<FlatList<CameraProfile>>(null), room = useRoom() - 62;
     const row = useMemo(() => { const first = cameras.filter(c => c.id === 'clean'), liked = cameras.filter(c => c.id !== 'clean' && favorites.includes(c.id)); return [...first, ...liked, ...cameras.filter(c => c.id !== 'clean' && !favorites.includes(c.id))]; }, [favorites]);
     const at = row.findIndex(c => c.id === value);
     useEffect(() => { if (at >= 0) list.current?.scrollToOffset({ offset: Math.max(0, at * ITEM + ITEM / 2 + 8 - room / 2), animated: true }); }, [at, room]);
-    return <FlatList ref={list} horizontal data={row} keyExtractor={c => c.id} showsHorizontalScrollIndicator={false} extraData={value} style={{ flexGrow: 0, opacity: disabled ? .3 : 1 }} contentContainerStyle={{ paddingHorizontal: 8 }}
+    return <View style={{ flexDirection: 'row' }}><Pressable accessibilityRole="button" accessibilityLabel="Все фильтры" disabled={disabled} onPress={onAll} style={[s.look, { width: 62, opacity: disabled ? .3 : 1 }]}><Glass radius={14} style={s.lookArt}><Ionicons name="grid" size={22} color="#F5F6F8"/></Glass><T face="label" size={12.5}>Все</T></Pressable>
+        <FlatList ref={list} horizontal data={row} keyExtractor={c => c.id} showsHorizontalScrollIndicator={false} extraData={value} style={{ flex: 1, opacity: disabled ? .3 : 1 }} contentContainerStyle={{ paddingHorizontal: 8 }}
         initialNumToRender={9} getItemLayout={(_, i) => ({ length: ITEM, offset: 8 + ITEM * i, index: i })}
-        ListFooterComponent={<Pressable accessibilityRole="button" accessibilityLabel="Все камеры" disabled={disabled} onPress={onAll} style={[s.look, { justifyContent: 'center' }]}><T face="label" size={14}>Все камеры</T></Pressable>}
         renderItem={({ item }) => { const on = item.id === value; return <Pressable accessibilityRole="button" accessibilityLabel={`Фильтр ${item.name}`} accessibilityState={{ selected: on }} disabled={disabled} onPress={() => onPick(item.id)} style={s.look}>
-            <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={art[item.id]} style={{ width: 46, height: 36 }} resizeMode="contain"/></View>
-            <T face="label" size={12.5} numberOfLines={1} color={on ? accent : '#C6CCD8'} style={{ maxWidth: ITEM - 4 }}>{item.name}</T></Pressable>; }}/>;
+            <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={looks[item.id]} style={{ width: '100%', height: '100%' }} resizeMode="cover"/></View>
+            <T face="label" size={12.5} numberOfLines={1} color={on ? accent : '#C6CCD8'} style={{ maxWidth: ITEM - 4 }}>{item.name}</T></Pressable>; }}/></View>;
 });
 /** Red time of the running clip. */
 export function RecordTime({ since, limitMs }: { since: number; limitMs: number }) {
@@ -68,6 +71,8 @@ export function ClipDrawer({ settings, update, qualities, steadyPossible, fastPo
     // Camera files: about 20, 9 and 45 megabits a second plus sound.
     const minutes = free > 0 ? Math.floor(free / ({ '720': 9, '1080': 20, '4k': 45 }[settings.quality] * 1e6 / 8 * 60)) : 0;
     return <View>
+        <Field label="Что делает пауза" hint={settings.take === 'one' ? 'Пауза останавливает запись, а «Продолжить» идёт с того же места. Всё вместе станет одним видео, когда нажмёшь «Готово». На паузе можно повернуть камеру и сменить фильтр.' : 'Каждая пауза заканчивает клип. Клипы ждут в «Монтаже», там их можно выбрать и переставить.'}>
+            <Chips><Chip icon="pause" label="Одно видео" on={settings.take === 'one'} onPress={() => update({ take: 'one' })}/><Chip icon="film-outline" label="Отдельные клипы" on={settings.take === 'clips'} onPress={() => update({ take: 'clips' })}/></Chips></Field>
         <Field label="Длина клипа" hint={settings.clipLimit ? `Запись сама остановится через ${settings.clipLimit} секунд. Остановить раньше тоже можно.` : `Запись идёт, пока не остановишь.${minutes ? ` Места на телефоне примерно на ${minutes} минут.` : ''}`}>
             <Chips>{lengths.map(n => <Chip key={n} label={n === 0 ? 'Без ограничения' : n === 60 ? '1 минута' : `${n} секунд`} on={settings.clipLimit === n} onPress={() => update({ clipLimit: n })}/>)}<Chip label={own ? `Своя: ${settings.clipLimit} с` : 'Своя'} on={own} onPress={() => update({ clipLimit: 20 })}/></Chips>
             {own && <Slider accessibilityLabel="Своя длина" style={{ height: 40, marginTop: 6 }} minimumValue={3} maximumValue={180} step={1} value={settings.clipLimit} onSlidingComplete={v => update({ clipLimit: lengths.includes(v) ? v + 1 : v })} minimumTrackTintColor={table.ink} maximumTrackTintColor="#FFFFFF40" thumbTintColor="#FFFFFF"/>}</Field>
@@ -81,11 +86,19 @@ export function ClipDrawer({ settings, update, qualities, steadyPossible, fastPo
 }
 /** Date, city and the camcorder screen: everything that is written on the picture. */
 export function WordsDrawer({ settings, update, camera, looking, onFind }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; camera: CameraProfile; looking: boolean; onFind: () => void }) {
-    const { place } = settings;
+    const { place } = settings, screen = settings.tapeScreen === 'on', dated = settings.stampMode === 'on', none = settings.stampMode === 'off';
+    const ready: { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; on: boolean; set: () => void }[] = [
+        { label: 'Как у камеры', icon: 'camera-outline', on: settings.stampMode === 'auto' && settings.tapeScreen === 'auto' && place.mode === 'off', set: () => update({ stampMode: 'auto', tapeScreen: 'auto', place: { ...place, mode: 'off' } }) },
+        { label: 'Дата', icon: 'calendar-outline', on: dated && !screen && place.mode === 'off', set: () => update({ stampMode: 'on', tapeScreen: 'auto', place: { ...place, mode: 'off' } }) },
+        { label: 'Дата и город', icon: 'location-outline', on: dated && !screen && place.mode === 'gps', set: () => { update({ stampMode: 'on', tapeScreen: 'auto' }); onFind(); } },
+        { label: 'Видеокамера: REC, часы, счётчик', icon: 'videocam-outline', on: dated && screen, set: () => update({ stampMode: 'on', tapeScreen: 'on' }) },
+        { label: 'Ничего', icon: 'close', on: none, set: () => update({ stampMode: 'off' }) }];
     return <View>
+        <Field label="Что печатать на фото и видео" hint={place.mode !== 'gps' ? 'Надписи видны в кадре сразу и останутся на снимке и на записи.' : place.found || place.coords ? `Место найдено: ${place.found || place.coords}` : 'Ищу город. Это занимает до минуты, у окна быстрее. Снимать уже можно.'}><Chips>{ready.map(r => <Chip key={r.label} icon={r.icon} label={r.label} on={r.on} onPress={r.set}/>)}</Chips></Field>
+        {!none && <Field label="Праздник, сюжет или место" hint="Стоит вверху кадра, как заставка на старых видеокамерах."><TextInput accessibilityLabel="Название вверху кадра" value={settings.eventText} onChangeText={eventText => update({ eventText })} maxLength={40} placeholder="Например: День рождения Миши" placeholderTextColor={table.soft} style={[s.input, { marginTop: 0 }]}/></Field>}
         <Field label="Город на записи" hint={place.mode === 'gps' ? place.found ? 'Обновляется сам, когда ты переезжаешь. Город по координатам называет служба карт телефона.' : place.coords ? 'Служба карт телефона не назвала город. Можно вписать его самому.' : undefined : undefined}>
             <Chips><Chip label="Нет" on={place.mode === 'off'} onPress={() => update({ place: { ...place, mode: 'off' } })}/>
-                <Chip icon="navigate" label={looking ? 'Ищем место' : place.mode === 'gps' ? place.found || place.coords || 'По GPS' : 'По GPS'} on={place.mode === 'gps'} disabled={looking} onPress={onFind}/>
+                <Chip icon="navigate" label={looking ? 'Ищем место' : place.mode === 'gps' ? place.found || place.coords || 'Ещё ищем' : 'По GPS'} on={place.mode === 'gps'} disabled={looking} onPress={onFind}/>
                 <Chip icon="pencil" label="Свой текст" on={place.mode === 'text'} onPress={() => update({ place: { ...place, mode: 'text' } })}/></Chips>
             {place.mode === 'text' && <TextInput accessibilityLabel="Город или место" value={place.text} onChangeText={text => update({ place: { ...place, text } })} maxLength={28} placeholder="Например: Берлин" placeholderTextColor={table.soft} style={s.input}/>}
             {place.mode === 'gps' && !!place.coords && <View style={{ marginTop: 8 }}><Chips><Chip label="Показывать координаты" on={place.showCoords} onPress={() => update({ place: { ...place, showCoords: !place.showCoords } })}/></Chips></View>}</Field>
@@ -94,6 +107,19 @@ export function WordsDrawer({ settings, update, camera, looking, onFind }: { set
             <Chips><Chip label="Как у камеры" on={settings.stampMode === 'auto'} onPress={() => update({ stampMode: 'auto' })}/><Chip label="Всегда" on={settings.stampMode === 'on'} onPress={() => update({ stampMode: 'on' })}/><Chip label="Чистый кадр" on={settings.stampMode === 'off'} onPress={() => update({ stampMode: 'off' })}/></Chips>
             {settings.stampMode !== 'off' && <><View style={{ height: 8 }}/><Chips>{camera.year !== 'сейчас' && <Chip label={`Год камеры, ${camera.year}`} on={settings.stampYear === 'camera'} onPress={() => update({ stampYear: 'camera' })}/>}<Chip label="Настоящий год" on={settings.stampYear === 'now' || camera.year === 'сейчас'} onPress={() => update({ stampYear: 'now' })}/></Chips>
                 <TextInput accessibilityLabel="Свой текст вместо даты" value={settings.stampText} onChangeText={stampText => update({ stampText })} maxLength={32} placeholder="Свой текст вместо даты" placeholderTextColor={table.soft} style={s.input}/></>}</Field>
+    </View>;
+}
+export const duoLayouts: { id: DuoLayout; label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [{ id: 'pip', label: 'Окошко в углу', icon: 'albums-outline' }, { id: 'round', label: 'Кружок', icon: 'ellipse-outline' }, { id: 'rows', label: 'Пополам: сверху и снизу', icon: 'reorder-two-outline' }, { id: 'sides', label: 'Пополам: рядом', icon: 'pause-outline' }];
+/** Two cameras in one picture. */
+export function DuoDrawer({ settings, update, video }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; video: boolean }) {
+    const { duo } = settings, set = (p: Partial<typeof duo>) => update({ duo: { ...duo, ...p } }), small = duo.layout === 'pip' || duo.layout === 'round';
+    return <View>
+        <Field label="Вид и ты в одном кадре" hint={!duo.on ? 'Снимай то, что перед тобой, и своё лицо вместе.' : duo.alone ? video ? 'Этот телефон не открывает две камеры сразу, поэтому снимаем по очереди: сначала вид, потом ты столько же секунд. Приложение само повернёт камеру и соединит.' : 'Этот телефон не открывает две камеры сразу. Приложение само снимет вид, повернёт камеру и снимет тебя.' : 'Обе камеры снимают одновременно. Двойное нажатие на кадр меняет их местами, даже во время записи.'}>
+            <Chips><Chip label="Выключено" on={!duo.on} onPress={() => set({ on: false })}/><Chip icon="people-outline" label="Две камеры" on={duo.on} onPress={() => set({ on: true })}/></Chips></Field>
+        {duo.on && <><Field label="Как расположить"><Chips>{duoLayouts.map(l => <Chip key={l.id} icon={l.icon} label={l.label} on={duo.layout === l.id} onPress={() => set({ layout: l.id })}/>)}</Chips></Field>
+            <Field label={small ? 'Что крупно' : 'Что первым'}><Chips><Chip label="Вид" on={!duo.swapped} onPress={() => set({ swapped: false })}/><Chip label="Я" on={duo.swapped} onPress={() => set({ swapped: true })}/></Chips></Field>
+            {small && <Field label="Где окошко"><Chips>{['Вверху слева', 'Вверху справа', 'Внизу слева', 'Внизу справа'].map((label, i) => <Chip key={label} label={label} on={duo.corner === i} onPress={() => set({ corner: i })}/>)}</Chips></Field>}
+            {duo.alone && <Field label="Проверить ещё раз" hint="Иногда вторая камера занята другой программой."><Chips><Chip icon="refresh" label="Попробовать обе сразу" onPress={() => set({ alone: false })}/></Chips></Field>}</>}
     </View>;
 }
 const boothSheets = [['booth', 'Лента из 4'], ['booth3', 'Лента из 3'], ['grid', 'Открытка 2 × 2'], ['duo', 'Я и вид']] as const;
@@ -113,7 +139,7 @@ export function DriveDrawer({ settings, update, scene, setScene, today, onTask, 
 }
 const s = StyleSheet.create({
     look: { width: ITEM, height: 62, alignItems: 'center', gap: 3 },
-    lookArt: { width: 56, height: 42, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: '#FFFFFF0F', alignItems: 'center', justifyContent: 'center' },
+    lookArt: { width: 56, height: 42, overflow: 'hidden', borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: '#FFFFFF0F', alignItems: 'center', justifyContent: 'center' },
     time: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#E5372CE6' },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },
     hint: { paddingHorizontal: 14, paddingVertical: 7 },

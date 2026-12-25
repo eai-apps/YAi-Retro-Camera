@@ -62,3 +62,14 @@ let seven = shade(0.4, 120, 70), eight = shade(1.4, 120, 70), empty = shade(1.4,
 print("clock", seven, eight, empty)
 demand(abs(Int(seven[0]) - 178) < 14 && abs(Int(eight[0]) - 204) < 14 && empty[3] == 0, "the clock on the recording must run in its place")
 print("iPhone clock runs correctly")
+
+// All cameras of the shelf, and the advice which of them fits.
+do {
+  let root = URL(fileURLWithPath: CommandLine.arguments[2])
+  let all = try checkCameras(list: URL(fileURLWithPath: CommandLine.arguments[3]), root: root, sheet: folder.appendingPathComponent("cameras.png"))
+  print("cameras", all.count, "furthest from Android:", all.worst, all.difference)
+  demand(all.count == 62 && all.difference < 16, "a camera looks different from Android")
+  let wrong = try checkScenes(root: root)
+  demand(wrong.isEmpty, "not recognised: \(wrong)")
+} catch { print("FAILED:", error); exit(1) }
+print("every camera looks like on Android")

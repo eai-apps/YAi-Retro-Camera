@@ -1,49 +1,51 @@
-import React from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraProfile, cameras } from '../cameras';
-import { art } from './art';
-import { Page, T } from './kit';
+import { feel } from '../features/feel';
+import { sceneAdvice, SceneKind } from '../features/scene';
+import { Button, Glass, Page, T, table, useWideRoom } from './kit';
+import { looks } from './looks';
+import { Pressable } from './speak';
 
-const GROUPS: CameraProfile['group'][] = ['Без эффектов', 'Фотосессия', 'Кино', 'Плёнка', 'Кассета и цифра', 'Необычные'];
-export function Shelf({ visible, selected, tried, favorites, onFavorite, onClose, onPick }: { visible: boolean; selected: string; tried: number; favorites: string[]; onFavorite: (id: string) => void; onClose: () => void; onPick: (id: string) => void }) {
-    const insets = useSafeAreaInsets();
-    return <Page visible={visible} onClose={onClose} title="Полка камер">
-        <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-            <T size={15} color="#A3ABBA" style={{ paddingHorizontal: 18 }}>{tried >= cameras.length ? 'Ты попробовал все камеры. Коллекция собрана!' : `Попробовано ${tried} из ${cameras.length} камер`}</T>
-            {(favorites.length ? ['Любимые' as const, ...GROUPS] : GROUPS).map(group => {
-                const list = group === 'Любимые' ? cameras.filter(c => favorites.includes(c.id)) : cameras.filter(c => c.group === group);
-                const rows = Array.from({ length: Math.ceil(list.length / 2) }, (_, i) => list.slice(i * 2, i * 2 + 2));
-                return <View key={group}>
-                    <T face="title" size={21} color="#F5F6F8" style={{ paddingHorizontal: 18, paddingTop: 16 }}>{group}</T>
-                    {rows.map(row => <View key={row[0].id}>
-                        <View style={s.row}>{row.map(c => <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Камера ${c.name}`} accessibilityState={{ selected: c.id === selected }}
-                            onPress={() => onPick(c.id)} style={({ pressed }) => [s.cell, { transform: [{ translateY: pressed ? 3 : 0 }] }]}>
-                            {c.id === selected && <LinearGradient colors={[c.skin.accent + '00', c.skin.accent + '3D']} style={s.spot}/>}
-                            <Image source={art[c.id]} style={s.art} resizeMode="contain"/>
-                        </Pressable>)}{row.length === 1 && <View style={s.cell}/>}</View>
-                        <LinearGradient colors={['#FFFFFF66', '#FFFFFF14']} style={s.board}/>
-                        <View style={s.row}>{row.map(c => <Pressable key={c.id} onPress={() => onPick(c.id)} style={s.caption} accessible={false}>
-                            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
-                                <T face="title" size={21} color={c.id === selected ? c.skin.accent : '#F5F6F8'}>{c.name}</T>
-                                <T face="label" size={14} color="#A3ABBA" style={{ flex: 1 }}>{c.year}</T>
-                                <Pressable accessibilityRole="button" accessibilityLabel={`Любимая камера ${c.name}`} accessibilityState={{ selected: favorites.includes(c.id) }} hitSlop={10} onPress={() => onFavorite(c.id)}><Ionicons name={favorites.includes(c.id) ? 'heart' : 'heart-outline'} size={20} color={favorites.includes(c.id) ? '#E8705F' : '#A3ABBA'}/></Pressable>
-                            </View>
-                            <T size={14.5} color="#B4BBC8" style={{ lineHeight: 18, marginTop: 1 }}>{c.note}</T>
-                        </Pressable>)}{row.length === 1 && <View style={s.caption}/>}</View>
-                    </View>)}
-                </View>;
-            })}
-        </ScrollView>
+type Tab = 'Все' | 'Любимые' | CameraProfile['group'];
+export const groups: CameraProfile['group'][] = ['Фильтры', 'Кино', 'Плёнка', 'Кассета и цифра', 'Старые телефоны', 'Фотосессия', 'Необычные'];
+/** Every filter and camera on the whole screen, each shown on a real photo. */
+export function Shelf({ visible, selected, tried, favorites, advice, advising, onAdvice, onFavorite, onClose, onPick }: { visible: boolean; selected: string; tried: number; favorites: string[]; advice: SceneKind | null; advising: boolean; /** missing where the phone has no recognition */ onAdvice?: () => void; onFavorite: (id: string) => void; onClose: () => void; onPick: (id: string) => void }) {
+    const insets = useSafeAreaInsets(), room = useWideRoom(), [tab, setTab] = useState<Tab>('Все'), list = useRef<FlatList>(null);
+    const columns = room > 860 ? 6 : room > 700 ? 5 : room > 560 ? 4 : 3, size = (room - 24 - 10 * (columns - 1)) / columns;
+    const tabs: Tab[] = ['Все', ...favorites.length ? ['Любимые' as const] : [], ...groups];
+    const shown = useMemo(() => {
+        const clean = cameras.filter(c => c.id === 'clean');
+        if (tab === 'Все') return [...clean, ...groups.flatMap(g => cameras.filter(c => c.group === g))];
+        return tab === 'Любимые' ? cameras.filter(c => favorites.includes(c.id)) : [...tab === 'Фильтры' ? clean : [], ...cameras.filter(c => c.group === tab)];
+    }, [tab, favorites]);
+    useEffect(() => { list.current?.scrollToOffset({ offset: 0, animated: false }); }, [tab]);
+    const chosen = cameras.find(c => c.id === selected)!;
+    return <Page wide visible={visible} onClose={onClose} title="Фильтры и камеры">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingBottom: 10 }}>{tabs.map(t => <Pressable key={t} accessibilityRole="button" accessibilityLabel={`Раздел ${t}`} accessibilityState={{ selected: t === tab }} onPress={() => { feel('dial', 'light'); setTab(t); }}
+            style={[s.tab, t === tab && { backgroundColor: table.ink, borderColor: table.ink }]}><T face="label" size={16} color={t === tab ? table.onInk : table.ink}>{t}</T></Pressable>)}</ScrollView>
+        <FlatList ref={list} key={columns} data={shown} numColumns={columns} keyExtractor={c => c.id} extraData={[selected, favorites, advice]} initialNumToRender={12} columnWrapperStyle={{ gap: 10, paddingHorizontal: 12, marginBottom: 14 }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+            ListHeaderComponent={<View style={{ paddingHorizontal: 12, marginBottom: 12, gap: 10 }}>
+                {onAdvice && tab === 'Все' && <Glass radius={20} style={{ padding: 12, gap: 10 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Ionicons name="sparkles" size={22} color="#FFC65C"/><View style={{ flex: 1 }}><T face="label" size={17}>{advice ? `Вижу ${sceneAdvice[advice].label}. Попробуй эти` : 'ИИ подберёт фильтр'}</T>
+                    {!advice && <T size={14.5} color={table.soft} style={{ lineHeight: 18 }}>Посмотрит на то, что сейчас в кадре. Работает на телефоне, без интернета и бесплатно.</T>}</View>
+                    <Button tone={advice ? 'line' : 'ink'} label={advising ? 'Смотрю' : advice ? 'Ещё раз' : 'Подобрать'} disabled={advising} onPress={onAdvice}/></View>
+                    {advice && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{sceneAdvice[advice].cameras.map(id => cameras.find(c => c.id === id)!).map(c => <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`Совет ${c.name}`} onPress={() => onPick(c.id)} style={{ width: 92 }}><Image source={looks[c.id]} style={{ width: 92, height: 115, borderRadius: 14 }}/><T face="label" size={13.5} numberOfLines={1} style={{ marginTop: 4, textAlign: 'center' }}>{c.name}</T></Pressable>)}</ScrollView>}</Glass>}
+                <T size={15} color={table.soft} style={{ lineHeight: 19, paddingHorizontal: 2 }}>{tab === 'Все' ? `Сейчас: ${chosen.name}. ${chosen.note}` : tab === 'Старые телефоны' ? 'Как снимали телефоны от кнопочных до первых сенсорных: их разрешение, цвет, рывки и звук.' : tab === 'Фильтры' ? 'Готовый цвет для обычной съёмки, без зерна и царапин.' : `Опробовано ${tried} из ${cameras.length}`}</T></View>}
+            renderItem={({ item: c }) => { const on = c.id === selected, liked = favorites.includes(c.id); return <View style={{ width: size }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Камера ${c.name}`} accessibilityState={{ selected: on }} onPress={() => onPick(c.id)} style={({ pressed }) => ({ opacity: pressed ? .75 : 1 })}>
+                    <View style={[s.cell, { height: size * 1.25 }, on && { borderColor: c.skin.accent }]}><Image source={looks[c.id]} style={StyleSheet.absoluteFill} resizeMode="cover"/>
+                        <LinearGradient colors={['#00000000', '#000000B8']} style={s.shade}/>{c.year !== 'сейчас' && <T face="label" size={13} color="#fff" style={s.year}>{c.year}</T>}</View>
+                    <T face="label" size={14.5} numberOfLines={2} color={on ? c.skin.accent : table.ink} style={{ marginTop: 5, lineHeight: 16 }}>{c.name}</T></Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Любимая камера ${c.name}`} accessibilityState={{ selected: liked }} hitSlop={6} onPress={() => onFavorite(c.id)} style={s.heart}><Ionicons name={liked ? 'heart' : 'heart-outline'} size={18} color={liked ? '#FF6B5E' : '#fff'}/></Pressable></View>; }}/>
     </Page>;
 }
 const s = StyleSheet.create({
-    row: { flexDirection: 'row', paddingHorizontal: 12 },
-    cell: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: 148 },
-    art: { width: '88%', height: 140, marginBottom: -3 },
-    spot: { position: 'absolute', bottom: 0, left: 6, right: 6, height: 120 },
-    board: { height: 5, marginHorizontal: 12, borderRadius: 3 },
-    caption: { flex: 1, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 14 },
+    tab: { height: 38, borderRadius: 19, paddingHorizontal: 15, borderWidth: 1, borderColor: '#FFFFFF2E', backgroundColor: '#FFFFFF12', justifyContent: 'center' },
+    cell: { borderRadius: 18, overflow: 'hidden', borderWidth: 2.5, borderColor: 'transparent', backgroundColor: '#262A34' },
+    shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 42 },
+    year: { position: 'absolute', left: 9, bottom: 7 },
+    heart: { position: 'absolute', right: 5, top: 5, width: 32, height: 32, borderRadius: 16, backgroundColor: '#0006', alignItems: 'center', justifyContent: 'center' },
 });

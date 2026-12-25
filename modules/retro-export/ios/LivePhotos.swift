@@ -19,13 +19,12 @@ final class LivePhotos {
     CGImageDestinationAddImageFromSource(target, source, 0, properties as CFDictionary)
     guard CGImageDestinationFinalize(target) else { throw RetroError("Не удалось подписать снимок") }
     try tag(AVURLAsset(url: files.privateFile(video)), id: id, to: movie)
-    try files.addToPhotos {
-      let request = PHAssetCreationRequest.forAsset()
+    let copy = try files.folder("films").appendingPathComponent("YAi_Retro_\(Int(Date().timeIntervalSince1970 * 1000)).jpg")
+    try files.addToPhotos(copy) { request in
       request.addResource(with: .photo, fileURL: picture, options: nil)
       request.addResource(with: .pairedVideo, fileURL: movie, options: nil)
     }
     // The gallery owns the living photo; the app keeps the still for its own list.
-    let copy = try files.folder("films").appendingPathComponent("YAi_Retro_\(Int(Date().timeIntervalSince1970 * 1000)).jpg")
     try FileManager.default.copyItem(at: picture, to: copy)
     return ["uri": copy.absoluteString, "sizeBytes": files.size(copy) + files.size(movie)]
   }

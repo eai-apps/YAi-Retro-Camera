@@ -2,6 +2,9 @@ import { Asset } from 'expo-asset';
 import { BlendMode, ClipOp, FilterMode, ImageFormat, MipmapMode, PaintStyle, SkCanvas, SkImage, SkSurface, SkTypeface, Skia, TileMode } from '@shopify/react-native-skia';
 import { CameraProfile, Paper } from '../cameras/types';
 import { fontFiles } from '../ui/fonts';
+import type { DuoLayout } from '../../modules/retro-export';
+import { duoPlaces } from './duo';
+import { locale, tr } from '../i18n';
 import { Adjust, Aspect, aspectRatio, centreCrop, effectValues, LensId, lookFor } from './effect';
 import { Backdrop, paintBackdrop } from './backdrop';
 import { filmProgram } from './films';
@@ -85,6 +88,16 @@ function drawDigit(canvas: SkCanvas, c: string, x: number, y: number, size: numb
 }
 export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLines, ticks?: TickPlan) {
     const u = Math.min(w, h) / 1080;
+    if (lines.event) {
+        // The name of the day stands at the top, where old camcorders had their title function.
+        const tape = lines.style === 'tape', face = tape ? 'pixel' as const : lines.style === 'place' ? 'title' as const : 'label' as const, value = tape ? lines.event.toUpperCase() : lines.event;
+        let size = (tape ? 58 : lines.style === 'place' ? 62 : 48) * u;
+        const room = w - 148 * u;
+        while (size > 24 * u && Skia.Font(faces[face], size).getTextWidth(value) > room) size *= .94;
+        const y = (tape ? (lines.screen ? 262 : 192) : 118) * u, color = tape ? '#F4F6F2' : lines.style === 'quartz' ? '#FF9A3D' : lines.style === 'digicam' ? '#FFB54A' : '#FFFFFF';
+        text(canvas, value, 74 * u + 3 * u, y + 3 * u, size, face, 'rgba(0,0,0,0.55)', 'left', tape ? 0 : 6 * u);
+        text(canvas, value, 74 * u, y, size, face, color);
+    }
     if (lines.style === 'label') {
         const big = lines.main.length <= 6, room = w * .86;
         let size = (big ? 190 : 78) * u;
@@ -108,7 +121,7 @@ export function drawStamp(canvas: SkCanvas, w: number, h: number, lines: StampLi
         return;
     }
     if (lines.style === 'place') {
-        text(canvas, lines.main, 60 * u, h - 104 * u, 62 * u, 'title', '#FFFFFF', 'left', 7 * u);
+        if (lines.main) text(canvas, lines.main, 60 * u, h - 104 * u, 62 * u, 'title', '#FFFFFF', 'left', 7 * u);
         text(canvas, [lines.second, lines.coords].filter(Boolean).join('   '), 60 * u, h - 56 * u, 34 * u, 'label', '#FFFFFF', 'left', 5 * u);
         return;
     }
@@ -302,8 +315,8 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         const c = made.getCanvas();
         rounded(c, (size - pw) / 2 - size * .008, (size - ph) / 2 - size * .008, pw + size * .016, ph + size * .016, size * .018, '#2A2724');
         fit(c, first, (size - pw) / 2, (size - ph) / 2, pw, ph);
-        text(c, 'YAI СЛАЙД', m * .6, m * .62, size * .034, 'title', '#C2382E');
-        text(c, note || 'Обработано в лаборатории', wide ? size - m * .6 : m * .6, size - m * .42, size * .03, note ? 'hand' : 'label', '#3A3530', wide ? 'right' : 'left');
+        text(c, tr('YAI СЛАЙД'), m * .6, m * .62, size * .034, 'title', '#C2382E');
+        text(c, note || tr('Обработано в лаборатории'), wide ? size - m * .6 : m * .6, size - m * .42, size * .03, note ? 'hand' : 'label', '#3A3530', wide ? 'right' : 'left');
     } else if (paper === 'white') {
         // Darkroom print with an even white edge; the line of text is printed small below.
         const wide = first.width() >= first.height(), w = wide ? longSide : longSide * first.width() / first.height(), m = Math.min(w, longSide) * .055;
@@ -351,21 +364,21 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         const fade = Skia.Paint();
         fade.setShader(Skia.Shader.MakeLinearGradient(Skia.Point(0, h * .5), Skia.Point(0, h * .84), [Skia.Color('rgba(18,16,14,0)'), Skia.Color('#12100E')], null, TileMode.Clamp));
         c.drawRect(Skia.XYWHRect(0, h * .5, w, h * .345), fade);
-        const lines = wrap((note || 'Главная роль').toUpperCase(), 150 * u, w * .88).slice(0, 2);
+        const lines = wrap((note || tr('Главная роль')).toUpperCase(), 150 * u, w * .88).slice(0, 2);
         lines.forEach((l, i) => text(c, l, w / 2, h * .79 + (i - lines.length + 1) * 140 * u, 150 * u, 'title', '#F6E9CC', 'center'));
-        text(c, 'СНЯТО НА YAI RETRO CAMERA', w / 2, h * .845, 30 * u, 'label', '#D9A441', 'center');
-        text(c, 'РЕЖИССЁР  ТЫ     ОПЕРАТОР  ТЫ     В ГЛАВНОЙ РОЛИ  ТЫ', w / 2, h * .905, 27 * u, 'label', '#A89B86', 'center');
-        text(c, `В КИНО С ${new Date(at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }).toUpperCase()}`, w / 2, h * .955, 40 * u, 'title', '#F6E9CC', 'center');
+        text(c, tr('СНЯТО НА YAI RETRO CAMERA'), w / 2, h * .845, 30 * u, 'label', '#D9A441', 'center');
+        text(c, tr('РЕЖИССЁР  ТЫ     ОПЕРАТОР  ТЫ     В ГЛАВНОЙ РОЛИ  ТЫ'), w / 2, h * .905, 27 * u, 'label', '#A89B86', 'center');
+        text(c, tr(`В КИНО С ${new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }).toUpperCase()}`), w / 2, h * .955, 40 * u, 'title', '#F6E9CC', 'center');
     } else if (paper === 'magazine') {
         const w = longSide * .75, h = longSide, u = w / 1000, d = new Date(at);
         made = sheet(w, h, '#FFFFFF');
         const c = made.getCanvas();
         fit(c, first, 0, 0, w, h);
         let size = 230 * u;
-        while (Skia.Font(faces.title, size).getTextWidth('РЕТРО') > w * .92) size *= .96;
-        text(c, 'РЕТРО', w / 2, size * .86, size, 'title', '#FFF8E8', 'center', 6 * u);
-        text(c, d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }), w * .955, size * .98, 34 * u, 'label', '#FFF8E8', 'right', 4 * u);
-        wrap(note || 'Человек, который остановил время', 92 * u, w * .8).slice(0, 3).forEach((l, i) => text(c, l, w * .05, h * .8 + i * 92 * u, 92 * u, 'title', '#FFFFFF', 'left', 7 * u));
+        while (Skia.Font(faces.title, size).getTextWidth(tr('РЕТРО')) > w * .92) size *= .96;
+        text(c, tr('РЕТРО'), w / 2, size * .86, size, 'title', '#FFF8E8', 'center', 6 * u);
+        text(c, d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }), w * .955, size * .98, 34 * u, 'label', '#FFF8E8', 'right', 4 * u);
+        wrap(note || tr('Человек, который остановил время'), 92 * u, w * .8).slice(0, 3).forEach((l, i) => text(c, l, w * .05, h * .8 + i * 92 * u, 92 * u, 'title', '#FFFFFF', 'left', 7 * u));
         text(c, `№ ${d.getMonth() + 1}`, w * .05, h * .965, 40 * u, 'label', '#F2C45A', 'left', 4 * u);
         rounded(c, w * .74, h * .9, w * .21, h * .07, 4 * u, '#FFFFFF');
         for (let i = 0; i < 26; i++) rounded(c, w * .755 + i * w * .007, h * .908, w * (i % 3 ? .002 : .004), h * .054, 0, '#111111');
@@ -381,14 +394,14 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         for (let i = 0; i <= across; i++) for (const y of [34 * u, h - 34 * u]) c.drawCircle(34 * u + i * (w - 68 * u) / across, y, hole * .62, bite);
         for (let i = 0; i <= down; i++) for (const x of [34 * u, w - 34 * u]) c.drawCircle(x, 34 * u + i * (h - 68 * u) / down, hole * .62, bite);
         fit(c, first, m, m, w - m * 2, h - m * 2 - 70 * u);
-        text(c, note || 'ПОЧТА ВРЕМЕНИ', m, h - m + 4 * u, 50 * u, 'title', '#7A2E22');
+        text(c, note || tr('ПОЧТА ВРЕМЕНИ'), m, h - m + 4 * u, 50 * u, 'title', '#7A2E22');
         text(c, String(new Date(at).getFullYear()), w - m, h - m + 4 * u, 50 * u, 'title', '#7A2E22', 'right');
     } else if (paper === 'postcard') {
         const w = longSide, h = longSide * .7, u = w / 1000, m = 28 * u;
         made = sheet(w, h, '#FBF6E8');
         const c = made.getCanvas();
         fit(c, first, m, m, w - m * 2, h - m * 2);
-        const line = (note || 'Привет отсюда!');
+        const line = (note || tr('Привет отсюда!'));
         let size = 170 * u;
         while (Skia.Font(faces.hand, size).getTextWidth(line) > w * .82) size *= .94;
         text(c, line, w * .07 + 5 * u, h * .88 + 5 * u, size, 'hand', 'rgba(60,20,10,0.6)', 'left', 6 * u);
@@ -398,10 +411,10 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         made = sheet(w, h, '#F7F2E4');
         const c = made.getCanvas();
         fit(c, first, 50 * u, 50 * u, w - 100 * u, h * .56);
-        text(c, note || d.toLocaleDateString('ru-RU', { month: 'long' }).toUpperCase(), 50 * u, h * .56 + 160 * u, 110 * u, 'title', '#A5362A');
+        text(c, note || d.toLocaleDateString(locale(), { month: 'long' }).toUpperCase(), 50 * u, h * .56 + 160 * u, 110 * u, 'title', '#A5362A');
         text(c, String(year), w - 50 * u, h * .56 + 160 * u, 80 * u, 'title', '#3A332C', 'right');
         const skip = (new Date(year, month, 1).getDay() + 6) % 7, days = new Date(year, month + 1, 0).getDate(), cw = (w - 100 * u) / 7, ch = (h - (h * .56 + 270 * u)) / 6;
-        ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].forEach((n, i) => text(c, n, 50 * u + cw * (i + .5), h * .56 + 230 * u, 34 * u, 'label', i > 4 ? '#A5362A' : '#8A7E6C', 'center'));
+        [tr('Пн'), tr('Вт'), tr('Ср'), tr('Чт'), tr('Пт'), tr('Сб'), tr('Вс')].forEach((n, i) => text(c, n, 50 * u + cw * (i + .5), h * .56 + 230 * u, 34 * u, 'label', i > 4 ? '#A5362A' : '#8A7E6C', 'center'));
         for (let i = 1; i <= days; i++) {
             const at7 = skip + i - 1, x = 50 * u + cw * (at7 % 7 + .5), y = h * .56 + 270 * u + ch * (Math.floor(at7 / 7) + .55);
             if (i === d.getDate()) rounded(c, x - 32 * u, y - 40 * u, 64 * u, 56 * u, 28 * u, '#F2C45A');
@@ -411,18 +424,18 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         const w = longSide * .78, h = longSide, u = w / 1000, d = new Date(at), ink = '#23201C';
         made = sheet(w, h, '#E9E0CB');
         const c = made.getCanvas();
-        text(c, 'ВЕЧЕРНИЙ КАДР', w / 2, 120 * u, 128 * u, 'title', ink, 'center');
+        text(c, tr('ВЕЧЕРНИЙ КАДР'), w / 2, 120 * u, 128 * u, 'title', ink, 'center');
         rounded(c, 40 * u, 145 * u, w - 80 * u, 5 * u, 0, ink);
-        text(c, d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 40 * u, 185 * u, 28 * u, 'body', ink);
-        text(c, 'Цена 2 коп.', w - 40 * u, 185 * u, 28 * u, 'body', ink, 'right');
+        text(c, d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 40 * u, 185 * u, 28 * u, 'body', ink);
+        text(c, tr('Цена 2 коп.'), w - 40 * u, 185 * u, 28 * u, 'body', ink, 'right');
         rounded(c, 40 * u, 200 * u, w - 80 * u, 2 * u, 0, ink);
-        const head = wrap(note || 'Весь город говорит только об этом', 82 * u, w - 80 * u).slice(0, 2);
+        const head = wrap(note || tr('Весь город говорит только об этом'), 82 * u, w - 80 * u).slice(0, 2);
         head.forEach((l, i) => text(c, l, w / 2, 285 * u + i * 82 * u, 82 * u, 'title', ink, 'center'));
         const top = 285 * u + head.length * 82 * u - 40 * u, ph = h - top - 210 * u, grey = Skia.Paint(), k = centreCrop(first.width(), first.height(), (w - 80 * u) / ph);
         k[1] *= .4;
         grey.setColorFilter(Skia.ColorFilter.MakeMatrix([.28, .5, .12, 0, .02, .27, .49, .11, 0, .01, .24, .45, .1, 0, 0, 0, 0, 0, 1, 0]));
         c.drawImageRectOptions(first, Skia.XYWHRect(first.width() * k[0], first.height() * k[1], first.width() * k[2], first.height() * k[3]), Skia.XYWHRect(40 * u, top, w - 80 * u, ph), FilterMode.Linear, MipmapMode.Linear, grey);
-        const words = ['Наш корреспондент оказался на месте', 'с фотоаппаратом и успел сделать кадр.', 'Очевидцы говорят: такого город', 'не видел с прошлого лета.', 'Подробности читайте', 'в следующем номере.'];
+        const words = [tr('Наш корреспондент оказался на месте'), tr('с фотоаппаратом и успел сделать кадр.'), tr('Очевидцы говорят: такого город'), tr('не видел с прошлого лета.'), tr('Подробности читайте'), tr('в следующем номере.')];
         words.forEach((l, i) => text(c, l, i < 3 ? 40 * u : w / 2 + 14 * u, h - 150 * u + (i % 3) * 42 * u, 26 * u, 'body', ink));
     } else if (paper === 'eras') {
         const columns = 3, rows = Math.ceil(frames.length / columns), w = longSide * .8, m = w * .03, gap = w * .015, cell = (w - m * 2 - gap * 2) / 3, ch = cell * 1.25;
@@ -433,13 +446,13 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
             fit(c, f, x, y, cell, ch);
             text(c, labels[i] ?? '', x + cell * .06, y + ch - cell * .07, cell * .15, 'title', '#FFF6E2', 'left', cell * .02);
         });
-        text(c, note || 'ОДИН КАДР, ДЕВЯТЬ ЭПОХ', w / 2, m + rows * (ch + gap) + w * .05, w * .042, 'title', '#F0A33A', 'center');
+        text(c, note || tr('ОДИН КАДР, ДЕВЯТЬ ЭПОХ'), w / 2, m + rows * (ch + gap) + w * .05, w * .042, 'title', '#F0A33A', 'center');
     } else if (paper === 'grid') {
         const w = longSide * .8, m = w * .04, gap = w * .02, cell = (w - m * 2 - gap) / 2, ch = cell * 1.18, foot = w * .13;
         made = sheet(w, m * 2 + ch * 2 + gap + foot, '#F7F4EB');
         const c = made.getCanvas();
         frames.slice(0, 4).forEach((f, i) => fit(c, f, m + (i % 2) * (cell + gap), m + Math.floor(i / 2) * (ch + gap), cell, ch));
-        text(c, note || 'фотобудка', w / 2, m * 2 + ch * 2 + gap + foot * .55, w * .075, 'hand', '#3A3530', 'center');
+        text(c, note || tr('фотобудка'), w / 2, m * 2 + ch * 2 + gap + foot * .55, w * .075, 'hand', '#3A3530', 'center');
     } else if (paper === 'duo') {
         // The view fills the card, the person who saw it looks out of the corner.
         const w = longSide * .75, h = longSide, m = w * .045, iw = w * .34, ih = iw * 4 / 3, r = w * .035, c0 = frames[1] ?? first;
@@ -457,7 +470,7 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
         made = sheet(w, m + rows * (ch + m) + w * .16, '#F7F4EB');
         const c = made.getCanvas();
         frames.slice(0, rows).forEach((f, i) => fit(c, f, m, m + i * (ch + m), cell, ch));
-        text(c, note || 'фотобудка', w / 2, m + rows * (ch + m) + w * .08, w * .1, 'hand', '#3A3530', 'center');
+        text(c, note || tr('фотобудка'), w / 2, m + rows * (ch + m) + w * .08, w * .1, 'hand', '#3A3530', 'center');
     } else {
         // Contact sheet: strips of negatives on black photographic paper.
         const columns = frames.length <= 4 ? 2 : 3, rows = Math.ceil(frames.length / columns), w = longSide * .8;
@@ -472,7 +485,7 @@ export async function printOn(paper: Paper, frames: SkImage[], caption: string, 
             }
             fit(c, f, x, y + strip, cell, ch);
         });
-        text(c, note || 'КОНТАКТНЫЙ ЛИСТ', m, m * 2 + rows * (ch + strip * 2 + gap) + w * .018, w * .03, 'label', '#F0A33A');
+        text(c, note || tr('КОНТАКТНЫЙ ЛИСТ'), m, m * 2 + rows * (ch + strip * 2 + gap) + w * .018, w * .03, 'label', '#F0A33A');
     }
     const result = take(made);
     frames.forEach(f => f.dispose());
@@ -530,6 +543,22 @@ export async function titleCard(value: string, ratio: number): Promise<string> {
     const image = take(made), data = image.encodeToBase64(ImageFormat.JPEG, 94);
     image.dispose();
     return data;
+}
+
+/** Two photos taken one after another become one frame, like both cameras at once. */
+export async function pairPicture(firstUri: string, secondUri: string, layout: DuoLayout, corner: number, ratio: number): Promise<string> {
+    const w = 1620 * Math.min(1, ratio), h = w / ratio, made = surface(Math.round(w), Math.round(h)), c = made.getCanvas(), places = duoPlaces(layout, corner, w, h);
+    for (const [i, uri] of [firstUri, secondUri].entries()) {
+        const image = await loadImage(uri), p = places[i], own = image.width() / image.height(), room = p.w / p.h, cw = own > room ? room / own : 1, ch = own > room ? 1 : own / room;
+        const rim = p.r ? Math.min(w, h) * .006 : 0, paint = Skia.Paint();
+        if (p.r) rounded(c, p.x - rim, p.y - rim, p.w + rim * 2, p.h + rim * 2, p.r + rim, '#FFFFFF');
+        c.save();
+        if (p.r) c.clipRRect(Skia.RRectXY(Skia.XYWHRect(p.x, p.y, p.w, p.h), p.r, p.r), ClipOp.Intersect, true);
+        c.drawImageRectOptions(image, Skia.XYWHRect(image.width() * (1 - cw) / 2, image.height() * (1 - ch) / 2, image.width() * cw, image.height() * ch), Skia.XYWHRect(p.x, p.y, p.w, p.h), FilterMode.Linear, MipmapMode.None, paint);
+        c.restore();
+        image.dispose();
+    }
+    return encodeJpeg(take(made), 96);
 }
 
 /** Red-and-blue picture for paper 3D glasses, from two moments of one sideways move. */

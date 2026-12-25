@@ -118,6 +118,27 @@ class MediaPipelineTest {
             for((ms,digit) in listOf(500L to 6,1500L to 7,2500L to 8)){val p=pixel(file,ms,150.0/360,250.0/640);assertTrue("$engine at $ms: ${Integer.toHexString(p)}",kotlin.math.abs(Color.green(p)-digit*28)<13)}
         }}finally{exporter.close();files.deleteSource(still);files.deleteSource(heavy)}
     }
+    /** The updater refused good files because Android 10-12 hides the signature from the new question. */
+    @Test fun signatureOfADownloadedFileIsReadable(){
+        val installer=AppInstaller(context,files);val own=File(context.applicationInfo.sourceDir)
+        val found=installer.signs(installer.info(own)!!);assertTrue("no signature read",found.isNotEmpty())
+        installer.verify(own)
+        val other=runCatching{installer.verify(File(instrumentation.context.applicationInfo.sourceDir))}.exceptionOrNull()
+        if(instrumentation.context.packageName!=context.packageName)assertNotNull("another app must be refused",other)
+    }
+    @Test fun twoClipsShareOneFrame(){
+        val red=clip(4);val blue=clip(5);val exporter=VideoExporter(context,files)
+        try{for((layout,big,small) in listOf(Triple("rows",.5 to .2,.5 to .8),Triple("sides",.2 to .5,.8 to .5),Triple("pip",.3 to .8,.8 to .12),Triple("round",.3 to .8,.79 to .13))){
+            val result=ResultPromise();exporter.pair(mapOf("first" to red,"second" to blue,"layout" to layout,"corner" to 1,"quality" to "720","aspect" to "9:16"),result);val info=wait(result,"pair $layout")
+            assertEquals(720,info["width"]);assertEquals(1280,info["height"]);assertEquals(true,info["hasAudio"]);val file=files.privateFile(info["uri"] as String)
+            val a=pixel(file,900,big.first,big.second);val b=pixel(file,900,small.first,small.second);val words="$layout: ${Integer.toHexString(a)} ${Integer.toHexString(b)}"
+            assertTrue(words,Color.red(a)>Color.blue(a)+50);assertTrue(words,Color.blue(b)>Color.red(b)+50);files.deleteSource(info["uri"] as String)
+        }}finally{exporter.close();files.deleteSource(red);files.deleteSource(blue)}
+    }
+    @Test fun sceneIsRecognisedOnThePhone(){
+        val file=File(File(files.root,"photos").apply{mkdirs()},"scene.jpg");instrumentation.context.assets.open("cup.jpg").use{input->file.outputStream().use{input.copyTo(it)}}
+        try{val seen=SceneGuess(context,files).look(Uri.fromFile(file).toString());assertTrue("$seen",(seen["classes"] as List<*>).take(2).any{it in listOf(968,969)});assertTrue((seen["warm"] as Double)>.1)}finally{file.delete()}
+    }
     @Test fun untouchedRecordingsAreGluedWithoutEncoding(){
         val source=clip(5);val other=clip(4);val exporter=VideoExporter(context,files)
         try{val value=join(exporter,mapOf("parts" to listOf(source,source),"onlyGlue" to true,"private" to true));val made=files.privateFile(value["outputUri"] as String)

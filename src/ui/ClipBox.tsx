@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from './speak';
+import { locale, tr } from '../i18n';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { cameraById } from '../cameras';
@@ -30,7 +32,7 @@ export function Reel({ film, selected, fallback, onSelect, onOrder }: { film: Re
                 <T face="label" size={13} color={table.soft} numberOfLines={1} style={{ marginTop: 4, textAlign: 'center' }}>{c.plain ? 'Как снято' : camera.name}</T></Pressable></View></GestureDetector>;
     })}</ScrollView>;
 }
-const when = (at: number) => { const d = new Date(at), today = new Date(); const day = d.toDateString() === today.toDateString() ? 'Сегодня' : d.toDateString() === new Date(today.getTime() - 864e5).toDateString() ? 'Вчера' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); return `${day}, ${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`; };
+const when = (at: number) => { const d = new Date(at), today = new Date(); const day = d.toDateString() === today.toDateString() ? tr('Сегодня') : d.toDateString() === new Date(today.getTime() - 864e5).toDateString() ? tr('Вчера') : d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }); return `${day}, ${d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`; };
 /** Every clip ever shot, by occasion. A tap puts it into the film or takes it out; the number is its place. */
 export function ClipBox({ chunks, film, room, onFilm, onRemove }: { chunks: RecordedChunk[]; film: RecordedChunk[]; room: number; onFilm: (ids: string[]) => void; onRemove: (ids: string[]) => void }) {
     const ids = film.map(c => c.id), columns = room > 560 ? 5 : 3, size = (room - 28 - 8 * (columns - 1)) / columns;

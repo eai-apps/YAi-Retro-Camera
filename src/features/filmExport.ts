@@ -10,7 +10,7 @@ import { musicFile } from './music';
 import { AppSettings } from './settings';
 import { soundMode, stampChoice } from './stamp';
 
-export type FilmSettings = Pick<AppSettings, 'cameraId' | 'strength' | 'quality' | 'audioMode' | 'videoAspect' | 'stampMode' | 'stampYear' | 'stampText' | 'tapeScreen'>;
+export type FilmSettings = Pick<AppSettings, 'cameraId' | 'strength' | 'quality' | 'audioMode' | 'videoAspect' | 'stampMode' | 'stampYear' | 'stampText' | 'tapeScreen' | 'eventText'>;
 const CACHE_LIMIT = 500e6;
 /** Two different 32-bit hashes in a row are plenty for a cache name. */
 export function partKey(text: string): string {
@@ -34,7 +34,7 @@ export function describePart(chunk: RecordedChunk, settings: FilmSettings) {
     if (!image && !chunk.plain) marks.forEach((t, i) => { look[['joltA', 'joltB', 'joltC'][i]] = t; });
     const off = unused(effectValues(look));
     const stamp = chunk.plain || chunk.noStamp ? null
-        : stampLines(camera.stamp, camera.year, stampChoice(settings, camera, chunk.place, chunk.coords), image ? chunk.createdAt : chunk.createdAt - chunk.durationMs + start, !image);
+        : stampLines(camera.stamp, camera.year, { ...stampChoice(settings, camera, chunk.place, chunk.coords), ...chunk.event !== undefined ? { event: chunk.event } : {} }, image ? chunk.createdAt : chunk.createdAt - chunk.durationMs + start, !image);
     const lines: StampLines[] = [...stamp ? [stamp] : [], ...chunk.label?.trim() ? [{ style: 'label' as const, main: chunk.label.trim().slice(0, 60), second: '', top: '' }] : []];
     const sound = image ? 'mute' as const : chunk.plain ? soundMode(settings.audioMode, cameraById('clean')) : soundMode(settings.audioMode, camera);
     const request: PartRequest = {

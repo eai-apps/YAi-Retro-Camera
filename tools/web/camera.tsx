@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Canvas, Fill, Shader, ImageShader, useImage } from '@shopify/react-native-skia';
 import { sample } from './native';
 const format = { videoWidth: 1920, videoHeight: 1080, photoWidth: 4032, photoHeight: 3024, minFps: 15, maxFps: 60, videoStabilizationModes: ['off', 'cinematic'] };
+let tape: any;
 const device = (position: string) => ({ id: position, position, formats: [format], hasFlash: true, hasTorch: true, minZoom: .6, neutralZoom: 1, maxZoom: 10 });
 export const useCameraFormat = () => format;
 export const getCameraDevice = (list: any[], p: string) => list.find(d => d.position === p);
@@ -10,7 +11,7 @@ export const useSkiaFrameProcessor = (_: unknown, deps: unknown[]) => deps;
 export const Camera: any = React.forwardRef((p: any, ref) => {
     const effect = p.frameProcessor?.[0], image = useImage(sample()), [size, setSize] = useState({ width: 0, height: 0 });
     useEffect(() => { const t = setTimeout(() => p.onStarted?.(), 50); return () => clearTimeout(t); });
-    useImperativeHandle(ref, () => ({ takePhoto: async () => ({ path: sample() }), focus: async () => undefined, startRecording(o: any) { (this as any).o = o; }, async stopRecording() { (this as any).o.onRecordingFinished({ path: 'x' }); } }));
+    useImperativeHandle(ref, () => ({ takePhoto: async () => ({ path: sample() }), focus: async () => undefined, startRecording(o: any) { tape = o; }, async stopRecording() { tape.onRecordingFinished({ path: 'x' }); } }));
     const { width: w, height: h } = size, iw = image?.width() ?? 1, ih = image?.height() ?? 1, r = w / Math.max(h, 1), own = iw / ih, cw = own > r ? r / own : 1, ch = own > r ? 1 : own / r;
     const values = p.frameProcessor?.[2] ?? [];
     const names = !effect ? [] : Array.from({ length: effect.getUniformCount() }, (_, i) => effect.getUniformName(i)).slice(6);

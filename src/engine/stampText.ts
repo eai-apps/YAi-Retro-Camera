@@ -5,13 +5,15 @@ export interface StampChoice {
     mode: 'auto' | 'on' | 'off'; year: StampYear; text: string;
     /** City or any place the person wants on the recording. */
     place?: string; coords?: string;
+    /** Name of the holiday, story or anything else, at the top of the picture. */
+    event?: string;
     /** Camcorder screen: tape counter, speed, battery. */
     screen?: boolean;
 }
 export interface StampLines {
     /** 'label' is a line of text written over the picture, 'place' only the place with the date */
     style: Exclude<StampStyle, 'none'> | 'label' | 'place'; main: string; second: string; top: string;
-    place?: string; coords?: string; screen?: boolean;
+    place?: string; coords?: string; event?: string; screen?: boolean;
     /** Moment of the first frame: the clock on a recording keeps running from here. */
     at?: number;
 }
@@ -22,10 +24,10 @@ export const counterText = (ms: number) => { const t = Math.max(0, Math.floor(ms
 /** What the camera would print on this frame, or null when nothing should be printed. */
 export function stampLines(style: StampStyle, cameraYear: string, choice: StampChoice, at: number, recording = false): StampLines | null {
     if (choice.mode === 'off') return null;
-    const d = new Date(at), place = choice.place?.trim().slice(0, 28), screen = !!choice.screen;
-    const where = { ...place ? { place, ...choice.coords ? { coords: choice.coords } : {} } : {}, ...recording ? { at } : {} };
+    const d = new Date(at), place = choice.place?.trim().slice(0, 28), screen = !!choice.screen, event = choice.event?.trim().slice(0, 40);
+    const where = { ...place ? { place, ...choice.coords ? { coords: choice.coords } : {} } : {}, ...event ? { event } : {}, ...recording ? { at } : {} };
     const year = choice.year === 'camera' ? Number(cameraYear) || d.getFullYear() : d.getFullYear();
-    if (choice.mode === 'auto' && style === 'none' && !screen) return place ? { style: 'place', main: place, second: `${two(d.getDate())}.${two(d.getMonth() + 1)}.${year}`, top: '', ...where } : null;
+    if (choice.mode === 'auto' && style === 'none' && !screen) return place || event ? { style: 'place', main: place ?? '', second: `${two(d.getDate())}.${two(d.getMonth() + 1)}.${year}`, top: '', ...where } : null;
     const real: Exclude<StampStyle, 'none'> = screen ? 'tape' : style === 'none' ? 'quartz' : style;
     const day = d.getDate(), month = d.getMonth(), hour = d.getHours(), minute = two(d.getMinutes());
     const custom = choice.text.trim().slice(0, 32);

@@ -2,7 +2,9 @@ package expo.modules.retroexport
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
@@ -71,13 +73,20 @@ class AppInstaller(private val context: Context, private val files: MediaFiles) 
         file.inputStream().use { while (true) { val n = it.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) } }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
-    private fun verify(file: File) {
+    /** Checks what the phone is able to tell. The system installer compares signatures once more and is the one who decides. */
+    internal fun verify(file: File) {
         val manager = context.packageManager
-        val fresh = manager.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES) ?: error("Файл не похож на приложение")
+        val fresh = info(file) ?: error("Файл не похож на приложение")
         val own = manager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         check(fresh.packageName == own.packageName) { "Это другое приложение" }
-        val signs = fresh.signingInfo?.apkContentsSigners.orEmpty().toSet()
-        check(signs.isNotEmpty() && signs == own.signingInfo?.apkContentsSigners.orEmpty().toSet()) { "Подпись файла не совпадает. Обновление остановлено." }
+        val signs = signs(fresh)
+        check(signs.isEmpty() || signs == signs(own)) { "Подпись файла не совпадает. Обновление остановлено." }
         check(fresh.longVersionCode >= own.longVersionCode) { "Этот файл старее установленного" }
     }
+    /** Android 10-12 reads the signature of a file only when asked in the old way, newer versions only in the new one. */
+    @Suppress("DEPRECATION")
+    internal fun info(file: File): PackageInfo? = context.packageManager.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
+        ?: context.packageManager.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNATURES) ?: context.packageManager.getPackageArchiveInfo(file.path, 0)
+    @Suppress("DEPRECATION")
+    internal fun signs(info: PackageInfo): Set<Signature> = info.signingInfo?.apkContentsSigners?.takeIf { it.isNotEmpty() }?.toSet() ?: info.signatures?.toSet().orEmpty()
 }

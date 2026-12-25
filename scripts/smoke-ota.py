@@ -2,10 +2,10 @@
 """The released APK must find, download and start the published update by itself."""
 import os
 import time
-from smoke_lib import OUT, adb, grant_permission, nodes, shot, tap, wait_text
+from smoke_lib import OUT, adb, begin, find, grant_permission, nodes, shot, tap, wait_text
 
 expected = os.environ['EXPECTED_VERSION']
-wait_text('Начать', timeout=90)
+begin()
 tap('Начать')
 grant_permission('camera')
 wait_text('Сделать фото', timeout=60)
@@ -29,15 +29,9 @@ wait_text(f'Версия {expected}', timeout=30)
 shot('2-updated')
 tap('Назад к камере')
 time.sleep(1)
-size = [int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x')]
 tap('Полка камер')
-wait_text('Кино')
-for _ in range(9):
-    if nodes('Камера Репортаж 400'):
-        break
-    adb('shell', 'input', 'swipe', str(size[0] // 2), str(size[1] * 3 // 4), str(size[0] // 2), str(size[1] // 3), '350')
-    time.sleep(1)
-tap('Камера Репортаж 400')
+tap('Раздел Плёнка')
+find('Камера Репортаж 400')
 time.sleep(8)
 shot('3-live-film')
 from PIL import Image

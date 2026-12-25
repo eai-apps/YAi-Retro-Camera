@@ -21,6 +21,47 @@ final class VideoExporter {
   private func text(_ options: [String: Any], _ key: String) -> String? { (options[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
   private func time(_ ms: Double) -> CMTime { CMTime(value: CMTimeValue(ms.rounded()), timescale: 1000) }
 
+  private func frameSize(_ options: [String: Any]) -> CGSize {
+    let edge: Double = ["4k": 3840, "720": 1280][options["quality"] as? String ?? ""] ?? 1920
+    let ratio: Double = ["1:1": 1, "16:9": 16.0 / 9, "3:4": 0.75, "4:3": 4.0 / 3][options["aspect"] as? String ?? ""] ?? 9.0 / 16
+    return CGSize(width: ratio >= 1 ? edge : (edge * ratio / 2).rounded() * 2, height: ratio >= 1 ? (edge / ratio / 2).rounded() * 2 : edge)
+  }
+
+  /// Two recordings side by side in one frame. The shorter one decides how long the piece is.
+  func pair(_ options: [String: Any]) throws -> [String: Any] {
+    let assets = try ["first", "second"].map { AVURLAsset(url: try files.privateFile(text(options, $0) ?? "")) }, size = frameSize(options), sound = text(options, "sound") ?? "both"
+    let pictures = try assets.map { asset -> AVAssetTrack in
+      guard let track = asset.tracks(withMediaType: .video).first else { throw RetroError("В куске нет изображения") }
+      return track
+    }
+    let length = min(pictures[0].timeRange.duration, pictures[1].timeRange.duration)
+    guard length.seconds > 0.03 else { throw RetroError("Запись слишком короткая") }
+    let composition = AVMutableComposition(), mix = AVMutableAudioMix()
+    var tracks: [(id: CMPersistentTrackID, transform: CGAffineTransform)] = []
+    for (i, picture) in pictures.enumerated() {
+      guard let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw RetroError("Не удалось создать дорожку") }
+      try video.insertTimeRange(CMTimeRange(start: picture.timeRange.start, duration: length), of: picture, at: .zero)
+      tracks.append((video.trackID, picture.preferredTransform))
+      if sound == (i == 0 ? "second" : "first") { continue }
+      if let heard = assets[i].tracks(withMediaType: .audio).first, let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+        try track.insertTimeRange(CMTimeRange(start: heard.timeRange.start, duration: min(heard.timeRange.duration, length)), of: heard, at: .zero)
+        let level = AVMutableAudioMixInputParameters(track: track)
+        level.setVolume(sound == "both" ? 0.8 : 1, at: .zero)
+        mix.inputParameters.append(level)
+      }
+    }
+    let plan = AVMutableVideoComposition()
+    plan.customVideoCompositorClass = PairCompositor.self
+    plan.instructions = [PairInstruction(range: CMTimeRange(start: .zero, duration: composition.duration), tracks: tracks, layout: text(options, "layout") ?? "pip", corner: Int(number(options, "corner", 1)), painter: PairPainter(size: size))]
+    plan.frameDuration = CMTime(value: 1, timescale: 30)
+    plan.renderSize = size
+    let target = try files.folder("chunks").appendingPathComponent(UUID().uuidString + ".mp4"), temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+    defer { try? FileManager.default.removeItem(at: temporary); written = nil }
+    try develop(composition, plan: plan, size: size, mix: mix, to: temporary)
+    try FileManager.default.moveItem(at: temporary, to: target)
+    return try files.inspect(target)
+  }
+
   func render(_ options: [String: Any]) throws -> [String: Any] {
     guard let key = text(options, "key"), key.range(of: "^[a-z0-9]{6,64}$", options: .regularExpression) != nil else { throw RetroError("Нет ключа куска") }
     let target = try files.folder("parts").appendingPathComponent(key + ".mp4")
@@ -32,9 +73,7 @@ final class VideoExporter {
       try? FileManager.default.removeItem(at: target)
     }
     let source = try files.privateFile(text(options, "uri") ?? "")
-    let edge: Double = ["4k": 3840, "720": 1280][options["quality"] as? String ?? ""] ?? 1920
-    let ratio: Double = ["1:1": 1, "16:9": 16.0 / 9, "3:4": 0.75, "4:3": 4.0 / 3][options["aspect"] as? String ?? ""] ?? 9.0 / 16
-    let size = CGSize(width: ratio >= 1 ? edge : (edge * ratio / 2).rounded() * 2, height: ratio >= 1 ? (edge / ratio / 2).rounded() * 2 : edge)
+    let size = frameSize(options)
     let renderer = try FilmRenderer(source: text(options, "metalShader") ?? FilmShaderSource.metal)
     let look = FilmLook(options["uniforms"] as? [String: Any] ?? [:])
     let ticks = options["ticks"] as? [String: Any]
@@ -96,7 +135,7 @@ final class VideoExporter {
       AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2]]
   }
   /// Decoder, film engine and encoder work side by side; sound goes along.
-  private func develop(_ composition: AVComposition, plan: AVVideoComposition, size: CGSize, to target: URL) throws {
+  private func develop(_ composition: AVComposition, plan: AVVideoComposition, size: CGSize, mix: AVAudioMix? = nil, to target: URL) throws {
     if stopped { throw RetroError("Сборка остановлена. Все куски на месте.") }
     let reader = try AVAssetReader(asset: composition), writer = try AVAssetWriter(outputURL: target, fileType: .mp4)
     self.reader = reader
@@ -111,6 +150,7 @@ final class VideoExporter {
     let tracks = composition.tracks(withMediaType: .audio)
     if !tracks.isEmpty {
       let heard = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: AudioTools.format)
+      heard.audioMix = mix
       let sound = AVAssetWriterInput(mediaType: .audio, outputSettings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 192_000])
       if reader.canAdd(heard), writer.canAdd(sound) { reader.add(heard); writer.add(sound); pairs.append((heard, sound)) }
     }
@@ -256,7 +296,7 @@ final class VideoExporter {
     let target = try files.folder(hidden ? "parts" : "films").appendingPathComponent(name)
     try export(film, preset: same ? AVAssetExportPresetPassthrough : AVAssetExportPresetHighestQuality, type: .mp4, to: target) { _ in }
     let info = try files.inspect(target)
-    if !hidden { try files.addToPhotos { PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: target, options: nil) } }
+    if !hidden { try files.addToPhotos(target) { $0.addResource(with: .video, fileURL: target, options: nil) } }
     return ["success": true, "outputUri": target.absoluteString, "durationMs": info["durationMs"] ?? 0, "width": info["width"] ?? 0, "height": info["height"] ?? 0,
             "hasAudio": info["hasAudio"] ?? false, "fileSizeBytes": info["sizeBytes"] ?? 0, "glued": same]
   }

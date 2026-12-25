@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RetroExport } from '../../modules/retro-export';
+import { DuoLayout, RetroExport } from '../../modules/retro-export';
+import { Lang, langs, setLanguage, systemLang } from '../i18n';
 import { cameras, defaultCameraId } from '../cameras';
 import { Adjust, Aspect, LensId, parseAdjust } from '../engine/effect';
 import { Daily, Darkroom } from './extras';
@@ -12,6 +13,8 @@ export const lensIds: LensId[] = ['none', 'fish', 'prism', 'star', 'mirror', 'mi
 export type Drive = 'single' | 'live' | 'burst' | 'booth' | 'double' | 'session' | 'cartoon' | 'lapse';
 export interface Manual { on: boolean; iso: number; ns: number; /** Android AWB mode, 1 = automatic */ balance: number; /** dioptres, -1 = automatic */ focus: number }
 export interface PlaceChoice { mode: 'off' | 'gps' | 'text'; text: string; found: string; coords: string; showCoords: boolean; at: number }
+/** Two cameras in one picture. */
+export interface DuoPlan { on: boolean; layout: DuoLayout; corner: number; /** the person is the big picture */ swapped: boolean; /** this phone opens only one camera at a time */ alone: boolean }
 export interface BoothPlan { sheet: 'booth' | 'booth3' | 'grid' | 'duo'; /** Which side of the phone takes the frames */ faces: 'same' | 'turn' }
 export interface AppSettings {
     welcomed: boolean;
@@ -35,6 +38,12 @@ export interface AppSettings {
     quality: Quality;
     /** 'auto': as the chosen camera would sound */
     audioMode: 'auto' | 'live' | 'vintage' | 'mute';
+    language: Lang | 'auto';
+    /** 'one': pauses belong to one video, 'clips': every pause ends a separate clip. */
+    take: 'one' | 'clips';
+    duo: DuoPlan;
+    /** Name of the holiday or story printed at the top of the picture. */
+    eventText: string;
     /** City on the recording. */
     place: PlaceChoice;
     /** Camcorder screen on the recording: counter, battery. */
@@ -58,8 +67,8 @@ export interface AppSettings {
     photoDraft: string[];
 }
 export const defaultSettings: AppSettings = {
-    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, remote: true, photoAspect: '3:4', videoAspect: '9:16',
-    stampMode: 'auto', stampYear: 'camera', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
+    stampMode: 'auto', stampYear: 'now', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
 const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
 const number = (value: unknown, min: number, max: number, fallback: number) => typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
@@ -73,6 +82,10 @@ const words = (value: unknown, max: number) => typeof value === 'string' ? value
 function parsePlace(raw: unknown): PlaceChoice {
     const v = part(raw);
     return { mode: oneOf(v.mode, ['off', 'gps', 'text'] as const, 'off'), text: words(v.text, 28), found: words(v.found, 28), coords: words(v.coords, 24), showCoords: flag(v.showCoords, false), at: number(v.at, 0, 9e15, 0) };
+}
+function parseDuo(raw: unknown): DuoPlan {
+    const v = part(raw);
+    return { on: flag(v.on, false), layout: oneOf(v.layout, ['pip', 'round', 'rows', 'sides'] as const, 'pip'), corner: Math.round(number(v.corner, 0, 3, 1)), swapped: flag(v.swapped, false), alone: flag(v.alone, false) };
 }
 const parseDaily = (raw: unknown): Daily => ({ day: number(part(raw).day, 0, 1e6, 0), streak: number(part(raw).streak, 0, 1e5, 0) });
 /** Accepts anything found on disk, including files of older versions. */
@@ -92,10 +105,12 @@ export function parseSettings(raw: unknown): AppSettings {
         audioMode: !('place' in v) && v.audioMode === 'live' ? 'auto' : oneOf(v.audioMode, ['auto', 'live', 'vintage', 'mute'] as const, d.audioMode),
         place: parsePlace(v.place), tapeScreen: oneOf(v.tapeScreen, ['auto', 'on', 'off'] as const, 'auto'), clipLimit: Math.round(number(v.clipLimit, 0, 600, 0)),
         booth: { sheet: oneOf(part(v.booth).sheet, ['booth', 'booth3', 'grid', 'duo'] as const, 'booth'), faces: oneOf(part(v.booth).faces, ['same', 'turn'] as const, 'same') }, remote: flag(v.remote, true),
+        language: oneOf(v.language, ['auto', ...langs.map(l => l.id)] as const, 'auto'), take: oneOf(v.take, ['one', 'clips'] as const, 'one'), duo: parseDuo(v.duo), eventText: words(v.eventText, 40),
         photoAspect: oneOf(v.photoAspect, ['3:4', '9:16', '1:1'] as const, d.photoAspect),
         videoAspect: oneOf(v.videoAspect ?? v.aspect, ['9:16', '3:4', '1:1', '16:9'] as const, d.videoAspect),
         stampMode: oneOf(v.stampMode, ['auto', 'on', 'off'] as const, d.stampMode),
-        stampYear: oneOf(v.stampYear, ['camera', 'now'] as const, d.stampYear),
+        // Before 1.4 the year of the camera was printed by default and people took it for a mistake.
+        stampYear: 'take' in v ? oneOf(v.stampYear, ['camera', 'now'] as const, d.stampYear) : 'now',
         stampText: typeof (v.stampText ?? v.dateText) === 'string' ? String(v.stampText ?? v.dateText).slice(0, 32) : '',
         autoSave: flag(v.autoSave, true), sounds: flag(v.sounds, true), grid: flag(v.grid, false),
         timer: oneOf(v.timer, [0, 3, 10] as const, 0),
@@ -108,6 +123,8 @@ export function useAppSettings() {
     const [loaded, setLoaded] = useState(false);
     const latest = useRef(settings);
     latest.current = settings;
+    // Before the first picture is drawn, so nothing flashes in another language.
+    setLanguage(settings.language === 'auto' ? systemLang() : settings.language);
     useEffect(() => {
         let alive = true;
         RetroExport.loadSettings().then(raw => { if (alive && raw) set(parseSettings(JSON.parse(raw))); })

@@ -9,7 +9,7 @@ public class RetroExportModule: Module {
   private lazy var files = Result { try MediaFiles() }
   private var exporter: VideoExporter?
   private let keys = ShutterKeys()
-  private var finder: PlaceFinder?
+  private var finders: [UUID: PlaceFinder] = [:]
   private let watch = WatchLink()
   private var sounds: [String: SystemSoundID] = [:]
 
@@ -18,9 +18,41 @@ public class RetroExportModule: Module {
     Events("onShutter")
     OnCreate { DispatchQueue.main.async { self.watch.start { [weak self] key in self?.sendEvent("onShutter", ["key": key]) } } }
     OnDestroy { for id in self.sounds.values { AudioServicesDisposeSystemSoundID(id) } }
-    View(SystemGlassView.self) {
-      Prop("radius") { (view: SystemGlassView, radius: Double) in view.radius = radius }
-      Prop("dark") { (view: SystemGlassView, dark: Bool) in view.dark = dark }
+    View(DuoCameraView.self) {
+      Events("onReady", "onProblem")
+      Prop("layout") { (view: DuoCameraView, layout: String) in view.plan.layout = layout }
+      Prop("corner") { (view: DuoCameraView, corner: Int) in view.plan.corner = corner }
+      Prop("swapped") { (view: DuoCameraView, swapped: Bool) in view.plan.swapped = swapped }
+      Prop("ratio") { (view: DuoCameraView, ratio: Double) in view.ratio = ratio }
+      Prop("active") { (view: DuoCameraView, active: Bool) in view.active = active }
+      OnViewDidUpdateProps { (view: DuoCameraView) in view.refresh() }
+    }
+    AsyncFunction("duoStart") { (sound: Bool, promise: Promise) in
+      DispatchQueue.main.async {
+        guard let engine = DuoCameraView.engine else { promise.reject("DUO", "Две камеры ещё не готовы"); return }
+        engine.record(sound: sound) { result in switch result { case .success: promise.resolve(nil); case .failure(let error): promise.reject("DUO", error.localizedDescription) } }
+      }
+    }
+    AsyncFunction("duoStop") { (promise: Promise) in DispatchQueue.main.async { DuoEngine.stop(DuoCameraView.engine) { self.answer(promise, $0) } } }
+    AsyncFunction("duoPhoto") { (promise: Promise) in
+      DispatchQueue.main.async {
+        guard let engine = DuoCameraView.engine else { promise.reject("DUO", "Две камеры ещё не готовы"); return }
+        engine.photo { self.answer(promise, $0) }
+      }
+    }
+    AsyncFunction("sceneOf") { (uri: String, promise: Promise) in self.run(promise) { try SceneGuess.look($0.privateFile(uri)) } }
+    AsyncFunction("joinPair") { (options: [String: Any], promise: Promise) in self.film(promise) { try $0.pair(options) } }
+    AsyncFunction("shareApps") { (promise: Promise) in DispatchQueue.main.async { promise.resolve(Sharing.apps()) } }
+    AsyncFunction("shareTo") { (uris: [String], app: String, promise: Promise) in
+      self.io.async {
+        do {
+          let files = try self.files.get(), all = try uris.map { try files.privateFile($0) }
+          guard !all.isEmpty else { throw RetroError("Нечем поделиться") }
+          let sheet = { self.present(promise) { _ in Sharing.sheet(all, direct: true) } }
+          guard app == "instagram", all.count == 1, let address = try Sharing.instagram(all[0], files) else { sheet(); return }
+          DispatchQueue.main.async { UIApplication.shared.open(address) { opened in if opened { promise.resolve(nil) } else { sheet() } } }
+        } catch { promise.reject("SHARE", error.localizedDescription) }
+      }
     }
     AsyncFunction("tellWatch") { (state: [String: Any]) -> Void in DispatchQueue.main.async { self.watch.tell(state) } }
     // System sounds leave the audio session alone, stay silent with the silent switch and are never heard in a recording.
@@ -40,14 +72,15 @@ public class RetroExportModule: Module {
     }
     AsyncFunction("findPlace") { (language: String, promise: Promise) in
       DispatchQueue.main.async {
+        let id = UUID()
         let finder = PlaceFinder(language: language) { result in
-          self.finder = nil
+          self.finders[id] = nil
           switch result {
           case .success(let place): promise.resolve(place)
           case .failure(let error): promise.reject("PLACE", error.localizedDescription)
           }
         }
-        self.finder = finder
+        self.finders[id] = finder
         finder.start()
       }
     }
@@ -90,7 +123,7 @@ public class RetroExportModule: Module {
     AsyncFunction("exportProgress") { () -> Int in self.exporter?.progress ?? -1 }
     AsyncFunction("cancelExport") { () -> Void in self.exporter?.cancel() }
     AsyncFunction("share") { (uris: [String], promise: Promise) in self.present(promise) { files in
-      UIActivityViewController(activityItems: try uris.map { try files.privateFile($0) }, applicationActivities: nil)
+      Sharing.sheet(try uris.map { try files.privateFile($0) }, direct: false)
     } }
     AsyncFunction("openVideo") { (uri: String, promise: Promise) in self.present(promise) { files in
       let player = AVPlayerViewController()
@@ -125,6 +158,9 @@ public class RetroExportModule: Module {
     if let token = token { NotificationCenter.default.removeObserver(token) }
     return away
   }
+  private func answer(_ promise: Promise, _ result: Result<String, Error>) {
+    switch result { case .success(let path): promise.resolve(path); case .failure(let error): promise.reject("DUO", error.localizedDescription) }
+  }
   private func run(_ promise: Promise, _ work: @escaping (MediaFiles) throws -> Any?) {
     io.async { do { promise.resolve(try work(self.files.get())) } catch { promise.reject("MEDIA", error.localizedDescription) } }
   }
@@ -133,7 +169,10 @@ public class RetroExportModule: Module {
       do {
         let screen = try make(self.files.get())
         guard let top = self.appContext?.utilities?.currentViewController() else { throw RetroError("Нет активного экрана") }
+        // On an iPad the sheet is a bubble and needs a place to grow from.
         screen.popoverPresentationController?.sourceView = top.view
+        screen.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+        screen.popoverPresentationController?.permittedArrowDirections = []
         top.present(screen, animated: true)
         promise.resolve(nil)
       } catch { promise.reject("OPEN", error.localizedDescription) }

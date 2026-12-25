@@ -1,0 +1,54 @@
+# What came with 1.4.0: the big shelf, two cameras, stories, the title on top, four languages.
+appId: com.eai.retrocamera
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
+- tapOn: "Полка камер"
+- extendedWaitUntil: { visible: "Раздел Кино", timeout: 10000 }
+- tapOn: "Раздел Плёнка"
+- waitForAnimationToEnd
+- swipe: { from: { text: "Раздел Плёнка" }, direction: LEFT }
+- tapOn: "Раздел Старые телефоны"
+- extendedWaitUntil: { visible: "Камера Смартфон 2009", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: n-phones
+- tapOn: "Камера Смартфон 2009"
+- waitForAnimationToEnd
+# The simulator has no two cameras: the native part must say so and the app must go over to filming by turns.
+- swipe: { from: { text: "Надписи" }, direction: LEFT }
+- tapOn: "Две камеры"
+- extendedWaitUntil: { visible: "Вид и ты в одном кадре", timeout: 10000 }
+- tapOn: { text: "Две камеры", below: "Вид и ты в одном кадре", rightOf: "Выключено" }
+- extendedWaitUntil: { visible: "Попробовать обе сразу", timeout: 30000 }
+- tapOn: "Кружок"
+- waitForAnimationToEnd
+- takeScreenshot: o-duo
+- tapOn: "Выключено"
+- tapOn: "Закрыть панель"
+- waitForAnimationToEnd
+- tapOn: "Видео"
+- waitForAnimationToEnd
+- tapOn: "Сюжет"
+- extendedWaitUntil: { visible: "Целая минута", timeout: 10000 }
+- tapOn: "Целая минута"
+- waitForAnimationToEnd
+- takeScreenshot: p-stories
+- tapOn: "Закрыть панель"
+- waitForAnimationToEnd
+- tapOn: "Настройки"
+- extendedWaitUntil: { visible: "Deutsch", timeout: 10000 }
+- tapOn: "Deutsch"
+- extendedWaitUntil: { visible: "Sprache", timeout: 10000 }
+- takeScreenshot: q-german
+- tapOn: "Українська"
+- extendedWaitUntil: { visible: "Мова", timeout: 10000 }
+- tapOn: "English"
+- extendedWaitUntil: { visible: "Language", timeout: 10000 }
+- tapOn: "Back to the camera"
+- waitForAnimationToEnd
+- takeScreenshot: r-english
+- tapOn: "Camera shelf"
+- extendedWaitUntil: { visible: "Filters and cameras", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: s-english-shelf

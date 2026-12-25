@@ -22,6 +22,7 @@ class RetroExportModule:Module(){
     /** The helper lives inside VisionCamera (scripts/ManualControls.kt), so it is reached by name. */
     private fun manual(name:String,vararg values:Any?):Any? {val type=Class.forName("com.mrousavy.camera.core.ManualControls");val method=type.methods.first{it.name==name&&it.parameterTypes.size==values.size}
         return try{method.invoke(null,*values)}catch(e:java.lang.reflect.InvocationTargetException){throw (e.targetException as? Exception)?:e}}
+    private fun duo()=(DuoCameraView.current?:error("Две камеры ещё не готовы")).engine()
     override fun definition()=ModuleDefinition {
         Name("RetroExport")
         Events("onShutter")
@@ -35,6 +36,16 @@ class RetroExportModule:Module(){
         AsyncFunction("deleteSource"){uri:String,promise:Promise->background(promise){files.deleteSource(uri);null}}
         AsyncFunction("writeImage"){base64:String,kind:String,promise:Promise->background(promise){files.writeImage(base64,kind)}}
         AsyncFunction("clearOverlays"){promise:Promise->background(promise){files.clearOverlays();null}}
+        AsyncFunction("shareApps"){promise:Promise->background(promise){files.apps()}}
+        AsyncFunction("shareTo"){uris:List<String>,app:String,promise:Promise->main.post{try{files.share(uris,app);promise.resolve(null)}catch(e:Exception){promise.reject("SHARE",e.message,e)}}}
+        AsyncFunction("sceneOf"){uri:String,promise:Promise->background(promise){SceneGuess(context.applicationContext,files).look(uri)}}
+        AsyncFunction("joinPair"){options:Map<String,Any?>,promise:Promise->exporting(promise){it.pair(options,promise)}}
+        AsyncFunction("duoStart"){sound:Boolean,promise:Promise->network.execute{try{duo().record(sound);promise.resolve(null)}catch(e:Exception){promise.reject("DUO",e.message,e)}}}
+        AsyncFunction("duoStop"){promise:Promise->network.execute{try{promise.resolve(duo().stop())}catch(e:Exception){promise.reject("DUO",e.message,e)}}}
+        AsyncFunction("duoPhoto"){promise:Promise->network.execute{try{promise.resolve(duo().photo())}catch(e:Exception){promise.reject("DUO",e.message,e)}}}
+        View(DuoCameraView::class){Events("onReady","onProblem")
+            Prop("layout"){view:DuoCameraView,value:String->view.layout=value};Prop("corner"){view:DuoCameraView,value:Int->view.corner=value};Prop("swapped"){view:DuoCameraView,value:Boolean->view.swapped=value}
+            Prop("ratio"){view:DuoCameraView,value:Float->view.ratio=value};Prop("active"){view:DuoCameraView,value:Boolean->view.active=value}}
         AsyncFunction("share"){uris:List<String>,promise:Promise->main.post{try{files.share(uris);promise.resolve(null)}catch(e:Exception){promise.reject("SHARE",e.message,e)}}}
         AsyncFunction("saveDocument"){name:String,json:String,promise:Promise->background(promise){atomic(document(name),json);null}}
         AsyncFunction("loadDocument"){name:String,promise:Promise->background(promise){read(document(name))}}

@@ -231,6 +231,21 @@ vec3 film(vec2 uv, vec2 size) {
         col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - clamp(red, 0.0, 1.0)) * (1.0 - clamp(glow * uBloom * 0.6, 0.0, 1.0));
     }
 
+    if (uBlock > 0.001) {
+        // The first video phones: colour lives in large squares, every square is a little wrong, tones are few.
+        vec2 grid = vec2(max(uPixel, 1.0) * 8.0) * s / size;
+        vec2 id = floor(p / grid);
+        vec3 patch3 = tex((id + 0.5) * grid);
+        float y = luma(col);
+        col = mix(col, vec3(y) + (patch3 - vec3(luma(patch3))), 0.85 * uBlock);
+        float beat = floor(uTime * 5.0);
+        col += (hash12(id + beat * 3.7) - 0.5) * 0.075 * uBlock;
+        float lag = step(1.0 - 0.10 * uBlock, hash12(id * 1.3 + beat));
+        col = mix(col, patch3, lag * 0.8);
+        float levels = mix(96.0, 18.0, uBlock);
+        col = floor(clamp(col, 0.0, 1.0) * levels + 0.5) / levels;
+    }
+
     // --- light: on-camera flash falls off towards the edges
     float edge = length((uv - 0.5) * vec2(1.0, size.y / size.x) / max(1.0, size.y / size.x) * 2.0);
     float around = length((uv - 0.5) * 1.42);
@@ -321,6 +336,45 @@ vec3 film(vec2 uv, vec2 size) {
         col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - clamp(light * uLeak, 0.0, 1.0));
     }
 
+    if (uStain > 0.001) {
+        // Emulsion that lay in a cellar: green and magenta islands that change every few frames.
+        float old = floor(tick / 3.0);
+        vec2 place3 = ref * 0.0042 + vec2(fract(old * 0.618) * 41.0, fract(old * 0.754) * 23.0);
+        float isle = smoothstep(0.66, 0.86, vnoise(place3)) * (0.35 + 0.65 * vnoise(ref * 0.045 + old));
+        vec3 tint3 = hash12(vec2(old, 33.0)) > 0.38 ? vec3(-0.10, 0.12, -0.02) : vec3(0.13, -0.05, 0.07);
+        tint3 = mix(tint3, vec3(0.09), uMono);
+        col += tint3 * isle * uStain;
+        float ring = smoothstep(0.045, 0.0, abs(vnoise(place3 * 1.7 + 9.0) - 0.70));
+        col += vec3(0.10, 0.13, 0.05) * ring * step(0.55, hash12(vec2(old, 71.0))) * uStain;
+    }
+    if (uBurn > 0.001) {
+        // Stray light in the gate: coloured patches bloom from the side for a few frames.
+        for (int i = 0; i < 2; i++) {
+            float k = float(i);
+            float pace = 1.15 + k * 0.85;
+            float beat = floor(uTime * pace + k * 0.37);
+            float age = fract(uTime * pace + k * 0.37);
+            float on = step(1.0 - 0.72 * uBurn, hash12(vec2(beat, 61.0 + k)));
+            float env = smoothstep(0.0, 0.07, age) * (1.0 - smoothstep(0.16, 0.62, age)) * (0.72 + 0.28 * hash12(vec2(tick, 5.0 + k)));
+            float pick3 = hash12(vec2(beat, 23.0 + k));
+            vec2 from = vec2(hash12(vec2(beat, 13.0 + k)) > 0.5 ? 1.04 : -0.04, hash12(vec2(beat, 19.0 + k)));
+            vec2 away2 = (uv - from) * vec2(size.x / size.y, 1.0) * 1.5;
+            float body = exp(-dot(away2, away2) * (1.5 + 2.4 * hash12(vec2(beat, 47.0)))) * (0.75 + 0.9 * vnoise(uv * 3.4 + beat));
+            vec3 tone3 = pick3 < 0.42 ? vec3(1.0, 0.45, 0.10) : pick3 < 0.74 ? vec3(0.30, 0.95, 0.38) : pick3 < 0.9 ? vec3(1.0, 0.82, 0.5) : vec3(0.35, 0.62, 1.0);
+            col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - clamp(tone3 * body * on * env * uBurn, 0.0, 1.0));
+        }
+        // Ghosts of the lens wander across when the camera turns to the light.
+        float walk = uTime * 0.21;
+        vec2 sun = vec2(0.5 + 0.42 * sin(walk * 2.1), 0.22 + 0.16 * sin(walk * 1.3));
+        float strength3 = smoothstep(0.55, 0.95, luma(tex(sun))) * uBurn;
+        for (int i = 0; i < 3; i++) {
+            float k = float(i);
+            vec2 spot = mix(sun, vec2(1.0) - sun, 0.32 + k * 0.33);
+            float gap = length((uv - spot) * vec2(size.x / size.y, 1.0)) - (0.045 + 0.035 * k);
+            vec3 hue3 = i == 0 ? vec3(0.35, 0.8, 0.45) : i == 1 ? vec3(0.95, 0.5, 0.2) : vec3(0.4, 0.5, 0.95);
+            col += hue3 * (smoothstep(0.012, -0.03, gap) * 0.13 + smoothstep(0.012, 0.0, abs(gap)) * 0.07) * strength3;
+        }
+    }
     // --- tape and tube
     col *= 1.0 - uScanlines * 0.2 * (0.5 + 0.5 * cos(ref.y * 1.3963));
     if (uCrt > 0.001) {
@@ -345,6 +399,21 @@ vec3 film(vec2 uv, vec2 size) {
         float d = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - radius;
         d += (vnoise(ref * 0.09) - 0.5) * 3.5;
         col = mix(col, vec3(0.012, 0.01, 0.009), uGate * smoothstep(-2.0, 2.0, d));
+    }
+    if (uEdge > 0.001) {
+        // The side of the film: light leaks through the perforation and never burns twice the same.
+        float pulse = hash12(vec2(tick, 83.0));
+        float calm = vnoise(vec2(uTime * 2.6, 12.0));
+        float reach = (30.0 + 34.0 * calm) * (0.7 + 0.6 * vnoise(vec2(ref.y * 0.006, tick * 0.31)));
+        float glowL = exp(-ref.x / reach) * (0.25 + 0.75 * pulse * calm);
+        float glowR = exp(-(refSize.x - ref.x) / (reach * 0.6)) * (0.10 + 0.45 * hash12(vec2(tick, 84.0)) * calm);
+        col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - clamp(mix(vec3(1.0, 0.60, 0.24) * glowL + vec3(0.95, 0.85, 0.42) * glowR, vec3(0.7 * glowL + 0.8 * glowR), uMono) * uEdge, 0.0, 1.0));
+        vec2 hole = abs(vec2(ref.x + 4.0, ref.y - refSize.y * 0.5 - (hash12(vec2(tick, 8.0)) - 0.5) * 10.0)) - vec2(26.0, 92.0);
+        float gap = length(max(hole, vec2(0.0))) + min(max(hole.x, hole.y), 0.0) - 12.0;
+        col = mix(col, vec3(1.0, 0.95, 0.84) * (0.82 + 0.18 * pulse), smoothstep(2.5, -1.5, gap) * uEdge * 0.9);
+        // Now and then the splice jumps through the gate.
+        float splice = step(0.985, hash12(vec2(tick, 97.0)));
+        col = mix(col, vec3(0.96, 0.9, 0.72), splice * smoothstep(9.0, 3.0, abs(ref.y - refSize.y * (0.15 + 0.7 * hash12(vec2(tick, 98.0))))) * uEdge * 0.75);
     }
     col *= 1.0 - step(0.0005, uBars) * (1.0 - step(uBars, uv.y) * step(uv.y, 1.0 - uBars));
     col *= glass * inside;

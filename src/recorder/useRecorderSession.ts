@@ -7,7 +7,7 @@ import { ExportResult, FilmPlan, RecordedChunk, SessionCatalog } from './types';
 import { RetroExport } from '../../modules/retro-export';
 import { VideoRecordingDriver } from './VideoRecordingDriver';
 
-export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefObject<Camera>,look:ShotLook,exportClips:(chunks:RecordedChunk[],plan:FilmPlan)=>Promise<ExportResult>) {
+export function useRecorderSession(profile: CameraProfile, cameraRef: { readonly current: Camera | null },look:ShotLook,exportClips:(chunks:RecordedChunk[],plan:FilmPlan)=>Promise<ExportResult>) {
   const exportRef=useRef(exportClips);exportRef.current=exportClips;
   const [, render] = useState(0);
   const [ready, setReady] = useState(false);
@@ -51,7 +51,7 @@ export function useRecorderSession(profile: CameraProfile, cameraRef: React.RefO
     return()=>sub.remove();
   },[manager,sync]);
   const state=manager.getState();
-  useEffect(()=>{manager.configure(profile,look)},[manager,profile,state,look.strength,look.exposure,look.adjust,look.lens,look.place,look.coords]);
+  useEffect(()=>{manager.configure(profile,look)},[manager,profile,state,look.strength,look.exposure,look.adjust,look.lens,look.place,look.coords,look.event]);
   useEffect(()=>{
     // Only the start is kept here: clocks on the screen tick by themselves, so filming does not redraw everything.
     setSince(state==='recording'?Date.now():0);

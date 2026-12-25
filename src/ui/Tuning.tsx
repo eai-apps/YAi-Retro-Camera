@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable } from './speak';
 import Slider from '@react-native-community/slider';
 import { Audio } from 'expo-av';
 import * as DocumentPicker from 'expo-document-picker';
@@ -7,9 +8,9 @@ import { RetroExport } from '../../modules/retro-export';
 import { cameras } from '../cameras';
 import { Adjust, LensId } from '../engine/effect';
 import { feel } from '../features/feel';
-import { tunes } from '../features/music';
+import { ambience, tunes } from '../features/music';
 import { FilmPlan } from '../recorder/types';
-import { art } from './art';
+import { looks } from './looks';
 import { Button, Chip, T, table } from './kit';
 
 export const lenses: { id: LensId; label: string }[] = [
@@ -40,7 +41,7 @@ export function AdjustPanel({ value, onChange }: { value: Adjust; onChange: (v: 
 }
 export function CameraStrip({ value, prefix, onPick }: { value: string; prefix: string; onPick: (id: string) => void }) {
     return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 10 }}>{cameras.map(c => { const on = c.id === value; return <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${prefix} ${c.name}`} accessibilityState={{ selected: on }}
-        onPress={() => { feel('dial'); onPick(c.id); }} style={[s.option, on && { backgroundColor: '#FFFFFF1F', borderColor: '#FFFFFF80' }]}><Image source={art[c.id]} style={{ width: 78, height: 62 }} resizeMode="contain"/><T face="label" size={14} numberOfLines={1}>{c.name}</T></Pressable>; })}</ScrollView>;
+        onPress={() => { feel('dial'); onPick(c.id); }} style={[s.option, on && { backgroundColor: '#FFFFFF1F', borderColor: '#FFFFFF80' }]}><Image source={looks[c.id]} style={{ width: 72, height: 90, borderRadius: 12 }} resizeMode="cover"/><T face="label" size={14} numberOfLines={1}>{c.name}</T></Pressable>; })}</ScrollView>;
 }
 /** Tune under the film: built-in or the person's own file. Tapping plays a piece of it. */
 export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (patch: FilmPlan) => void }) {
@@ -61,15 +62,18 @@ export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (pat
         await hear({ uri: file.uri });
     };
     const bad = (e: unknown) => Alert.alert('Не получилось', e instanceof Error ? e.message : String(e));
-    const mine = !!plan.music && !tunes.some(t => t.id === plan.music);
+    const mine = !!plan.music && ![...tunes, ...ambience].some(t => t.id === plan.music);
     return <View>
         <Sliding><Chip label="Без музыки" on={!plan.music} onPress={() => { stop(); onChange({ music: '', musicName: '' }); }}/>
             {tunes.map(t => <Chip key={t.id} label={t.name} on={plan.music === t.id} onPress={() => { onChange({ music: t.id, musicName: '' }); hear(t.file).catch(() => undefined); }}/>)}
-            <Chip label={mine ? plan.musicName || 'Моя музыка' : 'Своя музыка'} on={mine} onPress={() => { own().catch(bad); }}/></Sliding>
+            <Chip icon="folder-open-outline" label={mine ? plan.musicName || 'Моя музыка' : 'Своя из файлов'} on={mine} onPress={() => { own().catch(bad); }}/></Sliding>
+        <T size={14.5} color={table.soft} style={{ marginTop: 10, marginBottom: 6 }}>Звуки места</T>
+        <Sliding>{ambience.map(t => <Chip key={t.id} label={t.name} on={plan.music === t.id} onPress={() => { onChange({ music: t.id, musicName: '' }); hear(t.file).catch(() => undefined); }}/>)}</Sliding>
+        <T size={14} color={table.soft} style={{ lineHeight: 18, marginTop: 8 }}>Встроенные мелодии и звуки сделаны для этого приложения: авторских прав третьих лиц нет, их можно публиковать где угодно.</T>
         {!!plan.music && <Row label="Громкость" value={plan.musicVolume ?? .7} min={0} max={1} show={v => `${Math.round(v * 100)}%`} onChange={musicVolume => onChange({ musicVolume })}/>}
     </View>;
 }
 const s = StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    option: { width: 98, alignItems: 'center', paddingVertical: 7, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent' },
+    option: { width: 90, alignItems: 'center', paddingVertical: 7, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent' },
 });

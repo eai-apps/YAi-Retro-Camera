@@ -130,8 +130,8 @@ final class MediaFiles {
   func writeImage(_ base64: String, kind: String) throws -> [String: Any] {
     guard let data = Data(base64Encoded: base64, options: .ignoreUnknownCharacters), data.count > 100 else { throw RetroError("Пустое изображение") }
     if kind == "gallery" {
-      try addToPhotos { PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil) }
       let copy = try folder("films").appendingPathComponent("YAi_Retro_\(Int(Date().timeIntervalSince1970 * 1000)).jpg")
+      try addToPhotos(copy) { $0.addResource(with: .photo, data: data, options: nil) }
       try data.write(to: copy, options: .atomic)
       return ["uri": copy.absoluteString, "sizeBytes": data.count]
     }
@@ -139,13 +139,25 @@ final class MediaFiles {
     try data.write(to: target, options: .atomic)
     return ["uri": target.absoluteString, "sizeBytes": data.count]
   }
-  func addToPhotos(_ change: @escaping () -> Void) throws {
+  /// Remembers the number the gallery gave to this file: Instagram asks for it, and nothing has to be saved twice.
+  func addToPhotos(_ file: URL, _ fill: @escaping (PHAssetCreationRequest) -> Void) throws {
     let gate = DispatchSemaphore(value: 0)
     var allowed = false
     PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in allowed = status == .authorized || status == .limited; gate.signal() }
     gate.wait()
     guard allowed else { throw RetroError("Разрешите сохранять в «Фото»: Настройки → YAi Retro Camera → Фото") }
-    try PHPhotoLibrary.shared().performChangesAndWait(change)
+    var number: String?
+    try PHPhotoLibrary.shared().performChangesAndWait { let request = PHAssetCreationRequest.forAsset(); fill(request); number = request.placeholderForCreatedAsset?.localIdentifier }
+    var all = galleryNumbers()
+    all[file.lastPathComponent] = number
+    try? JSONEncoder().encode(all).write(to: root.appendingPathComponent("gallery.json"), options: .atomic)
+  }
+  private func galleryNumbers() -> [String: String] { (try? JSONDecoder().decode([String: String].self, from: Data(contentsOf: root.appendingPathComponent("gallery.json")))) ?? [:] }
+  func galleryNumber(_ file: URL) throws -> String {
+    if let known = galleryNumbers()[file.lastPathComponent] { return known }
+    try addToPhotos(file) { $0.addResource(with: ["jpg", "png"].contains(file.pathExtension.lowercased()) ? .photo : .video, fileURL: file, options: nil) }
+    guard let made = galleryNumbers()[file.lastPathComponent] else { throw RetroError("Не удалось сохранить в галерею") }
+    return made
   }
   func library() throws -> [[String: Any]] {
     let keys: [URLResourceKey] = [.creationDateKey, .fileSizeKey]

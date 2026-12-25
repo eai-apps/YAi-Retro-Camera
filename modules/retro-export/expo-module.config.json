@@ -1,5 +1,5 @@
 {
   "platforms": ["android", "ios"],
   "android": { "modules": ["expo.modules.retroexport.RetroExportModule"] },
-  "ios": { "modules": ["RetroExportModule"] }
+  "ios": { "modules": ["RetroExportModule", "RetroGlassModule"] }
 }

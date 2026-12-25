@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, TextInput } from './speak';
+import { locale } from '../i18n';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Audio, ResizeMode, Video } from 'expo-av';
 import * as ImagePicker from 'expo-image-picker';
@@ -12,6 +14,7 @@ import { isRaw, preparePart, stopAhead, stopFilm } from '../features/filmExport'
 import { useRecorderSession } from '../recorder/useRecorderSession';
 import { Cut, ExportResult, Move, RecordedChunk, shownMs, splitChunk } from '../recorder/types';
 import { ClipBox, Reel } from './ClipBox';
+import { ShareRow } from './ShareRow';
 import { Busy, Button, Chip, clock, Glass, Page, plural, T, table, useRoom } from './kit';
 import { CameraStrip, LensPicker, MusicPicker, Row, Sliding } from './Tuning';
 
@@ -25,11 +28,11 @@ export function FilmPlayer({ uri, info, onMore, moreLabel, moreIcon }: { uri: st
     return <View style={{ flex: 1, paddingBottom: insets.bottom + 14 }}>
         <Video source={{ uri }} style={s.player} resizeMode={ResizeMode.CONTAIN} useNativeControls shouldPlay isLooping onError={e => console.warn('player', e)}/>
         <T size={16} color={table.soft} style={{ textAlign: 'center', padding: 12 }}>Сохранён в галерею{info ?? ''}</T>
-        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14 }}><Button style={{ flex: 1 }} icon="share-outline" label="Поделиться" onPress={() => { void RetroExport.share([uri]).catch(problem); }}/>{onMore && <Button style={{ flex: 1 }} tone="line" icon={moreIcon} label={moreLabel!} onPress={onMore}/>}</View>
+        <ShareRow uris={() => [uri]}/>{onMore && <Button style={{ marginHorizontal: 14, marginTop: 12 }} tone="line" icon={moreIcon} label={moreLabel!} onPress={onMore}/>}
     </View>;
 }
 /** Cutting table: order the clips, give each its own camera, join them into a film. */
-export function CutScreen({ visible, session, settings, progress, onClose, onStill }: { visible: boolean; progress: number; /** Prints one moment of a clip as a photo. */ onStill: (uri: string, from: RecordedChunk) => Promise<void>; session: ReturnType<typeof useRecorderSession>; settings: AppSettings; onClose: () => void }) {
+export function CutScreen({ visible, bringing, session, settings, progress, ready, onClose, onStill }: { visible: boolean; /** grows when the gallery must open together with the page */ bringing: number; /** A film finished in the viewfinder: shown at once. */ ready: ExportResult | null; progress: number; /** Prints one moment of a clip as a photo. */ onStill: (uri: string, from: RecordedChunk) => Promise<void>; session: ReturnType<typeof useRecorderSession>; settings: AppSettings; onClose: () => void }) {
     const insets = useSafeAreaInsets(), room = useRoom();
     const [selected, setSelected] = useState('');
     const [waiting, setWaiting] = useState(0);
@@ -38,7 +41,7 @@ export function CutScreen({ visible, session, settings, progress, onClose, onSti
     const [busy, setBusy] = useState('');
     const exporting = session.state === 'exporting';
     const refresh = useCallback(() => RetroExport.listMedia().then(list => setFilms(list.filter(x => x.type === 'video'))).catch(e => console.warn('films', e)), []);
-    useEffect(() => { if (visible) { setFilm(null); void refresh(); } }, [visible, refresh]);
+    useEffect(() => { if (visible) { setFilm(ready); void refresh(); } }, [visible, ready, refresh]);
     // While the person arranges the clips, the darkroom already works: the final button then only glues.
     const chunks = session.film, recipe = JSON.stringify([visible, chunks, settings]);
     useEffect(() => {
@@ -62,18 +65,21 @@ export function CutScreen({ visible, session, settings, progress, onClose, onSti
         setFilm(result);
         void refresh();
     };
-    const bring = () => run('Добавляем видео', async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], allowsMultipleSelection: true, selectionLimit: 10, quality: 1 });
+    /** [legacy] opens the list of apps, so Google Photos and other clouds can be chosen. */
+    const bring = (legacy = false) => run('Добавляем видео', async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({ legacy, mediaTypes: ['videos'], allowsMultipleSelection: true, selectionLimit: 10, quality: 1 });
         if (result.canceled) return;
         for (const asset of result.assets) if (!await session.importClip(await RetroExport.importMedia(asset.uri, 'video'))) throw new Error('Не удалось добавить видео');
     });
-    const bringPhotos = () => run('Добавляем фото', async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: 30, quality: 1 });
+    const bringPhotos = (legacy = false) => run('Добавляем фото', async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({ legacy, mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: 30, quality: 1 });
         if (result.canceled) return;
         const items: Omit<RecordedChunk, 'id'>[] = [];
         for (const asset of result.assets) { const file = await RetroExport.importMedia(asset.uri, 'photo'); items.push({ kind: 'image', uri: file.uri, thumbnailUri: file.uri, durationMs: 2000, fileSizeBytes: file.sizeBytes, createdAt: Date.now(), cameraId: settings.cameraId, strength: 1, move: items.length % 2 ? 'out' : 'in', seed: items.length }); }
         if (!await session.addItems(items)) throw new Error('Не удалось добавить фото');
     });
+    const brought = useRef(0);
+    useEffect(() => { if (visible && bringing > brought.current) { brought.current = bringing; void bring(); } });
     /** The box keeps everything; a new film starts from an empty strip. */
     const fresh = () => { setFilm(null); setSelected(''); void run('Готовим стол', async () => { await session.arrange([]); await session.setPlan({ music: '', musicName: '', voice: '', title: '', finale: '' }); }); };
     const remove = (ids: string[]) => Alert.alert(ids.length === 1 ? 'Удалить клип?' : `Удалить ${plural(ids.length, 'клип', 'клипа', 'клипов')}?`, 'Исходники исчезнут с телефона, вернуть их нельзя. Собранные фильмы останутся в галерее.', [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить', style: 'destructive', onPress: () => { setSelected(''); void run('Удаляем', () => session.remove(ids)); } }]);
@@ -86,8 +92,8 @@ export function CutScreen({ visible, session, settings, progress, onClose, onSti
     });
     const chunk = session.film.find(c => c.id === selected);
     const edit = (patch: Parameters<typeof session.restyle>[1]) => { if (chunk) void session.restyle(chunk.id, patch); };
-    return <Page visible={visible} title={film ? 'Фильм готов' : 'Монтаж'} onClose={film ? () => setFilm(null) : onClose}>
-        {film ? <FilmPlayer uri={film.outputUri} info={film.width ? `, ${film.width} × ${film.height}` : ''} moreIcon="add" moreLabel="Новый фильм" onMore={fresh}/> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
+    return <Page visible={visible} title={film ? 'Фильм готов' : 'Монтаж'} onClose={film && film !== ready ? () => setFilm(null) : onClose}>
+        {film ? <FilmPlayer uri={film.outputUri} info={film.width ? `, ${film.width} × ${film.height}` : ''} moreIcon={film === ready ? 'videocam' : 'add'} moreLabel={film === ready ? 'Снять ещё' : 'Новый фильм'} onMore={film === ready ? onClose : fresh}/> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
             {chunks.length ? <Glass radius={24} style={{ marginHorizontal: 8 }}>
                 <View style={s.line}><View style={{ flex: 1 }}><T face="label" size={18}>Фильм: {plural(chunks.length, 'клип', 'клипа', 'клипов')}, {clock(session.totalDurationMs)}</T><T size={14} color={table.soft}>Удержи клип и передвинь, чтобы поменять порядок</T></View>
                     <Pressable accessibilityRole="button" accessibilityLabel="Убрать все из фильма" hitSlop={10} onPress={fresh}><T face="label" size={15.5} color="#FFB478">Очистить</T></Pressable></View>
@@ -119,6 +125,8 @@ export function CutScreen({ visible, session, settings, progress, onClose, onSti
                 <Sliding>{cutNames.map(c => <Chip key={c.id} label={c.label} on={(chunk.enter ?? 'none') === c.id} onPress={() => { const i = chunks.findIndex(x => x.id === chunk.id); void (async () => { await session.restyle(chunk.id, { enter: c.id }); if (i > 0) await session.restyle(chunks[i - 1].id, { leave: c.id }); })(); }}/>)}</Sliding>
                 <T face="label" size={17} style={s.head}>Город на этом клипе</T>
                 <Words label="Например: Берлин" value={chunk.place ?? ''} onDone={place => edit({ place, coords: place ? chunk.coords : undefined })}/>
+                <T face="label" size={17} style={s.head}>Название вверху кадра</T>
+                <Words label="Например: День рождения Миши" value={chunk.event ?? ''} onDone={event => edit({ event })}/>
                 <T face="label" size={17} style={s.head}>Надпись на куске</T>
                 <Words label="Например: Берлин, 1988" value={chunk.label ?? ''} onDone={label => edit({ label })}/>
                 <T face="label" size={17} style={s.head}>Объектив</T>
@@ -128,6 +136,7 @@ export function CutScreen({ visible, session, settings, progress, onClose, onSti
                 {!!session.chunks.length && <T face="title" size={22} style={{ marginTop: 24 }}>Мои клипы</T>}
                 <ClipBox chunks={session.chunks} film={chunks} room={room} onFilm={ids => { void session.arrange(ids); }} onRemove={remove}/></View>
             <View style={{ paddingHorizontal: 14, marginTop: 16, flexDirection: 'row', gap: 8 }}><Button style={{ flex: 1 }} tone="line" icon="videocam-outline" label="Видео" onPress={() => { void bring(); }}/><Button style={{ flex: 1 }} tone="line" icon="image-outline" label="Фото" onPress={() => { void bringPhotos(); }}/></View>
+            {Platform.OS === 'android' && <View style={{ paddingHorizontal: 14, marginTop: 8, flexDirection: 'row', gap: 8 }}><Button style={{ flex: 1 }} tone="line" icon="cloud-outline" label="Видео из Google Фото" onPress={() => { void bring(true); }}/><Button style={{ flex: 1 }} tone="line" icon="cloud-outline" label="Фото из Google Фото" onPress={() => { void bringPhotos(true); }}/></View>}
             {!!chunks.length && <View style={{ paddingHorizontal: 18 }}>
                 <T face="title" size={22} style={{ marginTop: 26 }}>Музыка и титры</T>
                 <T face="label" size={17} style={s.head}>Музыка</T>
@@ -141,7 +150,7 @@ export function CutScreen({ visible, session, settings, progress, onClose, onSti
             </View>}
             {!!films.length && <><T face="title" size={22} style={{ paddingHorizontal: 14, marginTop: 28, marginBottom: 4 }}>Готовые фильмы</T>{films.map(f => <View key={f.uri} style={s.film}>
                 <Pressable accessibilityRole="button" accessibilityLabel="Посмотреть фильм" onPress={() => setFilm({ outputUri: f.uri, durationMs: 0 })} style={{ flex: 1, flexDirection: 'row', gap: 12, alignItems: 'center', minHeight: 52 }}><Ionicons name="play-circle" size={34} color={table.ink}/>
-                    <View><T face="label" size={16}>{new Date(f.createdAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</T><T size={14} color={table.soft}>{(f.sizeBytes / 1e6).toFixed(1)} МБ</T></View></Pressable>
+                    <View><T face="label" size={16}>{new Date(f.createdAt).toLocaleString(locale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</T><T size={14} color={table.soft}>{(f.sizeBytes / 1e6).toFixed(1)} МБ</T></View></Pressable>
                 <Pressable accessibilityRole="button" accessibilityLabel="Удалить фильм" hitSlop={10} onPress={() => Alert.alert('Удалить фильм?', 'Он исчезнет и из галереи телефона.', [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить', style: 'destructive', onPress: () => { void run('Удаляем', async () => { await RetroExport.deleteMedia(f.uri); await refresh(); }); } }])}><Ionicons name="trash-outline" size={22} color={table.red}/></Pressable>
             </View>)}</>}
         </ScrollView>}

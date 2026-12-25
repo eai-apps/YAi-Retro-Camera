@@ -11,7 +11,7 @@ import { buildFilm, describePart, isRaw, FilmSettings, partKey } from '../filmEx
 import { Shot } from '../lab';
 import { beatMs, copyForCutting, defaultMiniFilm, filmFromShots, onBeat, timeMachine } from '../miniFilm';
 
-const settings: FilmSettings = { cameraId: 'film-8', strength: 1, quality: '1080', audioMode: 'live', videoAspect: '9:16', stampMode: 'auto', stampYear: 'camera', stampText: '', tapeScreen: 'auto' };
+const settings: FilmSettings = { cameraId: 'film-8', strength: 1, quality: '1080', audioMode: 'live', videoAspect: '9:16', stampMode: 'auto', stampYear: 'camera', stampText: '', tapeScreen: 'auto', eventText: '' };
 const clip = (id: string, patch: Partial<RecordedChunk> = {}): RecordedChunk => ({ id, uri: `file:///${id}.mp4`, durationMs: 4000, fileSizeBytes: 1, createdAt: 1, cameraId: 'warm-film', ...patch });
 beforeEach(() => jest.clearAllMocks());
 
@@ -88,7 +88,7 @@ test('knocks follow trimming and speed, words become an overlay', () => {
 
 test('a clip of the ordinary camera goes into the film untouched, anything else is developed', () => {
     const clip: RecordedChunk = { id: 'r', uri: 'file:///r.mp4', durationMs: 3000, fileSizeBytes: 9, createdAt: 1, cameraId: 'clean', width: 1080, height: 1920, hasAudio: true };
-    const base = { cameraId: 'clean', strength: 1, quality: '1080' as const, audioMode: 'auto' as const, videoAspect: '9:16' as const, stampMode: 'auto' as const, stampYear: 'camera' as const, stampText: '', tapeScreen: 'auto' as const };
+    const base = { cameraId: 'clean', strength: 1, quality: '1080' as const, audioMode: 'auto' as const, videoAspect: '9:16' as const, stampMode: 'auto' as const, stampYear: 'camera' as const, stampText: '', tapeScreen: 'auto' as const, eventText: '' };
     expect(isRaw(clip, base)).toBe(true);
     for (const patch of [{ cameraId: 'film-8' }, { trimEndMs: 900 }, { speed: 2 }, { enter: 'black' as const }, { place: 'Рим' }, { label: 'Привет' }, { adjust: { hdr: .5 } }, { exposure: .2 }, { width: 1280 }, { hasAudio: false }]) expect(isRaw({ ...clip, ...patch }, base)).toBe(false);
     expect(isRaw({ ...clip, cameraId: 'film-8', plain: true }, base)).toBe(true);

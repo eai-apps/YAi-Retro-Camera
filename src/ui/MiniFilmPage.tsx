@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert } from './speak';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Aspect } from '../engine/effect';
 import { FilmSettings, stopFilm } from '../features/filmExport';

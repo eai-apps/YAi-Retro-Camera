@@ -17,6 +17,11 @@ module.exports=function(config){
     // Keep Expo's tools:node="remove" directives: dropping those allows AARs
     // to reintroduce legacy storage permissions during Android manifest merging.
     result.modResults.manifest['uses-permission']=permissions.filter(p=>p.$['tools:node']==='remove'||!['android.permission.WRITE_EXTERNAL_STORAGE','android.permission.READ_EXTERNAL_STORAGE'].includes(p.$['android:name']));
+    // A store updates the app itself, so its build must not be able to install packages.
+    if(process.env.EXPO_PUBLIC_STORE==='1'){
+      result.modResults.manifest.$['xmlns:tools']='http://schemas.android.com/tools';
+      result.modResults.manifest['uses-permission'].push({$:{'android:name':'android.permission.REQUEST_INSTALL_PACKAGES','tools:node':'remove'}});
+    }
     return result;
   });
   return withGradleProperties(config,result=>{

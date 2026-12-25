@@ -192,6 +192,25 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             } finally { temp.delete() }
         }
     }
+    /** Two clips in one frame: one over the other or side by side. For phones that cannot open both cameras at once, and for reactions. */
+    fun pair(options: Map<String, Any?>, promise: Promise) = begin(promise) {
+        val first = files.privateFile(text(options, "first") ?: error("Неверный кусок")); val second = files.privateFile(text(options, "second") ?: error("Неверный кусок"))
+        val (w, h) = size(options); val layout = text(options, "layout") ?: "pip"
+        val (big, small) = DuoPlaces.of(layout, number(options, "corner", 1.0).toInt(), w, h)
+        val length = minOf(files.inspect(first)["durationMs"] as Long, files.inspect(second)["durationMs"] as Long)
+        val target = File(File(files.root, "chunks").apply { mkdirs() }, "${UUID.randomUUID()}.mp4"); val temp = File(context.cacheDir, "pair_${UUID.randomUUID()}.mp4")
+        run({ composePair(first, second, PairEffect(second, w, h, big, small, ::alive), length, text(options, "sound") ?: "both") }, temp, promise, if (maxOf(w, h) >= 1920) 20_000_000 else 9_000_000) {
+            check(temp.renameTo(target)) { "Не удалось сохранить кусок" }; files.inspect(target)
+        }
+    }
+    private fun composePair(first: File, second: File, effect: PairEffect, length: Long, sound: String): Composition {
+        fun item(file: File, volume: Float, picture: Boolean) = EditedMediaItemSequence(listOf(EditedMediaItem.Builder(cut(MediaItem.Builder().setUri(Uri.fromFile(file)), 0, length).build())
+            .setRemoveVideo(!picture).setRemoveAudio(!AudioTools.hasSound(file))
+            .setEffects(Effects(listOf<AudioProcessor>(stereo(volume), SonicAudioProcessor().apply { setOutputSampleRateHz(48000) }), if (picture) listOf<Effect>(effect) else emptyList())).build()))
+        val sequences = mutableListOf(item(first, if (sound == "both") .8f else if (sound == "first") 1f else 0f, true))
+        if (AudioTools.hasSound(second) && sound != "first") sequences.add(item(second, if (sound == "both") .8f else 1f, false))
+        return Composition.Builder(sequences).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).experimentalSetForceAudioTrack(true).build()
+    }
     private fun composeFilm(options: Map<String, Any?>, parts: List<File>, total: Long, picture: Boolean): Composition {
         val own = number(options, "volume", 1.0).toFloat().coerceIn(0f, 1f)
         val sequences = mutableListOf(EditedMediaItemSequence(parts.map {

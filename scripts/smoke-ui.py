@@ -2,7 +2,7 @@
 """Whole journey: permissions, photo, reprint, every camera, clips on two cameras, one film, front camera."""
 import subprocess
 import time
-from smoke_lib import OUT, adb, grant_permission, nodes, shot, tap, wait_text
+from smoke_lib import OUT, adb, begin, find, grant_permission, nodes, shot, tap, wait_text, window
 
 def ready(label, seconds=60):
     for _ in range(seconds):
@@ -19,24 +19,19 @@ def live_picture():
     pixels = list(image.crop((w // 4, h * 2 // 10, w * 3 // 4, h * 6 // 10)).resize((60, 60)).getdata())
     return sum(max(p) - min(p) for p in pixels) / len(pixels), sum(map(sum, pixels)) / len(pixels) / 3
 
+GROUPS = {'Супер 8': 'Кино', 'Моментальная': 'Плёнка', 'Репортаж 400': 'Плёнка', 'Кассета': 'Кассета и цифра', 'Ч/Б классика': 'Фильтры'}
+
 def pick(camera):
     tap('Полка камер')
-    wait_text('Без эффектов')
-    size = [int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x')]
-    for _ in range(18):
-        if nodes(f'Камера {camera}'):
-            tap(f'Камера {camera}')
-            return
-        if not nodes('Назад к камере'):
-            # A slow emulator can take the swipe for a tap on some camera.
-            tap('Полка камер')
-            wait_text('Без эффектов')
-        adb('shell', 'input', 'swipe', str(size[0] // 2), str(size[1] * 3 // 4), str(size[0] // 2), str(size[1] // 3), '600')
-        time.sleep(1)
-    raise AssertionError(f'No camera on the shelf: {camera}')
+    tap(f'Раздел {GROUPS[camera]}')
+    find(f'Камера {camera}')
+
+def film_ready(seconds=900):
+    wait_text('Фильм готов', timeout=seconds)
+    time.sleep(3)
 
 try:
-    wait_text('Начать', timeout=90)
+    begin()
     shot('01-welcome')
     tap('Начать')
     grant_permission('camera')
@@ -106,7 +101,53 @@ try:
     shot('08-living')
     tap('Живое')
     tap('Режим Один кадр')
+    # The view and the person in one picture: at once or one after another, as the phone allows.
+    tap('Две камеры')
+    tap('Две камеры', last=True)
+    time.sleep(1)
+    shot('08-duo')
+    adb('shell', 'input', 'keyevent', '4')
+    time.sleep(12)
+    ready('Сделать фото', 90)
+    shot('08-duo-finder')
+    tap('Сделать фото')
+    wait_text('Снято кадров 4', timeout=300)
+    ready('Сделать фото', 90)
+    shot('08-duo-taken')
+    tap('Две камеры')
+    tap('Выключено')
+    adb('shell', 'input', 'keyevent', '4')
+    ready('Сделать фото', 90)
     tap('Видео')
+    # One video: pause, turn the camera, go on, done.
+    pick('Ч/Б классика')
+    ready('Начать запись')
+    time.sleep(2)
+    tap('Начать запись')
+    ready('Пауза')
+    time.sleep(3)
+    tap('Пауза')
+    ready('Продолжить запись', 90)
+    shot('09-paused')
+    tap('Повернуть камеру')
+    ready('Продолжить запись', 90)
+    time.sleep(2)
+    tap('Продолжить запись')
+    ready('Пауза')
+    time.sleep(3)
+    shot('09-continued')
+    tap('Пауза')
+    ready('Продолжить запись', 90)
+    tap('Готово')
+    film_ready()
+    shot('09-one-video')
+    tap('Назад к камере')
+    if not nodes('Начать запись'): tap('Назад к камере')
+    tap('Повернуть камеру')
+    # The other way of filming: every pause is a separate clip.
+    tap('Запись')
+    find('Отдельные клипы')
+    adb('shell', 'input', 'keyevent', '4')
     for number, camera in enumerate(('Супер 8', 'Кассета')):
         if number:
             pick(camera)
@@ -179,8 +220,19 @@ try:
     wait_text('Фильм: 2 клипа', contains=True)
     shot('16-choice')
     tap('Назад к камере')
+    # The city: the emulator is put in Berlin; a name or at least the coordinates must reach the picture.
+    adb('emu', 'geo', 'fix', '13.405', '52.52')
     tap('Надписи')
-    tap('Свой текст')
+    tap('Дата и город')
+    grant_permission('location')
+    for _ in range(40):
+        adb('emu', 'geo', 'fix', '13.405', '52.52')
+        if any('Место найдено' in (n.get('text') or '') for n in window().iter('node')): break
+        time.sleep(2)
+    else: raise AssertionError('No city and no coordinates after the location was allowed')
+    print('place:', [n.get('text') for n in window().iter('node') if 'Место найдено' in (n.get('text') or '')], flush=True)
+    shot('16-city')
+    find('Свой текст')
     shot('16-words')
     adb('shell', 'input', 'keyevent', '4')
     tap('Запись')
@@ -205,7 +257,7 @@ try:
     tap('Пауза')
     wait_text('Монтаж · 3', timeout=90)
     tap('Фото')
-    wait_text('Снято кадров 4', timeout=240)
+    wait_text('Снято кадров 5', timeout=240)
     tap('Настройки')
     wait_text('Версия', contains=True)
     shot('13-settings')
@@ -214,8 +266,8 @@ try:
     shot('17-about')
     for folder in ('Movies', 'Pictures'):
         subprocess.run(['adb', 'pull', f'/sdcard/{folder}/YAi Retro Camera', str(OUT / folder)], check=True, timeout=120)
-    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 4, 'two photos, a living one and one taken while filming must be in the phone gallery'
-    assert len(list((OUT / 'Movies').glob('*.mp4'))) == 4, 'two films, a mini-film and the time machine must be in the phone gallery'
+    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 5, 'two photos, a living one, one from two cameras and one taken while filming must be in the phone gallery'
+    assert len(list((OUT / 'Movies').glob('*.mp4'))) == 5, 'one video with a pause, two films, a mini-film and the time machine must be in the phone gallery'
     print('Photo, reprint, cameras, front camera, two clips on two cameras and the joined film, restart and mini-film passed.')
 finally:
     try:
