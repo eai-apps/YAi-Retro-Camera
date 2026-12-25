@@ -5454,6 +5454,16 @@
 "Geändert: Super 8 ist näher am echten Film: Bildrand, Flecken, Lichtblitze, Reflexe.",
 "Changed: Super 8 is closer to real film: frame edge, stains, burns, flares.",
 "Змінено: Супер 8 ближчий до справжньої плівки: край кадру, плями, пропали, відблиски."
+],
+"Место найдено: {}": [
+"Ort gefunden: {}",
+"Place found: {}",
+"Місце знайдено: {}"
+],
+"Ищу город. Это занимает до минуты, у окна быстрее. Снимать уже можно.": [
+"Ich suche die Stadt. Das dauert bis zu einer Minute, am Fenster geht es schneller. Du kannst schon filmen.",
+"Looking for the city. It takes up to a minute, faster near a window. You can already film.",
+"Шукаю місто. Це триває до хвилини, біля вікна швидше. Знімати вже можна."
 ]
 },
 "plurals": {

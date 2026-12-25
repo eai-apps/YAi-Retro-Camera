@@ -227,9 +227,10 @@ try:
     grant_permission('location')
     for _ in range(40):
         adb('emu', 'geo', 'fix', '13.405', '52.52')
-        if any(('Берлин' in t or 'Berlin' in t or '52.5' in t) for t in (n.get('text') or '' for n in window().iter('node'))): break
+        if any('Место найдено' in (n.get('text') or '') for n in window().iter('node')): break
         time.sleep(2)
     else: raise AssertionError('No city and no coordinates after the location was allowed')
+    print('place:', [n.get('text') for n in window().iter('node') if 'Место найдено' in (n.get('text') or '')], flush=True)
     shot('16-city')
     find('Свой текст')
     shot('16-words')
