@@ -1,0 +1,39 @@
+name: Probe
+on: { push: { branches: [probe] } }
+permissions: { contents: read, actions: read }
+jobs:
+  camera:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: old-1.2, apk: old, gpu: swiftshader_indirect }
+          - { name: new-same, apk: new, gpu: swiftshader_indirect }
+          - { name: new-swangle, apk: new, gpu: swangle_indirect }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v4
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          if [ ${{ matrix.apk }} = old ]; then gh release download beta-retro-1 --pattern YAi-Retro-Camera-beta.apk --dir apk; else gh run download 51683325264 -n apk -D apk; fi
+          find apk -name '*.apk'; sudo chmod 666 /dev/kvm; sudo sysctl -w kernel.core_pattern=/tmp/core.%e.%p
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          ram-size: 4096M
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot-save -skin 540x1170 -camera-back emulated -camera-front emulated
+          script: bash scripts/probe.sh
+      - if: always()
+        run: |
+          sudo dmesg | grep -iE "segfault|qemu|trap|oom|killed" | tail -20; ls -la /tmp/core.* 2>/dev/null | head
+          grep -vE "nativeloader|chromium" live.txt | tail -60 | cut -c1-260 || true
+          core=$(ls -S /tmp/core.qemu* 2>/dev/null | head -1); if [ -n "$core" ]; then sudo apt-get install -y -q gdb >/dev/null; q=$(find $ANDROID_HOME/emulator/qemu -name 'qemu-system-x86_64-headless' | head -1); gdb -batch -ex bt "$q" "$core" 2>&1 | tail -45 | cut -c1-260; fi
