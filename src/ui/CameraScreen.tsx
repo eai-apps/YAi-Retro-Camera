@@ -583,6 +583,8 @@ export function CameraScreen() {
                         <Tool icon="sunny-outline" label="HDR" on={wide} accent={skin.accent} disabled={locked} onPress={() => { change({ adjust: { ...settings.adjust, hdr: wide ? 0 : .7 } }); say(wide ? 'HDR-свет выключен' : 'HDR-свет: видно и небо, и тени'); }}/>
                         <Tool icon="images-outline" label="Галерея" accent={skin.accent} disabled={locked || take} onPress={() => { setOpenShot(''); setFilm(null); setBringing(b => b + 1); setView(mode === 'photo' ? 'lab' : 'cut'); }}/>
                     </ScrollView>
+                    {/* The row goes on: without a sign nobody would look for the rest. */}
+                    <Ionicons name="chevron-forward" size={15} color={table.soft} style={{ marginHorizontal: -1 }}/>
                     <View style={s.divider}/>
                     <Tool icon="options-outline" label="Настроить" on={drawer === 'film'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('film')}/>
                 </View></Glass>
