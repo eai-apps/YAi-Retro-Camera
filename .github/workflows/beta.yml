@@ -8,7 +8,7 @@ on:
   push:
     # "next" goes through the same checks but never reaches the owner's phone.
     branches: [beta, next]
-    paths-ignore: ['**.md', 'tasks/**', 'tools/**', '.github/workflows/ios.yml', 'scripts/make-*.py']
+    paths-ignore: ['**.md', 'tasks/**', 'tools/**', 'site/**', '.github/workflows/ios.yml', 'scripts/make-*.py']
 permissions:
   contents: read
 concurrency:

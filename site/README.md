@@ -1,0 +1,10 @@
+# Сайт yaicam.pages.dev
+
+- Собирается сам: Cloudflare Pages (аккаунт Yai.media.player@gmail.com, проект `yaicam`) берёт ветку `beta`, папку `site`, команду `npm ci && node build.mjs`, результат `site/dist`. Каждый push в `beta`, где менялась `site/`, `src/` или `effects/`, обновляет сайт. Коммит с `[skip ci]` сайт не трогает.
+- Камеры, движок плёнки, сюжеты, слова приложения и «Что нового» берутся из самого приложения: `src/cameras/catalog.ts`, `effects/film.glsl`, `src/features/extras.ts`, `src/i18n/words.json`, `src/release.json`. Номер версии и размер APK страница читает из `ota/apk.json`.
+- Тексты сайта на четырёх языках: `src/text.mjs`. `[[Слово]]` там значит кнопку приложения, перевод берётся из словаря приложения. Нет перевода, сборка остановится.
+- При новом выпуске перенеси прежнюю версию из `src/release.json` в `history` в `src/text.mjs`.
+- Снимки экранов: `assets/screens/<язык>-<экран>.webp`, сняты со стенда `npm run bench`.
+- iPhone и RuStore: когда появятся ссылки, замени блок `.soon` в `build.mjs`.
+- Посмотреть у себя: `cd site && npm ci && node build.mjs && python3 -m http.server -d dist`.
+- Панорамы: Poly Haven (san_giuseppe_bridge, venice_sunrise, vignaioli_night), CC0. Шрифты: Dela Gothic One, Onest, SIL OFL.
