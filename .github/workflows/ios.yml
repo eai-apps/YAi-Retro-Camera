@@ -107,5 +107,5 @@ jobs:
         with: { name: mac-device }
       - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
-          gh release view iphone-beta >/dev/null 2>&1 || gh release create iphone-beta --prerelease --latest=false --target "$GITHUB_SHA" --title "iPhone: пробная версия" --notes "Для установки через Xcode, см. HANDOFF.md, раздел 22. Без подписи, просто скачать на iPhone нельзя."
+          gh release view iphone-beta >/dev/null 2>&1 || gh release create iphone-beta --prerelease --latest=false --target "$GITHUB_SHA" --title "iPhone: пробная версия" --notes "Для установки через Xcode, см. HANDOFF.md, раздел 23. Без подписи, просто скачать на iPhone нельзя."
           gh release upload iphone-beta YAi-iPhone.zip --clobber
