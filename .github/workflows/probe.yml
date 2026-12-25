@@ -9,9 +9,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: old-1.2, apk: old, gpu: swiftshader_indirect }
-          - { name: new-same, apk: new, gpu: swiftshader_indirect }
-          - { name: new-swangle, apk: new, gpu: swangle_indirect }
+          - { name: new-a, apk: new, gpu: swiftshader_indirect }
+          - { name: new-b, apk: new, gpu: swiftshader_indirect }
+          - { name: old-b, apk: old, gpu: swiftshader_indirect }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
