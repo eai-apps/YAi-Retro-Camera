@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DuoLayout, RetroExport } from '../../modules/retro-export';
 import { Lang, langs, setLanguage, systemLang } from '../i18n';
-import { cameras, defaultCameraId } from '../cameras';
+import { cameras, defaultCameraId, Paper, setMarks } from '../cameras';
 import { Adjust, Aspect, LensId, parseAdjust } from '../engine/effect';
 import { Daily, Darkroom } from './extras';
 import { StampYear } from '../engine/stampText';
@@ -15,6 +15,9 @@ export interface Manual { on: boolean; iso: number; ns: number; /** Android AWB 
 export interface PlaceChoice { mode: 'off' | 'gps' | 'text'; text: string; found: string; coords: string; showCoords: boolean; at: number }
 /** Two cameras in one picture. */
 export interface DuoPlan { on: boolean; layout: DuoLayout; corner: number; /** the person is the big picture */ swapped: boolean; /** this phone opens only one camera at a time */ alone: boolean }
+/** Cinema effect: the background melts behind people. */
+export interface CinePlan { on: boolean; blur: number; bars: boolean }
+export const paperIds: Paper[] = ['none', 'instant', 'film35', 'slide', 'white', 'wide', 'cinema', 'half', 'poster', 'magazine', 'newspaper', 'postcard', 'stamp', 'calendar', 'deckle', 'dated', 'rounded', 'cabinet', 'oval', 'case', 'glass', 'peel', 'album', 'worn', 'neg120', 'gold'];
 export interface BoothPlan { sheet: 'booth' | 'booth3' | 'grid' | 'duo'; /** Which side of the phone takes the frames */ faces: 'same' | 'turn' }
 export interface AppSettings {
     welcomed: boolean;
@@ -42,6 +45,11 @@ export interface AppSettings {
     /** 'one': pauses belong to one video, 'clips': every pause ends a separate clip. */
     take: 'one' | 'clips';
     duo: DuoPlan;
+    cine: CinePlan;
+    /** 'auto': every camera brings its own frame. */
+    frame: Paper | 'auto';
+    /** Camera names as engraved on the body. */
+    marks: boolean;
     /** Name of the holiday or story printed at the top of the picture. */
     eventText: string;
     /** City on the recording. */
@@ -67,6 +75,7 @@ export interface AppSettings {
     photoDraft: string[];
 }
 export const defaultSettings: AppSettings = {
+    cine: { on: false, blur: .7, bars: false }, frame: 'auto', marks: false,
     welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
     stampMode: 'auto', stampYear: 'now', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
@@ -94,6 +103,7 @@ export function parseSettings(raw: unknown): AppSettings {
     const d = defaultSettings;
     return {
         welcomed: flag(v.welcomed, false),
+        cine: { on: flag(part(v.cine).on, false), blur: number(part(v.cine).blur, .2, 1, .7), bars: flag(part(v.cine).bars, false) }, frame: oneOf(v.frame, ['auto', ...paperIds] as const, 'auto'), marks: flag(v.marks, false),
         cameraId: oneOf(v.cameraId, cameras.map(c => c.id), d.cameraId),
         mode: oneOf(v.mode, ['photo', 'video'] as const, d.mode),
         strength: number(v.strength, 0, 1, 1), exposure: number(v.exposure, -.6, .6, 0),
@@ -124,6 +134,7 @@ export function useAppSettings() {
     const latest = useRef(settings);
     latest.current = settings;
     // Before the first picture is drawn, so nothing flashes in another language.
+    setMarks(settings.marks);
     setLanguage(settings.language === 'auto' ? systemLang() : settings.language);
     useEffect(() => {
         let alive = true;

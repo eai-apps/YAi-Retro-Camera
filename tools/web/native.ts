@@ -10,7 +10,7 @@ if (q.has('shots')) docs.lab = JSON.stringify({ version: 1, items: ['golden-77',
 const keep = (b: string, png = false) => URL.createObjectURL(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: png ? 'image/png' : 'image/jpeg' }));
 export const duoCamera = () => q.has('duo') ? require('./duo').Duo : null;
 export const RetroExport = {
-    can: { pair: () => true, scene: () => true, shareTo: () => true }, shareApps: async () => ['instagram', 'telegram', 'whatsapp', 'youtube'], shareTo: async () => undefined,
+    can: { depth: () => true, pair: () => true, scene: () => true, shareTo: () => true }, shareApps: async () => ['instagram', 'telegram', 'whatsapp', 'youtube'], shareTo: async () => undefined,
     sceneOf: async () => ({ classes: [968, 969], scores: [.9, .05], light: .5, warm: .1, green: 0, blue: 0 }), joinPair: async () => ({ uri: `file:///pair${Date.now()}.mp4`, durationMs: 1800, sizeBytes: 9, thumbnailUri: sample() }),
     duoStart: async () => undefined, duoStop: async () => 'x', duoPhoto: async () => sample(),
     loadSettings: async () => docs.settings ?? null, saveSettings: async (j: string) => { docs.settings = j; },

@@ -28,6 +28,7 @@ class RetroExportModule:Module(){
         Events("onShutter")
         AsyncFunction("listenShutter"){on:Boolean,promise:Promise->main.post{try{(keys?:ShutterKeys(context.applicationContext){sendEvent("onShutter",mapOf("key" to it))}.also{keys=it}).listen(on,appContext.currentActivity);promise.resolve(null)}catch(e:Exception){promise.reject("KEYS",e.message,e)}}}
         AsyncFunction("findPlace"){language:String,promise:Promise->network.execute{try{promise.resolve(PlaceFinder(context.applicationContext).find(language))}catch(e:Exception){promise.reject("PLACE",e.message,e)}}}
+        Function("knowsDepth"){true}
         AsyncFunction("freeSpace"){promise:Promise->background(promise){android.os.StatFs(files.root.path).availableBytes.toDouble()}}
         AsyncFunction("commitRecording"){path:String,promise:Promise->background(promise){files.commit(path,"video")}}
         AsyncFunction("importMedia"){uri:String,type:String,promise:Promise->background(promise){files.commit(uri,type)}}

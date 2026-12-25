@@ -37,10 +37,10 @@ import kotlin.math.max
  * The first pass turns, crops and lays the titles, the second is the film. The GPU context and compiled films
  * live between clips. Whatever this road cannot do (HDR sources, a stubborn codec) throws, and the caller takes the long one.
  */
-internal class FastFilm {
+internal class FastFilm(private val context: android.content.Context) {
     class Request(
         val source: File, val image: Boolean, val width: Int, val height: Int, val fps: Float, val speed: Float, val startUs: Long, val endUs: Long, val lengthUs: Long,
-        val bitrate: Int, val look: FilmLook, val title: RunningTitle?, val target: File,
+        val bitrate: Int, val look: FilmLook, val title: RunningTitle?, val target: File, /** Cinema effect, 0..1. */ val depth: Float = 0f,
     )
     class Stopped : IllegalStateException("Сборка остановлена. Все куски на месте.")
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "retro-film") }
@@ -56,7 +56,7 @@ internal class FastFilm {
             try {
                 alive()
                 val table = bench ?: Bench().also { bench = it }
-                Job(table, request, alive) { if (mine == ticket) progress = it }.run()
+                Job(context, table, request, alive) { if (mine == ticket) progress = it }.run()
             } catch (e: Throwable) {
                 request.target.delete()
                 // A broken context must not spoil the next clip.
@@ -114,7 +114,7 @@ internal class FastFilm {
         }
     }
 
-    private class Job(private val bench: Bench, private val r: Request, private val alive: () -> Unit, private val report: (Int) -> Unit) {
+    private class Job(private val context: android.content.Context, private val bench: Bench, private val r: Request, private val alive: () -> Unit, private val report: (Int) -> Unit) {
         // Encoders are at home with pictures lying on their side; the file only notes the turn.
         private val turned = r.height > r.width
         private val codecWidth = max(r.width, r.height).let { if (turned) it else r.width }
@@ -122,6 +122,7 @@ internal class FastFilm {
         private val textures = mutableListOf<Int>()
         private var frameBuffer = 0; private var prepared = 0; private var titleTexture = 0
         private var place = 0; private var film = 0
+        private var portrait: Portrait? = null; private var picture = 0
         private lateinit var target: EGLSurface
         private var exposed = Long.MIN_VALUE
         private var drawn = 0
@@ -139,6 +140,7 @@ internal class FastFilm {
                 check(drawn > 0) { "В куске не нашлось кадров" }
                 writer.finish(if (r.image) r.lengthUs else 0L)
             } finally {
+                portrait?.release()
                 GLES20.glDeleteTextures(textures.size, textures.toIntArray(), 0)
                 if (frameBuffer != 0) GLES20.glDeleteFramebuffers(1, intArrayOf(frameBuffer), 0)
                 runCatching { bench.rest() }
@@ -162,6 +164,8 @@ internal class FastFilm {
             r.title?.let { it.at(0.0); titleTexture = texture(GLES20.GL_TEXTURE_2D); GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, it.picture, 0) }
             place = bench.program(PLACE_VERTEX, placeFragment(!r.image, r.title != null))
             film = bench.program(FILM_VERTEX, r.look.fragment)
+            picture = prepared
+            if (r.depth > 0f) portrait = Portrait(context, r.width, r.height, r.depth)
             GLES20.glEnableVertexAttribArray(0); bench.corners.position(0)
             GLES20.glVertexAttribPointer(0, 2, GLES20.GL_FLOAT, false, 8, bench.corners)
             GLES20.glDisable(GLES20.GL_BLEND); GLES20.glDisable(GLES20.GL_DEPTH_TEST)
@@ -188,6 +192,7 @@ internal class FastFilm {
             GLES20.glUniform3f(GLES20.glGetUniformLocation(place, "uMapX"), m[0], m[1], m[2]); GLES20.glUniform3f(GLES20.glGetUniformLocation(place, "uMapY"), m[3], m[4], m[5])
             if (titleTexture != 0) { GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, titleTexture); GLES20.glUniform1i(GLES20.glGetUniformLocation(place, "uTitle"), 1) }
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+            portrait?.let { picture = it.develop(prepared) }
         }
         /** True when the clock on the title moved and the picture has to be laid again. */
         private fun tick(us: Long): Boolean {
@@ -200,7 +205,7 @@ internal class FastFilm {
         private fun expose(us: Long) {
             GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0); GLES20.glViewport(0, 0, codecWidth, codecHeight)
             GLES20.glUseProgram(film)
-            GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, prepared)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, picture)
             fun put(name: String, value: Float) { val at = GLES20.glGetUniformLocation(film, name); if (at >= 0) GLES20.glUniform1f(at, value) }
             GLES20.glUniform1i(GLES20.glGetUniformLocation(film, "uTexSampler"), 0)
             GLES20.glUniform2f(GLES20.glGetUniformLocation(film, "uCanvas"), r.width.toFloat(), r.height.toFloat())

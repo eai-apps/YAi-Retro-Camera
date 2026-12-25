@@ -42,7 +42,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
     private var output: File? = null
     private var overlay: Bitmap? = null
     private var digits: Bitmap? = null
-    private val fast = FastFilm()
+    private val fast = FastFilm(context)
     /** Which engine made the last part; tests look at it. */
     @Volatile internal var road = ""
     @Volatile internal var why = ""
@@ -111,7 +111,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
         val start = if (image) 0L else number(options, "trimStartMs", 0.0).toLong().coerceAtLeast(0); val end = if (image) 0L else number(options, "trimEndMs", 0.0).toLong().let { if (it > start + 100) it else 0L }
         val silent = File(target.parentFile, "$key.pic"); val sound = File(target.parentFile, "$key.snd")
         val running = title()
-        val picture = fast.start(FastFilm.Request(source, image, w, h, fps, speed, start * 1000, end * 1000, length * 1000, bitrate, look, running, silent))
+        val picture = fast.start(FastFilm.Request(source, image, w, h, fps, speed, start * 1000, end * 1000, length * 1000, bitrate, look, running, silent, number(options, "depth", 0.0).toFloat().coerceIn(0f, 1f)))
         /** Waits for the picture, then puts both tracks into one file. */
         val marry = { makeSound: Boolean ->
             val problem = try { picture.get(); null } catch (e: java.util.concurrent.ExecutionException) { e.cause ?: e }
@@ -151,7 +151,7 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             // Below the film effect: the date is exposed on the film and gets its grain and weave.
             video.add(OverlayEffect(listOf<androidx.media3.effect.TextureOverlay>(RunningOverlay(it, speed, placed))))
         }
-        video.add(FilmGlEffect(look, fps) { alive() })
+        video.add(FilmGlEffect(look, fps, number(options, "depth", 0.0).toFloat().coerceIn(0f, 1f)) { alive() })
 
         val media = MediaItem.Builder().setUri(Uri.fromFile(source))
         val length = number(options, "durationMs", 2000.0).toLong().coerceIn(40, 60_000)

@@ -1,0 +1,31 @@
+import { ImageSourcePropType } from 'react-native';
+import { Paper } from '../cameras';
+/** Small pictures for the frame picker, printed by the app's own code. */
+export const framePictures: Partial<Record<Paper, ImageSourcePropType>> = {
+    none: require('../../assets/frames/none.webp'),
+    instant: require('../../assets/frames/instant.webp'),
+    film35: require('../../assets/frames/film35.webp'),
+    slide: require('../../assets/frames/slide.webp'),
+    white: require('../../assets/frames/white.webp'),
+    wide: require('../../assets/frames/wide.webp'),
+    cinema: require('../../assets/frames/cinema.webp'),
+    half: require('../../assets/frames/half.webp'),
+    poster: require('../../assets/frames/poster.webp'),
+    magazine: require('../../assets/frames/magazine.webp'),
+    newspaper: require('../../assets/frames/newspaper.webp'),
+    postcard: require('../../assets/frames/postcard.webp'),
+    stamp: require('../../assets/frames/stamp.webp'),
+    calendar: require('../../assets/frames/calendar.webp'),
+    deckle: require('../../assets/frames/deckle.webp'),
+    dated: require('../../assets/frames/dated.webp'),
+    rounded: require('../../assets/frames/rounded.webp'),
+    cabinet: require('../../assets/frames/cabinet.webp'),
+    oval: require('../../assets/frames/oval.webp'),
+    case: require('../../assets/frames/case.webp'),
+    glass: require('../../assets/frames/glass.webp'),
+    peel: require('../../assets/frames/peel.webp'),
+    album: require('../../assets/frames/album.webp'),
+    worn: require('../../assets/frames/worn.webp'),
+    neg120: require('../../assets/frames/neg120.webp'),
+    gold: require('../../assets/frames/gold.webp'),
+};

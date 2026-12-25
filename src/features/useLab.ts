@@ -7,7 +7,8 @@ import { isHidden, NEVER, ROLL } from './extras';
 import { ages, developMotion } from './miniFilm';
 import { newId, orphanFiles, parseLab, Shot } from './lab';
 
-const PRINT = 1400, FINAL = 3600;
+/** A print must stay sharp when it is enlarged on the screen. */
+const PRINT = 2400, FINAL = 4096;
 type Recipe = Pick<Shot, 'negativeUri' | 'secondUri' | 'motionUri' | 'adjust' | 'lens' | 'jolt' | 'maskUri' | 'backdrop' | 'readyAt' | 'cameraId' | 'strength' | 'exposure' | 'aspect' | 'paper' | 'caption' | 'stamp' | 'seed'>;
 async function print(recipe: Recipe, longSide: number) {
     const frame = await developFrame(recipe.negativeUri, { camera: cameraById(recipe.cameraId), strength: recipe.strength, exposure: recipe.exposure, adjust: recipe.adjust, lens: recipe.lens, jolt: recipe.jolt, maskUri: recipe.maskUri, backdrop: recipe.backdrop, aspect: recipe.aspect,
@@ -46,6 +47,11 @@ export function useLab(film: FilmSettings & { autoSave: boolean }) {
         return () => { alive = false; };
     }, []);
     const add = useCallback((recipe: Recipe, createdAt: number, save: boolean, onPrint?: (shot: Shot) => void) => inTurn(async () => {
+        if (recipe.backdrop && recipe.backdrop !== 'none' && !recipe.maskUri) {
+            // The cinema effect needs somebody in front; an empty street stays sharp.
+            const found = await RetroExport.personMask(recipe.negativeUri).catch(e => { console.warn('person', e); return { uri: '', coverage: 0 }; });
+            if (found.coverage < .015) { if (found.uri) await RetroExport.deleteSource(found.uri).catch(() => undefined); recipe = { ...recipe, backdrop: undefined }; } else recipe = { ...recipe, maskUri: found.uri };
+        }
         const printed = await RetroExport.writeImage(encodeJpeg(await print(recipe, PRINT), 90), 'print');
         let saved = false;
         // The negative is safe in the catalogue before the slower full-size work starts.

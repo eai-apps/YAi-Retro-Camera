@@ -7,9 +7,9 @@ const BASIC = /^u(Exposure|Warmth|Tint|Contrast|Saturation|Lut\d|GrainScale|Grai
 const COLOUR = /^u(Sh[RGB]|Hi[RGB]|Mono|Dens|Skin|Sharpen|Soft|Vignette|Halation|Bloom)$/;
 /** Damage of an old reel always comes together, so all old reels share one program. */
 const OLD = ['uBurn', 'uEdge', 'uStain'];
-/** Age of a paper print: these lie on top of any film and share one program. */
-const PRINT = ['uDyeC', 'uDyeM', 'uDyeY', 'uPaper', 'uAged', 'uWear', 'uSilk', 'uSeed'];
-const RARE = ['uOrtho', 'uPlate', 'uStarch', 'uDots', 'uHand', 'uField', 'uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uHdr', 'uStreak', 'uBlock', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
+/** Age of a paper print and processes older than film: they come together and share one program. */
+const PRINT = ['uDyeC', 'uDyeM', 'uDyeY', 'uPaper', 'uAged', 'uWear', 'uSilk', 'uSeed', 'uPlate', 'uStarch', 'uDots', 'uHand'];
+const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uHdr', 'uStreak', 'uBlock', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
 /**
  * For the live picture: most cameras share one compiled program, so changing the camera does not stop the viewfinder.
  * Compiling holds camera frames; on a slow GPU (Android 10 emulator, run 12) that made the phone's camera fail.

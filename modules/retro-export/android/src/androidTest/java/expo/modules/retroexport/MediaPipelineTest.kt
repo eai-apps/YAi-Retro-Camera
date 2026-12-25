@@ -176,6 +176,19 @@ class MediaPipelineTest {
         assertTrue("face ${alpha(.44,.27)}",alpha(.44,.27)>230);assertTrue("wall ${alpha(.2,.08)}",alpha(.2,.08)<25);assertTrue("rocket ${alpha(.83,.3)}",alpha(.83,.3)<25)
         files.deleteSource(made["uri"] as String);files.deleteSource(Uri.fromFile(file).toString())
     }
+    /** The cinema effect: what stands behind the person loses its detail, the face keeps it, on both roads. */
+    @Test fun backgroundMeltsBehindThePerson(){
+        val file=File(File(files.root,"photos").apply{mkdirs()},"cine.jpg");instrumentation.context.assets.open("person.jpg").use{input->file.outputStream().use{input.copyTo(it)}}
+        val source=Uri.fromFile(file).toString();val exporter=VideoExporter(context,files)
+        fun detail(uri:Any?,x0:Double,x1:Double,y0:Double,y1:Double):Double {val reader=android.media.MediaMetadataRetriever();try{reader.setDataSource(files.privateFile(uri as String).path);val f=reader.getFrameAtTime(500_000,android.media.MediaMetadataRetriever.OPTION_CLOSEST)!!
+            var sum=0.0;var n=0;var y=(f.height*y0).toInt();while(y<f.height*y1){var x=(f.width*x0).toInt();while(x<f.width*x1-4){sum+=Math.abs(Color.green(f.getPixel(x,y))-Color.green(f.getPixel(x+3,y)));n++;x+=2};y+=3};f.recycle();return sum/n}finally{reader.release()}}
+        try{
+            fun make(depth:Double,engine:String)=part(exporter,mapOf("uri" to source,"kind" to "image","durationMs" to 1000,"aspect" to "1:1","depth" to depth,"engine" to engine,"uniforms" to emptyMap<String,Any>()))["uri"]
+            val plain=make(.0,"");val rocket=detail(plain,.7,.9,.08,.45);val face=detail(plain,.36,.52,.16,.32)
+            for(engine in listOf("","long")){val made=make(.8,engine);val far=detail(made,.7,.9,.08,.45);val near=detail(made,.36,.52,.16,.32)
+                println("cinema $engine: rocket $rocket -> $far, face $face -> $near");assertTrue("background must melt ($engine): $rocket -> $far",far<rocket*.6);assertTrue("face must stay ($engine): $face -> $near",near>face*.85)}
+        }finally{exporter.close();files.deleteSource(source)}
+    }
     @Test fun voiceOverIsHeardAndNeverOutlivesTheFilm(){
         val source=clip(1);val still=photo();val exporter=VideoExporter(context,files)
         try{val quiet=part(exporter,mapOf("uri" to still,"kind" to "image","durationMs" to 400));val value=join(exporter,mapOf("parts" to listOf(quiet["uri"]),"voiceUri" to source,"private" to true))

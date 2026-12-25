@@ -129,6 +129,8 @@ export function CutScreen({ visible, bringing, session, settings, progress, read
                 <Words label="Например: День рождения Миши" value={chunk.event ?? ''} onDone={event => edit({ event })}/>
                 <T face="label" size={17} style={s.head}>Надпись на куске</T>
                 <Words label="Например: Берлин, 1988" value={chunk.label ?? ''} onDone={label => edit({ label })}/>
+                {RetroExport.can.depth() && !chunk.plain && <><T face="label" size={17} style={s.head}>Киноэффект</T>
+                    <Sliding>{[[0, 'Выключен'], [.4, 'Лёгкое размытие фона'], [.7, 'Среднее'], [1, 'Сильное']].map(([v, label]) => <Chip key={v} label={String(label)} on={Math.abs((chunk.cine ?? 0) - Number(v)) < .1} onPress={() => edit({ cine: Number(v) || undefined })}/>)}<Chip label="Чёрные полосы" on={!!chunk.bars} onPress={() => edit({ bars: !chunk.bars })}/></Sliding></>}
                 <T face="label" size={17} style={s.head}>Объектив</T>
                 <LensPicker value={chunk.lens ?? 'none'} onChange={lens => edit({ lens })}/>
             </View>}

@@ -87,11 +87,11 @@ export const cameras: CameraProfile[] = [
         note: 'Портрет из ателье: свет сияет в волосах, кожа как фарфор, тени бархатные.',
         skin: skin(['#D9D6CF', '#96928A'], '#1B1A18', ['#232220', '#100F0E'], '#F2EFE8', '#E7E0D0'),
         sound: { lowpass: .4, highpass: .02, hiss: .002, motor: 0 },
-        filterConfig: { exposure: .08, contrast: 1.18, saturation: 0, mono: 1, lut0: .02, lut1: .2, lut2: .53, lut3: .83, lut4: .975, shR: .02, shG: .01, shB: -.004, hiR: .012, hiB: -.022, soft: .3, bloom: .55, beauty: .35, grain: .1, grainScale: 1.4, vignette: .34 },
+        filterConfig: { exposure: .08, contrast: 1.18, saturation: 0, mono: 1, lut0: .02, lut1: .2, lut2: .53, lut3: .83, lut4: .975, shR: .02, shG: .01, shB: -.004, hiR: .012, hiB: -.022, soft: .36, bloom: .55, grain: .1, grainScale: 1.4, vignette: .34 },
     },
     {
         id: 'slide-42', name: 'Слайд сороковых', mark: 'Chrome 42', year: '1942', kind: 'film', group: 'Старые снимки', model: 'rangefinder', stamp: 'none', paper: 'slide', fps: 24, isPaid: false,
-        note: 'Первая цветная обратимая плёнка: густой красный, бронзовая кожа, чернильные тени.',
+        note: 'Ранняя цветная обратимая плёнка: густой красный, бронзовая кожа, чернильные тени.',
         skin: skin(silver, '#2A2724', ['#3B3A38', '#1E1D1C'], '#F2EDE2', '#E2523A'),
         sound: { lowpass: .4, highpass: .02, hiss: .002, motor: 0 },
         filterConfig: { exposure: -.02, warmth: .16, contrast: 1.2, saturation: 1.34, dens: 1, lut0: .012, lut1: .17, lut2: .46, lut3: .77, lut4: .965, shR: .014, shG: -.004, shB: .012, hiR: .026, hiG: .008, hiB: -.055, soft: .1, sharpen: .15, halation: .15, grain: .15, grainScale: 1.5, grainColor: .25, vignette: .2 },
@@ -251,7 +251,7 @@ export const cameras: CameraProfile[] = [
             soft: .42, halation: .15, bloom: .3, grain: .34, grainScale: 2.1, grainColor: .4, vignette: .62, corner: .95, distort: .3, aberration: 1, leak: .34 },
     },
     {
-        id: 'polaroid', name: 'Моментальная', mark: 'Instant SX', year: '1978', kind: 'instant', group: 'Плёнка', model: 'instant', stamp: 'none', paper: 'instant', fps: 24, isPaid: false,
+        id: 'polaroid', name: 'Моментальная', mark: 'Instant 78', year: '1978', kind: 'instant', group: 'Плёнка', model: 'instant', stamp: 'none', paper: 'instant', fps: 24, isPaid: false,
         note: 'Карточка выезжает из камеры и проявляется у тебя на глазах.',
         skin: skin(['#F1ECDF', '#CFC7B4'], '#2B2723', ['#2C2A28', '#171615'], '#F4EFE4', '#F05A47'),
         sound: { lowpass: .4, highpass: .02, hiss: 0, motor: 0 },
@@ -259,7 +259,7 @@ export const cameras: CameraProfile[] = [
             soft: .4, bloom: .34, grain: .18, grainScale: 2.3, grainColor: .3, vignette: .3, flash: .3 },
     },
     {
-        id: 'vhs-80', name: 'Кассета', mark: 'VHS-C', year: '1988', kind: 'tape', group: 'Кассета и цифра', model: 'camcorder', stamp: 'tape', paper: 'none', fps: 30, isPaid: false,
+        id: 'vhs-80', name: 'Кассета', mark: 'Tape 88', year: '1988', kind: 'tape', group: 'Кассета и цифра', model: 'camcorder', stamp: 'tape', paper: 'none', fps: 30, isPaid: false,
         note: 'Видеокамера на плече: цвет ползёт вправо, низ кадра рвётся, по экрану идёт помеха.',
         skin: skin(['#34363B', '#191A1D'], '#DDE2E6', ['#292B2F', '#141517'], '#E4E9ED', '#E23B3B'),
         sound: { lowpass: .32, highpass: .03, hiss: .005, motor: 0 },
@@ -267,7 +267,7 @@ export const cameras: CameraProfile[] = [
             soft: .55, sharpen: .75, bloom: .16, grain: .26, grainScale: 2.4, grainSpeed: 30, grainColor: 1, vignette: .1, scanlines: .55, jitter: .6, chroma: 1, tracking: .8 },
     },
     {
-        id: 'dv-01', name: 'Мини DV', mark: 'Mini DV', year: '2001', kind: 'tape', group: 'Кассета и цифра', model: 'handycam', stamp: 'dv', paper: 'none', fps: 30, isPaid: false,
+        id: 'dv-01', name: 'Мини DV', mark: 'Digital Tape', year: '2001', kind: 'tape', group: 'Кассета и цифра', model: 'handycam', stamp: 'dv', paper: 'none', fps: 30, isPaid: false,
         note: 'Выпускной, море, первый клип. Холодная цифра с перерезкостью и пятнами света.',
         skin: skin(['#C6CBD1', '#8C949C'], '#1A1E22', ['#4C545C', '#2A3036'], '#EEF3F6', '#57C7E8'),
         sound: { lowpass: .62, highpass: .02, hiss: .0015, motor: 0 },
@@ -307,7 +307,7 @@ export const cameras: CameraProfile[] = [
             soft: .32, grain: .3, grainScale: 3.4, vignette: .35, dust: .3 },
     },
     {
-        id: 'infra-69', name: 'Инфракрасная', mark: 'Aerochrome', year: '1969', kind: 'film', group: 'Необычные', model: 'rangefinder', stamp: 'none', paper: 'none', fps: 24, isPaid: false,
+        id: 'infra-69', name: 'Инфракрасная', mark: 'Infrared 69', year: '1969', kind: 'film', group: 'Необычные', model: 'rangefinder', stamp: 'none', paper: 'none', fps: 24, isPaid: false,
         note: 'Трава и листья становятся розовыми. Лучше всего снимать парк в солнечный день.',
         skin: skin(silver, '#2A2724', ['#8E2F5E', '#561838'], '#FFE6F1', '#FF7FB4'),
         sound: { lowpass: .5, highpass: .01, hiss: 0, motor: 0 },
@@ -417,7 +417,7 @@ export const cameras: CameraProfile[] = [
             soft: .16, sharpen: .12, bloom: .4, halation: .1, grain: .3, grainScale: 1.9, vignette: .5, bars: .08, flicker: .06, weave: .1, dust: .1 },
     },
     {
-        id: 'cam-94', name: 'Видеокамера', mark: 'Hi8', year: '1994', kind: 'tape', group: 'Кассета и цифра', model: 'camcorder', stamp: 'tape', screen: true, paper: 'none', fps: 30, isPaid: false,
+        id: 'cam-94', name: 'Видеокамера', mark: 'Video 94', year: '1994', kind: 'tape', group: 'Кассета и цифра', model: 'camcorder', stamp: 'tape', screen: true, paper: 'none', fps: 30, isPaid: false,
         note: 'Семейная видеокамера: на записи идут часы, счётчик ленты и город. Картинка живая, но целая.',
         skin: skin(['#50545C', '#23252A'], '#EEF1F4', ['#33363C', '#17191C'], '#EEF1F4', '#FF5548'),
         sound: { lowpass: .4, highpass: .025, hiss: .004, motor: .002 },

@@ -19,7 +19,19 @@ export function paintBackdrop(canvas: SkCanvas, flat: SkImage, mask: SkImage, ki
     const tint = (color: string) => Skia.ColorFilter.MakeBlend(Skia.Color(color), BlendMode.SrcIn);
     const blur = (r: number) => Skia.ImageFilter.MakeBlur(r * u, r * u, TileMode.Clamp, null);
     const soft = (r: number) => Skia.ImageFilter.MakeBlur(r * u, r * u, TileMode.Decal, null);
-    if (kind === 'blur') draw(flat, p => p.setImageFilter(blur(20)));
+    if (kind === 'blur') {
+        // The person is taken out before the blur, otherwise a halo of hair and clothes would glow around the head.
+        const away = Skia.Surface.MakeOffscreen(Math.round(w), Math.round(h))!, hole = Skia.Paint();
+        away.getCanvas().drawImage(flat, 0, 0);
+        hole.setBlendMode(BlendMode.DstOut);
+        away.getCanvas().drawImageRectOptions(mask, Skia.XYWHRect(0, 0, mask.width(), mask.height()), whole, FilterMode.Linear, MipmapMode.Linear, hole);
+        away.flush();
+        const far = away.makeImageSnapshot();
+        // Wide blur first, so that something lies behind the person; the finer ones cover it where the background is known.
+        for (const r of [70, 34, 34, 22, 22]) draw(far, p => p.setImageFilter(blur(r)));
+        far.dispose();
+        away.dispose();
+    }
     else if (kind === 'grey') draw(flat, p => p.setColorFilter(Skia.ColorFilter.MakeMatrix([.27, .55, .1, 0, 0, .27, .55, .1, 0, 0, .27, .55, .1, 0, 0, 0, 0, 0, 1, 0])));
     else if (kind === 'neon') {
         draw(flat, p => p.setColorFilter(Skia.ColorFilter.MakeMatrix([.16, .1, .05, 0, 0, .05, .14, .1, 0, 0, .1, .12, .3, 0, .02, 0, 0, 0, 1, 0])));
