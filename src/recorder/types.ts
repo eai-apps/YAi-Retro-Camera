@@ -50,6 +50,8 @@ export interface RecordedChunk {
   /** City printed on the recording and, if wanted, its coordinates. */
   place?: string;
   coords?: string;
+  /** Name of the holiday or story at the top of this piece. */
+  event?: string;
   /** Where the tape counter stood when this piece began, ms. */
   tapeMs?: number;
   /** Moments of knocks on the camera, ms from the start of the source. */

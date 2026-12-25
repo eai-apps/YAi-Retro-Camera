@@ -63,6 +63,26 @@ def tap(label, last=False, begins=False):
         time.sleep(1.5)
     raise AssertionError(f'No enabled control: {label}')
 
+def begin():
+    """First start: the emulator speaks English, the robot reads Russian."""
+    wait_text('Русский', timeout=90)
+    tap('Русский')
+    wait_text('Начать')
+
+def scroll():
+    size = [int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x')]
+    adb('shell', 'input', 'swipe', str(size[0] // 2), str(size[1] * 3 // 4), str(size[0] // 2), str(size[1] // 2), '600')
+    time.sleep(1)
+
+def find(label):
+    """Scrolls the open panel down to the control and taps it."""
+    for _ in range(9):
+        if nodes(label):
+            tap(label)
+            return
+        scroll()
+    raise AssertionError(f'Not found after scrolling: {label}')
+
 def shot(name):
     print(f'APK UI checkpoint: {name}', flush=True)
     (OUT / f'{name}.png').write_bytes(adb('exec-out', 'screencap', '-p'))

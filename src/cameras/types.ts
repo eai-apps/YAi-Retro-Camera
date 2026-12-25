@@ -18,7 +18,7 @@ export interface CameraProfile {
     name: string;
     year: string;
     kind: CameraKind;
-    group: 'Кино' | 'Плёнка' | 'Кассета и цифра' | 'Необычные' | 'Фотосессия' | 'Без эффектов';
+    group: 'Кино' | 'Плёнка' | 'Кассета и цифра' | 'Необычные' | 'Фотосессия' | 'Без эффектов' | 'Фильтры' | 'Старые телефоны';
     note: string;
     model: BodyModel;
     skin: BodySkin;

@@ -8,9 +8,9 @@ import { liveValues, programKey, pruneShader, unused, unusedLive } from '../prog
 import { FILM_GLSL, FILM_MSL, FILM_SKSL } from '../shaders.generated';
 const known = new Set(effectKeys);
 test('every camera is complete, distinct and uses only parameters the shader has', () => {
-    expect(cameras).toHaveLength(34);
-    expect(new Set(cameras.map(c => c.id)).size).toBe(34);
-    expect(new Set(cameras.map(c => JSON.stringify(effectValues(resolveEffect(c.filterConfig))))).size).toBe(34);
+    expect(cameras).toHaveLength(62);
+    expect(new Set(cameras.map(c => c.id)).size).toBe(62);
+    expect(new Set(cameras.map(c => JSON.stringify(effectValues(resolveEffect(c.filterConfig))))).size).toBe(62);
     for (const c of cameras) {
         for (const [key, value] of Object.entries(c.filterConfig)) {
             expect(known.has(key)).toBe(true);
@@ -18,7 +18,7 @@ test('every camera is complete, distinct and uses only parameters the shader has
             expect(value).toBeGreaterThanOrEqual(min);
             expect(value).toBeLessThanOrEqual(max);
         }
-        expect(c.fps).toBeGreaterThanOrEqual(12);
+        expect(c.fps).toBeGreaterThanOrEqual(10);
         expect(c.fps).toBeLessThanOrEqual(30);
     }
 });
@@ -72,6 +72,6 @@ test('switched-off effects leave the program and the numbers stay in order', () 
 });
 test('the viewfinder needs only a few programs for all cameras', () => {
     const keys = cameras.map(c => { const v = effectValues(resolveEffect(c.filterConfig)), off = unusedLive(uniformNames, v); expect(v.every((x, i) => !off[i] || x === 0)).toBe(true); return programKey(off); });
-    expect(new Set(keys).size).toBeLessThanOrEqual(8);
+    expect(new Set(keys).size).toBeLessThanOrEqual(11);
     expect(keys[cameras.findIndex(c => c.id === 'polaroid')]).toBe(keys[cameras.findIndex(c => c.id === 'noir-400')]);
 });

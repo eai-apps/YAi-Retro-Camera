@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Easing, Image, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Easing, Image, Platform, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Pressable } from './speak';
+import { phrase } from './speak';
+export { plural } from '../i18n';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,8 +33,8 @@ export function Glass({ style, radius = 22, on, dark, children }: { style?: Styl
 }
 type Face = 'title' | 'label' | 'body' | 'hand' | 'pixel' | 'segment' | 'stamp';
 const faces: Record<Face, { font: string; scale: number }> = { title: { font: 'uiBold', scale: .84 }, label: { font: 'uiMid', scale: .84 }, body: { font: 'ui', scale: .88 }, hand: { font: 'hand', scale: 1 }, pixel: { font: 'pixel', scale: 1 }, segment: { font: 'segment', scale: 1 }, stamp: { font: 'label', scale: 1 } };
-export function T({ children, style, face = 'body', size = 16, color = table.ink, ...rest }: React.ComponentProps<typeof Text> & { face?: Face; size?: number; color?: string }) {
-    return <Text {...rest} maxFontSizeMultiplier={1.2} style={[{ fontFamily: faces[face].font, fontSize: size * faces[face].scale, color }, style as StyleProp<TextStyle>]}>{children}</Text>;
+export function T({ children, style, face = 'body', size = 16, color = table.ink, raw, ...rest }: React.ComponentProps<typeof Text> & { face?: Face; size?: number; color?: string; /** words of the person, never translated */ raw?: boolean }) {
+    return <Text {...rest} maxFontSizeMultiplier={1.2} style={[{ fontFamily: faces[face].font, fontSize: size * faces[face].scale, color }, style as StyleProp<TextStyle>]}>{raw ? children : phrase(children)}</Text>;
 }
 export function Round({ icon, label, size = 44, on, dark, disabled, color = table.ink, onPress }: { icon: IconName; label: string; size?: number; on?: boolean; dark?: boolean; disabled?: boolean; color?: string; onPress: () => void }) {
     return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled }} disabled={disabled} hitSlop={6} onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ opacity: disabled ? .35 : 1, transform: [{ scale: pressed ? .92 : 1 }] })}>
@@ -116,7 +119,6 @@ export function Busy({ label, value, onCancel }: { label: string; value?: number
         {onCancel && <Button tone="line" label="Остановить" onPress={onCancel}/>}
     </View></View>;
 }
-export const plural = (n: number, one: string, few: string, many: string) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many}`;
 export const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 const s = StyleSheet.create({
     tool: { alignItems: 'center', justifyContent: 'center', gap: 3, minWidth: 62, height: 46 },

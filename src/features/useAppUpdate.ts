@@ -6,6 +6,9 @@ import release from '../release.json';
 
 const NEWEST = 'https://raw.githubusercontent.com/eai-apps/YAi-Retro-Camera/ota/apk.json';
 export const DOWNLOAD = 'https://github.com/eai-apps/YAi-Retro-Camera/releases/download/beta-retro-1/YAi-Retro-Camera-beta.apk';
+export const SITE = 'https://yaicam.pages.dev';
+/** Google Play and other stores bring new versions themselves. */
+const STORE = process.env.EXPO_PUBLIC_STORE === '1';
 export const generation = (runtime: unknown) => Number(/^retro-(\d+)$/.exec(String(runtime))?.[1] ?? 0);
 export interface FreshApk { runtime: string; version: string; sha256: string; size: number; notes: string[] }
 /** The file comes from the internet: take only what looks right and is really newer than this app. */
@@ -27,7 +30,7 @@ export function useAppUpdate(busy: boolean) {
     const check = useCallback(async () => {
         if (!Updates.isEnabled || __DEV__) return false;
         let fresh = false;
-        if (Platform.OS === 'android') try {
+        if (Platform.OS === 'android' && !STORE) try {
             const answer = await fetch(`${NEWEST}?t=${Date.now()}`), found = answer.ok ? parseApk(await answer.json(), Updates.runtimeVersion) : null;
             setApk(found);
             fresh = !!found;

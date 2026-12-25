@@ -1,0 +1,5521 @@
+{
+"texts": {
+"Обычная": [
+"Normal",
+"Standard",
+"Звичайна"
+],
+"сейчас": [
+"heute",
+"today",
+"зараз"
+],
+"Без эффектов": [
+"Ohne Effekte",
+"No effects",
+"Без ефектів"
+],
+"Как обычная камера телефона: без фильтра, зерна и рамок.": [
+"Wie die normale Handykamera: ohne Filter, Korn und Rahmen.",
+"Like a regular phone camera: no filter, grain or frames.",
+"Як звичайна камера телефона: без фільтра, зерна й рамок."
+],
+"Супер 8": [
+"Super 8",
+"Super 8",
+"Супер 8"
+],
+"Кино": [
+"Kino",
+"Cinema",
+"Кіно"
+],
+"Домашнее кино: 18 кадров в секунду, дрожь, цветные засветки с края, свет через перфорацию.": [
+"Heimkino: 18 Bilder pro Sekunde, Zittern, farbige Lichtflecken am Rand, Licht durch die Perforation.",
+"Home movies: 18 frames a second, jitter, coloured flares from the edge, light through the sprocket holes.",
+"Домашнє кіно: 18 кадрів на секунду, тремтіння, кольорові засвітки з краю, світло крізь перфорацію."
+],
+"Синема 16": [
+"Cinema 16",
+"Cinema 16",
+"Сінема 16"
+],
+"Плёнка документалистов: 24 кадра, плотный цвет, красный ореол вокруг света.": [
+"Der Film der Dokumentaristen: 24 Bilder, satte Farbe, roter Hof um jedes Licht.",
+"The documentary makers' film: 24 frames, dense colour, a red halo around lights.",
+"Плівка документалістів: 24 кадри, щільний колір, червоний ореол навколо світла."
+],
+"Немое кино": [
+"Stummfilm",
+"Silent film",
+"Німе кіно"
+],
+"Ручка, треножник и 16 кадров в секунду. Монохром с тёплым серебром.": [
+"Kurbel, Stativ und 16 Bilder pro Sekunde. Schwarz-Weiß mit warmem Silber.",
+"A crank, a tripod and 16 frames a second. Monochrome with warm silver.",
+"Ручка, триніжок і 16 кадрів на секунду. Монохром із теплим сріблом."
+],
+"Ночь 800": [
+"Nacht 800",
+"Night 800",
+"Ніч 800"
+],
+"Киноплёнка для города после заката. Фонари светятся красным ореолом.": [
+"Kinofilm für die Stadt nach Sonnenuntergang. Laternen leuchten mit rotem Hof.",
+"Cinema film for the city after sunset. Street lamps glow with a red halo.",
+"Кіноплівка для міста після заходу сонця. Ліхтарі світяться червоним ореолом."
+],
+"Мыльница": [
+"Kompaktkamera",
+"Point-and-shoot",
+"Мильниця"
+],
+"Плёнка": [
+"Film",
+"Film",
+"Плівка"
+],
+"Семейный альбом девяностых: вспышка в лоб, тёплая кожа, оранжевая дата.": [
+"Familienalbum der Neunziger: Blitz ins Gesicht, warme Haut, orange Datumsanzeige.",
+"A nineties family album: flash in the face, warm skin, orange date.",
+"Сімейний альбом дев'яностих: спалах у чоло, тепла шкіра, помаранчева дата."
+],
+"Одноразовая": [
+"Einwegkamera",
+"Disposable",
+"Одноразова"
+],
+"Картонная коробка с пластиковой линзой. Засветки, жёсткая вспышка, тёмные углы.": [
+"Pappschachtel mit Plastiklinse. Lichtlecks, harter Blitz, dunkle Ecken.",
+"A cardboard box with a plastic lens. Light leaks, hard flash, dark corners.",
+"Картонна коробка з пластиковою лінзою. Засвітки, жорсткий спалах, темні кути."
+],
+"Альбом": [
+"Album",
+"Album",
+"Альбом"
+],
+"Отпечаток, который полвека лежал у окна: выцветшая синева, медовые света.": [
+"Ein Abzug, der ein halbes Jahrhundert am Fenster lag: verblasstes Blau, honigfarbene Lichter.",
+"A print that lay by the window for half a century: faded blues, honey highlights.",
+"Відбиток, що пів століття лежав біля вікна: вицвіла синява, медові світла."
+],
+"Слайд 64": [
+"Dia 64",
+"Slide 64",
+"Слайд 64"
+],
+"Обратимая плёнка путешественников: глубокие тени, звонкий красный и синее небо.": [
+"Umkehrfilm der Reisenden: tiefe Schatten, kräftiges Rot und blauer Himmel.",
+"The travellers' slide film: deep shadows, ringing reds and blue skies.",
+"Обертальна плівка мандрівників: глибокі тіні, дзвінкий червоний і синє небо."
+],
+"Репортаж 400": [
+"Reportage 400",
+"Reportage 400",
+"Репортаж 400"
+],
+"Чёрно-белая плёнка репортёров. Плотный чёрный и честное крупное зерно.": [
+"Der Schwarz-Weiß-Film der Reporter. Dichtes Schwarz und ehrliches, grobes Korn.",
+"The reporters' black-and-white film. Dense blacks and honest coarse grain.",
+"Чорно-біла плівка репортерів. Щільний чорний і чесне велике зерно."
+],
+"Игрушка 120": [
+"Spielzeug 120",
+"Toy 120",
+"Іграшка 120"
+],
+"Пластиковая линза рисует как хочет: чёрные углы, радуга по краям, лишний цвет.": [
+"Die Plastiklinse malt, wie sie will: schwarze Ecken, Regenbogen am Rand, zu viel Farbe.",
+"A plastic lens draws as it pleases: black corners, rainbow edges, extra colour.",
+"Пластикова лінза малює як хоче: чорні кути, веселка по краях, зайвий колір."
+],
+"Моментальная": [
+"Sofortbild",
+"Instant",
+"Моментальна"
+],
+"Карточка выезжает из камеры и проявляется у тебя на глазах.": [
+"Das Bild kommt aus der Kamera und entwickelt sich vor deinen Augen.",
+"The card slides out of the camera and develops before your eyes.",
+"Картка виїжджає з камери й проявляється в тебе на очах."
+],
+"Кассета": [
+"Kassette",
+"Cassette",
+"Касета"
+],
+"Кассета и цифра": [
+"Kassette und Digital",
+"Tape and digital",
+"Касета й цифра"
+],
+"Видеокамера на плече: цвет ползёт вправо, низ кадра рвётся, по экрану идёт помеха.": [
+"Videokamera auf der Schulter: Farbe läuft nach rechts, der untere Rand reißt, eine Störung wandert durchs Bild.",
+"A shoulder camcorder: colour bleeds to the right, the bottom tears, noise rolls across the screen.",
+"Відеокамера на плечі: колір повзе праворуч, низ кадру рветься, екраном іде завада."
+],
+"Мини DV": [
+"Mini DV",
+"Mini DV",
+"Міні DV"
+],
+"Выпускной, море, первый клип. Холодная цифра с перерезкостью и пятнами света.": [
+"Abschlussfeier, Meer, erster Clip. Kühles Digitalbild, überschärft, mit Lichtflecken.",
+"Graduation, the sea, a first clip. Cold digital, over-sharpened, with blobs of light.",
+"Випускний, море, перший кліп. Холодна цифра з надмірною різкістю та плямами світла."
+],
+"Цифра 2004": [
+"Digital 2004",
+"Digital 2004",
+"Цифра 2004"
+],
+"Компакт с ПЗС-матрицей: сочный цвет, стеклянные блики и вспышка на вечеринке.": [
+"Kompaktkamera mit CCD-Sensor: satte Farben, gläserne Reflexe und Blitz auf der Party.",
+"A compact with a CCD sensor: juicy colour, glassy highlights and party flash.",
+"Компакт із ПЗЗ-матрицею: соковитий колір, скляні відблиски та спалах на вечірці."
+],
+"Золотой час": [
+"Goldene Stunde",
+"Golden hour",
+"Золота година"
+],
+"Закатное кино: солнце в объектив, медовая кожа, бирюзовые тени.": [
+"Kino bei Sonnenuntergang: Sonne im Objektiv, honigfarbene Haut, türkise Schatten.",
+"Sunset cinema: sun in the lens, honey skin, teal shadows.",
+"Кіно на заході сонця: сонце в об'єктив, медова шкіра, бірюзові тіні."
+],
+"Цветное кино": [
+"Farbfilm",
+"Colour film",
+"Кольорове кіно"
+],
+"Студийный цвет пятидесятых: алые губы, изумрудная трава, густая синева.": [
+"Studiofarben der Fünfziger: rote Lippen, smaragdgrünes Gras, tiefes Blau.",
+"Studio colour of the fifties: scarlet lips, emerald grass, thick blue.",
+"Студійний колір п'ятдесятих: яскраво-червоні губи, смарагдова трава, густа синява."
+],
+"Цианотипия": [
+"Cyanotypie",
+"Cyanotype",
+"Ціанотипія"
+],
+"Необычные": [
+"Besondere",
+"Unusual",
+"Незвичайні"
+],
+"Отпечаток, сделанный солнцем: берлинская лазурь на хлопковой бумаге.": [
+"Ein Abzug, von der Sonne gemacht: Preußischblau auf Baumwollpapier.",
+"A print made by the sun: Prussian blue on cotton paper.",
+"Відбиток, зроблений сонцем: берлінська лазур на бавовняному папері."
+],
+"Инфракрасная": [
+"Infrarot",
+"Infrared",
+"Інфрачервона"
+],
+"Трава и листья становятся розовыми. Лучше всего снимать парк в солнечный день.": [
+"Gras und Blätter werden rosa. Am besten im Park bei Sonne.",
+"Grass and leaves turn pink. Best in a park on a sunny day.",
+"Трава й листя стають рожевими. Найкраще знімати парк у сонячний день."
+],
+"Рыбий глаз": [
+"Fischauge",
+"Fisheye",
+"Риб'яче око"
+],
+"Круглый кадр скейтеров и рок-групп. Подойди к лицу почти вплотную.": [
+"Das runde Bild der Skater und Rockbands. Geh ganz nah ans Gesicht.",
+"The round frame of skaters and rock bands. Get almost nose to nose.",
+"Круглий кадр скейтерів і рок-гуртів. Підійди до обличчя майже впритул."
+],
+"Полукадр": [
+"Halbformat",
+"Half frame",
+"Півкадр"
+],
+"Два снимка на одном кадре. Сними пару: деталь и общий план, до и после.": [
+"Zwei Bilder auf einem Negativ. Mach ein Paar: Detail und Totale, vorher und nachher.",
+"Two pictures on one frame. Shoot a pair: detail and wide, before and after.",
+"Два знімки на одному кадрі. Зніми пару: деталь і загальний план, до і після."
+],
+"Телевизор": [
+"Fernseher",
+"Television",
+"Телевізор"
+],
+"Как будто тебя показывают по старому кинескопу: строки, цветные точки, выпуклое стекло.": [
+"Als wärst du auf einem alten Röhrenfernseher zu sehen: Zeilen, Farbpunkte, gewölbtes Glas.",
+"As if you were on an old tube TV: lines, coloured dots, curved glass.",
+"Ніби тебе показують на старому кінескопі: рядки, кольорові крапки, опукле скло."
+],
+"Охрана": [
+"Überwachung",
+"Security camera",
+"Охорона"
+],
+"Камера в углу подъезда: серо-зелёная картинка рывками и время внизу.": [
+"Kamera in der Ecke des Treppenhauses: graugrünes, ruckelndes Bild und die Uhrzeit unten.",
+"A camera in the corner of a stairwell: grey-green, jerky, the time at the bottom.",
+"Камера в кутку під'їзду: сіро-зелена картинка ривками й час унизу."
+],
+"Веб-камера": [
+"Webcam",
+"Webcam",
+"Вебкамера"
+],
+"Ночные чаты и первый интернет: крупные пиксели, бледная кожа, рывки.": [
+"Nächtliche Chats und das frühe Internet: grobe Pixel, blasse Haut, Ruckeln.",
+"Late-night chats and the early internet: big pixels, pale skin, stutter.",
+"Нічні чати й перший інтернет: великі пікселі, бліда шкіра, ривки."
+],
+"Раскладушка": [
+"Klapphandy",
+"Flip phone",
+"Розкладачка"
+],
+"Снимки со школьного двора: мыло, пересвет и дата в углу.": [
+"Bilder vom Schulhof: weich, überbelichtet und mit Datum in der Ecke.",
+"Pictures from the school yard: soft, overexposed, a date in the corner.",
+"Знімки зі шкільного двору: мило, пересвіт і дата в кутку."
+],
+"Ночной дозор": [
+"Nachtwache",
+"Night watch",
+"Нічний дозор"
+],
+"Зелёный режим для темноты: сними комнату без света.": [
+"Der grüne Modus für die Dunkelheit: Filme ein Zimmer ohne Licht.",
+"The green mode for darkness: film a room with the lights off.",
+"Зелений режим для темряви: зніми кімнату без світла."
+],
+"Тепловизор": [
+"Wärmebild",
+"Thermal",
+"Тепловізор"
+],
+"Светлое горит жёлтым, тёмное уходит в фиолетовый. Эффект, а не настоящая температура.": [
+"Helles brennt gelb, Dunkles wird violett. Ein Effekt, keine echte Temperatur.",
+"Bright burns yellow, dark goes violet. An effect, not real temperature.",
+"Світле горить жовтим, темне йде у фіолетовий. Ефект, а не справжня температура."
+],
+"Студия": [
+"Studio",
+"Studio",
+"Студія"
+],
+"Фотосессия": [
+"Fotoshooting",
+"Photo shoot",
+"Фотосесія"
+],
+"Обычная чистая съёмка: ровная кожа, мягкий свет, никакого ретро.": [
+"Ganz normale, saubere Aufnahme: glatte Haut, weiches Licht, kein Retro.",
+"Plain clean shooting: even skin, soft light, nothing retro.",
+"Звичайна чиста зйомка: рівна шкіра, м'яке світло, жодного ретро."
+],
+"Портрет": [
+"Porträt",
+"Portrait",
+"Портрет"
+],
+"Портретная плёнка без старины: нежные тона, дымка в светах, спокойные тени.": [
+"Porträtfilm ohne Nostalgie: zarte Töne, Dunst in den Lichtern, ruhige Schatten.",
+"Portrait film without the nostalgia: gentle tones, misty highlights, calm shadows.",
+"Портретна плівка без старовини: ніжні тони, серпанок у світлах, спокійні тіні."
+],
+"Блокбастер": [
+"Blockbuster",
+"Blockbuster",
+"Блокбастер"
+],
+"Большое кино: бирюзовые тени, тёплая кожа, синие лучи от ламп и чёрные полосы.": [
+"Großes Kino: türkise Schatten, warme Haut, blaue Lichtstrahlen und schwarze Balken.",
+"Big cinema: teal shadows, warm skin, blue rays from lamps and black bars.",
+"Велике кіно: бірюзові тіні, тепла шкіра, сині промені від ламп і чорні смуги."
+],
+"Неон": [
+"Neon",
+"Neon",
+"Неон"
+],
+"Ночной город из фантастики: розовое и голубое, дымка, длинные блики. Снимай витрины и фонари.": [
+"Nachtstadt aus der Science-Fiction: Rosa und Hellblau, Dunst, lange Reflexe. Filme Schaufenster und Laternen.",
+"A science-fiction city at night: pink and blue, haze, long flares. Shoot shop windows and lamps.",
+"Нічне місто з фантастики: рожеве й блакитне, серпанок, довгі відблиски. Знімай вітрини та ліхтарі."
+],
+"Нуар": [
+"Noir",
+"Noir",
+"Нуар"
+],
+"Детектив с тенями от жалюзи: густой чёрный, серебряный свет, чёрные полосы.": [
+"Krimi mit Jalousieschatten: tiefes Schwarz, silbernes Licht, schwarze Balken.",
+"A detective story with blind shadows: thick black, silver light, black bars.",
+"Детектив із тінями від жалюзі: густий чорний, срібне світло, чорні смуги."
+],
+"Видеокамера": [
+"Videokamera",
+"Camcorder",
+"Відеокамера"
+],
+"Семейная видеокамера: на записи идут часы, счётчик ленты и город. Картинка живая, но целая.": [
+"Die Familien-Videokamera: Uhr, Bandzähler und Ort laufen mit. Das Bild lebt, bleibt aber heil.",
+"The family camcorder: clock, tape counter and city run on the recording. Lively but intact.",
+"Сімейна відеокамера: на записі йдуть годинник, лічильник стрічки й місто. Картинка жива, але ціла."
+],
+"Затёртая кассета": [
+"Abgenutzte Kassette",
+"Worn tape",
+"Затерта касета"
+],
+"Кассету смотрели сто раз: кадр срывается, полосы бегут, цвет плывёт, шипит звук.": [
+"Hundertmal abgespielt: Das Bild springt, Streifen laufen, Farben schwimmen, der Ton rauscht.",
+"Played a hundred times: the frame slips, lines run, colour drifts, the sound hisses.",
+"Касету дивилися сто разів: кадр зривається, смуги біжать, колір пливе, шипить звук."
+],
+"Старая бобина": [
+"Alte Filmrolle",
+"Old reel",
+"Стара бобіна"
+],
+"Плёнка пролежала в сарае полвека: зелёные пятна, вспышки по краям, пыль, рывки, обожжённый свет.": [
+"Ein halbes Jahrhundert im Schuppen: grüne Flecken, Lichtblitze am Rand, Staub, Ruckeln, verbranntes Licht.",
+"Half a century in a shed: green stains, flashes at the edges, dust, jumps, burnt light.",
+"Плівка пролежала в сараї пів століття: зелені плями, спалахи по краях, пил, ривки, обпалене світло."
+],
+"Море 8 мм": [
+"Meer 8 mm",
+"Seaside 8 mm",
+"Море 8 мм"
+],
+"Отпуск на солнечной плёнке: густая синева, красные купальники, блики в объективе.": [
+"Urlaub auf sonnigem Film: tiefes Blau, rote Badeanzüge, Reflexe im Objektiv.",
+"A holiday on sunny film: thick blue, red swimsuits, flares in the lens.",
+"Відпустка на сонячній плівці: густа синява, червоні купальники, відблиски в об'єктиві."
+],
+"Кинолетопись": [
+"Wochenschau",
+"Newsreel",
+"Кінолітопис"
+],
+"Чёрно-белая домашняя плёнка: мерцание, царапины, белые засветки в начале и конце.": [
+"Schwarz-weißer Heimfilm: Flackern, Kratzer, weiße Lichtlecks am Anfang und Ende.",
+"Black-and-white home film: flicker, scratches, white leaks at the start and end.",
+"Чорно-біла домашня плівка: мерехтіння, подряпини, білі засвітки на початку й наприкінці."
+],
+"Видеокамера на плече": [
+"Schulterkamera",
+"Shoulder camcorder",
+"Відеокамера на плечі"
+],
+"Свадьба или утренник на кассете: REC в углу, крупные часы, тёплый цвет, шлейф за движением.": [
+"Hochzeit oder Schulfest auf Kassette: REC in der Ecke, große Uhr, warme Farben, Nachzieher.",
+"A wedding or school play on tape: REC in the corner, a big clock, warm colour, motion trails.",
+"Весілля чи ранок на касеті: REC у кутку, великий годинник, теплий колір, шлейф за рухом."
+],
+"Кнопочный 0,3 Мп": [
+"Tastenhandy 0,3 MP",
+"Keypad phone 0.3 MP",
+"Кнопковий 0,3 Мп"
+],
+"Старые телефоны": [
+"Alte Handys",
+"Old phones",
+"Старі телефони"
+],
+"Видео 3GP: крошечная картинка, квадраты, рывки и сиплый звук из коробочки.": [
+"3GP-Video: winziges Bild, Klötzchen, Ruckeln und blecherner Ton.",
+"3GP video: a tiny picture, blocks, stutter and a tinny sound.",
+"Відео 3GP: крихітна картинка, квадрати, ривки й сиплий звук із коробочки."
+],
+"Телефон 1,3 Мп": [
+"Handy 1,3 MP",
+"Phone 1.3 MP",
+"Телефон 1,3 Мп"
+],
+"Фото на заставку: мыло, розовые тени, шум в темноте, видео по 15 кадров.": [
+"Fotos fürs Hintergrundbild: weich, rosa Schatten, Rauschen im Dunkeln, Video mit 15 Bildern.",
+"Wallpaper photos: soft, pink shadows, noise in the dark, video at 15 frames.",
+"Фото на заставку: мило, рожеві тіні, шум у темряві, відео по 15 кадрів."
+],
+"Смартфон 2007": [
+"Smartphone 2007",
+"Smartphone 2007",
+"Смартфон 2007"
+],
+"Первый сенсорный, 2 Мп, без автофокуса: мягко, бледно, свет из окна съедает кадр.": [
+"Der erste Touchscreen, 2 MP, ohne Autofokus: weich, blass, Fensterlicht frisst das Bild.",
+"The first touchscreen, 2 MP, no autofocus: soft, pale, window light eats the frame.",
+"Перший сенсорний, 2 Мп, без автофокуса: м'яко, блідо, світло з вікна з'їдає кадр."
+],
+"Смартфон 2009": [
+"Smartphone 2009",
+"Smartphone 2009",
+"Смартфон 2009"
+],
+"3 Мп и первое видео в сети: чуть зелено, мягко, дрожит вместе с рукой.": [
+"3 MP und die ersten Videos im Netz: leicht grün, weich, wackelt mit der Hand.",
+"3 MP and the first videos online: slightly green, soft, shaking with your hand.",
+"3 Мп і перше відео в мережі: трохи зелено, м'яко, тремтить разом із рукою."
+],
+"Смартфон 2010": [
+"Smartphone 2010",
+"Smartphone 2010",
+"Смартфон 2010"
+],
+"5 Мп и первое HD: жёлтый свет ламп, сочная зелень, резкость напоказ.": [
+"5 MP und das erste HD: gelbes Lampenlicht, sattes Grün, Schärfe zum Angeben.",
+"5 MP and the first HD: yellow lamps, juicy greens, sharpness on show.",
+"5 Мп і перше HD: жовте світло ламп, соковита зелень, різкість напоказ."
+],
+"Смартфон 2012": [
+"Smartphone 2012",
+"Smartphone 2012",
+"Смартфон 2012"
+],
+"8 Мп: глубокое синее небо, фиолетовый блик у солнца, плотный контраст.": [
+"8 MP: tiefblauer Himmel, violetter Reflex an der Sonne, dichter Kontrast.",
+"8 MP: deep blue sky, a purple flare by the sun, dense contrast.",
+"8 Мп: глибоке синє небо, фіолетовий відблиск біля сонця, щільний контраст."
+],
+"Ч/Б классика": [
+"S/W Klassik",
+"B/W classic",
+"Ч/Б класика"
+],
+"Фильтры": [
+"Filter",
+"Filters",
+"Фільтри"
+],
+"Чистое чёрно-белое с мягкими переходами.": [
+"Sauberes Schwarz-Weiß mit weichen Übergängen.",
+"Clean black and white with smooth tones.",
+"Чисте чорно-біле з м'якими переходами."
+],
+"Ч/Б контраст": [
+"S/W Kontrast",
+"B/W contrast",
+"Ч/Б контраст"
+],
+"Глубокий чёрный и яркий белый. Для улицы и портретов.": [
+"Tiefes Schwarz und helles Weiß. Für Straße und Porträts.",
+"Deep black and bright white. For streets and portraits.",
+"Глибокий чорний і яскравий білий. Для вулиці та портретів."
+],
+"Ч/Б мягкий": [
+"S/W weich",
+"B/W soft",
+"Ч/Б м'який"
+],
+"Светлое серебро без резких теней.": [
+"Helles Silber ohne harte Schatten.",
+"Light silver without harsh shadows.",
+"Світле срібло без різких тіней."
+],
+"Сепия": [
+"Sepia",
+"Sepia",
+"Сепія"
+],
+"Чёрно-белое с тёплым коричневым тоном.": [
+"Schwarz-Weiß mit warmem Braunton.",
+"Black and white with a warm brown tone.",
+"Чорно-біле з теплим коричневим тоном."
+],
+"Сочный": [
+"Kräftig",
+"Vivid",
+"Соковитий"
+],
+"Яркие краски и чистый контраст.": [
+"Leuchtende Farben und klarer Kontrast.",
+"Bright colours and clean contrast.",
+"Яскраві барви й чистий контраст."
+],
+"Тёплый": [
+"Warm",
+"Warm",
+"Теплий"
+],
+"Вечерний свет на лицах.": [
+"Abendlicht auf Gesichtern.",
+"Evening light on faces.",
+"Вечірнє світло на обличчях."
+],
+"Холодный": [
+"Kühl",
+"Cool",
+"Холодний"
+],
+"Зима, море и утро.": [
+"Winter, Meer und Morgen.",
+"Winter, sea and morning.",
+"Зима, море й ранок."
+],
+"Бирюза и золото": [
+"Türkis und Gold",
+"Teal and gold",
+"Бірюза й золото"
+],
+"Цвет большого кино без полос и зерна.": [
+"Farben des großen Kinos ohne Balken und Korn.",
+"Big-cinema colour without bars or grain.",
+"Колір великого кіно без смуг і зерна."
+],
+"Выцветший": [
+"Verblasst",
+"Faded",
+"Вицвілий"
+],
+"Матовые тени и спокойный цвет.": [
+"Matte Schatten und ruhige Farben.",
+"Matte shadows and calm colour.",
+"Матові тіні та спокійний колір."
+],
+"Золотой закат": [
+"Goldener Sonnenuntergang",
+"Golden sunset",
+"Золотий захід"
+],
+"Мёд в светах и глубокое небо.": [
+"Honig in den Lichtern und tiefer Himmel.",
+"Honey in the highlights and a deep sky.",
+"Мед у світлах і глибоке небо."
+],
+"Пастель": [
+"Pastell",
+"Pastel",
+"Пастель"
+],
+"Нежные, почти зефирные тона.": [
+"Zarte Töne, fast wie Marshmallow.",
+"Gentle, almost marshmallow tones.",
+"Ніжні, майже зефірні тони."
+],
+"Свежесть": [
+"Frisch",
+"Fresh",
+"Свіжість"
+],
+"Светлее, чище, зелень звонче.": [
+"Heller, klarer, das Grün leuchtet.",
+"Lighter, cleaner, brighter greens.",
+"Світліше, чистіше, зелень дзвінкіша."
+],
+"Вкусно": [
+"Lecker",
+"Tasty",
+"Смачно"
+],
+"Для еды: тёплые краски и чёткие края.": [
+"Für Essen: warme Farben und klare Kanten.",
+"For food: warm colour and crisp edges.",
+"Для їжі: теплі барви й чіткі краї."
+],
+"Драма": [
+"Drama",
+"Drama",
+"Драма"
+],
+"Тёмные тени, приглушённый цвет, туман.": [
+"Dunkle Schatten, gedämpfte Farben, Nebel.",
+"Dark shadows, muted colour, fog.",
+"Темні тіні, приглушений колір, туман."
+],
+"Лес": [
+"Wald",
+"Forest",
+"Ліс"
+],
+"Глубокая зелень и земля под ногами.": [
+"Tiefes Grün und Erde unter den Füßen.",
+"Deep greens and earth underfoot.",
+"Глибока зелень і земля під ногами."
+],
+"Роза": [
+"Rose",
+"Rose",
+"Троянда"
+],
+"Розовый оттенок для портретов.": [
+"Rosa Ton für Porträts.",
+"A pink tint for portraits.",
+"Рожевий відтінок для портретів."
+],
+"Ночной город": [
+"Nachtstadt",
+"City at night",
+"Нічне місто"
+],
+"Чистые огни и синие тени.": [
+"Klare Lichter und blaue Schatten.",
+"Clean lights and blue shadows.",
+"Чисті вогні та сині тіні."
+],
+"Чёткий": [
+"Klar",
+"Crisp",
+"Чіткий"
+],
+"Больше деталей и воздуха без смены цвета.": [
+"Mehr Details und Luft, ohne die Farben zu ändern.",
+"More detail and air without changing colour.",
+"Більше деталей і повітря без зміни кольору."
+],
+"Эта камера телефона не отдаёт видео. Переключи камеру или снимай фото.": [
+"Diese Kamera des Handys liefert kein Video. Wechsle die Kamera oder mach Fotos.",
+"This camera of the phone gives no video. Switch the camera or take photos.",
+"Ця камера телефона не дає відео. Перемкни камеру або знімай фото."
+],
+"Плёнка появится при сборке фильма: эта камера телефона не умеет показывать её во время записи": [
+"Der Film-Look erscheint beim Zusammenbau: Diese Kamera kann ihn während der Aufnahme nicht zeigen",
+"The film look appears when the film is made: this camera cannot show it while recording",
+"Плівка з'явиться під час збирання фільму: ця камера телефона не вміє показувати її під час запису"
+],
+"Как есть": [
+"Wie es ist",
+"As it is",
+"Як є"
+],
+"Размыть": [
+"Unscharf",
+"Blur",
+"Розмити"
+],
+"Цветной герой": [
+"Farbiger Held",
+"Colour hero",
+"Кольоровий герой"
+],
+"Наклейка": [
+"Sticker",
+"Sticker",
+"Наліпка"
+],
+"Коралловый": [
+"Koralle",
+"Coral",
+"Кораловий"
+],
+"Бирюзовый": [
+"Türkis",
+"Turquoise",
+"Бірюзовий"
+],
+"Закат": [
+"Sonnenuntergang",
+"Sunset",
+"Захід сонця"
+],
+"Не хватило памяти для снимка": [
+"Nicht genug Speicher für das Bild",
+"Not enough memory for the picture",
+"Забракло пам'яті для знімка"
+],
+"Не удалось открыть снимок": [
+"Das Bild lässt sich nicht öffnen",
+"Could not open the picture",
+"Не вдалося відкрити знімок"
+],
+"YAI СЛАЙД": [
+"YAI DIA",
+"YAI SLIDE",
+"YAI СЛАЙД"
+],
+"Обработано в лаборатории": [
+"Im Labor entwickelt",
+"Processed in the lab",
+"Оброблено в лабораторії"
+],
+"Главная роль": [
+"In der Hauptrolle",
+"Starring",
+"Головна роль"
+],
+"СНЯТО НА YAI RETRO CAMERA": [
+"GEFILMT MIT YAI RETRO CAMERA",
+"SHOT ON YAI RETRO CAMERA",
+"ЗНЯТО НА YAI RETRO CAMERA"
+],
+"РЕЖИССЁР ТЫ ОПЕРАТОР ТЫ В ГЛАВНОЙ РОЛИ ТЫ": [
+"REGIE DU KAMERA DU IN DER HAUPTROLLE DU",
+"DIRECTED BY YOU CAMERA YOU STARRING YOU",
+"РЕЖИСЕР ТИ ОПЕРАТОР ТИ У ГОЛОВНІЙ РОЛІ ТИ"
+],
+"В КИНО С {}": [
+"IM KINO AB {}",
+"IN CINEMAS {}",
+"У КІНО З {}"
+],
+"РЕТРО": [
+"RETRO",
+"RETRO",
+"РЕТРО"
+],
+"Человек, который остановил время": [
+"Der Mensch, der die Zeit anhielt",
+"The one who stopped time",
+"Людина, яка зупинила час"
+],
+"ПОЧТА ВРЕМЕНИ": [
+"POST DER ZEIT",
+"TIME POST",
+"ПОШТА ЧАСУ"
+],
+"Привет отсюда!": [
+"Grüße von hier!",
+"Greetings from here!",
+"Привіт звідси!"
+],
+"Пн": [
+"Mo",
+"Mo",
+"Пн"
+],
+"Вт": [
+"Di",
+"Tu",
+"Вт"
+],
+"Ср": [
+"Mi",
+"We",
+"Ср"
+],
+"Чт": [
+"Do",
+"Th",
+"Чт"
+],
+"Пт": [
+"Fr",
+"Fr",
+"Пт"
+],
+"Сб": [
+"Sa",
+"Sa",
+"Сб"
+],
+"Вс": [
+"So",
+"Su",
+"Нд"
+],
+"ВЕЧЕРНИЙ КАДР": [
+"ABENDBILD",
+"EVENING FRAME",
+"ВЕЧІРНІЙ КАДР"
+],
+"Цена 2 коп.": [
+"Preis 2 Pf.",
+"Price 2p",
+"Ціна 2 коп."
+],
+"Весь город говорит только об этом": [
+"Die ganze Stadt spricht nur darüber",
+"The whole town talks of nothing else",
+"Усе місто говорить тільки про це"
+],
+"Наш корреспондент оказался на месте": [
+"Unser Reporter war zur Stelle",
+"Our reporter happened to be there",
+"Наш кореспондент опинився на місці"
+],
+"с фотоаппаратом и успел сделать кадр.": [
+"mit dem Fotoapparat und drückte ab.",
+"with a camera and got the shot.",
+"з фотоапаратом і встиг зробити кадр."
+],
+"Очевидцы говорят: такого город": [
+"Zeugen sagen: So etwas sah die Stadt",
+"Witnesses say the town has seen",
+"Очевидці кажуть: такого місто"
+],
+"не видел с прошлого лета.": [
+"seit letztem Sommer nicht mehr.",
+"nothing like it since last summer.",
+"не бачило з минулого літа."
+],
+"Подробности читайте": [
+"Mehr dazu lesen Sie",
+"Read the full story",
+"Подробиці читайте"
+],
+"в следующем номере.": [
+"in der nächsten Ausgabe.",
+"in the next issue.",
+"у наступному номері."
+],
+"ОДИН КАДР, ДЕВЯТЬ ЭПОХ": [
+"EIN BILD, NEUN EPOCHEN",
+"ONE FRAME, NINE ERAS",
+"ОДИН КАДР, ДЕВ'ЯТЬ ЕПОХ"
+],
+"фотобудка": [
+"fotoautomat",
+"photo booth",
+"фотобудка"
+],
+"КОНТАКТНЫЙ ЛИСТ": [
+"KONTAKTABZUG",
+"CONTACT SHEET",
+"КОНТАКТНИЙ АРКУШ"
+],
+"Не удалось сохранить снимок": [
+"Das Bild konnte nicht gespeichert werden",
+"Could not save the picture",
+"Не вдалося зберегти знімок"
+],
+"Не удалось подготовить плёнку": [
+"Der Film konnte nicht vorbereitet werden",
+"Could not prepare the film",
+"Не вдалося підготувати плівку"
+],
+"Один кадр": [
+"Einzelbild",
+"Single shot",
+"Один кадр"
+],
+"Обычное нажатие, обычный снимок.": [
+"Einmal drücken, ein Bild.",
+"One press, one picture.",
+"Звичайне натискання, звичайний знімок."
+],
+"Живое фото": [
+"Live-Foto",
+"Living photo",
+"Живе фото"
+],
+"Снимок вместе с двумя секундами движения. В галерее оживает, если его удержать.": [
+"Ein Bild mit zwei Sekunden Bewegung. In der Galerie wird es beim Gedrückthalten lebendig.",
+"A picture with two seconds of movement. Hold it in the gallery and it comes alive.",
+"Знімок разом із двома секундами руху. У галереї оживає, якщо його утримати."
+],
+"Серия": [
+"Serie",
+"Burst",
+"Серія"
+],
+"Шесть снимков подряд. Готовый материал для мини-фильма.": [
+"Sechs Bilder hintereinander. Fertiges Material für einen Minifilm.",
+"Six pictures in a row. Ready material for a mini film.",
+"Шість знімків поспіль. Готовий матеріал для мініфільму."
+],
+"Поставь телефон, а он сам подскажет позы и снимет восемь кадров.": [
+"Stell das Handy hin: Es schlägt Posen vor und macht acht Bilder.",
+"Put the phone down: it suggests poses and takes eight pictures.",
+"Постав телефон, а він сам підкаже пози й зніме вісім кадрів."
+],
+"Мультик": [
+"Trickfilm",
+"Stop motion",
+"Мультик"
+],
+"Двигай предмет понемногу и снимай: прошлый кадр просвечивает. Потом собери мини-фильм в темпе «Мультфильм».": [
+"Bewege den Gegenstand Stück für Stück: Das letzte Bild schimmert durch. Dann mach daraus einen Minifilm im Tempo «Trickfilm».",
+"Move the thing a little and shoot: the last frame shows through. Then make a mini film at the «Cartoon» pace.",
+"Рухай предмет потроху й знімай: минулий кадр просвічує. Потім збери мініфільм у темпі «Мультфільм»."
+],
+"Таймлапс": [
+"Zeitraffer",
+"Time-lapse",
+"Таймлапс"
+],
+"Телефон сам снимает раз в три секунды, пока не остановишь. Закат, стройка, дорога.": [
+"Das Handy fotografiert alle drei Sekunden, bis du stoppst. Sonnenuntergang, Baustelle, Straße.",
+"The phone shoots every three seconds until you stop it. Sunset, building site, road.",
+"Телефон сам знімає раз на три секунди, доки не зупиниш. Захід сонця, будівництво, дорога."
+],
+"Фотобудка": [
+"Fotoautomat",
+"Photo booth",
+"Фотобудка"
+],
+"Четыре кадра с отсчётом на одной ленте.": [
+"Vier Bilder mit Countdown auf einem Streifen.",
+"Four frames with a countdown on one strip.",
+"Чотири кадри з відліком на одній стрічці."
+],
+"Двойная экспозиция": [
+"Doppelbelichtung",
+"Double exposure",
+"Подвійна експозиція"
+],
+"Два снимка ложатся друг на друга.": [
+"Zwei Bilder legen sich übereinander.",
+"Two pictures lie on top of each other.",
+"Два знімки лягають один на одного."
+],
+"Смотри прямо в камеру": [
+"Schau direkt in die Kamera",
+"Look straight at the camera",
+"Дивись просто в камеру"
+],
+"Поверни голову вправо": [
+"Dreh den Kopf nach rechts",
+"Turn your head to the right",
+"Поверни голову праворуч"
+],
+"Взгляд вниз, лёгкая улыбка": [
+"Blick nach unten, leichtes Lächeln",
+"Look down, a slight smile",
+"Погляд униз, легка усмішка"
+],
+"Посмотри через плечо": [
+"Schau über die Schulter",
+"Look over your shoulder",
+"Подивись через плече"
+],
+"Рука у лица": [
+"Hand ans Gesicht",
+"A hand by your face",
+"Рука біля обличчя"
+],
+"Закрой глаза": [
+"Schließ die Augen",
+"Close your eyes",
+"Заплющ очі"
+],
+"Засмейся вслух": [
+"Lach laut",
+"Laugh out loud",
+"Засмійся вголос"
+],
+"Просто будь собой": [
+"Sei einfach du selbst",
+"Just be yourself",
+"Просто будь собою"
+],
+"Вдвоём": [
+"Zu zweit",
+"Two of us",
+"Удвох"
+],
+"Встаньте рядом": [
+"Stellt euch nebeneinander",
+"Stand side by side",
+"Станьте поруч"
+],
+"Лоб ко лбу": [
+"Stirn an Stirn",
+"Forehead to forehead",
+"Чоло до чола"
+],
+"Посмотрите друг на друга": [
+"Schaut euch an",
+"Look at each other",
+"Подивіться одне на одного"
+],
+"Один шепчет на ухо": [
+"Einer flüstert ins Ohr",
+"One whispers in the other's ear",
+"Один шепоче на вухо"
+],
+"Обнимитесь": [
+"Umarmt euch",
+"Hug",
+"Обійміться"
+],
+"Возьмитесь за руки": [
+"Nehmt euch an den Händen",
+"Hold hands",
+"Візьміться за руки"
+],
+"Рассмешите друг друга": [
+"Bringt euch zum Lachen",
+"Make each other laugh",
+"Розсмішіть одне одного"
+],
+"Спина к спине": [
+"Rücken an Rücken",
+"Back to back",
+"Спина до спини"
+],
+"Друзья": [
+"Freunde",
+"Friends",
+"Друзі"
+],
+"Все вместе поближе": [
+"Alle dicht zusammen",
+"Everyone closer together",
+"Усі разом ближче"
+],
+"Скорчите рожи": [
+"Schneidet Grimassen",
+"Pull faces",
+"Скорчіть пики"
+],
+"Все смотрят на одного": [
+"Alle schauen eine Person an",
+"Everyone look at one person",
+"Усі дивляться на одного"
+],
+"Прыжок на счёт": [
+"Sprung auf Kommando",
+"Jump on the count",
+"Стрибок на рахунок"
+],
+"Обнимитесь за плечи": [
+"Arme um die Schultern",
+"Arms round shoulders",
+"Обійміться за плечі"
+],
+"Серьёзные лица": [
+"Ernste Gesichter",
+"Serious faces",
+"Серйозні обличчя"
+],
+"Помашите в камеру": [
+"Winkt in die Kamera",
+"Wave at the camera",
+"Помахайте в камеру"
+],
+"Свободный кадр": [
+"Freies Bild",
+"Free frame",
+"Вільний кадр"
+],
+"В полный рост": [
+"Ganzkörper",
+"Full length",
+"На повен зріст"
+],
+"Шаг к камере": [
+"Ein Schritt zur Kamera",
+"A step towards the camera",
+"Крок до камери"
+],
+"Руки в карманы": [
+"Hände in die Taschen",
+"Hands in pockets",
+"Руки в кишені"
+],
+"Обернись на ходу": [
+"Dreh dich im Gehen um",
+"Turn round as you walk",
+"Озирнись на ходу"
+],
+"Обопрись о стену": [
+"Lehn dich an die Wand",
+"Lean on the wall",
+"Обіприся на стіну"
+],
+"Поправь воротник": [
+"Richte den Kragen",
+"Fix your collar",
+"Поправ комір"
+],
+"Сядь на край": [
+"Setz dich auf die Kante",
+"Sit on the edge",
+"Сядь на край"
+],
+"Смотри вдаль": [
+"Schau in die Ferne",
+"Look into the distance",
+"Дивись у далечінь"
+],
+"Последний кадр твой": [
+"Das letzte Bild gehört dir",
+"The last frame is yours",
+"Останній кадр твій"
+],
+"Сними чью-то тень": [
+"Fotografiere einen fremden Schatten",
+"Shoot someone's shadow",
+"Зніми чиюсь тінь"
+],
+"Найди что-нибудь красное": [
+"Finde etwas Rotes",
+"Find something red",
+"Знайди щось червоне"
+],
+"Сними отражение": [
+"Fotografiere eine Spiegelung",
+"Shoot a reflection",
+"Зніми відображення"
+],
+"Руки за делом": [
+"Hände bei der Arbeit",
+"Hands at work",
+"Руки за роботою"
+],
+"Самое старое, что есть дома": [
+"Das Älteste, was du zu Hause hast",
+"The oldest thing at home",
+"Найстаріше, що є вдома"
+],
+"Окно с необычной стороны": [
+"Ein Fenster aus ungewöhnlicher Sicht",
+"A window from an odd angle",
+"Вікно з незвичного боку"
+],
+"Кто-то смеётся": [
+"Jemand lacht",
+"Someone laughing",
+"Хтось сміється"
+],
+"Дорога, по которой ты ходишь каждый день": [
+"Der Weg, den du jeden Tag gehst",
+"The road you walk every day",
+"Дорога, якою ти ходиш щодня"
+],
+"Небо прямо сейчас": [
+"Der Himmel genau jetzt",
+"The sky right now",
+"Небо просто зараз"
+],
+"Еда, как на открытке": [
+"Essen wie auf einer Postkarte",
+"Food like on a postcard",
+"Їжа, як на листівці"
+],
+"Две одинаковые вещи": [
+"Zwei gleiche Dinge",
+"Two identical things",
+"Дві однакові речі"
+],
+"Портрет без лица": [
+"Porträt ohne Gesicht",
+"A portrait without a face",
+"Портрет без обличчя"
+],
+"Лестница": [
+"Treppe",
+"Stairs",
+"Сходи"
+],
+"Свет лампы вечером": [
+"Lampenlicht am Abend",
+"Lamplight in the evening",
+"Світло лампи ввечері"
+],
+"Животное крупно": [
+"Ein Tier ganz nah",
+"An animal close up",
+"Тварина великим планом"
+],
+"Друг, который не позирует": [
+"Ein Freund, der nicht posiert",
+"A friend who isn't posing",
+"Друг, який не позує"
+],
+"Что лежит в кармане": [
+"Was in der Tasche steckt",
+"What's in your pocket",
+"Що лежить у кишені"
+],
+"Дверь": [
+"Tür",
+"A door",
+"Двері"
+],
+"Сними с пола": [
+"Fotografiere vom Boden aus",
+"Shoot from the floor",
+"Зніми з підлоги"
+],
+"Сними сверху вниз": [
+"Fotografiere von oben nach unten",
+"Shoot straight down",
+"Зніми згори вниз"
+],
+"Старый дом": [
+"Altes Haus",
+"An old house",
+"Старий будинок"
+],
+"Обувь": [
+"Schuhe",
+"Shoes",
+"Взуття"
+],
+"Чашка и пар": [
+"Tasse und Dampf",
+"A cup and steam",
+"Чашка й пара"
+],
+"Что-то круглое": [
+"Etwas Rundes",
+"Something round",
+"Щось кругле"
+],
+"Пустая улица": [
+"Leere Straße",
+"An empty street",
+"Порожня вулиця"
+],
+"Деревья на фоне неба": [
+"Bäume vor dem Himmel",
+"Trees against the sky",
+"Дерева на тлі неба"
+],
+"Вывеска или надпись": [
+"Schild oder Schriftzug",
+"A sign or lettering",
+"Вивіска або напис"
+],
+"Своё отражение": [
+"Dein Spiegelbild",
+"Your own reflection",
+"Своє відображення"
+],
+"Вещь из детства": [
+"Ein Ding aus der Kindheit",
+"A thing from childhood",
+"Річ із дитинства"
+],
+"Последний луч солнца": [
+"Der letzte Sonnenstrahl",
+"The last ray of sun",
+"Останній промінь сонця"
+],
+"Движение: пусть кадр смажется": [
+"Bewegung: Lass das Bild verwischen",
+"Movement: let the frame blur",
+"Рух: нехай кадр змажеться"
+],
+"Трейлер": [
+"Trailer",
+"Trailer",
+"Трейлер"
+],
+"Пять кадров, и твой день выглядит как кино.": [
+"Fünf Einstellungen, und dein Tag sieht aus wie Kino.",
+"Five shots and your day looks like a movie.",
+"П'ять кадрів, і твій день має вигляд кіно."
+],
+"Скоро на экранах": [
+"Bald im Kino",
+"Coming soon",
+"Скоро на екранах"
+],
+"Продолжение следует": [
+"Fortsetzung folgt",
+"To be continued",
+"Далі буде"
+],
+"Общий план: где всё происходит": [
+"Totale: wo alles passiert",
+"Wide shot: where it all happens",
+"Загальний план: де все відбувається"
+],
+"Ноги идут к камере": [
+"Füße gehen auf die Kamera zu",
+"Feet walk towards the camera",
+"Ноги йдуть до камери"
+],
+"Глаза крупно": [
+"Augen ganz nah",
+"Eyes close up",
+"Очі великим планом"
+],
+"Рука берёт предмет": [
+"Eine Hand nimmt einen Gegenstand",
+"A hand picks something up",
+"Рука бере предмет"
+],
+"Герой уходит вдаль": [
+"Der Held geht davon",
+"The hero walks away",
+"Герой іде вдалину"
+],
+"Немая комедия": [
+"Stummfilmkomödie",
+"Silent comedy",
+"Німа комедія"
+],
+"Играй жестами, звук не нужен.": [
+"Spiel mit Gesten, Ton brauchst du nicht.",
+"Act with gestures, no sound needed.",
+"Грай жестами, звук не потрібен."
+],
+"Удивительный случай": [
+"Ein erstaunlicher Fall",
+"An amazing incident",
+"Дивовижний випадок"
+],
+"Конец": [
+"Ende",
+"The End",
+"Кінець"
+],
+"Герой входит и кланяется": [
+"Der Held tritt auf und verbeugt sich",
+"The hero enters and bows",
+"Герой входить і вклоняється"
+],
+"Он что-то ищет": [
+"Er sucht etwas",
+"He is looking for something",
+"Він щось шукає"
+],
+"Удивление крупно": [
+"Staunen ganz nah",
+"Surprise close up",
+"Подив великим планом"
+],
+"Погоня": [
+"Verfolgungsjagd",
+"A chase",
+"Погоня"
+],
+"Общий поклон": [
+"Alle verbeugen sich",
+"Everyone bows",
+"Спільний уклін"
+],
+"Поездка": [
+"Reise",
+"Trip",
+"Подорож"
+],
+"Собирай кадры весь день, приложение подождёт.": [
+"Sammle den ganzen Tag Aufnahmen, die App wartet.",
+"Collect shots all day, the app will wait.",
+"Збирай кадри весь день, застосунок зачекає."
+],
+"Наша поездка": [
+"Unsere Reise",
+"Our trip",
+"Наша подорож"
+],
+"Домой": [
+"Nach Hause",
+"Heading home",
+"Додому"
+],
+"Сборы: сумка или билет": [
+"Packen: Tasche oder Ticket",
+"Packing: a bag or a ticket",
+"Збори: сумка або квиток"
+],
+"Вид из окна в пути": [
+"Blick aus dem Fenster unterwegs",
+"The view from the window",
+"Краєвид із вікна в дорозі"
+],
+"Первый взгляд на место": [
+"Der erste Blick auf den Ort",
+"First look at the place",
+"Перший погляд на місце"
+],
+"Кто рядом с тобой": [
+"Wer neben dir ist",
+"Who is next to you",
+"Хто поруч із тобою"
+],
+"Что ели": [
+"Was es zu essen gab",
+"What you ate",
+"Що їли"
+],
+"Закат или огни": [
+"Sonnenuntergang oder Lichter",
+"Sunset or lights",
+"Захід сонця або вогні"
+],
+"Домашнее видео": [
+"Heimvideo",
+"Home video",
+"Домашнє відео"
+],
+"Кассета из 1988 года, которую нашли на антресоли.": [
+"Eine Kassette von 1988, gefunden auf dem Dachboden.",
+"A tape from 1988 found in the attic.",
+"Касета 1988 року, яку знайшли на антресолях."
+],
+"Проведи камерой по комнате": [
+"Schwenk durch das Zimmer",
+"Pan across the room",
+"Проведи камерою по кімнаті"
+],
+"Кто-нибудь машет в камеру": [
+"Jemand winkt in die Kamera",
+"Someone waves at the camera",
+"Хтось махає в камеру"
+],
+"Резко приблизь лицо": [
+"Zoome schnell auf ein Gesicht",
+"Zoom in fast on a face",
+"Різко наблизь обличчя"
+],
+"Все вместе": [
+"Alle zusammen",
+"Everyone together",
+"Усі разом"
+],
+"История двоих": [
+"Geschichte zu zweit",
+"A story of two",
+"Історія двох"
+],
+"Подарок на годовщину за пять минут.": [
+"Ein Geschenk zum Jahrestag in fünf Minuten.",
+"An anniversary gift in five minutes.",
+"Подарунок на річницю за п'ять хвилин."
+],
+"Мы": [
+"Wir",
+"Us",
+"Ми"
+],
+"И это только начало": [
+"Und das ist erst der Anfang",
+"And this is only the beginning",
+"І це тільки початок"
+],
+"Руки рядом": [
+"Hände nebeneinander",
+"Hands side by side",
+"Руки поруч"
+],
+"Она или он улыбается": [
+"Sie oder er lächelt",
+"She or he smiles",
+"Вона або він усміхається"
+],
+"Вы идёте, камера сзади": [
+"Ihr geht, Kamera von hinten",
+"You walk, camera behind",
+"Ви йдете, камера ззаду"
+],
+"Смех": [
+"Lachen",
+"Laughter",
+"Сміх"
+],
+"Объятие": [
+"Umarmung",
+"A hug",
+"Обійми"
+],
+"День рождения": [
+"Geburtstag",
+"Birthday",
+"День народження"
+],
+"Снимок праздника, который захочется пересмотреть.": [
+"Ein Festvideo, das man immer wieder ansehen will.",
+"A party film you will want to watch again.",
+"Знімок свята, який захочеться передивитися."
+],
+"С днём рождения!": [
+"Alles Gute zum Geburtstag!",
+"Happy birthday!",
+"З днем народження!"
+],
+"До следующего года": [
+"Bis zum nächsten Jahr",
+"See you next year",
+"До наступного року"
+],
+"Стол или торт": [
+"Tisch oder Torte",
+"The table or the cake",
+"Стіл або торт"
+],
+"Гости говорят «Поздравляем!»": [
+"Die Gäste rufen «Herzlichen Glückwunsch!»",
+"Guests shout «Congratulations!»",
+"Гості кажуть «Вітаємо!»"
+],
+"Именинник задувает свечи": [
+"Das Geburtstagskind pustet die Kerzen aus",
+"The candles are blown out",
+"Іменинник задуває свічки"
+],
+"Танцы": [
+"Tanzen",
+"Dancing",
+"Танці"
+],
+"Все в камеру": [
+"Alle in die Kamera",
+"Everyone to the camera",
+"Усі в камеру"
+],
+"Улица за 15 секунд": [
+"Straße in 15 Sekunden",
+"A street in 15 seconds",
+"Вулиця за 15 секунд"
+],
+"Четыре быстрых кадра, пока ждёшь зелёный.": [
+"Vier schnelle Aufnahmen, während du auf Grün wartest.",
+"Four quick shots while you wait for the green light.",
+"Чотири швидкі кадри, поки чекаєш на зелений."
+],
+"Ноги идут по тротуару": [
+"Füße auf dem Gehweg",
+"Feet on the pavement",
+"Ноги йдуть тротуаром"
+],
+"Вывеска или витрина": [
+"Schild oder Schaufenster",
+"A sign or a shop window",
+"Вивіска або вітрина"
+],
+"Люди проходят мимо": [
+"Leute gehen vorbei",
+"People walk past",
+"Люди проходять повз"
+],
+"Небо между домами": [
+"Himmel zwischen den Häusern",
+"Sky between the houses",
+"Небо між будинками"
+],
+"Чашка кофе": [
+"Eine Tasse Kaffee",
+"A cup of coffee",
+"Чашка кави"
+],
+"Уютный ролик на завтрак.": [
+"Ein gemütlicher Clip zum Frühstück.",
+"A cosy clip for breakfast.",
+"Затишний ролик на сніданок."
+],
+"Пар над чашкой, крупно": [
+"Dampf über der Tasse, ganz nah",
+"Steam over the cup, close up",
+"Пара над чашкою, великим планом"
+],
+"Рука берёт чашку": [
+"Eine Hand nimmt die Tasse",
+"A hand takes the cup",
+"Рука бере чашку"
+],
+"Глоток и улыбка": [
+"Ein Schluck und ein Lächeln",
+"A sip and a smile",
+"Ковток і усмішка"
+],
+"Вид из окна": [
+"Blick aus dem Fenster",
+"The view from the window",
+"Краєвид із вікна"
+],
+"Звезда с хвостом": [
+"Star mit Schwanz",
+"A star with a tail",
+"Зірка з хвостом"
+],
+"Питомец играет главную роль.": [
+"Dein Haustier spielt die Hauptrolle.",
+"Your pet plays the lead.",
+"Улюбленець грає головну роль."
+],
+"Наш герой": [
+"Unser Held",
+"Our hero",
+"Наш герой"
+],
+"Он спит или делает вид": [
+"Er schläft oder tut so",
+"He sleeps or pretends to",
+"Він спить або вдає"
+],
+"Нос крупно": [
+"Nase ganz nah",
+"The nose close up",
+"Ніс великим планом"
+],
+"Он бежит к тебе": [
+"Er rennt zu dir",
+"He runs to you",
+"Він біжить до тебе"
+],
+"Получает награду": [
+"Er bekommt eine Belohnung",
+"He gets a treat",
+"Отримує винагороду"
+],
+"Прощальный взгляд": [
+"Ein Blick zum Abschied",
+"A farewell look",
+"Прощальний погляд"
+],
+"Готовим дома": [
+"Wir kochen zu Hause",
+"Cooking at home",
+"Готуємо вдома"
+],
+"Рецепт без единого слова.": [
+"Ein Rezept ohne ein Wort.",
+"A recipe without a single word.",
+"Рецепт без жодного слова."
+],
+"Сегодня на ужин": [
+"Heute zum Abendessen",
+"Tonight's dinner",
+"Сьогодні на вечерю"
+],
+"Приятного аппетита": [
+"Guten Appetit",
+"Enjoy your meal",
+"Смачного"
+],
+"Продукты на столе": [
+"Zutaten auf dem Tisch",
+"Ingredients on the table",
+"Продукти на столі"
+],
+"Нож, доска, руки": [
+"Messer, Brett, Hände",
+"Knife, board, hands",
+"Ніж, дошка, руки"
+],
+"Сковорода шипит": [
+"Die Pfanne zischt",
+"The pan sizzles",
+"Пательня шкварчить"
+],
+"Секретная приправа": [
+"Die geheime Zutat",
+"The secret spice",
+"Секретна приправа"
+],
+"Готовая тарелка": [
+"Der fertige Teller",
+"The finished plate",
+"Готова тарілка"
+],
+"Первая проба": [
+"Der erste Bissen",
+"The first taste",
+"Перша проба"
+],
+"Тренировка": [
+"Training",
+"Workout",
+"Тренування"
+],
+"Рывок, пот, победа. Снимай с пола.": [
+"Kraft, Schweiß, Sieg. Filme vom Boden aus.",
+"Effort, sweat, victory. Shoot from the floor.",
+"Ривок, піт, перемога. Знімай із підлоги."
+],
+"Шнурки затянуты": [
+"Die Schnürsenkel sind fest",
+"Laces tied",
+"Шнурівки затягнуті"
+],
+"Первое движение": [
+"Die erste Bewegung",
+"The first move",
+"Перший рух"
+],
+"Лицо крупно, тяжело": [
+"Gesicht ganz nah, es ist schwer",
+"Face close up, it's hard",
+"Обличчя великим планом, важко"
+],
+"Последний повтор": [
+"Die letzte Wiederholung",
+"The last rep",
+"Останній повтор"
+],
+"Ты сел и выдохнул": [
+"Du setzt dich und atmest aus",
+"You sit down and breathe out",
+"Ти сів і видихнув"
+],
+"Фонари, окна и мокрый асфальт.": [
+"Laternen, Fenster und nasser Asphalt.",
+"Lamps, windows and wet asphalt.",
+"Ліхтарі, вікна й мокрий асфальт."
+],
+"До утра": [
+"Bis zum Morgen",
+"Until morning",
+"До ранку"
+],
+"Огни издалека": [
+"Lichter in der Ferne",
+"Lights in the distance",
+"Вогні здалеку"
+],
+"Отражение в луже или стекле": [
+"Spiegelung in Pfütze oder Glas",
+"A reflection in a puddle or glass",
+"Відображення в калюжі або склі"
+],
+"Машины проезжают мимо": [
+"Autos fahren vorbei",
+"Cars drive past",
+"Машини проїжджають повз"
+],
+"Кто-то под фонарём": [
+"Jemand unter einer Laterne",
+"Someone under a street lamp",
+"Хтось під ліхтарем"
+],
+"Витрина крупно": [
+"Schaufenster ganz nah",
+"A shop window close up",
+"Вітрина великим планом"
+],
+"Ты уходишь в темноту": [
+"Du gehst in die Dunkelheit",
+"You walk into the dark",
+"Ти йдеш у темряву"
+],
+"Мой дом": [
+"Mein Zuhause",
+"My home",
+"Мій дім"
+],
+"Запомни эти стены такими.": [
+"Behalte diese Wände so in Erinnerung.",
+"Remember these walls as they are.",
+"Запам'ятай ці стіни такими."
+],
+"Здесь мы живём": [
+"Hier wohnen wir",
+"This is where we live",
+"Тут ми живемо"
+],
+"Входная дверь открывается": [
+"Die Haustür geht auf",
+"The front door opens",
+"Вхідні двері відчиняються"
+],
+"Проход по коридору": [
+"Gang durch den Flur",
+"A walk down the hall",
+"Прохід коридором"
+],
+"Любимый угол": [
+"Der Lieblingsplatz",
+"The favourite corner",
+"Улюблений куток"
+],
+"Кухня и кто на ней": [
+"Die Küche und wer dort ist",
+"The kitchen and who is in it",
+"Кухня і хто на ній"
+],
+"Окно и то, что за ним": [
+"Das Fenster und was dahinter liegt",
+"The window and what's beyond it",
+"Вікно і те, що за ним"
+],
+"Помаши в зеркало": [
+"Wink in den Spiegel",
+"Wave at the mirror",
+"Помахай у дзеркало"
+],
+"Прогулка на минуту": [
+"Spaziergang, eine Minute",
+"A one-minute walk",
+"Прогулянка на хвилину"
+],
+"Настоящий маленький фильм об одной улице.": [
+"Ein echter kleiner Film über eine Straße.",
+"A real little film about one street.",
+"Справжній маленький фільм про одну вулицю."
+],
+"Одна улица": [
+"Eine Straße",
+"One street",
+"Одна вулиця"
+],
+"Конец прогулки": [
+"Ende des Spaziergangs",
+"End of the walk",
+"Кінець прогулянки"
+],
+"Дверь закрывается за тобой": [
+"Die Tür fällt hinter dir zu",
+"The door closes behind you",
+"Двері зачиняються за тобою"
+],
+"Дорога под ногами": [
+"Der Weg unter den Füßen",
+"The road under your feet",
+"Дорога під ногами"
+],
+"Самый старый дом": [
+"Das älteste Haus",
+"The oldest house",
+"Найстаріший будинок"
+],
+"Кто-то занят делом": [
+"Jemand ist beschäftigt",
+"Someone busy with something",
+"Хтось зайнятий справою"
+],
+"Деталь: ручка, замок, трещина": [
+"Detail: Klinke, Schloss, Riss",
+"A detail: handle, lock, crack",
+"Деталь: ручка, замок, тріщина"
+],
+"Транспорт проезжает мимо": [
+"Ein Fahrzeug fährt vorbei",
+"Traffic passes by",
+"Транспорт проїжджає повз"
+],
+"Животное или птица": [
+"Ein Tier oder Vogel",
+"An animal or a bird",
+"Тварина або птах"
+],
+"Лавка, рынок или кафе": [
+"Laden, Markt oder Café",
+"A shop, market or café",
+"Крамниця, ринок або кафе"
+],
+"Обернись назад": [
+"Dreh dich um",
+"Look back",
+"Озирнись назад"
+],
+"Твоя тень на земле": [
+"Dein Schatten auf dem Boden",
+"Your shadow on the ground",
+"Твоя тінь на землі"
+],
+"Небо, камера медленно вверх": [
+"Himmel, Kamera langsam nach oben",
+"Sky, camera slowly up",
+"Небо, камера повільно вгору"
+],
+"Путешествие на минуту": [
+"Reise, eine Minute",
+"A one-minute journey",
+"Подорож на хвилину"
+],
+"Один день в дороге. Телефон можно убирать между кадрами.": [
+"Ein Tag unterwegs. Zwischen den Aufnahmen kannst du das Handy weglegen.",
+"A day on the road. You can put the phone away between shots.",
+"Один день у дорозі. Телефон можна прибирати між кадрами."
+],
+"В пути": [
+"Unterwegs",
+"On the way",
+"У дорозі"
+],
+"Мы ещё вернёмся": [
+"Wir kommen wieder",
+"We'll be back",
+"Ми ще повернемося"
+],
+"Чемодан или рюкзак закрывается": [
+"Koffer oder Rucksack geht zu",
+"A suitcase or backpack closes",
+"Валіза або рюкзак закривається"
+],
+"Билет, карта или навигатор": [
+"Ticket, Karte oder Navi",
+"A ticket, map or sat nav",
+"Квиток, мапа або навігатор"
+],
+"Колёса, крыло или рельсы": [
+"Räder, Flügel oder Gleise",
+"Wheels, a wing or rails",
+"Колеса, крило або рейки"
+],
+"Лицо того, кто едет рядом": [
+"Das Gesicht der Begleitung",
+"The face of who travels with you",
+"Обличчя того, хто їде поруч"
+],
+"Первый шаг на новом месте": [
+"Der erste Schritt am neuen Ort",
+"The first step in a new place",
+"Перший крок на новому місці"
+],
+"Главное место целиком": [
+"Der wichtigste Ort, ganz",
+"The main sight, all of it",
+"Головне місце повністю"
+],
+"Местная еда": [
+"Essen von hier",
+"Local food",
+"Місцева їжа"
+],
+"Мелочь, которую ты запомнишь": [
+"Eine Kleinigkeit, die bleibt",
+"A small thing you'll remember",
+"Дрібниця, яку ти запам'ятаєш"
+],
+"Все вместе машут": [
+"Alle winken zusammen",
+"Everyone waves",
+"Усі разом махають"
+],
+"Последний свет дня": [
+"Das letzte Licht des Tages",
+"The last light of the day",
+"Останнє світло дня"
+],
+"Один мой день": [
+"Ein Tag von mir",
+"A day of mine",
+"Один мій день"
+],
+"От будильника до лампы у кровати.": [
+"Vom Wecker bis zur Nachttischlampe.",
+"From the alarm clock to the bedside lamp.",
+"Від будильника до лампи біля ліжка."
+],
+"Обычный день": [
+"Ein ganz normaler Tag",
+"An ordinary day",
+"Звичайний день"
+],
+"И завтра снова": [
+"Und morgen wieder",
+"And again tomorrow",
+"І завтра знову"
+],
+"Будильник или утренний свет": [
+"Wecker oder Morgenlicht",
+"The alarm or morning light",
+"Будильник або ранкове світло"
+],
+"Зеркало, зубная щётка": [
+"Spiegel, Zahnbürste",
+"Mirror, toothbrush",
+"Дзеркало, зубна щітка"
+],
+"Завтрак": [
+"Frühstück",
+"Breakfast",
+"Сніданок"
+],
+"Дорога": [
+"Der Weg",
+"The road",
+"Дорога"
+],
+"Чем заняты руки": [
+"Was die Hände tun",
+"What your hands are doing",
+"Чим зайняті руки"
+],
+"Кто рассмешил тебя сегодня": [
+"Wer dich heute zum Lachen brachte",
+"Who made you laugh today",
+"Хто розсмішив тебе сьогодні"
+],
+"Обед": [
+"Mittagessen",
+"Lunch",
+"Обід"
+],
+"Путь домой": [
+"Der Heimweg",
+"The way home",
+"Шлях додому"
+],
+"Вечер, лампа": [
+"Abend, Lampe",
+"Evening, a lamp",
+"Вечір, лампа"
+],
+"Свет гаснет": [
+"Das Licht geht aus",
+"The light goes out",
+"Світло гасне"
+],
+"Двое, целая минута": [
+"Zu zweit, eine ganze Minute",
+"Two people, a whole minute",
+"Двоє, ціла хвилина"
+],
+"Прогулка, взгляды, руки. Попроси друга подержать телефон.": [
+"Spaziergang, Blicke, Hände. Bitte jemanden, das Handy zu halten.",
+"A walk, glances, hands. Ask a friend to hold the phone.",
+"Прогулянка, погляди, руки. Попроси друга потримати телефон."
+],
+"Двое": [
+"Zwei",
+"Two",
+"Двоє"
+],
+"Она ждёт": [
+"Sie wartet",
+"She waits",
+"Вона чекає"
+],
+"Он подходит": [
+"Er kommt dazu",
+"He walks up",
+"Він підходить"
+],
+"Встреча взглядов": [
+"Die Blicke treffen sich",
+"Eyes meet",
+"Зустріч поглядів"
+],
+"Идёте рядом, камера сзади": [
+"Ihr geht nebeneinander, Kamera von hinten",
+"You walk together, camera behind",
+"Ідете поруч, камера ззаду"
+],
+"Смех над чем-то глупым": [
+"Lachen über etwas Albernes",
+"Laughing at something silly",
+"Сміх над чимось дурним"
+],
+"Руки крупно": [
+"Hände ganz nah",
+"Hands close up",
+"Руки великим планом"
+],
+"Танец без музыки": [
+"Tanz ohne Musik",
+"A dance without music",
+"Танець без музики"
+],
+"Уходите вдаль": [
+"Ihr geht davon",
+"You walk into the distance",
+"Ідете вдалину"
+],
+"Праздник дома": [
+"Fest zu Hause",
+"A party at home",
+"Свято вдома"
+],
+"Новый год, юбилей, встреча друзей. Как кассета из шкафа.": [
+"Silvester, Jubiläum, Freunde. Wie eine Kassette aus dem Schrank.",
+"New Year, an anniversary, friends. Like a tape from the cupboard.",
+"Новий рік, ювілей, зустріч друзів. Як касета з шафи."
+],
+"Наш праздник": [
+"Unser Fest",
+"Our party",
+"Наше свято"
+],
+"До новых встреч": [
+"Bis zum nächsten Mal",
+"Until we meet again",
+"До нових зустрічей"
+],
+"Накрытый стол": [
+"Der gedeckte Tisch",
+"The table is set",
+"Накритий стіл"
+],
+"Гости у двери": [
+"Gäste an der Tür",
+"Guests at the door",
+"Гості біля дверей"
+],
+"Общий тост": [
+"Alle stoßen an",
+"A toast together",
+"Спільний тост"
+],
+"Самый маленький гость": [
+"Der kleinste Gast",
+"The youngest guest",
+"Найменший гість"
+],
+"Самый старший гость": [
+"Der älteste Gast",
+"The oldest guest",
+"Найстарший гість"
+],
+"Подарок открывают": [
+"Ein Geschenk wird ausgepackt",
+"A present is opened",
+"Подарунок відкривають"
+],
+"Все танцуют": [
+"Alle tanzen",
+"Everyone dances",
+"Усі танцюють"
+],
+"Кто моет посуду": [
+"Wer abwäscht",
+"Who does the dishes",
+"Хто миє посуд"
+],
+"Общий кадр, все кричат": [
+"Alle zusammen, alle rufen",
+"Everyone together, shouting",
+"Спільний кадр, усі кричать"
+],
+"Письмо в будущее": [
+"Brief an die Zukunft",
+"A letter to the future",
+"Лист у майбутнє"
+],
+"Поговори с собой, каким ты станешь через десять лет.": [
+"Sprich mit dir selbst in zehn Jahren.",
+"Talk to the person you'll be in ten years.",
+"Поговори із собою, яким ти станеш через десять років."
+],
+"Мне через десять лет": [
+"An mich in zehn Jahren",
+"To me in ten years",
+"Мені через десять років"
+],
+"До встречи": [
+"Bis bald",
+"See you",
+"До зустрічі"
+],
+"Назови сегодняшнее число": [
+"Nenne das heutige Datum",
+"Say today's date",
+"Назви сьогоднішнє число"
+],
+"Покажи, где ты живёшь": [
+"Zeig, wo du wohnst",
+"Show where you live",
+"Покажи, де ти живеш"
+],
+"Чему ты сейчас радуешься": [
+"Worüber du dich gerade freust",
+"What makes you happy now",
+"Чому ти зараз радієш"
+],
+"Чего ты боишься": [
+"Wovor du Angst hast",
+"What you're afraid of",
+"Чого ти боїшся"
+],
+"Кто сейчас рядом": [
+"Wer gerade bei dir ist",
+"Who is with you now",
+"Хто зараз поруч"
+],
+"О чём не забудь": [
+"Was du nicht vergessen sollst",
+"What not to forget",
+"Про що не забудь"
+],
+"Помаши себе": [
+"Wink dir selbst zu",
+"Wave to yourself",
+"Помахай собі"
+],
+"Сборка остановлена. Все куски на месте.": [
+"Gestoppt. Alle Teile sind noch da.",
+"Stopped. All the pieces are safe.",
+"Збирання зупинено. Усі частини на місці."
+],
+"Неспешно": [
+"Gemütlich",
+"Slow",
+"Неквапливо"
+],
+"Обычно": [
+"Normal",
+"Normal",
+"Звичайно"
+],
+"В ритм музыки": [
+"Im Takt der Musik",
+"To the beat",
+"У ритм музики"
+],
+"Быстро": [
+"Schnell",
+"Fast",
+"Швидко"
+],
+"Мультфильм": [
+"Trickfilm",
+"Cartoon",
+"Мультфільм"
+],
+"Сегодня": [
+"Heute",
+"Today",
+"Сьогодні"
+],
+"Было": [
+"Vorher",
+"Before",
+"Було"
+],
+"Стало": [
+"Nachher",
+"After",
+"Стало"
+],
+"Лоу-фай": [
+"Lo-Fi",
+"Lo-fi",
+"Лоу-фай"
+],
+"Неон 80-х": [
+"Neon der 80er",
+"80s neon",
+"Неон 80-х"
+],
+"Диско": [
+"Disco",
+"Disco",
+"Диско"
+],
+"Сон": [
+"Traum",
+"Dream",
+"Сон"
+],
+"Лето": [
+"Sommer",
+"Summer",
+"Літо"
+],
+"Праздник": [
+"Fest",
+"Party",
+"Свято"
+],
+"Вальс": [
+"Walzer",
+"Waltz",
+"Вальс"
+],
+"Детектив": [
+"Krimi",
+"Detective",
+"Детектив"
+],
+"Восемь бит": [
+"Acht Bit",
+"Eight bit",
+"Вісім біт"
+],
+"Кинопроектор": [
+"Filmprojektor",
+"Film projector",
+"Кінопроєктор"
+],
+"Треск пластинки": [
+"Plattenknistern",
+"Vinyl crackle",
+"Тріск платівки"
+],
+"Дождь": [
+"Regen",
+"Rain",
+"Дощ"
+],
+"Море": [
+"Meer",
+"Sea",
+"Море"
+],
+"еду": [
+"Essen",
+"food",
+"їжу"
+],
+"животное": [
+"ein Tier",
+"an animal",
+"тварину"
+],
+"природу": [
+"Natur",
+"nature",
+"природу"
+],
+"цветы": [
+"Blumen",
+"flowers",
+"квіти"
+],
+"воду или небо": [
+"Wasser oder Himmel",
+"water or sky",
+"воду або небо"
+],
+"город": [
+"Stadt",
+"a city",
+"місто"
+],
+"транспорт": [
+"ein Fahrzeug",
+"a vehicle",
+"транспорт"
+],
+"человека": [
+"einen Menschen",
+"a person",
+"людину"
+],
+"темноту": [
+"Dunkelheit",
+"darkness",
+"темряву"
+],
+"тёплый свет": [
+"warmes Licht",
+"warm light",
+"тепле світло"
+],
+"что-то необычное": [
+"etwas Ungewöhnliches",
+"something unusual",
+"щось незвичне"
+],
+"Не получилось": [
+"Das hat nicht geklappt",
+"That didn't work",
+"Не вийшло"
+],
+"На снимке не нашлось человека. Фон можно менять только на портретах.": [
+"Auf dem Bild ist kein Mensch zu finden. Der Hintergrund lässt sich nur bei Porträts ändern.",
+"No person was found in the picture. The background can only be changed on portraits.",
+"На знімку не знайшлося людини. Тло можна змінювати лише на портретах."
+],
+"Выбери хотя бы два кадра": [
+"Wähle mindestens zwei Bilder",
+"Choose at least two frames",
+"Вибери хоча б два кадри"
+],
+"Без доступа к местоположению город не определить. Его можно вписать самому.": [
+"Ohne Zugriff auf den Standort lässt sich die Stadt nicht bestimmen. Du kannst sie selbst eintippen.",
+"Without access to location the city can't be found. You can type it yourself.",
+"Без доступу до місцеположення місто не визначити. Його можна вписати самому."
+],
+"Каталог съёмки повреждён. Исходники оставлены.": [
+"Das Verzeichnis der Aufnahmen ist beschädigt. Die Originale sind noch da.",
+"The recording catalogue is damaged. The originals were kept.",
+"Каталог зйомки пошкоджено. Вихідні файли залишено."
+],
+"Незавершённые или недоступные куски исключены из ленты; файлы не удалены.": [
+"Unvollständige oder nicht lesbare Teile wurden ausgelassen; die Dateien sind nicht gelöscht.",
+"Unfinished or unreadable pieces were left out; the files were not deleted.",
+"Незавершені або недоступні частини виключено зі стрічки; файли не видалено."
+],
+"Камера не подключена": [
+"Keine Kamera verbunden",
+"The camera is not connected",
+"Камеру не підключено"
+],
+"Файл куска пуст, не завершён или имеет некорректную длительность": [
+"Die Datei ist leer, unvollständig oder hat eine falsche Länge",
+"The file is empty, unfinished or has a wrong length",
+"Файл порожній, не завершений або має некоректну тривалість"
+],
+"Повторное завершение одного куска": [
+"Der Teil wurde schon beendet",
+"This piece was already finished",
+"Повторне завершення однієї частини"
+],
+"Запись или обработка ещё выполняется": [
+"Aufnahme oder Bearbeitung läuft noch",
+"Recording or processing is still running",
+"Запис або обробка ще триває"
+],
+"Отметь клипы, которые войдут в фильм": [
+"Markiere die Clips für den Film",
+"Mark the clips for the film",
+"Познач кліпи, які увійдуть у фільм"
+],
+"Нет записанных кусков для склейки": [
+"Es gibt noch keine Aufnahmen zum Verbinden",
+"There are no recordings to join yet",
+"Немає записаних частин для склейки"
+],
+"Нативный экспортер не подключён": [
+"Der Filmbaustein fehlt",
+"The film exporter is not connected",
+"Експортер не підключено"
+],
+"Готовый ролик не сохранён": [
+"Der fertige Film wurde nicht gespeichert",
+"The finished film was not saved",
+"Готовий ролик не збережено"
+],
+"Клип не найден": [
+"Clip nicht gefunden",
+"Clip not found",
+"Кліп не знайдено"
+],
+"Дождитесь готовности камеры и разрешите микрофон": [
+"Warte, bis die Kamera bereit ist, und erlaube das Mikrofon",
+"Wait for the camera and allow the microphone",
+"Дочекайся готовності камери й дозволь мікрофон"
+],
+"Предыдущая запись ещё не завершена": [
+"Die letzte Aufnahme ist noch nicht beendet",
+"The previous recording has not finished yet",
+"Попередній запис ще не завершено"
+],
+"Нет активной записи": [
+"Es läuft keine Aufnahme",
+"Nothing is being recorded",
+"Немає активного запису"
+],
+"Здесь кусок не разрезать: слишком близко к краю": [
+"Hier geht kein Schnitt: zu nah am Rand",
+"Can't cut here: too close to the edge",
+"Тут частину не розрізати: надто близько до краю"
+],
+"Проверяем": [
+"Wir prüfen",
+"Checking",
+"Перевіряємо"
+],
+"У тебя последняя версия": [
+"Du hast die neueste Version",
+"You have the latest version",
+"У тебе остання версія"
+],
+"Не удалось проверить. Нужен интернет.": [
+"Prüfung nicht möglich. Internet wird gebraucht.",
+"Could not check. Internet is needed.",
+"Не вдалося перевірити. Потрібен інтернет."
+],
+"Скачиваем {}, {}%": [
+"Lade {} herunter, {}%",
+"Downloading {}, {}%",
+"Завантажуємо {}, {}%"
+],
+"Остановить": [
+"Stopp",
+"Stop",
+"Зупинити"
+],
+"Обновление уже здесь": [
+"Das Update ist schon da",
+"The update is already here",
+"Оновлення вже тут"
+],
+"Перезапустить и обновить": [
+"Neu starten und aktualisieren",
+"Restart and update",
+"Перезапустити й оновити"
+],
+"Вышла версия {}": [
+"Version {} ist da",
+"Version {} is out",
+"Вийшла версія {}"
+],
+"Установить": [
+"Installieren",
+"Install",
+"Встановити"
+],
+"Скачать и установить, {} МБ": [
+"Herunterladen und installieren, {} MB",
+"Download and install, {} MB",
+"Завантажити й встановити, {} МБ"
+],
+"Снимки и черновики останутся. В первый раз Android спросит разрешение устанавливать из этого приложения: включи переключатель и вернись назад.": [
+"Bilder und Entwürfe bleiben. Beim ersten Mal fragt Android, ob diese App installieren darf: Schalter einschalten und zurückgehen.",
+"Pictures and drafts stay. The first time Android asks if this app may install: turn the switch on and go back.",
+"Знімки й чернетки залишаться. Уперше Android запитає дозвіл встановлювати з цього застосунку: увімкни перемикач і повернися назад."
+],
+"Проверить обновление": [
+"Nach Updates suchen",
+"Check for updates",
+"Перевірити оновлення"
+],
+"Снимаю на YAi Retro Camera: старая плёнка, кассеты, две камеры сразу и фильм прямо в телефоне.": [
+"Ich filme mit YAi Retro Camera: alter Film, Kassetten, zwei Kameras zugleich und der fertige Film direkt im Handy.",
+"I shoot with YAi Retro Camera: old film, tapes, two cameras at once and a finished film right in the phone.",
+"Знімаю на YAi Retro Camera: стара плівка, касети, дві камери одразу й фільм просто в телефоні."
+],
+"Версия {}": [
+"Version {}",
+"Version {}",
+"Версія {}"
+],
+"Что нового": [
+"Was ist neu",
+"What's new",
+"Що нового"
+],
+"Что умеет": [
+"Was die App kann",
+"What it can do",
+"Що вміє"
+],
+"{} камеры и фильтра: от стеклянных пластин до первых смартфонов. Каждая снимает и фото, и видео.": [
+"{} Kameras und Filter: von Glasplatten bis zu den ersten Smartphones. Alle machen Fotos und Videos.",
+"{} cameras and filters: from glass plates to the first smartphones. Each one takes both photos and video.",
+"{} камери й фільтри: від скляних пластин до перших смартфонів. Кожна знімає і фото, і відео."
+],
+"Одно видео с паузами: останови, поверни камеру на себя, продолжи. Или отдельные клипы и монтаж.": [
+"Ein Video mit Pausen: anhalten, Kamera auf dich drehen, weiterfilmen. Oder einzelne Clips und Schnitt.",
+"One video with pauses: stop, turn the camera on yourself, go on. Or separate clips and editing.",
+"Одне відео з паузами: зупини, поверни камеру на себе, продовжуй. Або окремі кліпи й монтаж."
+],
+"Вид и ты в одном кадре: окошко, кружок или экран пополам.": [
+"Die Aussicht und du in einem Bild: Fenster, Kreis oder geteilter Bildschirm.",
+"The view and you in one frame: a window, a circle or a split screen.",
+"Краєвид і ти в одному кадрі: віконце, кружок або екран навпіл."
+],
+"Каждый снимок хранится с негативом, поэтому камеру, рамку и фон можно менять сколько угодно раз.": [
+"Jedes Bild behält sein Negativ. Kamera, Rahmen und Hintergrund lassen sich beliebig oft ändern.",
+"Every picture keeps its negative, so the camera, frame and background can be changed as often as you like.",
+"Кожен знімок зберігається з негативом, тому камеру, рамку й тло можна змінювати скільки завгодно."
+],
+"Отправить приложение другу": [
+"App an Freunde schicken",
+"Send the app to a friend",
+"Надіслати застосунок другові"
+],
+"Сайт и инструкция": [
+"Website und Anleitung",
+"Website and guide",
+"Сайт та інструкція"
+],
+"Твои данные": [
+"Deine Daten",
+"Your data",
+"Твої дані"
+],
+"Снимки, видео, голос и музыка обрабатываются на телефоне и никуда не отправляются. Нет аккаунтов, рекламы и слежки.": [
+"Bilder, Videos, Stimme und Musik werden auf dem Handy bearbeitet und nirgendwohin geschickt. Keine Konten, keine Werbung, keine Überwachung.",
+"Pictures, video, voice and music are processed on the phone and sent nowhere. No accounts, ads or tracking.",
+"Знімки, відео, голос і музика обробляються на телефоні й нікуди не надсилаються. Немає акаунтів, реклами та стеження."
+],
+"Распознавание кадра и вырезание человека тоже работают без интернета. Он нужен только для проверки и загрузки новой версии с GitHub. GitHub при этом видит адрес подключения, как любой сайт.": [
+"Auch die Bilderkennung und das Freistellen von Menschen laufen ohne Internet. Es wird nur gebraucht, um neue Versionen von GitHub zu prüfen und zu laden. GitHub sieht dabei die Adresse der Verbindung, wie jede Website.",
+"Recognising the scene and cutting out people also work offline. The internet is only used to check for and download new versions from GitHub. GitHub then sees the connection address, like any website.",
+"Розпізнавання кадру й вирізання людини теж працюють без інтернету. Він потрібен лише для перевірки та завантаження нової версії з GitHub. GitHub при цьому бачить адресу підключення, як будь-який сайт."
+],
+"Местоположение нужно, только если ты включишь город по GPS. Название города подсказывает служба карт телефона, для этого она получает координаты.": [
+"Der Standort wird nur gebraucht, wenn du die Stadt per GPS einschaltest. Den Namen der Stadt nennt der Kartendienst des Handys, dafür bekommt er die Koordinaten.",
+"Location is needed only if you turn on the city by GPS. The phone's map service names the city and receives the coordinates for that.",
+"Місцеположення потрібне, лише якщо ти увімкнеш місто за GPS. Назву міста підказує служба мап телефона, для цього вона отримує координати."
+],
+"Камера нужна для съёмки, микрофон для звука и голоса за кадром. Удалишь приложение, удалятся и черновики. Сохранённое в галерею останется.": [
+"Die Kamera ist zum Filmen da, das Mikrofon für Ton und Kommentar. Löschst du die App, verschwinden auch die Entwürfe. Was in der Galerie ist, bleibt.",
+"The camera is for shooting, the microphone for sound and voice-over. If you delete the app, drafts go too. What was saved to the gallery stays.",
+"Камера потрібна для зйомки, мікрофон для звуку й голосу за кадром. Видалиш застосунок, видаляться й чернетки. Збережене в галерею залишиться."
+],
+"Лицензии": [
+"Lizenzen",
+"Licences",
+"Ліцензії"
+],
+"Плёнки, рисунки камер, звуки и мелодии сделаны для этого приложения. Открытые библиотеки: React Native, Expo, VisionCamera (MIT), Skia (BSD), AndroidX Media3, TensorFlow Lite, модели MediaPipe Selfie Segmentation и MobileNet (Apache 2.0). Шрифты: Onest, Fira Sans, Caveat, Pixelify Sans, DSEG (OFL).": [
+"Filme, Kamerazeichnungen, Klänge und Melodien wurden für diese App gemacht. Offene Bibliotheken: React Native, Expo, VisionCamera (MIT), Skia (BSD), AndroidX Media3, TensorFlow Lite, die Modelle MediaPipe Selfie Segmentation und MobileNet (Apache 2.0). Schriften: Onest, Fira Sans, Caveat, Pixelify Sans, DSEG (OFL).",
+"Films, camera drawings, sounds and tunes were made for this app. Open libraries: React Native, Expo, VisionCamera (MIT), Skia (BSD), AndroidX Media3, TensorFlow Lite, the MediaPipe Selfie Segmentation and MobileNet models (Apache 2.0). Fonts: Onest, Fira Sans, Caveat, Pixelify Sans, DSEG (OFL).",
+"Плівки, малюнки камер, звуки та мелодії зроблено для цього застосунку. Відкриті бібліотеки: React Native, Expo, VisionCamera (MIT), Skia (BSD), AndroidX Media3, TensorFlow Lite, моделі MediaPipe Selfie Segmentation і MobileNet (Apache 2.0). Шрифти: Onest, Fira Sans, Caveat, Pixelify Sans, DSEG (OFL)."
+],
+"Полный список": [
+"Vollständige Liste",
+"Full list",
+"Повний список"
+],
+"Все фильтры": [
+"Alle Filter",
+"All filters",
+"Усі фільтри"
+],
+"Все": [
+"Alle",
+"All",
+"Усі"
+],
+"Фильтр {}": [
+"Filter {}",
+"Filter {}",
+"Фільтр {}"
+],
+"из {}": [
+"von {}",
+"of {}",
+"з {}"
+],
+"Ещё {} с": [
+"Noch {} s",
+"{} s left",
+"Ще {} с"
+],
+"Приблизить": [
+"Heranzoomen",
+"Zoom in",
+"Наблизити"
+],
+"Отдалить": [
+"Herauszoomen",
+"Zoom out",
+"Віддалити"
+],
+"Увеличение {}": [
+"Zoom {}",
+"Zoom {}",
+"Збільшення {}"
+],
+"Что делает пауза": [
+"Was die Pause macht",
+"What pause does",
+"Що робить пауза"
+],
+"Пауза останавливает запись, а «Продолжить» идёт с того же места. Всё вместе станет одним видео, когда нажмёшь «Готово». На паузе можно повернуть камеру и сменить фильтр.": [
+"Die Pause hält die Aufnahme an, «Weiter» geht an derselben Stelle weiter. Mit «Fertig» wird alles ein Video. In der Pause kannst du die Kamera drehen und den Filter wechseln.",
+"Pause stops recording and Continue goes on from the same place. Press Done and it all becomes one video. While paused you can turn the camera and change the filter.",
+"Пауза зупиняє запис, а «Продовжити» йде з того самого місця. Усе разом стане одним відео, коли натиснеш «Готово». На паузі можна повернути камеру й змінити фільтр."
+],
+"Каждая пауза заканчивает клип. Клипы ждут в «Монтаже», там их можно выбрать и переставить.": [
+"Jede Pause beendet einen Clip. Die Clips warten im «Schnitt», dort kannst du sie auswählen und umstellen.",
+"Every pause ends a clip. Clips wait in Editing, where you can pick and reorder them.",
+"Кожна пауза завершує кліп. Кліпи чекають у «Монтажі», там їх можна вибрати й переставити."
+],
+"Одно видео": [
+"Ein Video",
+"One video",
+"Одне відео"
+],
+"Отдельные клипы": [
+"Einzelne Clips",
+"Separate clips",
+"Окремі кліпи"
+],
+"Длина клипа": [
+"Länge des Clips",
+"Clip length",
+"Довжина кліпу"
+],
+"Запись сама остановится через {} секунд. Остановить раньше тоже можно.": [
+"Die Aufnahme stoppt nach {} Sekunden von selbst. Früher anhalten geht auch.",
+"Recording stops by itself after {} seconds. You can stop sooner too.",
+"Запис сам зупиниться через {} секунд. Зупинити раніше теж можна."
+],
+"Запись идёт, пока не остановишь.{}": [
+"Die Aufnahme läuft, bis du sie stoppst.{}",
+"Recording runs until you stop it.{}",
+"Запис іде, доки не зупиниш.{}"
+],
+"Места на телефоне примерно на {} минут.": [
+"Platz auf dem Handy für etwa {} Minuten.",
+"The phone has room for about {} minutes.",
+"Місця на телефоні приблизно на {} хвилин."
+],
+"Без ограничения": [
+"Ohne Limit",
+"No limit",
+"Без обмеження"
+],
+"1 минута": [
+"1 Minute",
+"1 minute",
+"1 хвилина"
+],
+"{} секунд": [
+"{} Sekunden",
+"{} seconds",
+"{} секунд"
+],
+"Своя: {} с": [
+"Eigene: {} s",
+"Own: {} s",
+"Своя: {} с"
+],
+"Своя": [
+"Eigene",
+"Own",
+"Своя"
+],
+"Своя длина": [
+"Eigene Länge",
+"Own length",
+"Своя довжина"
+],
+"Отсчёт перед записью": [
+"Countdown vor der Aufnahme",
+"Countdown before recording",
+"Відлік перед записом"
+],
+"Сразу": [
+"Sofort",
+"At once",
+"Одразу"
+],
+"Звук": [
+"Ton",
+"Sound",
+"Звук"
+],
+"Кассетные камеры шипят, как настоящие. Остальные пишут чистый звук.": [
+"Kassettenkameras rauschen wie echte. Die anderen nehmen klaren Ton auf.",
+"Tape cameras hiss like real ones. The others record clean sound.",
+"Касетні камери шиплять, як справжні. Решта пише чистий звук."
+],
+"Чистый звук телефона на любой камере.": [
+"Klarer Handyton mit jeder Kamera.",
+"The phone's clean sound on any camera.",
+"Чистий звук телефона на будь-якій камері."
+],
+"Старый звук на любой камере: шипение, мотор, узкий голос.": [
+"Alter Ton mit jeder Kamera: Rauschen, Motor, dünne Stimme.",
+"Old sound on any camera: hiss, motor, thin voice.",
+"Старий звук на будь-якій камері: шипіння, мотор, вузький голос."
+],
+"Фильм без звука.": [
+"Film ohne Ton.",
+"A film without sound.",
+"Фільм без звуку."
+],
+"Как у камеры": [
+"Wie die Kamera",
+"Like the camera",
+"Як у камери"
+],
+"Чистый": [
+"Klar",
+"Clean",
+"Чистий"
+],
+"Старый": [
+"Alt",
+"Old",
+"Старий"
+],
+"Без звука": [
+"Ohne Ton",
+"No sound",
+"Без звуку"
+],
+"Качество": [
+"Qualität",
+"Quality",
+"Якість"
+],
+"Стабилизация": [
+"Stabilisierung",
+"Stabilisation",
+"Стабілізація"
+],
+"Сглаживает ходьбу, но немного обрезает края.": [
+"Glättet das Gehen, schneidet aber etwas vom Rand ab.",
+"Smooths walking but trims the edges a little.",
+"Згладжує ходу, але трохи обрізає краї."
+],
+"Выключена": [
+"Aus",
+"Off",
+"Вимкнена"
+],
+"Включена": [
+"An",
+"On",
+"Увімкнена"
+],
+"Плавность": [
+"Bildrate",
+"Smoothness",
+"Плавність"
+],
+"60 кадров нужны для красивого замедления. Плёночные камеры всё равно покажут свои 16–24.": [
+"60 Bilder braucht man für schöne Zeitlupe. Filmkameras zeigen trotzdem ihre 16–24.",
+"60 frames are for beautiful slow motion. Film cameras still show their own 16–24.",
+"60 кадрів потрібні для гарного сповільнення. Плівкові камери все одно покажуть свої 16–24."
+],
+"30 кадров": [
+"30 Bilder",
+"30 frames",
+"30 кадрів"
+],
+"60 кадров": [
+"60 Bilder",
+"60 frames",
+"60 кадрів"
+],
+"Дата": [
+"Datum",
+"Date",
+"Дата"
+],
+"Дата и город": [
+"Datum und Ort",
+"Date and city",
+"Дата й місто"
+],
+"Видеокамера: REC, часы, счётчик": [
+"Videokamera: REC, Uhr, Zähler",
+"Camcorder: REC, clock, counter",
+"Відеокамера: REC, годинник, лічильник"
+],
+"Ничего": [
+"Nichts",
+"Nothing",
+"Нічого"
+],
+"Что печатать на фото и видео": [
+"Was auf Foto und Video steht",
+"What to print on photos and video",
+"Що друкувати на фото й відео"
+],
+"Надписи видны в кадре сразу и останутся на снимке и на записи.": [
+"Du siehst die Schrift sofort im Bild, und sie bleibt auf Foto und Video.",
+"You see the text in the frame at once, and it stays on the photo and the recording.",
+"Написи видно в кадрі одразу, і вони залишаться на знімку та на записі."
+],
+"Праздник, сюжет или место": [
+"Fest, Thema oder Ort",
+"Holiday, story or place",
+"Свято, сюжет або місце"
+],
+"Стоит вверху кадра, как заставка на старых видеокамерах.": [
+"Steht oben im Bild, wie der Titel bei alten Videokameras.",
+"Stands at the top of the frame, like titles on old camcorders.",
+"Стоїть угорі кадру, як заставка на старих відеокамерах."
+],
+"Название вверху кадра": [
+"Titel oben im Bild",
+"Title at the top of the frame",
+"Назва вгорі кадру"
+],
+"Например: День рождения Миши": [
+"Zum Beispiel: Mias Geburtstag",
+"For example: Mia's birthday",
+"Наприклад: День народження Михайлика"
+],
+"Город на записи": [
+"Ort auf der Aufnahme",
+"City on the recording",
+"Місто на записі"
+],
+"Обновляется сам, когда ты переезжаешь. Город по координатам называет служба карт телефона.": [
+"Aktualisiert sich selbst, wenn du unterwegs bist. Den Namen nennt der Kartendienst des Handys anhand der Koordinaten.",
+"Updates itself when you travel. The phone's map service names the city from the coordinates.",
+"Оновлюється саме, коли ти переїжджаєш. Місто за координатами називає служба мап телефона."
+],
+"Служба карт телефона не назвала город. Можно вписать его самому.": [
+"Der Kartendienst hat keinen Ort genannt. Du kannst ihn selbst eintippen.",
+"The map service did not name the city. You can type it yourself.",
+"Служба мап телефона не назвала місто. Можна вписати його самому."
+],
+"Нет": [
+"Nein",
+"No",
+"Немає"
+],
+"Ищем место": [
+"Suche den Ort",
+"Looking for the place",
+"Шукаємо місце"
+],
+"Ещё ищем": [
+"Suche noch",
+"Still looking",
+"Ще шукаємо"
+],
+"По GPS": [
+"Per GPS",
+"By GPS",
+"За GPS"
+],
+"Свой текст": [
+"Eigener Text",
+"Own text",
+"Свій текст"
+],
+"Город или место": [
+"Stadt oder Ort",
+"City or place",
+"Місто або місце"
+],
+"Например: Берлин": [
+"Zum Beispiel: Berlin",
+"For example: Berlin",
+"Наприклад: Берлін"
+],
+"Показывать координаты": [
+"Koordinaten zeigen",
+"Show coordinates",
+"Показувати координати"
+],
+"Экран видеокамеры": [
+"Videokamera-Anzeige",
+"Camcorder screen",
+"Екран відеокамери"
+],
+"REC, батарея и счётчик ленты прямо на записи. Часы и счётчик идут вместе с фильмом.": [
+"REC, Batterie und Bandzähler direkt auf der Aufnahme. Uhr und Zähler laufen mit.",
+"REC, battery and tape counter right on the recording. The clock and counter run with the film.",
+"REC, батарея та лічильник стрічки просто на записі. Годинник і лічильник ідуть разом із фільмом."
+],
+"На любой": [
+"Bei jeder",
+"On any",
+"На будь-якій"
+],
+"Убрать": [
+"Ausblenden",
+"Hide",
+"Прибрати"
+],
+"Дата и время": [
+"Datum und Uhrzeit",
+"Date and time",
+"Дата й час"
+],
+"Город и экран камеры тоже не печатаются.": [
+"Ort und Kamera-Anzeige werden auch nicht gedruckt.",
+"The city and camera screen are not printed either.",
+"Місто й екран камери теж не друкуються."
+],
+"Всегда": [
+"Immer",
+"Always",
+"Завжди"
+],
+"Чистый кадр": [
+"Sauberes Bild",
+"Clean frame",
+"Чистий кадр"
+],
+"Год камеры, {}": [
+"Jahr der Kamera, {}",
+"Camera's year, {}",
+"Рік камери, {}"
+],
+"Настоящий год": [
+"Echtes Jahr",
+"Real year",
+"Справжній рік"
+],
+"Свой текст вместо даты": [
+"Eigener Text statt Datum",
+"Own text instead of the date",
+"Свій текст замість дати"
+],
+"Окошко в углу": [
+"Fenster in der Ecke",
+"Window in the corner",
+"Віконце в кутку"
+],
+"Кружок": [
+"Kreis",
+"Circle",
+"Кружок"
+],
+"Пополам: сверху и снизу": [
+"Geteilt: oben und unten",
+"Split: top and bottom",
+"Навпіл: згори й знизу"
+],
+"Пополам: рядом": [
+"Geteilt: nebeneinander",
+"Split: side by side",
+"Навпіл: поруч"
+],
+"Вид и ты в одном кадре": [
+"Die Aussicht und du in einem Bild",
+"The view and you in one frame",
+"Краєвид і ти в одному кадрі"
+],
+"Снимай то, что перед тобой, и своё лицо вместе.": [
+"Filme, was vor dir ist, und dein Gesicht zusammen.",
+"Film what is in front of you and your own face together.",
+"Знімай те, що перед тобою, і своє обличчя разом."
+],
+"Этот телефон не открывает две камеры сразу, поэтому снимаем по очереди: сначала вид, потом ты столько же секунд. Приложение само повернёт камеру и соединит.": [
+"Dieses Handy kann nicht beide Kameras zugleich öffnen, darum filmen wir nacheinander: erst die Aussicht, dann dich genauso lange. Die App dreht die Kamera selbst und verbindet alles.",
+"This phone can't open both cameras at once, so we film in turn: first the view, then you for just as long. The app turns the camera and joins them itself.",
+"Цей телефон не відкриває дві камери одразу, тому знімаємо по черзі: спершу краєвид, потім ти стільки ж секунд. Застосунок сам поверне камеру й з'єднає."
+],
+"Этот телефон не открывает две камеры сразу. Приложение само снимет вид, повернёт камеру и снимет тебя.": [
+"Dieses Handy kann nicht beide Kameras zugleich öffnen. Die App fotografiert die Aussicht, dreht die Kamera und fotografiert dich.",
+"This phone can't open both cameras at once. The app shoots the view, turns the camera and shoots you.",
+"Цей телефон не відкриває дві камери одразу. Застосунок сам зніме краєвид, поверне камеру й зніме тебе."
+],
+"Обе камеры снимают одновременно. Двойное нажатие на кадр меняет их местами, даже во время записи.": [
+"Beide Kameras nehmen gleichzeitig auf. Doppeltippen tauscht sie, auch während der Aufnahme.",
+"Both cameras film at once. Double-tap the frame to swap them, even while recording.",
+"Обидві камери знімають одночасно. Подвійне натискання на кадр міняє їх місцями, навіть під час запису."
+],
+"Выключено": [
+"Aus",
+"Off",
+"Вимкнено"
+],
+"Две камеры": [
+"Zwei Kameras",
+"Two cameras",
+"Дві камери"
+],
+"Как расположить": [
+"Anordnung",
+"Layout",
+"Як розташувати"
+],
+"Что крупно": [
+"Was groß ist",
+"What is big",
+"Що велике"
+],
+"Что первым": [
+"Was zuerst kommt",
+"What comes first",
+"Що перше"
+],
+"Вид": [
+"Aussicht",
+"The view",
+"Краєвид"
+],
+"Я": [
+"Ich",
+"Me",
+"Я"
+],
+"Где окошко": [
+"Wo das Fenster steht",
+"Where the window goes",
+"Де віконце"
+],
+"Вверху слева": [
+"Oben links",
+"Top left",
+"Угорі ліворуч"
+],
+"Вверху справа": [
+"Oben rechts",
+"Top right",
+"Угорі праворуч"
+],
+"Внизу слева": [
+"Unten links",
+"Bottom left",
+"Внизу ліворуч"
+],
+"Внизу справа": [
+"Unten rechts",
+"Bottom right",
+"Внизу праворуч"
+],
+"Проверить ещё раз": [
+"Noch einmal prüfen",
+"Check again",
+"Перевірити ще раз"
+],
+"Иногда вторая камера занята другой программой.": [
+"Manchmal benutzt eine andere App die zweite Kamera.",
+"Sometimes the second camera is busy in another app.",
+"Іноді друга камера зайнята іншою програмою."
+],
+"Попробовать обе сразу": [
+"Beide zugleich versuchen",
+"Try both at once",
+"Спробувати обидві одразу"
+],
+"Лента из 4": [
+"Streifen mit 4",
+"Strip of 4",
+"Стрічка з 4"
+],
+"Лента из 3": [
+"Streifen mit 3",
+"Strip of 3",
+"Стрічка з 3"
+],
+"Открытка 2 × 2": [
+"Postkarte 2 × 2",
+"Postcard 2 × 2",
+"Листівка 2 × 2"
+],
+"Я и вид": [
+"Ich und die Aussicht",
+"Me and the view",
+"Я і краєвид"
+],
+"Задание дня": [
+"Aufgabe des Tages",
+"Task of the day",
+"Завдання дня"
+],
+"Задание дня: {}": [
+"Aufgabe des Tages: {}",
+"Task of the day: {}",
+"Завдання дня: {}"
+],
+"Сегодня сделано. Подряд дней: {}": [
+"Heute geschafft. Tage in Folge: {}",
+"Done for today. Days in a row: {}",
+"Сьогодні зроблено. Днів поспіль: {}"
+],
+"Не прерви серию: уже {}": [
+"Bleib dran: schon {}",
+"Keep the streak: {} so far",
+"Не перерви серію: вже {}"
+],
+"Одно задание в день, чтобы было что снять": [
+"Eine Aufgabe am Tag, damit du immer ein Motiv hast",
+"One task a day, so there is always something to shoot",
+"Одне завдання на день, щоб було що зняти"
+],
+"Режим {}": [
+"Modus {}",
+"Mode {}",
+"Режим {}"
+],
+"Одна камера": [
+"Eine Kamera",
+"One camera",
+"Одна камера"
+],
+"Селфи и вид по очереди": [
+"Selfie und Aussicht im Wechsel",
+"Selfie and view in turn",
+"Селфі та краєвид по черзі"
+],
+"Ещё": [
+"Mehr",
+"More",
+"Ще"
+],
+"Сюрприз: каждый кадр на новой камере": [
+"Überraschung: jedes Bild mit einer neuen Kamera",
+"Surprise: a new camera for every frame",
+"Сюрприз: кожен кадр на новій камері"
+],
+"Убрать позу": [
+"Pose entfernen",
+"Remove the pose",
+"Прибрати позу"
+],
+"Поза с картинки": [
+"Pose aus einem Bild",
+"Pose from a picture",
+"Поза з картинки"
+],
+"Камера закрыта": [
+"Kein Kamerazugriff",
+"The camera is closed",
+"Камеру закрито"
+],
+"Разреши доступ к камере в настройках телефона, иначе снимать не получится.": [
+"Erlaube den Kamerazugriff in den Einstellungen, sonst geht das Filmen nicht.",
+"Allow camera access in the phone settings, otherwise you can't shoot.",
+"Дозволь доступ до камери в налаштуваннях телефона, інакше знімати не вийде."
+],
+"Позже": [
+"Später",
+"Later",
+"Пізніше"
+],
+"Открыть настройки": [
+"Einstellungen öffnen",
+"Open settings",
+"Відкрити налаштування"
+],
+"Камера телефона не отвечает. Закрой другие приложения с камерой и попробуй ещё раз.": [
+"Die Kamera antwortet nicht. Schließe andere Kamera-Apps und versuch es noch einmal.",
+"The phone's camera is not responding. Close other camera apps and try again.",
+"Камера телефона не відповідає. Закрий інші застосунки з камерою і спробуй ще раз."
+],
+"Камера ещё не готова": [
+"Die Kamera ist noch nicht bereit",
+"The camera is not ready yet",
+"Камера ще не готова"
+],
+"Камера не отдала снимок. Попробуй ещё раз.": [
+"Die Kamera hat kein Bild geliefert. Versuch es noch einmal.",
+"The camera gave no picture. Try again.",
+"Камера не віддала знімок. Спробуй ще раз."
+],
+"Вторая камера телефона не открылась": [
+"Die zweite Kamera ließ sich nicht öffnen",
+"The second camera did not open",
+"Друга камера телефона не відкрилася"
+],
+"Теперь ты": [
+"Jetzt du",
+"Now you",
+"Тепер ти"
+],
+"Съёмка прервана": [
+"Aufnahme abgebrochen",
+"Shooting interrupted",
+"Зйомку перервано"
+],
+"Задание сделано, {} дней подряд": [
+"Aufgabe geschafft, {} Tage in Folge",
+"Task done, {} days in a row",
+"Завдання зроблено, {} днів поспіль"
+],
+"Задание дня сделано": [
+"Aufgabe des Tages geschafft",
+"Task of the day done",
+"Завдання дня зроблено"
+],
+"Сначала вид": [
+"Zuerst die Aussicht",
+"First the view",
+"Спершу краєвид"
+],
+"Теперь вид": [
+"Jetzt die Aussicht",
+"Now the view",
+"Тепер краєвид"
+],
+"Снято {}": [
+"Aufgenommen {}",
+"Shot {}",
+"Знято {}"
+],
+"Готово. Собери их в лаборатории: «Мини-фильм», темп «Мультфильм».": [
+"Fertig. Mach im Labor daraus einen «Minifilm», Tempo «Trickfilm».",
+"Done. Put them together in the lab: Mini film, Cartoon pace.",
+"Готово. Збери їх у лабораторії: «Мініфільм», темп «Мультфільм»."
+],
+"Кадр {} из {} на плёнке": [
+"Bild {} von {} auf dem Film",
+"Frame {} of {} on the roll",
+"Кадр {} з {} на плівці"
+],
+"Снимок откроется через час": [
+"Das Bild öffnet sich in einer Stunde",
+"The picture opens in an hour",
+"Знімок відкриється за годину"
+],
+"Снимок откроется утром": [
+"Das Bild öffnet sich morgen früh",
+"The picture opens in the morning",
+"Знімок відкриється вранці"
+],
+"В лаборатории {} фото из видео": [
+"{} Fotos aus dem Video sind im Labor",
+"{} photos from the video are in the lab",
+"У лабораторії {} фото з відео"
+],
+"Фото из видео в лаборатории": [
+"Das Foto aus dem Video ist im Labor",
+"The photo from the video is in the lab",
+"Фото з відео в лабораторії"
+],
+"Не удалось начать запись. Попробуй ещё раз.": [
+"Die Aufnahme startet nicht. Versuch es noch einmal.",
+"Recording did not start. Try again.",
+"Не вдалося почати запис. Спробуй ще раз."
+],
+"Не удалось соединить две съёмки": [
+"Die beiden Aufnahmen ließen sich nicht verbinden",
+"Could not join the two recordings",
+"Не вдалося з'єднати дві зйомки"
+],
+"Не удалось закончить кусок": [
+"Der Teil ließ sich nicht beenden",
+"Could not finish the piece",
+"Не вдалося завершити частину"
+],
+"Сбросить это видео?": [
+"Dieses Video verwerfen?",
+"Discard this video?",
+"Скинути це відео?"
+],
+"Снятые части исчезнут с телефона.": [
+"Die aufgenommenen Teile verschwinden vom Handy.",
+"The recorded parts will disappear from the phone.",
+"Зняті частини зникнуть із телефона."
+],
+"Оставить": [
+"Behalten",
+"Keep",
+"Залишити"
+],
+"Сбросить": [
+"Verwerfen",
+"Discard",
+"Скинути"
+],
+"На телефоне почти нет места. Удали что-нибудь и попробуй ещё раз.": [
+"Auf dem Handy ist fast kein Platz mehr. Lösche etwas und versuch es noch einmal.",
+"The phone is almost full. Delete something and try again.",
+"На телефоні майже немає місця. Видали щось і спробуй ще раз."
+],
+"Настройки": [
+"Einstellungen",
+"Settings",
+"Налаштування"
+],
+"Полка камер": [
+"Kameraregal",
+"Camera shelf",
+"Полиця камер"
+],
+"Снято кадров {}": [
+"Aufnahmen: {}",
+"Frames shot: {}",
+"Знято кадрів {}"
+],
+"Две камеры сразу этот телефон не открывает. Снимем по очереди.": [
+"Dieses Handy öffnet nicht beide Kameras zugleich. Wir filmen nacheinander.",
+"This phone can't open both cameras at once. We'll film in turn.",
+"Дві камери одразу цей телефон не відкриває. Знімемо по черзі."
+],
+"Нет доступа к камере телефона": [
+"Kein Zugriff auf die Kamera",
+"No access to the phone's camera",
+"Немає доступу до камери телефона"
+],
+"{}. Нажми, чтобы перезапустить камеру.": [
+"{}. Tippe, um die Kamera neu zu starten.",
+"{}. Tap to restart the camera.",
+"{}. Натисни, щоб перезапустити камеру."
+],
+"Смотрю, что в кадре": [
+"Ich schaue, was im Bild ist",
+"Looking at what's in the frame",
+"Дивлюся, що в кадрі"
+],
+"Ищу город. Снимать уже можно, надпись добавится сама": [
+"Ich suche die Stadt. Du kannst schon filmen, die Schrift kommt von selbst dazu",
+"Looking for the city. You can already film, the text will be added",
+"Шукаю місто. Знімати вже можна, напис додасться сам"
+],
+"Пауза, снято {}. Продолжай с того же места": [
+"Pause, aufgenommen {}. Weiter an derselben Stelle",
+"Paused, {} recorded. Go on from the same place",
+"Пауза, знято {}. Продовжуй із того самого місця"
+],
+"Открываю обе камеры": [
+"Beide Kameras werden geöffnet",
+"Opening both cameras",
+"Відкриваю обидві камери"
+],
+"«{}» ляжет на готовое {}": [
+"«{}» kommt auf das fertige {}",
+"«{}» will be put on the finished {}",
+"«{}» ляже на готове {}"
+],
+"фото": [
+"Foto",
+"photo",
+"фото"
+],
+"видео": [
+"Video",
+"video",
+"відео"
+],
+"{}: кадр {} из {}, {} с": [
+"{}: Aufnahme {} von {}, {} s",
+"{}: shot {} of {}, {} s",
+"{}: кадр {} з {}, {} с"
+],
+"Теперь второй кадр": [
+"Jetzt das zweite Bild",
+"Now the second frame",
+"Тепер другий кадр"
+],
+"Первый кадр двойной экспозиции": [
+"Erstes Bild der Doppelbelichtung",
+"First frame of the double exposure",
+"Перший кадр подвійної експозиції"
+],
+"Теперь вторая половина": [
+"Jetzt die zweite Hälfte",
+"Now the second half",
+"Тепер друга половина"
+],
+"Живой кадр, держи ровно": [
+"Live-Foto, halt still",
+"Living photo, hold steady",
+"Живий кадр, тримай рівно"
+],
+"Скачать новую версию": [
+"Neue Version herunterladen",
+"Download the new version",
+"Завантажити нову версію"
+],
+"Скачиваем {}%": [
+"Lade {}%",
+"Downloading {}%",
+"Завантажуємо {}%"
+],
+"Вышла версия {}. Обновить": [
+"Version {} ist da. Aktualisieren",
+"Version {} is out. Update",
+"Вийшла версія {}. Оновити"
+],
+"Обновить приложение": [
+"App aktualisieren",
+"Update the app",
+"Оновити застосунок"
+],
+"Обновление готово. Перезапустить": [
+"Update bereit. Neu starten",
+"Update ready. Restart",
+"Оновлення готове. Перезапустити"
+],
+"Свет": [
+"Licht",
+"Light",
+"Світло"
+],
+"Авто": [
+"Auto",
+"Auto",
+"Авто"
+],
+"Вспышка": [
+"Blitz",
+"Flash",
+"Спалах"
+],
+"{} с": [
+"{} s",
+"{} s",
+"{} с"
+],
+"Таймер": [
+"Timer",
+"Timer",
+"Таймер"
+],
+"Запись": [
+"Aufnahme",
+"Recording",
+"Запис"
+],
+"Сюжет": [
+"Drehbuch",
+"Story",
+"Сюжет"
+],
+"HDR-свет выключен": [
+"HDR-Licht aus",
+"HDR light is off",
+"HDR-світло вимкнено"
+],
+"HDR-свет: видно и небо, и тени": [
+"HDR-Licht: Himmel und Schatten sind sichtbar",
+"HDR light: both sky and shadows are visible",
+"HDR-світло: видно і небо, і тіні"
+],
+"Надписи": [
+"Schrift",
+"Titles",
+"Написи"
+],
+"Галерея": [
+"Galerie",
+"Gallery",
+"Галерея"
+],
+"Настроить": [
+"Anpassen",
+"Adjust",
+"Налаштувати"
+],
+"Фото во время записи": [
+"Foto während der Aufnahme",
+"Photo while recording",
+"Фото під час запису"
+],
+"Фото · {}": [
+"Foto · {}",
+"Photo · {}",
+"Фото · {}"
+],
+"Фото": [
+"Foto",
+"Photo",
+"Фото"
+],
+"Лаборатория": [
+"Labor",
+"Lab",
+"Лабораторія"
+],
+"Монтаж": [
+"Schnitt",
+"Editing",
+"Монтаж"
+],
+"Монтаж · {}": [
+"Schnitt · {}",
+"Editing · {}",
+"Монтаж · {}"
+],
+"Остановить съёмку": [
+"Aufnahme stoppen",
+"Stop shooting",
+"Зупинити зйомку"
+],
+"Сделать фото": [
+"Foto machen",
+"Take a photo",
+"Зробити фото"
+],
+"Пауза": [
+"Pause",
+"Pause",
+"Пауза"
+],
+"Продолжить запись": [
+"Aufnahme fortsetzen",
+"Continue recording",
+"Продовжити запис"
+],
+"Начать запись": [
+"Aufnahme starten",
+"Start recording",
+"Почати запис"
+],
+"Готово": [
+"Fertig",
+"Done",
+"Готово"
+],
+"Повернуть камеру": [
+"Kamera drehen",
+"Turn the camera",
+"Повернути камеру"
+],
+"Селфи": [
+"Selfie",
+"Selfie",
+"Селфі"
+],
+"Сбросить видео": [
+"Video verwerfen",
+"Discard the video",
+"Скинути відео"
+],
+"На себя": [
+"Auf mich",
+"To me",
+"На себе"
+],
+"На вид": [
+"Aussicht",
+"To the view",
+"На краєвид"
+],
+"Фильтр включён": [
+"Filter an",
+"Filter on",
+"Фільтр увімкнено"
+],
+"Обычный": [
+"Normal",
+"Standard",
+"Звичайний"
+],
+"Фильтр": [
+"Filter",
+"Filter",
+"Фільтр"
+],
+"Видео": [
+"Video",
+"Video",
+"Відео"
+],
+"Формат кадра {}": [
+"Bildformat {}",
+"Frame format {}",
+"Формат кадру {}"
+],
+"Снять по сюжету": [
+"Nach Drehbuch filmen",
+"Film a story",
+"Зняти за сюжетом"
+],
+"Режим съёмки": [
+"Aufnahmemodus",
+"Shooting mode",
+"Режим зйомки"
+],
+"Не удалось перенести кадры": [
+"Die Bilder ließen sich nicht übertragen",
+"Could not move the frames",
+"Не вдалося перенести кадри"
+],
+"Собираю видео": [
+"Video wird erstellt",
+"Making the video",
+"Збираю відео"
+],
+"Соединяю обе съёмки": [
+"Beide Aufnahmen werden verbunden",
+"Joining both recordings",
+"З'єдную обидві зйомки"
+],
+"О приложении": [
+"Über die App",
+"About",
+"Про застосунок"
+],
+"Кусок {}, {}": [
+"Teil {}, {}",
+"Piece {}, {}",
+"Частина {}, {}"
+],
+"Как снято": [
+"Wie aufgenommen",
+"As shot",
+"Як знято"
+],
+"Вчера": [
+"Gestern",
+"Yesterday",
+"Учора"
+],
+"Снять отметки": [
+"Markierungen entfernen",
+"Clear marks",
+"Зняти позначки"
+],
+"Отметить съёмку": [
+"Aufnahmen markieren",
+"Mark this shoot",
+"Позначити зйомку"
+],
+"Снять все": [
+"Alle abwählen",
+"Clear all",
+"Зняти всі"
+],
+"Отметить все": [
+"Alle markieren",
+"Mark all",
+"Позначити всі"
+],
+"Удалить съёмку": [
+"Aufnahmen löschen",
+"Delete this shoot",
+"Видалити зйомку"
+],
+"Клип {}, {}": [
+"Clip {}, {}",
+"Clip {}, {}",
+"Кліп {}, {}"
+],
+"Встык": [
+"Direkt",
+"Straight cut",
+"Встик"
+],
+"Через чёрный": [
+"Über Schwarz",
+"Through black",
+"Через чорний"
+],
+"Прожог": [
+"Filmbrand",
+"Burn",
+"Пропал"
+],
+"Диапроектор": [
+"Diaprojektor",
+"Slide projector",
+"Діапроєктор"
+],
+"Помехи": [
+"Störung",
+"Glitch",
+"Завади"
+],
+"Стоит": [
+"Steht",
+"Still",
+"Стоїть"
+],
+"Ближе": [
+"Näher",
+"Closer",
+"Ближче"
+],
+"Дальше": [
+"Weiter weg",
+"Further",
+"Далі"
+],
+"Вправо": [
+"Nach rechts",
+"Right",
+"Праворуч"
+],
+"Влево": [
+"Nach links",
+"Left",
+"Ліворуч"
+],
+"Вверх": [
+"Nach oben",
+"Up",
+"Угору"
+],
+"Сохранён в галерею{}": [
+"In der Galerie gespeichert{}",
+"Saved to the gallery{}",
+"Збережено в галерею{}"
+],
+"Добавляем видео": [
+"Videos werden hinzugefügt",
+"Adding video",
+"Додаємо відео"
+],
+"Не удалось добавить видео": [
+"Das Video ließ sich nicht hinzufügen",
+"Could not add the video",
+"Не вдалося додати відео"
+],
+"Добавляем фото": [
+"Fotos werden hinzugefügt",
+"Adding photos",
+"Додаємо фото"
+],
+"Не удалось добавить фото": [
+"Die Fotos ließen sich nicht hinzufügen",
+"Could not add the photos",
+"Не вдалося додати фото"
+],
+"Готовим стол": [
+"Tisch wird vorbereitet",
+"Preparing the table",
+"Готуємо стіл"
+],
+"Удалить клип?": [
+"Clip löschen?",
+"Delete the clip?",
+"Видалити кліп?"
+],
+"Удалить {}?": [
+"{} löschen?",
+"Delete {}?",
+"Видалити {}?"
+],
+"Исходники исчезнут с телефона, вернуть их нельзя. Собранные фильмы останутся в галерее.": [
+"Die Originale verschwinden vom Handy und kommen nicht zurück. Fertige Filme bleiben in der Galerie.",
+"The originals disappear from the phone and can't be restored. Finished films stay in the gallery.",
+"Вихідні файли зникнуть із телефона, повернути їх не можна. Зібрані фільми залишаться в галереї."
+],
+"Удалить": [
+"Löschen",
+"Delete",
+"Видалити"
+],
+"Удаляем": [
+"Wird gelöscht",
+"Deleting",
+"Видаляємо"
+],
+"Останавливаем кадр": [
+"Standbild wird gemacht",
+"Freezing the frame",
+"Зупиняємо кадр"
+],
+"Режем": [
+"Wird geschnitten",
+"Cutting",
+"Ріжемо"
+],
+"Не удалось изменить клип": [
+"Der Clip ließ sich nicht ändern",
+"Could not change the clip",
+"Не вдалося змінити кліп"
+],
+"Фильм готов": [
+"Film ist fertig",
+"The film is ready",
+"Фільм готовий"
+],
+"Снять ещё": [
+"Weiterfilmen",
+"Film more",
+"Зняти ще"
+],
+"Новый фильм": [
+"Neuer Film",
+"New film",
+"Новий фільм"
+],
+"Фильм: {}, {}": [
+"Film: {}, {}",
+"Film: {}, {}",
+"Фільм: {}, {}"
+],
+"Удержи клип и передвинь, чтобы поменять порядок": [
+"Clip gedrückt halten und schieben, um die Reihenfolge zu ändern",
+"Hold a clip and drag it to change the order",
+"Утримай кліп і пересунь, щоб змінити порядок"
+],
+"Убрать все из фильма": [
+"Alles aus dem Film nehmen",
+"Take everything out of the film",
+"Прибрати все з фільму"
+],
+"Очистить": [
+"Leeren",
+"Clear",
+"Очистити"
+],
+"Отметь клипы для фильма": [
+"Markiere Clips für den Film",
+"Mark clips for the film",
+"Познач кліпи для фільму"
+],
+"Здесь соберётся фильм": [
+"Hier entsteht dein Film",
+"Your film will come together here",
+"Тут збереться фільм"
+],
+"Нажимай на них ниже в том порядке, в каком они пойдут.": [
+"Tippe unten in der Reihenfolge, in der sie laufen sollen.",
+"Tap them below in the order they should play.",
+"Натискай на них нижче в тому порядку, у якому вони підуть."
+],
+"Снимай видео кусками. Каждая пауза заканчивает клип, следующая запись начинает новый.": [
+"Filme in Stücken. Jede Pause beendet einen Clip, die nächste Aufnahme beginnt einen neuen.",
+"Film in pieces. Every pause ends a clip, the next recording starts a new one.",
+"Знімай відео частинами. Кожна пауза завершує кліп, наступний запис починає новий."
+],
+"Раньше": [
+"Früher",
+"Earlier",
+"Раніше"
+],
+"Убрать из фильма": [
+"Aus dem Film nehmen",
+"Take out of the film",
+"Прибрати з фільму"
+],
+"Печатаем кадр": [
+"Bild wird gedruckt",
+"Printing the frame",
+"Друкуємо кадр"
+],
+"Фильтр этого клипа": [
+"Filter dieses Clips",
+"Filter of this clip",
+"Фільтр цього кліпу"
+],
+"Как снято, без фильтра": [
+"Wie aufgenommen, ohne Filter",
+"As shot, no filter",
+"Як знято, без фільтра"
+],
+"Кусок на": [
+"Teil auf",
+"Piece on",
+"Частина на"
+],
+"Сколько показывать": [
+"Wie lange zeigen",
+"How long to show",
+"Скільки показувати"
+],
+"Секунды": [
+"Sekunden",
+"Seconds",
+"Секунди"
+],
+"Движение камеры": [
+"Kamerabewegung",
+"Camera movement",
+"Рух камери"
+],
+"Обрезать": [
+"Zuschneiden",
+"Trim",
+"Обрізати"
+],
+"Начало": [
+"Anfang",
+"Start",
+"Початок"
+],
+"Скорость": [
+"Tempo",
+"Speed",
+"Швидкість"
+],
+"Замедлить ×0,5": [
+"Langsam ×0,5",
+"Slow ×0.5",
+"Сповільнити ×0,5"
+],
+"Переход к этому куску": [
+"Übergang zu diesem Teil",
+"Transition to this piece",
+"Перехід до цієї частини"
+],
+"Город на этом клипе": [
+"Ort auf diesem Clip",
+"City on this clip",
+"Місто на цьому кліпі"
+],
+"Надпись на куске": [
+"Schrift auf dem Teil",
+"Words on this piece",
+"Напис на частині"
+],
+"Например: Берлин, 1988": [
+"Zum Beispiel: Berlin, 1988",
+"For example: Berlin, 1988",
+"Наприклад: Берлін, 1988"
+],
+"Объектив": [
+"Objektiv",
+"Lens",
+"Об'єктив"
+],
+"Мои клипы": [
+"Meine Clips",
+"My clips",
+"Мої кліпи"
+],
+"Видео из Google Фото": [
+"Video aus Google Fotos",
+"Video from Google Photos",
+"Відео з Google Фото"
+],
+"Фото из Google Фото": [
+"Foto aus Google Fotos",
+"Photo from Google Photos",
+"Фото з Google Фото"
+],
+"Музыка и титры": [
+"Musik und Titel",
+"Music and titles",
+"Музика й титри"
+],
+"Музыка": [
+"Musik",
+"Music",
+"Музика"
+],
+"Звук кусков": [
+"Ton der Teile",
+"Sound of the pieces",
+"Звук частин"
+],
+"Голос за кадром": [
+"Kommentarstimme",
+"Voice-over",
+"Голос за кадром"
+],
+"Титры, как в немом кино": [
+"Titel wie im Stummfilm",
+"Titles like in silent films",
+"Титри, як у німому кіно"
+],
+"Название в начале": [
+"Titel am Anfang",
+"Title at the start",
+"Назва на початку"
+],
+"Надпись в конце": [
+"Text am Ende",
+"Words at the end",
+"Напис наприкінці"
+],
+"Готовые фильмы": [
+"Fertige Filme",
+"Finished films",
+"Готові фільми"
+],
+"Посмотреть фильм": [
+"Film ansehen",
+"Watch the film",
+"Подивитися фільм"
+],
+"{} МБ": [
+"{} MB",
+"{} MB",
+"{} МБ"
+],
+"Удалить фильм": [
+"Film löschen",
+"Delete the film",
+"Видалити фільм"
+],
+"Удалить фильм?": [
+"Film löschen?",
+"Delete the film?",
+"Видалити фільм?"
+],
+"Он исчезнет и из галереи телефона.": [
+"Er verschwindet auch aus der Galerie.",
+"It will disappear from the phone's gallery too.",
+"Він зникне й із галереї телефона."
+],
+"Плёнка уже проявляется, осталось {}. Можно не ждать.": [
+"Der Film wird schon entwickelt, noch {}. Du musst nicht warten.",
+"The film is already developing, {} to go. No need to wait.",
+"Плівка вже проявляється, залишилося {}. Можна не чекати."
+],
+"Собрать фильм · {}": [
+"Film erstellen · {}",
+"Make the film · {}",
+"Зібрати фільм · {}"
+],
+"Собрать фильм": [
+"Film erstellen",
+"Make the film",
+"Зібрати фільм"
+],
+"Печатаем фильм": [
+"Film wird gedruckt",
+"Printing the film",
+"Друкуємо фільм"
+],
+"Остановить просмотр": [
+"Wiedergabe stoppen",
+"Stop playing",
+"Зупинити перегляд"
+],
+"Посмотреть клип": [
+"Clip ansehen",
+"Watch the clip",
+"Подивитися кліп"
+],
+"Момент": [
+"Moment",
+"Moment",
+"Момент"
+],
+"Стоп-кадр": [
+"Standbild",
+"Freeze",
+"Стоп-кадр"
+],
+"Разрезать": [
+"Schneiden",
+"Cut",
+"Розрізати"
+],
+"В фото": [
+"Als Foto",
+"To photo",
+"У фото"
+],
+"Разреши микрофон в настройках телефона.": [
+"Erlaube das Mikrofon in den Einstellungen.",
+"Allow the microphone in the phone settings.",
+"Дозволь мікрофон у налаштуваннях телефона."
+],
+"Стоп {} из {}": [
+"Stopp {} von {}",
+"Stop {} of {}",
+"Стоп {} з {}"
+],
+"Записать заново": [
+"Neu aufnehmen",
+"Record again",
+"Записати знову"
+],
+"Записать": [
+"Aufnehmen",
+"Record",
+"Записати"
+],
+"Открыть снимок": [
+"Bild öffnen",
+"Open the picture",
+"Відкрити знімок"
+],
+"Проявляется": [
+"Wird entwickelt",
+"Developing",
+"Проявляється"
+],
+"Без рамки": [
+"Ohne Rahmen",
+"No frame",
+"Без рамки"
+],
+"Карточка": [
+"Sofortbildkarte",
+"Instant card",
+"Картка"
+],
+"Плёнка 35 мм": [
+"35-mm-Film",
+"35 mm film",
+"Плівка 35 мм"
+],
+"Слайд": [
+"Dia",
+"Slide",
+"Слайд"
+],
+"Белые поля": [
+"Weißer Rand",
+"White border",
+"Білі поля"
+],
+"Широкая карточка": [
+"Breite Karte",
+"Wide card",
+"Широка картка"
+],
+"Кадр из кино": [
+"Filmszene",
+"Film still",
+"Кадр із кіно"
+],
+"Афиша": [
+"Plakat",
+"Poster",
+"Афіша"
+],
+"Журнал": [
+"Zeitschrift",
+"Magazine",
+"Журнал"
+],
+"Газета": [
+"Zeitung",
+"Newspaper",
+"Газета"
+],
+"Открытка": [
+"Postkarte",
+"Postcard",
+"Листівка"
+],
+"Марка": [
+"Briefmarke",
+"Stamp",
+"Марка"
+],
+"Календарь": [
+"Kalender",
+"Calendar",
+"Календар"
+],
+"Сила плёнки": [
+"Filmstärke",
+"Film strength",
+"Сила плівки"
+],
+"Квадрат": [
+"Quadrat",
+"Square",
+"Квадрат"
+],
+"9:16 для Reels": [
+"9:16 für Reels",
+"9:16 for Reels",
+"9:16 для Reels"
+],
+"Сила плёнки «{}»": [
+"Stärke von «{}»",
+"Strength of «{}»",
+"Сила плівки «{}»"
+],
+"Подкрутить плёнку": [
+"Film nachjustieren",
+"Fine-tune the film",
+"Підкрутити плівку"
+],
+"Середина значит «как у камеры». Меняется сразу в видоискателе.": [
+"Die Mitte heißt «wie die Kamera». Du siehst es sofort im Sucher.",
+"The middle means «like the camera». It changes at once in the viewfinder.",
+"Середина означає «як у камери». Змінюється одразу у видошукачі."
+],
+"Бумага": [
+"Papier",
+"Paper",
+"Папір"
+],
+"Два нажатия подряд дают два снимка на одном листе.": [
+"Zweimal drücken ergibt zwei Bilder auf einem Blatt.",
+"Two presses in a row give two pictures on one sheet.",
+"Два натискання поспіль дають два знімки на одному аркуші."
+],
+"Подпись станет субтитром.": [
+"Die Beschriftung wird zum Untertitel.",
+"The caption becomes a subtitle.",
+"Підпис стане субтитром."
+],
+"Подпись на снимке": [
+"Beschriftung auf dem Bild",
+"Caption on the picture",
+"Підпис на знімку"
+],
+"Подпись от руки": [
+"Handschriftliche Notiz",
+"Handwritten caption",
+"Підпис від руки"
+],
+"Кадр": [
+"Bildformat",
+"Frame",
+"Кадр"
+],
+"Ручная съёмка": [
+"Manuelle Aufnahme",
+"Manual shooting",
+"Ручна зйомка"
+],
+"Длинная выдержка смазывает движение, высокое ISO добавляет света и шума.": [
+"Lange Belichtung verwischt Bewegung, hohe ISO bringt Licht und Rauschen.",
+"A long exposure blurs movement, high ISO adds light and noise.",
+"Довга витримка змазує рух, високе ISO додає світла й шуму."
+],
+"Этот телефон не даёт управлять ISO и выдержкой. Свет и резкость менять можно.": [
+"Dieses Handy erlaubt keine Steuerung von ISO und Belichtungszeit. Licht und Schärfe gehen.",
+"This phone does not allow control of ISO and shutter. Light and focus can be changed.",
+"Цей телефон не дає керувати ISO та витримкою. Світло й різкість змінювати можна."
+],
+"Автомат": [
+"Automatik",
+"Automatic",
+"Автомат"
+],
+"Вручную": [
+"Manuell",
+"Manual",
+"Вручну"
+],
+"Выдержка": [
+"Belichtungszeit",
+"Shutter",
+"Витримка"
+],
+"Резкость": [
+"Schärfe",
+"Focus",
+"Різкість"
+],
+"авто": [
+"auto",
+"auto",
+"авто"
+],
+"{} см": [
+"{} cm",
+"{} cm",
+"{} см"
+],
+"Свет: авто": [
+"Licht: auto",
+"Light: auto",
+"Світло: авто"
+],
+"Солнце": [
+"Sonne",
+"Sun",
+"Сонце"
+],
+"Облачно": [
+"Bewölkt",
+"Cloudy",
+"Хмарно"
+],
+"Тень": [
+"Schatten",
+"Shade",
+"Тінь"
+],
+"Лампа": [
+"Glühlampe",
+"Bulb",
+"Лампа"
+],
+"Дневная лампа": [
+"Tageslichtlampe",
+"Fluorescent",
+"Лампа денного світла"
+],
+"Камера телефона пишет {} × {}. Качество, звук и длина клипа лежат в «Запись».": [
+"Die Kamera nimmt {} × {} auf. Qualität, Ton und Cliplänge findest du unter «Aufnahme».",
+"The phone's camera records {} × {}. Quality, sound and clip length are in Recording.",
+"Камера телефона пише {} × {}. Якість, звук і довжина кліпу — у «Запис»."
+],
+"Здесь будешь ты": [
+"Hier bist du",
+"You'll be here",
+"Тут будеш ти"
+],
+"Печатаем снимки": [
+"Bilder werden gedruckt",
+"Printing pictures",
+"Друкуємо знімки"
+],
+"Печатаем лист": [
+"Blatt wird gedruckt",
+"Printing the sheet",
+"Друкуємо аркуш"
+],
+"Удалить снимок?": [
+"Bild löschen?",
+"Delete the picture?",
+"Видалити знімок?"
+],
+"Негатив исчезнет из лаборатории. То, что уже сохранено в галерею телефона, останется.": [
+"Das Negativ verschwindet aus dem Labor. Was in der Galerie gespeichert ist, bleibt.",
+"The negative disappears from the lab. What is already in the gallery stays.",
+"Негатив зникне з лабораторії. Те, що вже збережено в галерею телефона, залишиться."
+],
+"Лист": [
+"Blatt",
+"Sheet",
+"Аркуш"
+],
+"В любимые": [
+"Zu Favoriten",
+"Add to favourites",
+"До улюблених"
+],
+"Выбрать": [
+"Auswählen",
+"Select",
+"Вибрати"
+],
+"Любимые": [
+"Favoriten",
+"Favourites",
+"Улюблені"
+],
+"Живые": [
+"Live",
+"Living",
+"Живі"
+],
+"Плёнка в камере: {} из {}": [
+"Film in der Kamera: {} von {}",
+"Roll in the camera: {} of {}",
+"Плівка в камері: {} з {}"
+],
+"Снимки откроются, когда она закончится": [
+"Die Bilder öffnen sich, wenn der Film voll ist",
+"The pictures open when the roll is finished",
+"Знімки відкриються, коли вона закінчиться"
+],
+"Проявить": [
+"Entwickeln",
+"Develop",
+"Проявити"
+],
+"Проявляем": [
+"Wird entwickelt",
+"Developing",
+"Проявляємо"
+],
+"Фильм недели": [
+"Film der Woche",
+"Film of the week",
+"Фільм тижня"
+],
+"{} за семь дней, с музыкой": [
+"{} aus sieben Tagen, mit Musik",
+"{} from seven days, with music",
+"{} за сім днів, із музикою"
+],
+"Здесь будут твои снимки": [
+"Hier erscheinen deine Bilder",
+"Your pictures will be here",
+"Тут будуть твої знімки"
+],
+"Каждый кадр хранится вместе с негативом. Его можно в любой момент перепечатать на другой камере.": [
+"Jedes Bild behält sein Negativ. Du kannst es jederzeit mit einer anderen Kamera neu abziehen.",
+"Every frame is kept with its negative. You can print it again on another camera at any time.",
+"Кожен кадр зберігається разом із негативом. Його можна будь-коли передрукувати на іншій камері."
+],
+"Ещё не проявлен": [
+"Noch nicht entwickelt",
+"Not developed yet",
+"Ще не проявлено"
+],
+"На плёнке": [
+"Auf dem Film",
+"On the roll",
+"На плівці"
+],
+"Снимок, {}": [
+"Bild, {}",
+"Picture, {}",
+"Знімок, {}"
+],
+"Мини-фильм": [
+"Minifilm",
+"Mini film",
+"Мініфільм"
+],
+"Коллаж": [
+"Collage",
+"Collage",
+"Колаж"
+],
+"Полукадр из 2": [
+"Halbformat aus 2",
+"Half frame of 2",
+"Півкадр із 2"
+],
+"Контактный лист": [
+"Kontaktabzug",
+"Contact sheet",
+"Контактний аркуш"
+],
+"Поделиться": [
+"Teilen",
+"Share",
+"Поділитися"
+],
+"Готовим": [
+"Wird vorbereitet",
+"Preparing",
+"Готуємо"
+],
+"Из галереи": [
+"Aus der Galerie",
+"From gallery",
+"З галереї"
+],
+"Из Google Фото": [
+"Aus Google Fotos",
+"From Google Photos",
+"З Google Фото"
+],
+"Нажимай на снимки в том порядке, в каком они пойдут в фильме": [
+"Tippe die Bilder in der Reihenfolge an, in der sie im Film laufen",
+"Tap pictures in the order they will play in the film",
+"Натискай на знімки в тому порядку, у якому вони підуть у фільмі"
+],
+"Печатаем заново": [
+"Wird neu gedruckt",
+"Printing again",
+"Друкуємо знову"
+],
+"К снимку": [
+"Zum Bild",
+"Back to the picture",
+"До знімка"
+],
+"Готовый снимок": [
+"Fertiges Bild",
+"Finished picture",
+"Готовий знімок"
+],
+"Снимок": [
+"Bild",
+"Picture",
+"Знімок"
+],
+"Оживить": [
+"Beleben",
+"Bring to life",
+"Оживити"
+],
+"Проявляем движение": [
+"Bewegung wird entwickelt",
+"Developing the movement",
+"Проявляємо рух"
+],
+"Бумеранг": [
+"Boomerang",
+"Boomerang",
+"Бумеранг"
+],
+"Машина времени": [
+"Zeitmaschine",
+"Time machine",
+"Машина часу"
+],
+"Было и стало": [
+"Vorher und nachher",
+"Before and after",
+"Було і стало"
+],
+"Девять эпох": [
+"Neun Epochen",
+"Nine eras",
+"Дев'ять епох"
+],
+"Печатаем девять эпох": [
+"Neun Epochen werden gedruckt",
+"Printing nine eras",
+"Друкуємо дев'ять епох"
+],
+"Качели 3D": [
+"3D-Schaukel",
+"3D swing",
+"Гойдалка 3D"
+],
+"Для 3D-очков": [
+"Für 3D-Brillen",
+"For 3D glasses",
+"Для 3D-окулярів"
+],
+"Совмещаем кадры": [
+"Bilder werden überlagert",
+"Aligning frames",
+"Суміщаємо кадри"
+],
+"В галерее": [
+"In der Galerie",
+"In the gallery",
+"У галереї"
+],
+"Сохранить": [
+"Speichern",
+"Save",
+"Зберегти"
+],
+"Сохраняем в полном размере": [
+"Wird in voller Größe gespeichert",
+"Saving at full size",
+"Зберігаємо в повному розмірі"
+],
+"Удалить снимок": [
+"Bild löschen",
+"Delete the picture",
+"Видалити знімок"
+],
+"Перепечатать на другой камере": [
+"Mit anderer Kamera neu abziehen",
+"Print again on another camera",
+"Передрукувати на іншій камері"
+],
+"Печать на": [
+"Abzug auf",
+"Print on",
+"Друк на"
+],
+"Фон за человеком": [
+"Hintergrund hinter der Person",
+"Background behind the person",
+"Тло за людиною"
+],
+"Другие пылинки": [
+"Andere Staubkörner",
+"Different dust",
+"Інші порошинки"
+],
+"Собираем ролик": [
+"Clip wird erstellt",
+"Making the clip",
+"Збираємо ролик"
+],
+"Переделать": [
+"Ändern",
+"Change it",
+"Переробити"
+],
+"{}, фильм на {}": [
+"{}, Film von {}",
+"{}, a film of {}",
+"{}, фільм на {}"
+],
+"Темп": [
+"Tempo",
+"Pace",
+"Темп"
+],
+"Вперемешку": [
+"Gemischt",
+"Mixed",
+"Упереміш"
+],
+"Одна на всех": [
+"Einer für alle",
+"One for all",
+"Одна на всіх"
+],
+"Фильм на": [
+"Film auf",
+"Film on",
+"Фільм на"
+],
+"Движение": [
+"Bewegung",
+"Movement",
+"Рух"
+],
+"Кадр плывёт": [
+"Bild schwebt",
+"The frame drifts",
+"Кадр пливе"
+],
+"Переходы": [
+"Übergänge",
+"Transitions",
+"Переходи"
+],
+"Формат": [
+"Format",
+"Format",
+"Формат"
+],
+"Титры": [
+"Titel",
+"Titles",
+"Титри"
+],
+"Перенести на монтажный стол": [
+"Auf den Schneidetisch legen",
+"Move to the editing table",
+"Перенести на монтажний стіл"
+],
+"Собрать мини-фильм": [
+"Minifilm erstellen",
+"Make the mini film",
+"Зібрати мініфільм"
+],
+"Собираем мини-фильм": [
+"Minifilm wird erstellt",
+"Making the mini film",
+"Збираємо мініфільм"
+],
+"Переносим": [
+"Wird übertragen",
+"Moving",
+"Переносимо"
+],
+"О приложении: вышла {}": [
+"Über die App: {} ist da",
+"About: {} is out",
+"Про застосунок: вийшла {}"
+],
+"Язык": [
+"Sprache",
+"Language",
+"Мова"
+],
+"Как в телефоне": [
+"Wie im Handy",
+"As on the phone",
+"Як у телефоні"
+],
+"Сразу сохранять фото": [
+"Fotos sofort speichern",
+"Save photos at once",
+"Одразу зберігати фото"
+],
+"Готовый снимок попадает в галерею телефона без лишних нажатий.": [
+"Das fertige Bild kommt ohne Extratippen in die Galerie.",
+"The finished picture goes to the gallery without extra taps.",
+"Готовий знімок потрапляє в галерею телефона без зайвих натискань."
+],
+"Звуки камеры": [
+"Kamerageräusche",
+"Camera sounds",
+"Звуки камери"
+],
+"Затвор, перемотка и щелчки. В запись видео они не попадают.": [
+"Auslöser, Filmtransport und Klicks. Im Video sind sie nicht zu hören.",
+"Shutter, winding and clicks. They don't get into the video.",
+"Затвор, перемотування та клацання. У запис відео вони не потрапляють."
+],
+"Сетка": [
+"Raster",
+"Grid",
+"Сітка"
+],
+"Помогает держать горизонт. На снимке её не будет.": [
+"Hilft, den Horizont gerade zu halten. Auf dem Bild ist es nicht zu sehen.",
+"Helps keep the horizon level. It won't be in the picture.",
+"Допомагає тримати горизонт. На знімку її не буде."
+],
+"Помехи от удара": [
+"Störung beim Anstoßen",
+"Glitch on a knock",
+"Завади від удару"
+],
+"На кассетных камерах картинка рвётся, если стукнуть по телефону.": [
+"Bei Kassettenkameras reißt das Bild, wenn du ans Handy klopfst.",
+"On tape cameras the picture tears if you knock the phone.",
+"На касетних камерах картинка рветься, якщо стукнути по телефону."
+],
+"Кнопки громкости, пульт и часы": [
+"Lautstärketasten, Fernbedienung und Uhr",
+"Volume keys, remote and watch",
+"Кнопки гучності, пульт і годинник"
+],
+"Снимают кнопки громкости, Bluetooth-пульт и наушники. На часах открой управление музыкой: «пуск» нажимает затвор, «дальше» меняет камеру, «назад» поворачивает.": [
+"Lautstärketasten, Bluetooth-Auslöser und Kopfhörer lösen aus. Öffne auf der Uhr die Musiksteuerung: «Play» löst aus, «Weiter» wechselt die Kamera, «Zurück» dreht sie.",
+"Volume keys, a Bluetooth remote and headphones take the shot. On a watch open music controls: play presses the shutter, next changes the camera, back turns it.",
+"Знімають кнопки гучності, Bluetooth-пульт і навушники. На годиннику відкрий керування музикою: «пуск» натискає затвор, «далі» змінює камеру, «назад» повертає."
+],
+"Проявка": [
+"Entwicklung",
+"Developing",
+"Проявлення"
+],
+"Снимок виден сразу.": [
+"Das Bild ist sofort zu sehen.",
+"The picture is visible at once.",
+"Знімок видно одразу."
+],
+"Снимок откроется через час, как у срочной лаборатории.": [
+"Das Bild öffnet sich nach einer Stunde, wie im Schnelllabor.",
+"The picture opens in an hour, like in a one-hour lab.",
+"Знімок відкриється за годину, як у терміновій лабораторії."
+],
+"Всё снятое сегодня откроется завтра в девять утра.": [
+"Alles von heute öffnet sich morgen um neun Uhr.",
+"Everything shot today opens tomorrow at nine in the morning.",
+"Усе зняте сьогодні відкриється завтра о дев'ятій ранку."
+],
+"Плёнка на 24 кадра. Снимки откроются, когда она закончится или когда ты сам её проявишь.": [
+"Ein Film mit 24 Bildern. Sie öffnen sich, wenn er voll ist oder wenn du ihn entwickelst.",
+"A 24-frame roll. Pictures open when it ends or when you develop it yourself.",
+"Плівка на 24 кадри. Знімки відкриються, коли вона закінчиться або коли ти сам її проявиш."
+],
+"Через час": [
+"In einer Stunde",
+"In an hour",
+"За годину"
+],
+"Утром": [
+"Morgens",
+"In the morning",
+"Вранці"
+],
+"Плёнка 24 кадра": [
+"Film mit 24 Bildern",
+"24-frame roll",
+"Плівка 24 кадри"
+],
+"Отправить в {}": [
+"An {} senden",
+"Send to {}",
+"Надіслати в {}"
+],
+"Фильтры и камеры": [
+"Filter und Kameras",
+"Filters and cameras",
+"Фільтри й камери"
+],
+"Раздел {}": [
+"Bereich {}",
+"Section {}",
+"Розділ {}"
+],
+"Вижу {}. Попробуй эти": [
+"Ich sehe {}. Probier diese",
+"I see {}. Try these",
+"Бачу {}. Спробуй ці"
+],
+"ИИ подберёт фильтр": [
+"KI wählt einen Filter",
+"AI picks a filter",
+"ШІ підбере фільтр"
+],
+"Посмотрит на то, что сейчас в кадре. Работает на телефоне, без интернета и бесплатно.": [
+"Schaut, was gerade im Bild ist. Läuft auf dem Handy, ohne Internet und kostenlos.",
+"Looks at what is in the frame now. Works on the phone, offline and free.",
+"Подивиться на те, що зараз у кадрі. Працює на телефоні, без інтернету й безкоштовно."
+],
+"Смотрю": [
+"Schaue",
+"Looking",
+"Дивлюся"
+],
+"Ещё раз": [
+"Noch einmal",
+"Again",
+"Ще раз"
+],
+"Подобрать": [
+"Vorschlagen",
+"Suggest",
+"Підібрати"
+],
+"Совет {}": [
+"Tipp {}",
+"Tip {}",
+"Порада {}"
+],
+"Сейчас: {}. {}": [
+"Jetzt: {}. {}",
+"Now: {}. {}",
+"Зараз: {}. {}"
+],
+"Как снимали телефоны от кнопочных до первых сенсорных: их разрешение, цвет, рывки и звук.": [
+"So filmten Handys vom Tastentelefon bis zu den ersten Touchscreens: Auflösung, Farbe, Ruckeln und Ton.",
+"How phones filmed, from keypads to the first touchscreens: their resolution, colour, stutter and sound.",
+"Як знімали телефони від кнопкових до перших сенсорних: їхня роздільність, колір, ривки та звук."
+],
+"Готовый цвет для обычной съёмки, без зерна и царапин.": [
+"Fertige Farben für normale Aufnahmen, ohne Korn und Kratzer.",
+"Ready colour for ordinary shooting, no grain or scratches.",
+"Готовий колір для звичайної зйомки, без зерна й подряпин."
+],
+"Опробовано {} из {}": [
+"{} von {} ausprobiert",
+"{} of {} tried",
+"Випробувано {} із {}"
+],
+"Камера {}": [
+"Kamera {}",
+"Camera {}",
+"Камера {}"
+],
+"Любимая камера {}": [
+"Lieblingskamera {}",
+"Favourite camera {}",
+"Улюблена камера {}"
+],
+"Приложение подскажет каждый кадр, само остановит запись и соберёт фильм с титрами и музыкой. Между кадрами телефон можно убрать.": [
+"Die App sagt dir jede Einstellung an, stoppt selbst und macht daraus einen Film mit Titeln und Musik. Zwischen den Aufnahmen kannst du das Handy weglegen.",
+"The app suggests every shot, stops recording itself and makes a film with titles and music. You can put the phone away between shots.",
+"Застосунок підкаже кожен кадр, сам зупинить запис і збере фільм із титрами й музикою. Між кадрами телефон можна прибрати."
+],
+"Закончить «{}» без сюжета": [
+"«{}» ohne Drehbuch beenden",
+"Finish «{}» without the story",
+"Завершити «{}» без сюжету"
+],
+"До 20 секунд": [
+"Bis 20 Sekunden",
+"Up to 20 seconds",
+"До 20 секунд"
+],
+"Полминуты": [
+"Halbe Minute",
+"Half a minute",
+"Пів хвилини"
+],
+"Целая минута": [
+"Eine ganze Minute",
+"A whole minute",
+"Ціла хвилина"
+],
+"Сюжет {}": [
+"Drehbuch {}",
+"Story {}",
+"Сюжет {}"
+],
+"{}, {} секунд. Камера: {}": [
+"{}, {} Sekunden. Kamera: {}",
+"{}, {} seconds. Camera: {}",
+"{}, {} секунд. Камера: {}"
+],
+"Призма": [
+"Prisma",
+"Prism",
+"Призма"
+],
+"Лучи": [
+"Strahlen",
+"Rays",
+"Промені"
+],
+"Зеркало": [
+"Spiegel",
+"Mirror",
+"Дзеркало"
+],
+"Дымка": [
+"Dunst",
+"Mist",
+"Серпанок"
+],
+"Розовый свет": [
+"Rosa Licht",
+"Pink light",
+"Рожеве світло"
+],
+"Синий свет": [
+"Blaues Licht",
+"Blue light",
+"Синє світло"
+],
+"Зелёный свет": [
+"Grünes Licht",
+"Green light",
+"Зелене світло"
+],
+"HDR-свет": [
+"HDR-Licht",
+"HDR light",
+"HDR-світло"
+],
+"Тепло": [
+"Wärme",
+"Warmth",
+"Тепло"
+],
+"Контраст": [
+"Kontrast",
+"Contrast",
+"Контраст"
+],
+"Цвет": [
+"Farbe",
+"Colour",
+"Колір"
+],
+"Выцветание": [
+"Verblassen",
+"Fade",
+"Вицвітання"
+],
+"Зерно": [
+"Korn",
+"Grain",
+"Зерно"
+],
+"Сияние": [
+"Leuchten",
+"Glow",
+"Сяйво"
+],
+"Тёмные края": [
+"Dunkle Ränder",
+"Dark edges",
+"Темні краї"
+],
+"Засветка": [
+"Lichtleck",
+"Light leak",
+"Засвітка"
+],
+"Гладкая кожа": [
+"Glatte Haut",
+"Smooth skin",
+"Гладка шкіра"
+],
+"Вернуть как было": [
+"Zurücksetzen",
+"Reset",
+"Повернути як було"
+],
+"Без музыки": [
+"Ohne Musik",
+"No music",
+"Без музики"
+],
+"Моя музыка": [
+"Meine Musik",
+"My music",
+"Моя музика"
+],
+"Своя из файлов": [
+"Eigene Datei",
+"Own file",
+"Своя з файлів"
+],
+"Звуки места": [
+"Geräusche",
+"Background sounds",
+"Звуки місця"
+],
+"Встроенные мелодии и звуки сделаны для этого приложения: авторских прав третьих лиц нет, их можно публиковать где угодно.": [
+"Die eingebauten Melodien und Geräusche wurden für diese App gemacht: keine Rechte Dritter, du darfst sie überall veröffentlichen.",
+"The built-in tunes and sounds were made for this app: no third-party rights, publish them anywhere.",
+"Вбудовані мелодії та звуки зроблено для цього застосунку: авторських прав третіх осіб немає, їх можна публікувати будь-де."
+],
+"Громкость": [
+"Lautstärke",
+"Volume",
+"Гучність"
+],
+"Сними это так, будто сейчас 1988": [
+"Film es, als wäre gerade 1988",
+"Shoot it like it's 1988",
+"Зніми це так, ніби зараз 1988"
+],
+"{} камер и фильтров для фото и видео. Обычная съёмка, две камеры сразу, пауза и продолжение, фильм с музыкой прямо в телефоне.": [
+"{} Kameras und Filter für Foto und Video. Normale Aufnahme, zwei Kameras zugleich, Pause und weiter, fertiger Film mit Musik direkt im Handy.",
+"{} cameras and filters for photos and video. Plain shooting, two cameras at once, pause and continue, a film with music right in the phone.",
+"{} камер і фільтрів для фото й відео. Звичайна зйомка, дві камери одразу, пауза й продовження, фільм із музикою просто в телефоні."
+],
+"Взять камеру": [
+"Kamera nehmen",
+"Take the camera",
+"Взяти камеру"
+],
+"Начать": [
+"Starten",
+"Start",
+"Почати"
+],
+"Назад к камере": [
+"Zurück zur Kamera",
+"Back to the camera",
+"Назад до камери"
+],
+"Закрыть панель": [
+"Bereich schließen",
+"Close the panel",
+"Закрити панель"
+],
+"Модуль обработки видео не подключён. Установите APK из проверенной сборки.": [
+"Der Videobaustein fehlt. Installiere die APK aus einem geprüften Build.",
+"The video module is missing. Install the APK from a checked build.",
+"Модуль обробки відео не підключено. Встанови APK із перевіреної збірки."
+],
+"Этого пока нет в твоей версии приложения": [
+"Das gibt es in deiner App-Version noch nicht",
+"Your version of the app doesn't have this yet",
+"Цього поки немає у твоїй версії застосунку"
+],
+"Обработка не вернула сохранённый ролик. Исходные куски оставлены.": [
+"Kein fertiger Film zurückgekommen. Die Originale sind noch da.",
+"Processing returned no saved film. The original pieces were kept.",
+"Обробка не повернула збережений ролик. Вихідні частини залишено."
+],
+"Чужая ссылка": [
+"Fremder Link",
+"Unknown link",
+"Чуже посилання"
+],
+"Некорректное описание обновления": [
+"Falsche Update-Beschreibung",
+"Wrong update description",
+"Некоректний опис оновлення"
+],
+"Не хватает места: нужно {} МБ": [
+"Zu wenig Platz: {} MB nötig",
+"Not enough space: {} MB needed",
+"Бракує місця: потрібно {} МБ"
+],
+"Сервер ответил {}. Попробуй позже.": [
+"Der Server antwortete {}. Versuch es später.",
+"The server answered {}. Try later.",
+"Сервер відповів {}. Спробуй пізніше."
+],
+"Небезопасная загрузка": [
+"Unsicherer Download",
+"Unsafe download",
+"Небезпечне завантаження"
+],
+"Загрузка остановлена": [
+"Download gestoppt",
+"Download stopped",
+"Завантаження зупинено"
+],
+"Файл больше обещанного. Попробуй через пару минут.": [
+"Die Datei ist größer als angekündigt. Versuch es in ein paar Minuten.",
+"The file is bigger than promised. Try in a couple of minutes.",
+"Файл більший, ніж обіцяно. Спробуй за кілька хвилин."
+],
+"Файл скачался с ошибкой. Попробуй через пару минут.": [
+"Fehler beim Download. Versuch es in ein paar Minuten.",
+"The file downloaded with an error. Try in a couple of minutes.",
+"Файл завантажився з помилкою. Спробуй за кілька хвилин."
+],
+"Не удалось сохранить обновление": [
+"Das Update ließ sich nicht speichern",
+"Could not save the update",
+"Не вдалося зберегти оновлення"
+],
+"Некорректный файл": [
+"Falsche Datei",
+"Wrong file",
+"Некоректний файл"
+],
+"Обновление ещё не скачано": [
+"Das Update ist noch nicht heruntergeladen",
+"The update has not been downloaded yet",
+"Оновлення ще не завантажено"
+],
+"Файл не похож на приложение": [
+"Die Datei sieht nicht wie eine App aus",
+"The file doesn't look like an app",
+"Файл не схожий на застосунок"
+],
+"Это другое приложение": [
+"Das ist eine andere App",
+"This is another app",
+"Це інший застосунок"
+],
+"Подпись файла не совпадает. Обновление остановлено.": [
+"Die Signatur der Datei passt nicht. Update gestoppt.",
+"The file's signature doesn't match. Update stopped.",
+"Підпис файлу не збігається. Оновлення зупинено."
+],
+"Этот файл старее установленного": [
+"Diese Datei ist älter als die installierte App",
+"This file is older than the installed app",
+"Цей файл старіший за встановлений"
+],
+"Нет доступа к местоположению": [
+"Kein Zugriff auf den Standort",
+"No access to location",
+"Немає доступу до місцеположення"
+],
+"Включи местоположение в шторке телефона": [
+"Schalte den Standort in der Statusleiste ein",
+"Turn on location in the phone's quick settings",
+"Увімкни місцеположення у шторці телефона"
+],
+"Телефон не нашёл место. Попробуй у окна или впиши город сам.": [
+"Das Handy hat keinen Ort gefunden. Versuch es am Fenster oder tippe die Stadt ein.",
+"The phone found no place. Try by a window or type the city yourself.",
+"Телефон не знайшов місце. Спробуй біля вікна або впиши місто сам."
+],
+"Ожидался файл приложения": [
+"Eine Datei der App wurde erwartet",
+"A file of the app was expected",
+"Очікувався файл застосунку"
+],
+"Пустой путь": [
+"Leerer Pfad",
+"Empty path",
+"Порожній шлях"
+],
+"Исходник не найден": [
+"Original nicht gefunden",
+"Original not found",
+"Вихідний файл не знайдено"
+],
+"Импортировать можно только выбранный системным окном файл": [
+"Nur im Systemfenster gewählte Dateien lassen sich importieren",
+"Only a file chosen in the system window can be imported",
+"Імпортувати можна лише файл, вибраний у системному вікні"
+],
+"Некорректный источник": [
+"Falsche Quelle",
+"Wrong source",
+"Некоректне джерело"
+],
+"Не удалось открыть выбранный файл": [
+"Die gewählte Datei ließ sich nicht öffnen",
+"Could not open the chosen file",
+"Не вдалося відкрити вибраний файл"
+],
+"Не удалось прочитать фото": [
+"Das Foto ließ sich nicht lesen",
+"Could not read the photo",
+"Не вдалося прочитати фото"
+],
+"Не удалось открыть музыку": [
+"Die Musik ließ sich nicht öffnen",
+"Could not open the music",
+"Не вдалося відкрити музику"
+],
+"Этот файл не похож на музыку": [
+"Diese Datei ist keine Musik",
+"This file doesn't look like music",
+"Цей файл не схожий на музику"
+],
+"Не удалось открыть фото": [
+"Das Foto ließ sich nicht öffnen",
+"Could not open the photo",
+"Не вдалося відкрити фото"
+],
+"Не удалось сохранить фото": [
+"Das Foto ließ sich nicht speichern",
+"Could not save the photo",
+"Не вдалося зберегти фото"
+],
+"Пустое изображение": [
+"Leeres Bild",
+"Empty image",
+"Порожнє зображення"
+],
+"Нечем поделиться": [
+"Nichts zum Teilen",
+"Nothing to share",
+"Нічим поділитися"
+],
+"Некорректная ссылка": [
+"Falscher Link",
+"Wrong link",
+"Некоректне посилання"
+],
+"Снимок повреждён": [
+"Das Bild ist beschädigt",
+"The picture is damaged",
+"Знімок пошкоджено"
+],
+"Файл пуст или отсутствует": [
+"Die Datei ist leer oder fehlt",
+"The file is empty or missing",
+"Файл порожній або відсутній"
+],
+"Видео не завершено или повреждено": [
+"Das Video ist unvollständig oder beschädigt",
+"The video is unfinished or damaged",
+"Відео не завершено або пошкоджено"
+],
+"Не удалось удалить исходник": [
+"Das Original ließ sich nicht löschen",
+"Could not delete the original",
+"Не вдалося видалити вихідний файл"
+],
+"Не удалось создать файл в галерее": [
+"In der Galerie ließ sich keine Datei anlegen",
+"Could not create a file in the gallery",
+"Не вдалося створити файл у галереї"
+],
+"Не удалось записать файл": [
+"Die Datei ließ sich nicht schreiben",
+"Could not write the file",
+"Не вдалося записати файл"
+],
+"Записан не весь файл": [
+"Die Datei wurde nicht ganz geschrieben",
+"Not the whole file was written",
+"Записано не весь файл"
+],
+"Не удалось проверить файл": [
+"Die Datei ließ sich nicht prüfen",
+"Could not check the file",
+"Не вдалося перевірити файл"
+],
+"Удалять можно только работы YAi Retro Camera": [
+"Nur Werke von YAi Retro Camera lassen sich löschen",
+"Only works of YAi Retro Camera can be deleted",
+"Видаляти можна лише роботи YAi Retro Camera"
+],
+"Галерея не разрешила удаление": [
+"Die Galerie hat das Löschen nicht erlaubt",
+"The gallery did not allow deletion",
+"Галерея не дозволила видалення"
+],
+"Две камеры ещё не готовы": [
+"Die beiden Kameras sind noch nicht bereit",
+"The two cameras are not ready yet",
+"Дві камери ще не готові"
+],
+"Камера не ответила": [
+"Die Kamera antwortet nicht",
+"The camera did not respond",
+"Камера не відповіла"
+],
+"Видеочип недоступен": [
+"Grafikchip nicht erreichbar",
+"The graphics chip is unavailable",
+"Відеочип недоступний"
+],
+"Видеочип не умеет писать видео": [
+"Der Grafikchip kann kein Video schreiben",
+"The graphics chip can't write video",
+"Відеочип не вміє писати відео"
+],
+"Видеочип занят": [
+"Der Grafikchip ist beschäftigt",
+"The graphics chip is busy",
+"Відеочип зайнятий"
+],
+"Экран не принял картинку": [
+"Der Bildschirm hat das Bild nicht angenommen",
+"The screen did not accept the picture",
+"Екран не прийняв картинку"
+],
+"Видеочип потерян": [
+"Verbindung zum Grafikchip verloren",
+"The graphics chip was lost",
+"Відеочип втрачено"
+],
+"На телефоне одна камера": [
+"Das Handy hat nur eine Kamera",
+"The phone has one camera",
+"На телефоні одна камера"
+],
+"Этот телефон не открывает две камеры сразу ({})": [
+"Dieses Handy öffnet nicht beide Kameras zugleich ({})",
+"This phone can't open both cameras at once ({})",
+"Цей телефон не відкриває дві камери одразу ({})"
+],
+"Камера занята ({})": [
+"Die Kamera ist beschäftigt ({})",
+"The camera is busy ({})",
+"Камера зайнята ({})"
+],
+"Другая программа забрала камеру": [
+"Eine andere App hat die Kamera übernommen",
+"Another app took the camera",
+"Інша програма забрала камеру"
+],
+"Этот телефон не открывает две камеры сразу": [
+"Dieses Handy öffnet nicht beide Kameras zugleich",
+"This phone can't open both cameras at once",
+"Цей телефон не відкриває дві камери одразу"
+],
+"Вторая камера не отдаёт картинку": [
+"Die zweite Kamera liefert kein Bild",
+"The second camera gives no picture",
+"Друга камера не віддає картинку"
+],
+"Камера не приняла настройки": [
+"Die Kamera hat die Einstellungen nicht angenommen",
+"The camera did not accept the settings",
+"Камера не прийняла налаштування"
+],
+"Кодек телефона не отвечает": [
+"Der Videocodec antwortet nicht",
+"The phone's codec is not responding",
+"Кодек телефона не відповідає"
+],
+"Запись не закончилась": [
+"Die Aufnahme wurde nicht beendet",
+"The recording did not finish",
+"Запис не завершився"
+],
+"Микрофон занят": [
+"Das Mikrofon ist beschäftigt",
+"The microphone is busy",
+"Мікрофон зайнятий"
+],
+"Запись слишком короткая": [
+"Die Aufnahme ist zu kurz",
+"The recording is too short",
+"Запис надто короткий"
+],
+"Нет ключа куска": [
+"Der Schlüssel des Teils fehlt",
+"The piece has no key",
+"Немає ключа частини"
+],
+"Некорректный ключ": [
+"Falscher Schlüssel",
+"Wrong key",
+"Некоректний ключ"
+],
+"Неверный кусок": [
+"Falscher Teil",
+"Wrong piece",
+"Неправильна частина"
+],
+"Не удалось прочитать титры": [
+"Die Titel ließen sich nicht lesen",
+"Could not read the titles",
+"Не вдалося прочитати титри"
+],
+"Не удалось прочитать часы": [
+"Die Uhr ließ sich nicht lesen",
+"Could not read the clock",
+"Не вдалося прочитати годинник"
+],
+"Не удалось сохранить кусок": [
+"Der Teil ließ sich nicht speichern",
+"Could not save the piece",
+"Не вдалося зберегти частину"
+],
+"Нет кусков": [
+"Keine Teile",
+"No pieces",
+"Немає частин"
+],
+"Куски разного размера": [
+"Teile sind verschieden groß",
+"Pieces differ in size",
+"Частини різного розміру"
+],
+"Записи сделаны по-разному": [
+"Die Aufnahmen sind unterschiedlich gemacht",
+"The recordings were made differently",
+"Записи зроблено по-різному"
+],
+"Сохранение уже выполняется": [
+"Es wird schon gespeichert",
+"Saving is already in progress",
+"Збереження вже виконується"
+],
+"Приложение закрыто": [
+"Die App ist geschlossen",
+"The app is closed",
+"Застосунок закрито"
+],
+"Видеокодек телефона не отвечает. Куски на месте, попробуй ещё раз.": [
+"Der Videocodec antwortet nicht. Alles ist noch da, versuch es noch einmal.",
+"The phone's video codec is not responding. The pieces are safe, try again.",
+"Відеокодек телефона не відповідає. Частини на місці, спробуй ще раз."
+],
+"Обработка прервана; исходники сохранены": [
+"Bearbeitung unterbrochen; die Originale sind gespeichert",
+"Processing was interrupted; the originals are saved",
+"Обробку перервано; вихідні файли збережено"
+],
+"Добавлено: 62 камеры и фильтра на весь экран, 18 обычных фильтров и чёрно-белые, старые телефоны и первые смартфоны.": [
+"Neu: 62 Kameras und Filter auf dem ganzen Bildschirm, 18 normale Filter samt Schwarzweiß, alte Handys und erste Smartphones.",
+"Added: 62 cameras and filters on a full screen, 18 everyday filters including black and white, old phones and first smartphones.",
+"Додано: 62 камери та фільтри на весь екран, 18 звичайних фільтрів і чорно-білі, старі телефони й перші смартфони."
+],
+"Добавлено: две камеры сразу, окошком или пополам. Если телефон так не умеет, снимет по очереди и соединит.": [
+"Neu: zwei Kameras zugleich, als Fenster oder halb und halb. Kann das Handy das nicht, filmt es nacheinander und fügt zusammen.",
+"Added: two cameras at once, as a window or split in half. If the phone can't, it films in turn and joins the result.",
+"Додано: дві камери одразу, віконцем або навпіл. Якщо телефон так не вміє, зніме по черзі та з'єднає."
+],
+"Добавлено: пауза внутри одного видео. На паузе можно повернуть камеру на себя и снимать дальше.": [
+"Neu: Pause mitten im Video. In der Pause kannst du die Kamera auf dich drehen und weiterfilmen.",
+"Added: a pause inside one video. Turn the camera to yourself during the pause and go on filming.",
+"Додано: пауза всередині одного відео. На паузі можна повернути камеру на себе й знімати далі."
+],
+"Добавлено: сюжеты до минуты, своё название в кадре, Google Фото, новые мелодии и звуки, отправка сразу в Telegram, Instagram и YouTube.": [
+"Neu: Drehbücher bis zu einer Minute, eigener Titel im Bild, Google Fotos, neue Melodien und Geräusche, direkt senden an Telegram, Instagram und YouTube.",
+"Added: stories up to a minute, your own title in the frame, Google Photos, new tunes and sounds, sending straight to Telegram, Instagram and YouTube.",
+"Додано: сюжети до хвилини, своя назва в кадрі, Google Фото, нові мелодії та звуки, надсилання одразу в Telegram, Instagram і YouTube."
+],
+"Добавлено: русский, немецкий, английский и украинский языки.": [
+"Neu: Russisch, Deutsch, Englisch und Ukrainisch.",
+"Added: Russian, German, English and Ukrainian.",
+"Додано: російська, німецька, англійська та українська мови."
+],
+"Исправлено: город по GPS появляется на фото и видео, даже если нашёлся позже. Дата теперь настоящая.": [
+"Behoben: Die Stadt per GPS erscheint auf Foto und Video, auch wenn sie erst später gefunden wird. Das Datum ist jetzt echt.",
+"Fixed: the GPS city appears on photos and videos even if it is found later. The date is now the real one.",
+"Виправлено: місто за GPS з'являється на фото й відео, навіть якщо знайшлося пізніше. Дата тепер справжня."
+],
+"Исправлено: обновление из меню больше не ругается на подпись.": [
+"Behoben: Das Update aus dem Menü beschwert sich nicht mehr über die Signatur.",
+"Fixed: updating from the menu no longer complains about the signature.",
+"Виправлено: оновлення з меню більше не скаржиться на підпис."
+],
+"Изменено: Супер 8 ближе к настоящей плёнке: край кадра, пятна, пропалы, блики.": [
+"Geändert: Super 8 ist näher am echten Film: Bildrand, Flecken, Lichtblitze, Reflexe.",
+"Changed: Super 8 is closer to real film: frame edge, stains, burns, flares.",
+"Змінено: Супер 8 ближчий до справжньої плівки: край кадру, плями, пропали, відблиски."
+]
+},
+"plurals": {
+"клип": [
+[
+"Clip",
+"Clips"
+],
+[
+"clip",
+"clips"
+],
+[
+"кліп",
+"кліпи",
+"кліпів"
+]
+],
+"кусок": [
+[
+"Teil",
+"Teile"
+],
+[
+"piece",
+"pieces"
+],
+[
+"частина",
+"частини",
+"частин"
+]
+],
+"снимок": [
+[
+"Bild",
+"Bilder"
+],
+[
+"picture",
+"pictures"
+],
+[
+"знімок",
+"знімки",
+"знімків"
+]
+],
+"кадр": [
+[
+"Aufnahme",
+"Aufnahmen"
+],
+[
+"shot",
+"shots"
+],
+[
+"кадр",
+"кадри",
+"кадрів"
+]
+]
+}
+}

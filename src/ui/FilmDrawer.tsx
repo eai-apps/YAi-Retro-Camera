@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { TextInput } from './speak';
 import Slider from '@react-native-community/slider';
 import { CameraProfile, Paper } from '../cameras';
 import { Aspect } from '../engine/effect';

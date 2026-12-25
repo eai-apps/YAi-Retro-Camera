@@ -214,9 +214,14 @@ jobs:
           tag="beta-retro-1"
           echo "${{ needs.check.outputs.runtime }}" > release-apk/runtime.txt
           cp "$(find ui-dump-helper -name '*.apk' -print -quit)" release-apk/test-helper.apk
-          node -e "const r=require('./src/release.json');console.log('# YAi Retro Camera '+r.version+'\n\n'+r.notes.map(n=>'- '+n).join('\n')+'\n\nAndroid 10 и новее. Ставится поверх прежней версии. Следующие версии приходят по воздуху.')" > /tmp/notes.md
+          node -e "const r=require('./src/release.json');console.log('# YAi Retro Camera '+r.version+'\n\n'+r.notes.map(n=>'- '+n).join('\n')+'\n\nAndroid 10 и новее. Ставится поверх прежней версии, снимки остаются. Сайт и инструкция: https://yaicam.pages.dev')" > /tmp/notes.md
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" release-apk/* --target "$GITHUB_SHA" --prerelease --title "Бета ${{ needs.check.outputs.version }}" --notes-file /tmp/notes.md
+          gh release create "$tag" release-apk/* --target "$GITHUB_SHA" --prerelease --title "Постоянная ссылка для обновлений · ${{ needs.check.outputs.version }}" --notes-file /tmp/notes.md
+          # What people see on the page of releases. Its newest file is always at releases/latest/download/YAi-Retro-Camera.apk
+          mkdir -p public-apk && cp release-apk/YAi-Retro-Camera-beta.apk public-apk/YAi-Retro-Camera.apk
+          (cd public-apk && sha256sum YAi-Retro-Camera.apk > SHA256SUMS.txt)
+          gh release delete "v${{ needs.check.outputs.version }}" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v${{ needs.check.outputs.version }}" public-apk/* --target "$GITHUB_SHA" --latest --title "Релиз ${{ needs.check.outputs.version }}" --notes-file /tmp/notes.md
           # Installed apps of older generations read this file and offer the new APK.
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -239,7 +244,7 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git clone --depth 1 --branch ota "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ota || { mkdir ota && git -C ota init -b ota && git -C ota remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; }
           node scripts/make-ota.cjs dist ota
-          cd ota && git add -A && git commit -m "Beta ${{ needs.check.outputs.version }} (${GITHUB_SHA::7})" && git push origin ota
+          cd ota && git add -A && git commit -m "Update ${{ needs.check.outputs.version }} (${GITHUB_SHA::7})" && git push origin ota
 
   ota-proof:
     name: Installed APK takes the update

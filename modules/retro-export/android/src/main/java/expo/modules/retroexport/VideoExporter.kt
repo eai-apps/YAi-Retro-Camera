@@ -192,6 +192,37 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             } finally { temp.delete() }
         }
     }
+    /** Two clips in one frame: one over the other or side by side. For phones that cannot open both cameras at once, and for reactions. */
+    fun pair(options: Map<String, Any?>, promise: Promise) = begin(promise) {
+        val first = files.privateFile(text(options, "first") ?: error("Неверный кусок")); val second = files.privateFile(text(options, "second") ?: error("Неверный кусок"))
+        val (w, h) = size(options); val layout = text(options, "layout") ?: "pip"
+        val (big, small) = DuoPlaces.of(layout, number(options, "corner", 1.0).toInt(), w, h)
+        val length = minOf(files.inspect(first)["durationMs"] as Long, files.inspect(second)["durationMs"] as Long)
+        val target = File(File(files.root, "chunks").apply { mkdirs() }, "${UUID.randomUUID()}.mp4"); val temp = File(context.cacheDir, "pair_${UUID.randomUUID()}.mp4")
+        run({ composePair(listOf(first to big, second to small), w, h, length, text(options, "sound") ?: "both") }, temp, promise, if (maxOf(w, h) >= 1920) 20_000_000 else 9_000_000) {
+            check(temp.renameTo(target)) { "Не удалось сохранить кусок" }; files.inspect(target)
+        }
+    }
+    private fun composePair(clips: List<Pair<File, FloatArray>>, w: Int, h: Int, length: Long, sound: String): Composition {
+        fun even(v: Float) = (v / 2).roundToInt() * 2
+        val sequences = clips.mapIndexed { i, (file, place) ->
+            val volume = if (sound == "both") .8f else if (sound == "first" && i == 0 || sound == "second" && i == 1) 1f else 0f
+            val effects = mutableListOf<Effect>(Presentation.createForWidthAndHeight(even(place[2] * w), even(place[3] * h), Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+            if (place[4] > 0) effects.add(RoundedEffect(if (place[5] > .5f) .5f else place[4] * minOf(w, h) / minOf(place[2] * w, place[3] * h), minOf(w, h) * .006f / minOf(place[2] * w, place[3] * h)))
+            EditedMediaItemSequence(listOf(EditedMediaItem.Builder(cut(MediaItem.Builder().setUri(Uri.fromFile(file)), 0, length).build()).setRemoveAudio(!AudioTools.hasSound(file))
+                .setEffects(Effects(listOf<AudioProcessor>(stereo(volume), SonicAudioProcessor().apply { setOutputSampleRateHz(48000) }), effects)).build()))
+        }
+        // The compositor draws the first sequence on top, so the small picture goes first.
+        return Composition.Builder(sequences.reversed()).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).experimentalSetForceAudioTrack(true)
+            .setVideoCompositorSettings(object : androidx.media3.effect.VideoCompositorSettings {
+                override fun getOutputSize(inputSizes: List<androidx.media3.common.util.Size>) = androidx.media3.common.util.Size(w, h)
+                override fun getOverlaySettings(inputId: Int, presentationTimeUs: Long): OverlaySettings {
+                    val place = clips[clips.size - 1 - inputId].second
+                    // Centre of the piece in the coordinates of the frame, -1..1.
+                    return OverlaySettings.Builder().setBackgroundFrameAnchor((place[0] + place[2] / 2) * 2 - 1, (place[1] + place[3] / 2) * 2 - 1).build()
+                }
+            }).build()
+    }
     private fun composeFilm(options: Map<String, Any?>, parts: List<File>, total: Long, picture: Boolean): Composition {
         val own = number(options, "volume", 1.0).toFloat().coerceIn(0f, 1f)
         val sequences = mutableListOf(EditedMediaItemSequence(parts.map {

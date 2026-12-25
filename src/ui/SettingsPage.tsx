@@ -3,12 +3,13 @@ import { ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppSettings } from '../features/settings';
 import { AppUpdate } from '../features/useAppUpdate';
+import { langs, tr } from '../i18n';
 import { Button, Chip, Chips, T, table } from './kit';
 
 function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
     return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: table.line }}>
         <View style={{ flex: 1 }}><T face="label" size={18}>{label}</T><T size={15} color={table.soft} style={{ lineHeight: 19 }}>{hint}</T></View>
-        <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: '#FF9D4D', false: '#FFFFFF33' }} thumbColor="#FFFFFF"/>
+        <Switch accessibilityLabel={tr(label)} value={value} onValueChange={onChange} trackColor={{ true: '#FF9D4D', false: '#FFFFFF33' }} thumbColor="#FFFFFF"/>
     </View>;
 }
 export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout: () => void; settings: AppSettings; update: (p: Partial<AppSettings>) => void; appUpdate: AppUpdate }) {
@@ -16,6 +17,9 @@ export function SettingsPage({ settings, update, appUpdate, onAbout }: { onAbout
     return <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 30 }}>
         <Button tone={appUpdate.apk || appUpdate.ready ? 'ink' : 'line'} icon="information-circle-outline" label={appUpdate.apk ? `О приложении: вышла ${appUpdate.apk.version}` : 'О приложении'} style={{ marginTop: 6 }} onPress={onAbout}/>
         <T size={15} color={table.soft} style={{ marginTop: 8, marginBottom: 6, textAlign: 'center' }}>Версия {appUpdate.version}</T>
+        <T face="title" size={22} style={{ marginTop: 14, marginBottom: 10 }}>Язык</T>
+        <Chips><Chip label="Как в телефоне" on={settings.language === 'auto'} onPress={() => update({ language: 'auto' })}/>{langs.map(l => <Chip key={l.id} label={l.label} on={settings.language === l.id} onPress={() => update({ language: l.id })}/>)}</Chips>
+        <View style={{ height: 10 }}/>
         <Toggle label="Сразу сохранять фото" hint="Готовый снимок попадает в галерею телефона без лишних нажатий." value={settings.autoSave} onChange={autoSave => update({ autoSave })}/>
         <Toggle label="Звуки камеры" hint="Затвор, перемотка и щелчки. В запись видео они не попадают." value={settings.sounds} onChange={sounds => update({ sounds })}/>
         <Toggle label="Сетка" hint="Помогает держать горизонт. На снимке её не будет." value={settings.grid} onChange={grid => update({ grid })}/>

@@ -86,12 +86,17 @@ class MediaFiles(val context:Context) {
         return mapOf("uri" to Uri.fromFile(file).toString(),"sizeBytes" to bytes.size)
     }
     fun clearOverlays(){File(root,"overlays").listFiles()?.forEach{it.delete()}}
-    fun share(uris:List<String>) {
+    private val friends=mapOf("instagram" to listOf("com.instagram.android"),"telegram" to listOf("org.telegram.messenger","org.telegram.messenger.web","org.thunderdog.challegram"),"whatsapp" to listOf("com.whatsapp","com.whatsapp.w4b"),"youtube" to listOf("com.google.android.youtube"),"tiktok" to listOf("com.zhiliaoapp.musically","com.ss.android.ugc.trill"),"viber" to listOf("com.viber.voip"),"vk" to listOf("com.vkontakte.android"))
+    /** Which of the well-known apps are on this phone. */
+    fun apps():List<String> =friends.filterValues{list->list.any{context.packageManager.getLaunchIntentForPackage(it)!=null}}.keys.toList()
+    fun share(uris:List<String>,app:String="") {
         require(uris.isNotEmpty()){"Нечем поделиться"}
         val list=ArrayList(uris.map{resolveForOthers(it)});val video=uris.any{mimeOf(it)=="video/mp4"}
         val intent=Intent(if(list.size==1)Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply{type=if(video)"video/mp4" else "image/jpeg"
             if(list.size==1)putExtra(Intent.EXTRA_STREAM,list[0])else putParcelableArrayListExtra(Intent.EXTRA_STREAM,list)
             clipData=android.content.ClipData.newRawUri("",list[0]).apply{list.drop(1).forEach{addItem(android.content.ClipData.Item(it))}};addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)}
+        val direct=friends[app]?.firstOrNull{context.packageManager.getLaunchIntentForPackage(it)!=null}
+        if(direct!=null)try{context.startActivity(Intent(intent).setPackage(direct).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));return}catch(_:android.content.ActivityNotFoundException){}
         context.startActivity(Intent.createChooser(intent,null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
     private fun resolveForOthers(uri:String):Uri {val parsed=Uri.parse(uri);return if(parsed.scheme=="file")FileProvider.getUriForFile(context,context.packageName+".retro.files",privateFile(uri)) else {

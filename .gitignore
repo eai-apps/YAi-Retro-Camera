@@ -18,3 +18,4 @@ coverage/
 modules/retro-export/android/src/androidTest/assets/*.mp4
 public/
 dist-web/
+__pycache__/

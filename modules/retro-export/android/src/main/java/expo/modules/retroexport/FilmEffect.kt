@@ -83,3 +83,33 @@ private class FilmShaderProgram(useHdr: Boolean, private val look: FilmLook, pri
         try { program.delete() } catch (e: GlUtil.GlException) { throw VideoFrameProcessingException(e) }
     }
 }
+
+/** Rounds the corners of a small picture and gives it a thin white rim. Sizes are parts of the short side. */
+@androidx.annotation.OptIn(UnstableApi::class)
+internal class RoundedEffect(private val radius: Float, private val rim: Float) : GlEffect {
+    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram = object : BaseGlShaderProgram(useHdr, 1) {
+        private val program = GlProgram(FilmShaderSource.VERTEX, FRAGMENT)
+        private var size = floatArrayOf(1f, 1f)
+        init { program.setBufferAttribute("aFramePosition", GlUtil.getNormalizedCoordinateBounds(), GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE) }
+        override fun configure(inputWidth: Int, inputHeight: Int): Size { size = floatArrayOf(inputWidth.toFloat(), inputHeight.toFloat()); return Size(inputWidth, inputHeight) }
+        override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
+            try {
+                val short = minOf(size[0], size[1])
+                program.use(); program.setSamplerTexIdUniform("uTexSampler", inputTexId, 0); program.setFloatsUniform("uSize", size)
+                program.setFloatUniform("uRadius", radius * short); program.setFloatUniform("uRim", rim * short)
+                program.bindAttributesAndUniforms(); GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4); GlUtil.checkGlError()
+            } catch (e: GlUtil.GlException) { throw VideoFrameProcessingException(e, presentationTimeUs) }
+        }
+        override fun release() { super.release(); try { program.delete() } catch (e: GlUtil.GlException) { throw VideoFrameProcessingException(e) } }
+    }
+    private companion object {
+        const val FRAGMENT = """precision highp float;
+uniform sampler2D uTexSampler; uniform vec2 uSize; uniform float uRadius; uniform float uRim; varying vec2 vTexSamplingCoord;
+void main() {
+  vec4 c = texture2D(uTexSampler, vTexSamplingCoord);
+  vec2 q = abs((vTexSamplingCoord - 0.5) * uSize) - uSize * 0.5 + uRadius;
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRadius;
+  gl_FragColor = vec4(mix(c.rgb, vec3(1.0), smoothstep(-uRim - 1.0, -uRim, d)), 1.0 - smoothstep(-1.0, 0.0, d));
+}"""
+    }
+}

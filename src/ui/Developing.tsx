@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, Platform, Pressable, StyleSheet } from 'react-native';
+import { Animated, Easing, Image, Platform, StyleSheet } from 'react-native';
+import { Pressable } from './speak';
 import { T } from './kit';
 
 /** A fresh print slides out and comes up like in a tray of developer. */

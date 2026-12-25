@@ -1,4 +1,6 @@
-import { requireNativeModule } from 'expo-modules-core';
+import { requireNativeModule, requireNativeViewManager } from 'expo-modules-core';
+import type React from 'react';
+import type { ViewProps } from 'react-native';
 import type { Ticks } from '../../src/engine/stampText';
 import { ExportResult } from '../../src/recorder/types';
 
@@ -17,7 +19,19 @@ export interface FoundPlace { lat: number; lon: number; /** '' when the phone ha
 export interface JoinRequest { parts: string[]; /** Refuse instead of encoding again. */ onlyGlue?: boolean; volume: number; musicUri: string; musicVolume: number; /** Words recorded over the film; '' = none. */ voiceUri: string; voiceVolume: number; /** Stay inside the app instead of the gallery. */ private: boolean }
 export interface CameraLimits { sensor?: boolean; minIso?: number; maxIso?: number; minNs?: number; maxNs?: number; near?: number; balance?: number[] }
 export interface ManualValues { iso?: number; ns?: number; balance?: number; focus?: number }
+/** Two pictures in one frame. */
+export type DuoLayout = 'pip' | 'round' | 'rows' | 'sides';
+export interface PairRequest { first: string; second: string; layout: DuoLayout; /** 0 top left, 1 top right, 2 bottom left, 3 bottom right */ corner: number; aspect: string; quality: string; sound: 'both' | 'first' | 'second' }
+/** What the phone itself sees on a picture: ImageNet classes and simple light. */
+export interface SceneInfo { classes: number[]; scores: number[]; light: number; warm: number; green: number; blue: number }
 interface NativeModule {
+    shareApps?(): Promise<string[]>;
+    shareTo?(uris: string[], app: string): Promise<void>;
+    sceneOf?(uri: string): Promise<SceneInfo>;
+    joinPair?(options: PairRequest): Promise<VideoInfo>;
+    duoStart?(sound: boolean): Promise<void>;
+    duoStop?(): Promise<string>;
+    duoPhoto?(): Promise<string>;
     personMask(uri: string): Promise<{ uri: string; coverage: number }>;
     cameraLimits(): Promise<CameraLimits>;
     cameraManual(values: ManualValues): Promise<void>;
@@ -63,7 +77,25 @@ function native(): NativeModule {
     try { return requireNativeModule<NativeModule>('RetroExport'); }
     catch { throw new Error('Модуль обработки видео не подключён. Установите APK из проверенной сборки.'); }
 }
+const has = (name: keyof NativeModule) => { try { return typeof native()[name] === 'function'; } catch { return false; } };
+export interface DuoViewProps extends ViewProps { layout: DuoLayout; corner: number; swapped: boolean; ratio: number; active: boolean; onReady?: () => void; onProblem?: (e: { nativeEvent: { kind: 'one' | 'error'; message: string } }) => void }
+let duoView: React.ComponentType<DuoViewProps> | null | undefined;
+/** Live picture of both cameras; null where the system part is not written yet. */
+export function duoCamera(): React.ComponentType<DuoViewProps> | null {
+    if (duoView === undefined) duoView = has('duoStart') ? requireNativeViewManager<DuoViewProps>('RetroExport') : null;
+    return duoView;
+}
+const need = <T,>(work: Promise<T> | undefined): Promise<T> => work ?? Promise.reject(new Error('Этого пока нет в твоей версии приложения'));
 export const RetroExport = {
+    /** What this build can do: the two systems get new parts at different times. */
+    can: { pair: () => has('joinPair'), scene: () => has('sceneOf'), shareTo: () => has('shareTo') },
+    shareApps: (): Promise<string[]> => native().shareApps?.() ?? Promise.resolve([]),
+    shareTo: (uris: string[], app: string): Promise<void> => native().shareTo?.(uris, app) ?? native().share(uris),
+    sceneOf: (uri: string) => need(native().sceneOf?.(uri)),
+    joinPair: (request: PairRequest) => need(native().joinPair?.(request)),
+    duoStart: (sound: boolean) => need(native().duoStart?.(sound)),
+    duoStop: () => need(native().duoStop?.()),
+    duoPhoto: () => need(native().duoPhoto?.()),
     commitRecording: (path: string) => native().commitRecording(path),
     inspectVideo: (uri: string) => native().inspectVideo(uri),
     importMedia: (uri: string, type: 'photo' | 'video' | 'audio') => native().importMedia(uri, type),
