@@ -117,20 +117,40 @@ vec3 film(vec2 uv, vec2 size) {
         if (fall > 0.5) p.y = fract(p.y);
         band = max(band, fall * left * 0.5 * step(0.7, vnoise(vec2(uv.y * 20.0, floor(uTime * 20.0)))));
     }
-    if (uPixel > 0.01) {
-        vec2 cell = vec2(uPixel) * s / size;
-        p = (floor(p / cell) + 0.5) * cell;
-    }
 
     // --- optics
     vec2 px = s / size;
     vec3 col = tex(p);
-    vec2 e = px * mix(1.3, 5.0, uSoft);
+    if (uPixel > 0.01) {
+        // A small sensor whose picture was enlarged: detail is gone, but the steps are smooth, as phones and players showed it.
+        vec2 cell = vec2(uPixel) * px;
+        vec2 at = p / cell - 0.5;
+        vec2 id = floor(at);
+        vec2 f = at - id;
+        f = f * f * (3.0 - 2.0 * f);
+        col = mix(mix(tex((id + 0.5) * cell), tex((id + vec2(1.5, 0.5)) * cell), f.x),
+                  mix(tex((id + vec2(0.5, 1.5)) * cell), tex((id + 1.5) * cell), f.x), f.y);
+    }
+    vec2 e = px * mix(1.3, 5.0, uSoft) * max(1.0, uPixel);
     vec3 near4 = (tex(p + vec2(e.x, e.y * 0.4)) + tex(p + vec2(-e.x * 0.4, e.y))
                 + tex(p + vec2(-e.x, -e.y * 0.4)) + tex(p + vec2(e.x * 0.4, -e.y))) * 0.25;
     vec3 raw = col;
     col = mix(col, near4, min(1.0, uSoft * 1.2));
     col += (raw - near4) * uSharpen;
+    if (uField > 0.001) {
+        // Old glass is sharp only in the middle; towards the edges points turn into short arcs around the centre.
+        vec2 out2 = (uv - 0.5) * size;
+        vec2 dir = out2 / max(length(out2), 1.0);
+        float far = smoothstep(0.32, 1.02, length((uv - 0.5) * 1.42)) * uField;
+        vec3 wide = vec3(0.0);
+        for (int i = 0; i < 10; i++) {
+            float n = float(i) + 0.5;
+            float a = n * 2.39996;
+            float r = sqrt(n / 10.0) * 24.0 * far;
+            wide += tex(p + (dir * cos(a) * 0.55 + vec2(-dir.y, dir.x) * sin(a) * 1.35) * r * px);
+        }
+        col = mix(col, wide * 0.1, smoothstep(0.0, 0.12, far));
+    }
     if (uBeauty > 0.001) {
         // Smooths skin only: warm tones are averaged with similar neighbours, eyes, hair and edges stay.
         float here = luma(col);
@@ -275,13 +295,48 @@ vec3 film(vec2 uv, vec2 size) {
     // Film saturates mid tones and lets highlights and deep shadows go.
     sat *= 1.0 - 0.35 * smoothstep(0.75, 1.0, l) - 0.2 * smoothstep(0.2, 0.0, l);
     col = mix(grey, col, sat);
+    if (uDens > 0.001) {
+        // Dyes subtract light: rich colours get deeper instead of brighter, grass leans to olive, sky to cyan.
+        vec3 c0 = clamp(col, 0.0, 1.0);
+        float hi = max(c0.r, max(c0.g, c0.b));
+        float lo = min(c0.r, min(c0.g, c0.b));
+        float leaf = clamp((c0.g - max(c0.r, c0.b)) * 4.0, 0.0, 1.0);
+        float sky = clamp((c0.b - max(c0.r, c0.g)) * 4.0, 0.0, 1.0);
+        float fire = clamp((c0.r - max(c0.g, c0.b)) * 2.5, 0.0, 1.0);
+        c0 += leaf * vec3(0.055, -0.045, -0.035) + sky * vec3(-0.05, 0.03, -0.05) + fire * vec3(0.0, 0.018, -0.02);
+        c0 *= 1.0 - 0.34 * (hi - lo) * (1.0 - 0.4 * hi);
+        col = mix(col, c0, uDens);
+        l = luma(col);
+    }
     float warmPart = clamp((col.r - col.b) * 2.2, 0.0, 1.0);
     col = mix(col, mix(col, vec3(luma(col)) * vec3(1.13, 0.99, 0.86), 0.45), uSkin * warmPart);
-    col = mix(col, vec3(dot(col, vec3(0.36, 0.5, 0.14))), uMono);
+    col = mix(col, vec3(dot(col, mix(vec3(0.36, 0.5, 0.14), vec3(0.05, 0.29, 0.66), uOrtho))), uMono);
     col = curve(col) * 0.5 + (curve(col - 0.06) + curve(col + 0.06)) * 0.25;
     l = clamp(luma(col), 0.0, 1.0);
     col += vec3(uShR, uShG, uShB) * (1.0 - l) * (1.0 - l);
     col += vec3(uHiR, uHiG, uHiB) * l * l;
+
+    if (uHand > 0.001) {
+        // Water colours laid over a grey print: pale, a little outside the lines.
+        vec3 wash = vec3(0.0);
+        for (int i = 0; i < 6; i++) {
+            float a = float(i) * 1.0472;
+            wash += tex(p + vec2(cos(a), sin(a)) * 11.0 * px);
+        }
+        wash /= 6.0;
+        vec3 paint = wash - vec3(luma(wash));
+        float strongest = max(abs(paint.r), max(abs(paint.g), abs(paint.b)));
+        paint *= min(1.0, 0.17 / max(strongest, 0.001)) * 1.25;
+        col += paint * uHand * (0.35 + 0.65 * smoothstep(0.05, 0.5, l)) * vec3(1.05, 0.95, 0.9);
+    }
+    if (uDyeC + uDyeM + uDyeY > 0.001) {
+        // A colour print is three layers of dye. Each fades at its own pace, and unevenly over the sheet.
+        vec3 layers = -log(max(clamp(col, 0.0, 1.0), vec3(0.014)));
+        float uneven = 1.0 + uAged * 0.55 * (vnoise(uv * 2.6 + vec2(uSeed * 1.7, uSeed * 0.9)) - 0.5);
+        layers *= 1.0 - clamp(vec3(uDyeC, uDyeM, uDyeY) * uneven, 0.0, 0.96);
+        col = exp(-layers);
+    }
+    if (uPaper > 0.001) col *= mix(vec3(1.0), vec3(0.965, 0.895, 0.735), uPaper);
 
     if (uHeat > 0.001) {
         float h = clamp(l, 0.0, 1.0);
@@ -294,11 +349,15 @@ vec3 film(vec2 uv, vec2 size) {
 
     // --- surface: grain, dust, scratches, leaks
     if (uGrain > 0.001) {
+        // Two layers of crystals turned against each other, so no grid shows; clumps are rarer and stronger than an even noise.
         vec2 g = ref / uGrainScale + wrapT;
-        vec3 fine = (vnoise3(g) + vnoise3(g * 1.83 + 17.0) * 0.75) / 1.75 - 0.5;
+        vec2 g2 = vec2(g.x * 1.28 - g.y * 1.53, g.x * 1.53 + g.y * 1.28) + 17.0;
+        vec3 fine = (vnoise3(g) + vnoise3(g2) * 0.85) / 1.85 - 0.5;
+        fine *= 0.72 + 1.7 * abs(fine);
         vec3 n3 = vec3(fine.x) + uGrainColor * fine.yzx * 0.6;
-        float where = 0.35 + 0.65 * (1.0 - abs(l * 2.0 - 0.9)) ;
-        col += n3 * uGrain * 0.62 * max(where, 0.25);
+        // Middle tones carry the grain, paper white stays clean.
+        float where = smoothstep(-0.12, 0.3, l) * (1.0 - 0.82 * smoothstep(0.55, 1.0, l));
+        col += n3 * uGrain * 0.74 * where;
     }
     if (uDust > 0.001) {
         vec2 cellSize = vec2(190.0);
@@ -336,6 +395,26 @@ vec3 film(vec2 uv, vec2 size) {
         col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - clamp(light * uLeak, 0.0, 1.0));
     }
 
+    if (uStarch > 0.001) {
+        // Grains of dyed starch, orange, green and violet, as on the first colour plates.
+        vec2 seat = floor(ref / 2.7 + vnoise(ref * 0.21) * 1.3);
+        float kind = hash12(seat + 3.1);
+        vec3 dye = kind < 0.36 ? vec3(1.32, 0.70, 0.52) : kind < 0.70 ? vec3(0.72, 1.22, 0.62) : vec3(0.80, 0.68, 1.42);
+        float soot = step(0.93, hash12(seat + 71.0));
+        col = mix(col, clamp(col, 0.0, 1.0) * dye * (1.0 - 0.45 * soot) + (dye - 1.0) * 0.045, uStarch);
+        float clump = vnoise(ref * 0.09 + 31.0) - 0.5;
+        col += clump * 0.07 * uStarch;
+    }
+    if (uDots > 0.001) {
+        // Four-colour print: every ink has its own screen turned by its own angle.
+        vec2 k = ref * 1.02;
+        vec3 net = 0.5 + 0.25 * vec3(
+            cos(k.x * 0.966 + k.y * 0.259) + cos(k.y * 0.966 - k.x * 0.259),
+            cos(k.x * 0.259 + k.y * 0.966) + cos(k.y * 0.259 - k.x * 0.966),
+            cos(k.x) + cos(k.y));
+        vec3 ink = smoothstep(net - 0.24, net + 0.24, clamp(col, 0.0, 1.0) * 1.02);
+        col = mix(col, ink * vec3(0.95, 0.94, 0.90) + vec3(0.05, 0.04, 0.05), uDots);
+    }
     if (uStain > 0.001) {
         // Emulsion that lay in a cellar: green and magenta islands that change every few frames.
         float old = floor(tick / 3.0);
@@ -374,6 +453,64 @@ vec3 film(vec2 uv, vec2 size) {
             vec3 hue3 = i == 0 ? vec3(0.35, 0.8, 0.45) : i == 1 ? vec3(0.95, 0.5, 0.2) : vec3(0.4, 0.5, 0.95);
             col += hue3 * (smoothstep(0.012, -0.03, gap) * 0.13 + smoothstep(0.012, 0.0, abs(gap)) * 0.07) * strength3;
         }
+    }
+    if (uPlate > 0.001) {
+        // Collodion poured by hand: slow waves of density, ragged dark rims, silver bloom and tiny comets.
+        vec2 q = ref * 0.001 + vec2(uSeed * 0.37, uSeed * 0.61);
+        float wave = vnoise(vec2(q.x * 5.0 + q.y * 1.4, q.y * 1.1)) * 0.65 + vnoise(q * 6.0 + 4.0) * 0.35 - 0.5;
+        col *= 1.0 + wave * 0.42 * uPlate;
+        vec2 m = min(ref, refSize - ref);
+        float rim = min(m.x, m.y) + (vnoise(ref * 0.011 + uSeed) - 0.5) * 70.0 + (vnoise(ref * 0.05) - 0.5) * 16.0;
+        float bloomy = smoothstep(150.0, 20.0, rim);
+        col = mix(col, vec3(luma(col)) * vec3(0.92, 0.90, 0.86) + vec3(0.12, 0.115, 0.10), bloomy * 0.5 * uPlate);
+        col = mix(col, vec3(0.045, 0.038, 0.03), smoothstep(22.0, 6.0, rim) * uPlate);
+        vec2 id = floor(ref / 120.0);
+        vec2 at = ref - (id + 0.2 + 0.6 * vec2(hash12(id + uSeed), hash12(id + uSeed + 9.0))) * 120.0;
+        float tail = smoothstep(3.0, 0.8, abs(at.x + at.y * 0.12)) * smoothstep(26.0, 0.0, at.y) * step(0.0, at.y);
+        float comet = max(smoothstep(3.4, 1.2, length(at)), tail * 0.6) * step(0.72, hash12(id + uSeed + 21.0));
+        col = mix(col, vec3(0.86, 0.83, 0.76), comet * 0.7 * uPlate);
+    }
+    if (uAged > 0.001) {
+        // Decades in a drawer: the rim yellows first, damp leaves clouds, rust leaves freckles. It lies still, it belongs to the paper.
+        vec2 q = ref * 0.0011 + vec2(uSeed * 0.71, uSeed * 0.43);
+        float cloud = vnoise(q * 3.1) * 0.62 + vnoise(q * 8.7 + 5.0) * 0.38;
+        vec2 m = min(ref, refSize - ref);
+        float rim = exp(-min(m.x, m.y) / 95.0) * (0.45 + vnoise(q * 15.0));
+        float old = clamp(rim * 0.8 + smoothstep(0.52, 0.82, cloud) * 0.5, 0.0, 1.0) * uAged;
+        col = mix(col, col * vec3(0.95, 0.84, 0.64) + vec3(0.05, 0.034, 0.008), old);
+        vec2 id = floor(ref / 64.0);
+        float pick2 = hash12(id + uSeed * 1.3);
+        vec2 at = ref - (id + 0.2 + 0.6 * vec2(hash12(id + uSeed + 2.0), hash12(id + uSeed + 7.0))) * 64.0;
+        float freckle = smoothstep(2.0 + 6.0 * fract(pick2 * 13.0), 0.0, length(at) + (vnoise(ref * 0.3) - 0.5) * 3.0) * step(1.0 - 0.22 * uAged, pick2);
+        col = mix(col, col * vec3(0.80, 0.60, 0.40), freckle * 0.65);
+    }
+    if (uWear > 0.001) {
+        // Hands and pockets: a fold where the emulsion broke, hair-thin scratches, rubbed corners.
+        float hurt = 0.0;
+        float shade2 = 0.0;
+        for (int i = 0; i < 2; i++) {
+            float k = float(i);
+            float a = (hash12(vec2(uSeed + 5.0, k * 7.0 + 1.0)) - 0.5) * 1.1 + k * 1.5708;
+            float off = (hash12(vec2(uSeed + 9.0, k * 3.0 + 2.0)) - 0.5) * 0.7 * min(refSize.x, refSize.y);
+            float on = step(1.0 - uWear * 0.8, hash12(vec2(uSeed + 13.0, k + 3.0)));
+            float d = dot(ref - refSize * 0.5, vec2(cos(a), sin(a))) - off + (vnoise(ref * 0.02 + k * 9.0) - 0.5) * 16.0 + (vnoise(ref * 0.16) - 0.5) * 3.0;
+            hurt = max(hurt, on * smoothstep(2.3, 0.3, abs(d)) * smoothstep(0.32, 0.6, vnoise(ref * 0.055 + k * 17.0)));
+            shade2 += on * (smoothstep(26.0, 0.0, abs(d - 9.0)) - smoothstep(26.0, 0.0, abs(d + 9.0)));
+        }
+        vec2 t = vec2(ref.x * 0.94 + ref.y * 0.34, ref.y * 0.94 - ref.x * 0.34);
+        hurt = max(hurt, smoothstep(0.90, 0.985, vnoise(vec2(t.x * 0.55, t.y * 0.007) + uSeed)) * 0.45);
+        vec2 m = min(ref, refSize - ref);
+        float corner2 = length(m) + (vnoise(ref * 0.07 + uSeed) - 0.5) * 46.0;
+        hurt = max(hurt, smoothstep(40.0, 22.0, corner2));
+        hurt = max(hurt, smoothstep(5.0, 1.0, min(m.x, m.y) + (vnoise(ref * 0.045) - 0.42) * 12.0) * 0.8);
+        col *= 1.0 + shade2 * 0.055 * uWear;
+        col = mix(col, vec3(0.93, 0.895, 0.82), hurt * uWear);
+    }
+    if (uSilk > 0.001) {
+        // Embossed paper of the seventies catches light on its tiny cells.
+        vec2 k = ref * 0.62;
+        float cells = cos(k.x) + cos(k.x * 0.5 + k.y * 0.866) + cos(k.x * 0.5 - k.y * 0.866);
+        col += (cells * 0.0125 + (vnoise(ref * 0.5) - 0.5) * 0.02) * uSilk * (0.4 + clamp(l, 0.0, 1.0));
     }
     // --- tape and tube
     col *= 1.0 - uScanlines * 0.2 * (0.5 + 0.5 * cos(ref.y * 1.3963));

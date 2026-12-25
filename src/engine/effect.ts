@@ -2,7 +2,7 @@ import parameters from '../../effects/parameters.json';
 import { CameraFilterConfig } from '../cameras/types';
 
 /** Technical numbers that must not fade with the strength slider. */
-const FIXED = ['grainScale', 'grainSpeed', 'hue', 'move', 'length', 'enter', 'leave', 'jolt', 'joltA', 'joltB', 'joltC'];
+const FIXED = ['grainScale', 'grainSpeed', 'hue', 'move', 'length', 'enter', 'leave', 'jolt', 'joltA', 'joltB', 'joltC', 'seed'];
 const cap = (n: string) => 'u' + n[0].toUpperCase() + n.slice(1);
 export const effectKeys = parameters.map(p => String(p[0]));
 export const uniformNames = effectKeys.map(cap);
