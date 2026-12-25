@@ -11,11 +11,11 @@ enum SceneGuess {
     (925, 1, ["food", "fruit", "vegetable", "dessert", "cake", "bread", "pizza", "salad", "drink", "coffee", "meat", "seafood", "tableware", "cup", "mug", "bowl", "plate", "bottle", "drinking_glass"]),
     (208, 1, ["animal", "dog", "cat", "bird", "fish", "horse", "insect", "mammal", "reptile", "rodent", "butterfly"]),
     (986, 1, ["flower", "blossom", "rose", "tulip", "sunflower", "daisy", "flower_arrangement", "bouquet"]),
-    (979, 0.9, ["ocean", "beach", "shore", "lake", "river", "waterfall", "water_body", "swimming_pool", "boat", "sailboat", "ship"]),
+    (979, 0.9, ["ocean", "beach", "shore", "lake", "river", "waterfall", "water_body", "pool", "boat", "sailboat", "watercraft", "cruise_ship", "yacht", "underwater", "surfing"]),
     (979, 0.45, ["sky", "blue_sky", "cloudy"]),
-    (971, 0.8, ["mountain", "hill", "forest", "tree", "grass", "foliage", "plant", "garden", "field", "park", "snow", "canyon", "desert"]),
-    (437, 1, ["automobile", "car", "bus", "train", "motorcycle", "bicycle", "truck", "airplane", "tractor", "scooter"]),
-    (499, 0.9, ["building", "skyscraper", "cityscape", "street", "bridge", "house", "tower", "church", "castle", "monument"]),
+    (971, 0.8, ["mountain", "hill", "forest", "tree", "grass", "foliage", "plant", "garden", "vegetation", "wheat", "sand_dune", "park", "snow", "canyon", "desert"]),
+    (437, 1, ["automobile", "car", "bus", "train", "streetcar", "helicopter", "motorcycle", "bicycle", "truck", "airplane", "tractor", "scooter"]),
+    (499, 0.9, ["building", "skyscraper", "cityscape", "street", "bridge", "house_single", "tower", "apartment", "belltower", "castle", "monument"]),
     (984, 0.9, ["people", "adult", "child", "baby", "crowd", "teen"]),
   ]
   static func look(_ url: URL) throws -> [String: Any] {

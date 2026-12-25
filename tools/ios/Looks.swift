@@ -46,9 +46,8 @@ func checkCameras(list: URL, root: URL, sheet: URL) throws -> (count: Int, worst
 /// The advice "which camera fits": Vision must find the plain subject of a photo.
 func checkScenes(root: URL) throws -> [String] {
   let known = Set(try VNClassifyImageRequest().supportedIdentifiers())
-  print("words of Vision:", known.sorted().joined(separator: " "))
-  print("unknown words:", SceneGuess.words.flatMap { $0.names }.filter { !known.contains($0) })
-  var wrong: [String] = []
+  // A word Vision does not know would be silently useless.
+  var wrong = SceneGuess.words.flatMap { $0.names }.filter { !known.contains($0) }
   for (file, kind) in [("assets/samples/cat.jpg", 208), ("assets/samples/raccoon.jpg", 208), ("assets/samples/cup.jpg", 925), ("modules/retro-export/android/src/androidTest/assets/person.jpg", 984)] {
     let seen = try SceneGuess.look(root.appendingPathComponent(file))
     print("scene", file, seen)
