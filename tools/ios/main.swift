@@ -4,6 +4,9 @@ import CoreImage
 import ImageIO
 import UniformTypeIdentifiers
 
+setvbuf(stdout, nil, _IONBF, 0)
+/// Optimised builds swallow the text of a precondition; this one always speaks.
+func demand(_ truth: Bool, _ text: String) { if !truth { print("FAILED:", text); exit(1) } }
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 let width = 540, height = 960
@@ -27,10 +30,10 @@ func draw(_ uniforms: [String: Any], _ name: String) throws -> (Int, Int) -> [In
 }
 let plain = try draw([:], "neutral")
 print("top", plain(270, 200), "bottom", plain(270, 760))
-precondition(plain(270, 200)[0] > 180 && plain(270, 200)[2] < 60, "the top of the picture must stay on top")
-precondition(plain(270, 760)[2] > 180, "the bottom must stay at the bottom")
+demand(plain(270, 200)[0] > 180 && plain(270, 200)[2] < 60, "the top of the picture must stay on top")
+demand(plain(270, 760)[2] > 180, "the bottom must stay at the bottom")
 let film = try draw(["uGate": 1, "uGrain": 0.5, "uWarmth": 0.4, "uHalation": 0.5, "uWeave": 0.7, "uDust": 1, "uScratches": 1, "uLeak": 0.4, "uChroma": 0.6, "uScanlines": 0.4], "film")
-precondition(film(3, 3).reduce(0, +) < 90, "projector gate must cover the corner")
+demand(film(3, 3).reduce(0, +) < 90, "projector gate must cover the corner")
 print("iPhone film engine draws correctly")
 
 // The clock of a recording: digit 7 must stand where the slot says, counted from the top, and change a second later.
@@ -47,7 +50,9 @@ let blank = save(200, 400, "title.png") { _ in }
 let digits = save(400, 40, "digits.png") { sheet in
   for d in 0..<10 { sheet.setFillColor(CGColor(red: CGFloat(d) / 10, green: CGFloat(d) / 10, blue: CGFloat(d) / 10, alpha: 1)); sheet.fill(CGRect(x: d * 40, y: 0, width: 40, height: 40)) }
 }
-let clock = try RunningTitle(picture: blank, atlas: digits, ticks: ["cellW": 40, "cellH": 40, "slots": [["x": 100, "y": 50, "base": 7, "div": 1, "mod": 60, "sub": 1]]])
+print("clock files", blank.lastPathComponent, digits.lastPathComponent)
+let clock: RunningTitle
+do { clock = try RunningTitle(picture: blank, atlas: digits, ticks: ["cellW": 40, "cellH": 40, "slots": [["x": 100, "y": 50, "base": 7, "div": 1, "mod": 60, "sub": 1]]]) } catch { print("FAILED:", error); exit(1) }
 func shade(_ seconds: Double, _ x: Int, _ top: Int) -> [UInt8] {
   var pixel = [UInt8](repeating: 0, count: 4)
   CIContext(options: [.workingColorSpace: NSNull()]).render(clock.image(at: seconds), toBitmap: &pixel, rowBytes: 4, bounds: CGRect(x: x, y: 399 - top, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
@@ -55,5 +60,5 @@ func shade(_ seconds: Double, _ x: Int, _ top: Int) -> [UInt8] {
 }
 let seven = shade(0.4, 120, 70), eight = shade(1.4, 120, 70), empty = shade(1.4, 120, 330)
 print("clock", seven, eight, empty)
-precondition(abs(Int(seven[0]) - 178) < 14 && abs(Int(eight[0]) - 204) < 14 && empty[3] == 0, "the clock on the recording must run in its place")
+demand(abs(Int(seven[0]) - 178) < 14 && abs(Int(eight[0]) - 204) < 14 && empty[3] == 0, "the clock on the recording must run in its place")
 print("iPhone clock runs correctly")
