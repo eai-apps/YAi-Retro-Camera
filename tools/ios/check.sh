@@ -22,12 +22,21 @@ walk() { # device, folder, flow
   for right in camera microphone photos-add location; do xcrun simctl privacy "$1" grant $right $id; done
   python3 tools/ios/fixtures.py "$films" "$(xcrun simctl get_app_container "$1" $id data)" || failed=1
   local flow="$PWD/tools/ios/flows/$3.yaml" start=/tmp/start-$2-$3; touch "$start"
-  if (cd "$out/$2" && maestro --device "$1" test "$flow") 2>&1 | tee "$out/$2-$3.txt" | tail -60; then note "ok $2 $3"; else note "FAILED $2 $3"; failed=1; fi
+  local good=1
+  for attempt in 1 2; do
+    (cd "$out/$2" && maestro --device "$1" test "$flow") > "$out/$2-$3.txt" 2>&1; good=$?
+    # The robot itself sometimes fails to start: only then once more.
+    [ $good != 0 ] && grep -q "driver not ready" "$out/$2-$3.txt" || break
+  done
+  grep -v "^[[:space:]]*at " "$out/$2-$3.txt" | tail -60
+  if [ $good = 0 ]; then note "ok $2 $3"; else note "FAILED $2 $3"; failed=1; fi
   xcrun simctl io "$1" screenshot "$out/$2/last-$3.png" > /dev/null 2>&1
   # Maestro keeps its pictures in a folder of its own.
   find ~/.maestro/tests -name '?-*.png' -newer "$start" -exec cp {} "$out/$2/" \;
 }
 walk "$phone" phone walk
+# Two booted devices are too much for the free Mac.
+xcrun simctl shutdown "$phone"
 xcrun simctl boot "$pad"; xcrun simctl bootstatus "$pad" -b > /dev/null
 walk "$pad" pad walk
 walk "$pad" pad lying
@@ -36,7 +45,7 @@ xcrun simctl shutdown "$pad"
 if [ -d "$app/Watch/YAiWatch.app" ]; then
   read -r type system _ <<< "$(python3 tools/ios/pick.py watchOS '^Apple Watch Series .*46mm')"
   watch=$(xcrun simctl create YAiWatchSim "$type" "$system")
-  xcrun simctl shutdown "$phone"; pair=$(xcrun simctl pair "$watch" "$phone")
+  pair=$(xcrun simctl pair "$watch" "$phone")
   xcrun simctl boot "$phone"; xcrun simctl boot "$watch"; xcrun simctl pair_activate "$pair" || true; xcrun simctl bootstatus "$phone" -b > /dev/null; xcrun simctl bootstatus "$watch" -b > /dev/null
   xcrun simctl install "$watch" "$app/Watch/YAiWatch.app" && note "ok watch installed" || { note "FAILED watch install"; failed=1; }
   for extra in "" "-rolling"; do

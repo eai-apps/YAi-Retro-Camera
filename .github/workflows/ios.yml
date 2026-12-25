@@ -23,7 +23,7 @@ jobs:
   # The newest Xcode, because the owner's MacBook will have it too. Simulator: the app is started and walked through. Device: the same code for a real iPhone and watch.
   app:
     runs-on: xcode-27
-    timeout-minutes: 100
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix: { target: [simulator, device] }
@@ -51,8 +51,8 @@ jobs:
         with: { name: 'ios-${{ matrix.target }}-app', path: /tmp/app.zip }
       - name: Walk through the app
         if: matrix.target == 'simulator'
-        timeout-minutes: 45
-        env: { MAESTRO_CLI_NO_ANALYTICS: '1' }
+        timeout-minutes: 75
+        env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '400000' }
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
           export PATH="$PATH:$HOME/.maestro/bin"

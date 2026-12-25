@@ -8,6 +8,7 @@
       "supportsTablet": true,
       "requireFullScreen": false,
       "runtimeVersion": "iphone-1",
+      "userInterfaceStyle": "dark",
       "bundleIdentifier": "com.eai.retrocamera",
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Чтобы сохранять готовые снимки и фильмы в «Фото».",

@@ -16,8 +16,10 @@ appId: com.eai.retrocamera
 - tapOn: "Надписи"
 - extendedWaitUntil: { visible: "Город на записи", timeout: 10000 }
 - tapOn: "Город или место"
+- waitForAnimationToEnd
 - takeScreenshot: 4-words-keyboard
 - tapOn: "Закрыть панель"
+- waitForAnimationToEnd
 - tapOn: "Настройки"
 - extendedWaitUntil: { visible: "О приложении", timeout: 10000 }
 - takeScreenshot: 5-settings

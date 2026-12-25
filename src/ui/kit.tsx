@@ -109,7 +109,7 @@ export function Drawer({ visible, onClose, title, children }: { visible: boolean
     if (!visible) return null;
     // On a lying tablet the panel covers the controls, never the picture.
     const place = side ? { width: SIDE - 12, alignSelf: 'flex-end' as const, marginRight: 6, maxHeight: height - insets.top - 12 - Math.max(6, insets.bottom, keyboard + 6) }
-        : keyboard ? { width: room - 12, maxHeight: Math.min(height * .62, height - insets.top - 20 - keyboard) } : { width: room - 12 };
+        : keyboard ? { width: room - 12, maxHeight: Math.min(height * .62, height - insets.top - 120 - keyboard) } : { width: room - 12 };
     return <View style={[StyleSheet.absoluteFill, side && { justifyContent: 'flex-end' }]}>
         <Pressable accessibilityLabel="Закрыть панель" style={side ? StyleSheet.absoluteFill : { flex: 1 }} onPress={onClose}/>
         {/* Glass over a live picture is too restless for reading, so the panel gets a dark ground. */}
