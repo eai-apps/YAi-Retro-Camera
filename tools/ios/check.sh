@@ -49,8 +49,8 @@ walk() { # device, folder, flow
 # Double tap and two fingers on the prints that the walk "album" has left there.
 fingers() { # device, folder
   rm -rf /tmp/fingers /tmp/fingers-*.png; mkdir -p /tmp/fingers; cp tools/ios/fingers/Fingers.swift /tmp/fingers/
-  ruby tools/ios/fingers/make-project.rb /tmp/fingers && xcodebuild test -project /tmp/fingers/Fingers.xcodeproj -scheme Fingers -destination "id=$1" -derivedDataPath /tmp/fingersbuild > "$out/fingers-$2.log" 2>&1 \
-    && note "ok $2 fingers" || { note "FAILED $2 fingers"; grep -E "error:|failed" "$out/fingers-$2.log" | sort -u | head -20; failed=1; }
+  ruby tools/ios/fingers/make-project.rb /tmp/fingers && xcodebuild test -project /tmp/fingers/Fingers.xcodeproj -scheme Fingers -parallel-testing-enabled NO -destination "id=$1" -derivedDataPath /tmp/fingersbuild > "$out/fingers-$2.txt" 2>&1 \
+    && note "ok $2 fingers" || { note "FAILED $2 fingers"; grep -A60 "error:" "$out/fingers-$2.txt" | head -90; failed=1; }
   for f in /tmp/fingers-*.png; do [ -f "$f" ] && cp "$f" "$out/$2/$(basename "$f")"; done
 }
 # Short run: only the newest walkthrough and the engine, to see a slip within half an hour.

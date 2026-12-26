@@ -5,10 +5,15 @@ final class Fingers: XCTestCase {
   func testPhotoIsEnlarged() throws {
     continueAfterFailure = false
     let app = XCUIApplication(bundleIdentifier: "com.eai.retrocamera")
+    app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
     app.launch()
     func find(_ label: String) -> XCUIElement { app.descendants(matching: .any)[label].firstMatch }
-    func see(_ label: String, _ why: String) { XCTAssertTrue(find(label).waitForExistence(timeout: 30), "\(why): \(label)") }
     func keep(_ name: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/fingers-\(name).png")) }
+    func see(_ label: String, _ why: String) { 
+      if find(label).waitForExistence(timeout: 60) { return }
+      keep("lost")
+      XCTFail("\(why): \(label)\n\(app.debugDescription.prefix(6000))")
+    }
     see("Лаборатория", "start"); find("Лаборатория").tap()
     let print = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Снимок, ")).firstMatch
     XCTAssertTrue(print.waitForExistence(timeout: 30), "no prints"); print.tap()
