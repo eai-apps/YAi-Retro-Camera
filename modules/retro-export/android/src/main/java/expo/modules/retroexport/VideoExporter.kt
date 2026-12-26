@@ -255,21 +255,26 @@ class VideoExporter(private val context: Context, private val files: MediaFiles)
             val video = VideoEncoderSettings.Builder().apply { if (bitrate > 0) setBitrate(bitrate) }.build()
             val encoders = DefaultEncoderFactory.Builder(context).setEnableFallback(false)
                 .setRequestedAudioEncoderSettings(AudioEncoderSettings.Builder().setBitrate(192000).build()).setRequestedVideoEncoderSettings(video).build()
-            transformer = Transformer.Builder(context).setLooper(Looper.getMainLooper()).setEncoderFactory(encoders)
+            lateinit var job: Transformer
+            // An attempt that was stopped may still report its end: that message is already on its way. Its file is gone, the next attempt owns the place.
+            fun late() = (transformer !== job).also { if (it) android.util.Log.w("RetroExport", "late answer of a stopped attempt $attempt: ${target.name.take(12)}") }
+            job = Transformer.Builder(context).setLooper(Looper.getMainLooper()).setEncoderFactory(encoders)
                 // Display values in, display values out: the film effect needs no gamma conversion per sample.
                 .setVideoFrameProcessorFactory(DefaultVideoFrameProcessor.Factory.Builder().setSdrWorkingColorSpace(DefaultVideoFrameProcessor.WORKING_COLOR_SPACE_ORIGINAL).build())
                 // A 4K frame on an old phone may take a while; slow is not broken.
                 .setMaxDelayBetweenMuxerSamplesMs(120_000)
                 .setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, result: ExportResult) {
+                        if (late()) return
                         unwatch(); transformer = null; pending = null; output = null
                         io.execute { try { val made = done(); if (made !== Later) finish(promise, made) } catch (e: Exception) { release(); promise.reject("SAVE", e.message, e) } finally { target.delete() } }
                     }
-                    override fun onError(composition: Composition, result: ExportResult, exception: ExportException) = fail(target, promise, exception)
+                    override fun onError(composition: Composition, result: ExportResult, exception: ExportException) { if (!late()) fail(target, promise, exception) }
                 }).build()
             alive()
-            transformer!!.start(compose(), target.path)
-            watch(transformer!!, STALL_MS * attempt) {
+            transformer = job
+            job.start(compose(), target.path)
+            watch(job, STALL_MS * attempt) {
                 // Rarely the phone's codec simply stops giving frames (seen on Android 10 and 15). Waiting does not help, starting again does.
                 android.util.Log.w("RetroExport", "stalled: ${target.name.take(12)}, attempt $attempt")
                 transformer?.cancel(); transformer = null; target.delete()
