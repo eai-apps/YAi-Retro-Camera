@@ -19,7 +19,7 @@ import { Busy, Button, Chip, IconName, Round, T, table, Tool, useRoom } from './
 type ToolId = 'crop' | 'light' | 'color' | 'curve' | 'hues' | 'points' | 'heal' | 'blur' | 'words' | 'eyes';
 const tools: { id: ToolId; label: string; icon: IconName }[] = [
     { id: 'light', label: 'Свет', icon: 'sunny-outline' }, { id: 'color', label: 'Цвет', icon: 'color-palette-outline' }, { id: 'crop', label: 'Кадр', icon: 'crop-outline' }, { id: 'heal', label: 'Стереть', icon: 'bandage-outline' },
-    { id: 'points', label: 'Точечно', icon: 'locate-outline' }, { id: 'curve', label: 'Кривая', icon: 'analytics-outline' }, { id: 'hues', label: 'Оттенки', icon: 'color-filter-outline' }, { id: 'blur', label: 'Размытие', icon: 'aperture-outline' }, { id: 'words', label: 'Текст', icon: 'text-outline' }, { id: 'eyes', label: 'Красные глаза', icon: 'eye-outline' },
+    { id: 'points', label: 'Точечно', icon: 'locate-outline' }, { id: 'curve', label: 'Кривая', icon: 'analytics-outline' }, { id: 'hues', label: 'Оттенки', icon: 'color-filter-outline' }, { id: 'blur', label: 'Размытие', icon: 'aperture-outline' }, { id: 'words', label: 'Текст', icon: 'text-outline' }, { id: 'eyes', label: 'Глаза', icon: 'eye-outline' },
 ];
 const lightRows: [ToneKey, string][] = [['light', 'Яркость'], ['contrast', 'Контраст'], ['shadow', 'Тени'], ['high', 'Света'], ['black', 'Чёрный'], ['detail', 'Детали'], ['haze', 'Без дымки']];
 const colorRows: [ToneKey, string][] = [['warm', 'Тепло'], ['tint', 'Розовый'], ['color', 'Цвет'], ['vivid', 'Сочность']];
@@ -234,8 +234,9 @@ export function EditorPage({ shot, busy, onClose, onDone }: { shot: Shot; busy: 
             {!shown && <Busy label="Достаём негатив"/>}
         </View></GestureDetector>
         <View style={{ width: room, alignSelf: 'center', backgroundColor: '#151922', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: insets.bottom + 4 }}>
-            <ScrollView style={{ height: 216 }} contentContainerStyle={{ paddingHorizontal: 18, paddingVertical: 12 }} keyboardShouldPersistTaps="handled">{panel()}</ScrollView>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 6 }} style={{ borderTopWidth: 1, borderTopColor: '#FFFFFF1C', paddingTop: 6 }}>{tools.map(t => <Tool key={t.id} icon={t.icon} label={t.label} on={tool === t.id} accent="#FFC65C" onPress={() => setTool(t.id)}/>)}</ScrollView>
+            <ScrollView style={{ height: 190 }} contentContainerStyle={{ paddingHorizontal: 18, paddingVertical: 12 }} keyboardShouldPersistTaps="handled">{panel()}</ScrollView>
+            {/* Every tool in sight: a row that has to be pushed hides the last ones, and near the edge the system takes the swipe. */}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: '#FFFFFF1C', paddingTop: 6 }}>{tools.map(t => <View key={t.id} style={{ width: '20%', alignItems: 'center' }}><Tool icon={t.icon} label={t.label} on={tool === t.id} accent="#FFC65C" onPress={() => setTool(t.id)}/></View>)}</View>
         </View>
         {busy && <Busy label="Печатаем заново"/>}
     </View>;
