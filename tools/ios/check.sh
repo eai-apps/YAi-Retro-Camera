@@ -46,11 +46,19 @@ walk() { # device, folder, flow
   # Maestro keeps its pictures in a folder of its own.
   find ~/.maestro/tests -name '?-*.png' -newer "$start" -exec cp {} "$out/$2/" \;
 }
+# Double tap and two fingers on the prints that the walk "album" has left there.
+fingers() { # device, folder
+  rm -rf /tmp/fingers /tmp/fingers-*.png; mkdir -p /tmp/fingers; cp tools/ios/fingers/Fingers.swift /tmp/fingers/
+  ruby tools/ios/fingers/make-project.rb /tmp/fingers && xcodebuild test -project /tmp/fingers/Fingers.xcodeproj -scheme Fingers -destination "id=$1" -derivedDataPath /tmp/fingersbuild > "$out/fingers-$2.log" 2>&1 \
+    && note "ok $2 fingers" || { note "FAILED $2 fingers"; grep -E "error:|failed" "$out/fingers-$2.log" | sort -u | head -20; failed=1; }
+  for f in /tmp/fingers-*.png; do [ -f "$f" ] && cp "$f" "$out/$2/$(basename "$f")"; done
+}
 # Short run: only the newest walkthrough and the engine, to see a slip within half an hour.
-if [ "${QUICK:-}" = true ]; then walk "$phone" phone album; cat "$out/result.txt"; exit $failed; fi
+if [ "${QUICK:-}" = true ]; then walk "$phone" phone album; fingers "$phone" phone; cat "$out/result.txt"; exit $failed; fi
 walk "$phone" phone walk
 walk "$phone" phone new
 walk "$phone" phone album
+fingers "$phone" phone
 # The same app on a German phone: the system language and the question about the camera.
 python3 tools/ios/fixtures.py "$films" "$(xcrun simctl get_app_container "$phone" $id data)"; xcrun simctl privacy "$phone" reset all $id
 xcrun simctl launch --terminate-running-process "$phone" $id -AppleLanguages "(de)" -AppleLocale de_DE; sleep 12; xcrun simctl io "$phone" screenshot "$out/phone/german.png"
@@ -60,6 +68,7 @@ xcrun simctl boot "$pad"; xcrun simctl bootstatus "$pad" -b > /dev/null; russian
 walk "$pad" pad walk
 walk "$pad" pad new
 walk "$pad" pad album
+fingers "$pad" pad
 walk "$pad" pad lying
 xcrun simctl shutdown "$pad"
 # 3. The watch: how it looks, and one real press that travels to the iPhone and back.
