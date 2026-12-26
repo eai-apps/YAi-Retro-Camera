@@ -97,6 +97,7 @@ def on_screen(screen, name, width):
 def aside(label, row):
     """Moves a row sideways, first forward, then back, until the control is on the screen and taps it; [row] names controls of that row."""
     width = int(adb('shell', 'wm', 'size').decode().split()[-1].split('x')[0])
+    lost = 0
     for step in range(16):
         screen = window()
         place = on_screen(screen, label, width)
@@ -106,10 +107,16 @@ def aside(label, row):
             return
         anchor = next((p for p in (on_screen(screen, name, width) for name in row) if p), None)
         if not anchor:
+            # On a stuttering emulator a swipe may arrive as a press and open the page of the tool under it; Back closes that page.
+            lost += 1
+            if lost == 2:
+                adb('shell', 'input', 'keyevent', 'BACK')
+                lost = 0
             time.sleep(1.5)
             continue
+        lost = 0
         ends = (width * 7 // 10, width // 4) if step < 6 else (width // 4, width * 7 // 10)
-        adb('shell', 'input', 'swipe', str(ends[0]), str(anchor[1]), str(ends[1]), str(anchor[1]), '500')
+        adb('shell', 'input', 'swipe', str(ends[0]), str(anchor[1]), str(ends[1]), str(anchor[1]), '800')
         time.sleep(1)
     raise AssertionError(f'Not found in the row: {label}')
 
