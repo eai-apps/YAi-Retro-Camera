@@ -45,7 +45,7 @@ export function CameraStrip({ value, prefix, onPick }: { value: string; prefix: 
         onPress={() => { feel('dial'); onPick(c.id); }} style={[s.option, on && { backgroundColor: '#FFFFFF1F', borderColor: '#FFFFFF80' }]}><Image source={looks[c.id]} style={{ width: 80, height: 100, borderRadius: 12 }} resizeMode="cover"/>{!!art[c.id] && <View style={s.body}><Image source={art[c.id]} style={{ width: 42, height: 36 }} resizeMode="contain"/></View>}<T face="label" size={13.5} numberOfLines={2} style={{ textAlign: 'center', lineHeight: 15, marginTop: art[c.id] ? 0 : 4 }}>{nameOf(c)}</T></Pressable>; })}</ScrollView>;
 }
 /** Tune under the film: built-in or the person's own file. Tapping plays a piece of it. */
-export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (patch: FilmPlan) => void }) {
+export function MusicPicker({ plan, volume = true, onChange }: { plan: FilmPlan; volume?: boolean; onChange: (patch: FilmPlan) => void }) {
     const sound = useRef<Audio.Sound>();
     const stop = () => { const old = sound.current; sound.current = undefined; old?.unloadAsync().catch(() => undefined); };
     useEffect(() => stop, []);
@@ -71,7 +71,7 @@ export function MusicPicker({ plan, onChange }: { plan: FilmPlan; onChange: (pat
         <T size={14.5} color={table.soft} style={{ marginTop: 10, marginBottom: 6 }}>Звуки места</T>
         <Sliding>{ambience.map(t => <Chip key={t.id} label={t.name} on={plan.music === t.id} onPress={() => { onChange({ music: t.id, musicName: '' }); hear(t.file).catch(() => undefined); }}/>)}</Sliding>
         <T size={14} color={table.soft} style={{ lineHeight: 18, marginTop: 8 }}>Встроенные мелодии и звуки сделаны для этого приложения: авторских прав третьих лиц нет, их можно публиковать где угодно.</T>
-        {!!plan.music && <Row label="Громкость" value={plan.musicVolume ?? .7} min={0} max={1} show={v => `${Math.round(v * 100)}%`} onChange={musicVolume => onChange({ musicVolume })}/>}
+        {volume && !!plan.music && <Row label="Громкость" value={plan.musicVolume ?? .7} min={0} max={1} show={v => `${Math.round(v * 100)}%`} onChange={musicVolume => onChange({ musicVolume })}/>}
     </View>;
 }
 const s = StyleSheet.create({

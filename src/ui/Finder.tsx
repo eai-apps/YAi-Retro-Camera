@@ -10,8 +10,8 @@ import { useElapsed } from './ticking';
 /** Tape counter of the camcorder screen. */
 function Counter({ tapeMs, since, size }: { tapeMs: number; since: number; size: number }) { return <T face="pixel" size={size} color="#F4F6F2">{counterText(tapeMs + useElapsed(since))}</T>; }
 /** What sits on the ground glass: date, grid, ghost picture, countdown, exposure. */
-export function FinderGlass({ prompt, camera, stamp, tapeMs, since, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus, onTwice, frame }: {
-    /** two quick taps, used to swap two cameras */ onTwice?: () => void; /** where the second picture will stand when filming by turns */ frame?: Box | null;
+export function FinderGlass({ prompt, camera, stamp, tapeMs, since, grid, ghost, ghostOpacity, countdown, zoom, exposure, recording, maxZoom, minZoom, onZoom, onExposure, onFocus, onTwice, small, onSmall, frame }: {
+    /** two quick taps, used to swap two cameras */ onTwice?: () => void; /** the little picture of two cameras; a tap makes it the big one */ small?: Box | null; onSmall?: () => void; /** where the second picture will stand when filming by turns */ frame?: Box | null;
     prompt?: string; camera: CameraProfile; stamp: StampLines | null; tapeMs: number; since: number; grid: boolean; ghost: string; ghostOpacity: number; countdown: number; zoom: number; exposure: number; recording: boolean;
     minZoom: number; maxZoom: number; onZoom: (z: number) => void; onExposure: (ev: number) => void; onFocus: (x: number, y: number) => void;
 }) {
@@ -28,6 +28,7 @@ export function FinderGlass({ prompt, camera, stamp, tapeMs, since, grid, ghost,
         .onUpdate(e => { const ev = Math.max(-.6, Math.min(.6, start.current.exposure - e.translationY / 420)); onExposure(Math.abs(ev) < .03 ? 0 : ev); })
         .onFinalize(() => setDragging(false));
     const touch = Gesture.Tap().runOnJS(true).onEnd(e => {
+        if (small && onSmall && e.x > small.x * size.w && e.x < (small.x + small.w) * size.w && e.y > small.y * size.h && e.y < (small.y + small.h) * size.h) { onSmall(); return; }
         setMark({ x: e.x, y: e.y });
         clearTimeout(hide.current);
         hide.current = setTimeout(() => setMark(null), 1200);

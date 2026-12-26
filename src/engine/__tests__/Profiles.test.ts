@@ -8,9 +8,9 @@ import { liveValues, programKey, pruneShader, unused, unusedLive } from '../prog
 import { FILM_GLSL, FILM_MSL, FILM_SKSL } from '../shaders.generated';
 const known = new Set(effectKeys);
 test('every camera is complete, distinct and uses only parameters the shader has', () => {
-    expect(cameras).toHaveLength(84);
-    expect(new Set(cameras.map(c => c.id)).size).toBe(84);
-    expect(new Set(cameras.map(c => JSON.stringify(effectValues(resolveEffect(c.filterConfig))))).size).toBe(84);
+    expect(cameras).toHaveLength(94);
+    expect(new Set(cameras.map(c => c.id)).size).toBe(94);
+    expect(new Set(cameras.map(c => JSON.stringify(effectValues(resolveEffect(c.filterConfig))))).size).toBe(94);
     for (const c of cameras) {
         for (const [key, value] of Object.entries(c.filterConfig)) {
             expect(known.has(key)).toBe(true);

@@ -25,7 +25,7 @@ export function filmFromShots(shots: Shot[], film: MiniFilm): RecordedChunk[] {
         const clip = !!shot.motionUri && !cartoon && film.tempo !== 'fast' && !beat, plain = !clip && (!!shot.sheet || !!shot.secondUri);
         const cameraId = film.look === 'one' ? film.cameraId : film.look === 'mixed' ? reel[(i * 7 + shot.seed) % reel.length].id : shot.cameraId;
         return {
-            id: `mini${i}`, kind: clip ? undefined : 'image', uri: clip ? shot.motionUri! : plain ? shot.printUri : shot.negativeUri, thumbnailUri: shot.printUri,
+            id: `mini${i}`, kind: clip ? undefined : 'image', uri: clip ? shot.motionUri! : plain ? shot.printUri : shot.editedUri ?? shot.negativeUri, thumbnailUri: shot.printUri,
             durationMs: clip ? 2400 : beat ? onBeat(i, beat) : ms, fileSizeBytes: 1, createdAt: shot.createdAt, cameraId, plain, noStamp: !shot.stamp || film.look !== 'own',
             strength: shot.strength, exposure: shot.exposure, adjust: shot.adjust, lens: shot.lens,
             move: clip || !film.moving || cartoon ? 'none' : drift[i % drift.length], enter: i ? cut : 'none', leave: i < shots.length - 1 ? cut : 'none',
@@ -59,7 +59,7 @@ export async function buildSwing(shot: Shot, base: FilmSettings, onProgress: (p:
     } finally { for (const f of stills) await RetroExport.deleteSource(f.uri).catch(() => undefined); }
 }
 
-const still = (shot: Shot, id: string, patch: Partial<RecordedChunk>): RecordedChunk => ({ id, kind: 'image', uri: shot.negativeUri || shot.printUri, durationMs: 1000, fileSizeBytes: 1, createdAt: shot.createdAt, noStamp: true, ...patch });
+const still = (shot: Shot, id: string, patch: Partial<RecordedChunk>): RecordedChunk => ({ id, kind: 'image', uri: shot.editedUri || shot.negativeUri || shot.printUri, durationMs: 1000, fileSizeBytes: 1, createdAt: shot.createdAt, noStamp: true, ...patch });
 /** One photo travels from the nineteenth century to today. */
 export const ages = ['cyan-1890', 'silent-20', 'techni-55', 'noir-400', 'film-8', 'golden-77', 'vhs-80', 'disposable', 'dv-01', 'phone-06'];
 export function timeMachine(shot: Shot): RecordedChunk[] {

@@ -6029,6 +6029,581 @@
 "Doppelt",
 "Double",
 "Подвійна"
+],
+"Двухглазая 6×6": [
+"Zweiäugige 6×6",
+"Twin-lens 6×6",
+"Двоока 6×6"
+],
+"Смотришь в неё сверху, держа у пояса. Большой кадр: мелкое зерно и мягкие переходы серого.": [
+"Man schaut von oben hinein, die Kamera an der Hüfte. Großes Bild: feines Korn und weiche Grautöne.",
+"You look into it from above, holding it at the waist. Large frame: fine grain and soft greys.",
+"Дивишся в неї згори, тримаючи біля пояса. Великий кадр: дрібне зерно й м’які переходи сірого."
+],
+"Диафильм": [
+"Diastreifen",
+"Film strip",
+"Діафільм"
+],
+"Цветная лента для проектора: тёплая лампа, пыль на стекле, кадр светлее в середине.": [
+"Farbstreifen für den Projektor: warme Lampe, Staub auf dem Glas, hellere Mitte.",
+"Colour strip for a projector: warm lamp, dust on the glass, a brighter centre.",
+"Кольорова стрічка для проєктора: тепла лампа, пил на склі, кадр світліший посередині."
+],
+"Ночной репортаж 3200": [
+"Nachtreportage 3200",
+"Night reporter 3200",
+"Нічний репортаж 3200"
+],
+"Плёнку передержали в проявителе, чтобы снять без вспышки: концерт, бар, улица ночью. Зерно как песок.": [
+"Der Film blieb länger im Entwickler, um ohne Blitz zu fotografieren: Konzert, Bar, Straße bei Nacht. Korn wie Sand.",
+"The film stayed longer in the developer to shoot without flash: a concert, a bar, a street at night. Grain like sand.",
+"Плівку довше тримали в проявнику, щоб знімати без спалаху: концерт, бар, нічна вулиця. Зерно як пісок."
+],
+"Серебро в цвете": [
+"Silber in Farbe",
+"Silver in colour",
+"Срібло в кольорі"
+],
+"Так проявляли военное кино: серебро не смывали, и цвет стал скупым, а тени железными.": [
+"So wurden Kriegsfilme entwickelt: Das Silber blieb im Film, die Farben wurden karg, die Schatten eisern.",
+"War films were developed this way: the silver stayed in, colours turned sparse and shadows iron.",
+"Так проявляли воєнне кіно: срібло не змивали, і колір став скупим, а тіні залізними."
+],
+"Плёнка наизнанку": [
+"Film verkehrt herum",
+"Film inside out",
+"Плівка навиворіт"
+],
+"Плёнку зарядили задом наперёд: мир становится красным, оранжевым и янтарным.": [
+"Der Film wurde verkehrt herum eingelegt: Die Welt wird rot, orange und bernsteinfarben.",
+"The film was loaded back to front: the world turns red, orange and amber.",
+"Плівку зарядили задом наперед: світ стає червоним, помаранчевим і бурштиновим."
+],
+"Фиолетовый мир": [
+"Violette Welt",
+"Violet world",
+"Фіолетовий світ"
+],
+"Зелёное становится лиловым, а небо бирюзовым. Для парков, полей и длинных прогулок.": [
+"Grün wird lila und der Himmel tiefblau. Für Parks, Felder und lange Spaziergänge.",
+"Green turns lilac and the sky deep blue. For parks, fields and long walks.",
+"Зелене стає ліловим, а небо густо-синім. Для парків, полів і довгих прогулянок."
+],
+"Карточка в кошелёк": [
+"Bild fürs Portemonnaie",
+"Wallet print",
+"Картка в гаманець"
+],
+"Маленькая моментальная карточка: светлая кожа, холодные тени, вспышка в лоб.": [
+"Kleines Sofortbild: helle Haut, kühle Schatten, Blitz von vorn.",
+"A small instant print: light skin, cool shadows, flash straight on.",
+"Маленька миттєва картка: світла шкіра, холодні тіні, спалах в обличчя."
+],
+"Свадебная кассета": [
+"Hochzeitskassette",
+"Wedding tape",
+"Весільна касета"
+],
+"Чулок на объективе, лампа в лицо и тёплый туман. Так снимали свадьбы и выпускные.": [
+"Strumpf vor dem Objektiv, Lampe ins Gesicht und warmer Nebel. So filmte man Hochzeiten und Abschlussfeiern.",
+"A stocking over the lens, a lamp in the face and warm haze. That is how weddings and proms were filmed.",
+"Панчоха на об’єктиві, лампа в обличчя й теплий туман. Так знімали весілля та випускні."
+],
+"Телерепортаж": [
+"TV-Reportage",
+"TV news",
+"Телерепортаж"
+],
+"Плечевая камера телестудии: резко, холодно, каждая ступенька видна.": [
+"Schulterkamera eines TV-Studios: scharf, kühl, jede Kante sichtbar.",
+"A studio shoulder camera: sharp, cool, every edge visible.",
+"Плечова камера телестудії: різко, холодно, видно кожну сходинку."
+],
+"Камера на шлем": [
+"Helmkamera",
+"Helmet camera",
+"Камера на шолом"
+],
+"Первые камеры для сноуборда и велика: широкий угол, ядовитый цвет, перерезкость.": [
+"Die ersten Kameras für Snowboard und Rad: Weitwinkel, giftige Farben, überschärft.",
+"The first cameras for snowboards and bikes: wide angle, toxic colour, oversharpened.",
+"Перші камери для сноуборда й велосипеда: широкий кут, отруйний колір, надмірна різкість."
+],
+"Не удалось подготовить редактор": [
+"Der Editor konnte nicht gestartet werden",
+"Could not start the editor",
+"Не вдалося підготувати редактор"
+],
+"Красный": [
+"Rot",
+"Red",
+"Червоний"
+],
+"Жёлтый": [
+"Gelb",
+"Yellow",
+"Жовтий"
+],
+"Зелёный": [
+"Grün",
+"Green",
+"Зелений"
+],
+"Голубой": [
+"Hellblau",
+"Cyan",
+"Блакитний"
+],
+"Синий": [
+"Blau",
+"Blue",
+"Синій"
+],
+"Пурпурный": [
+"Purpur",
+"Purple",
+"Пурпуровий"
+],
+"Телефон не установил файл? Есть ещё два пути, снимки останутся на месте.": [
+"Hat das Handy die Datei nicht installiert? Es gibt noch zwei Wege, die Bilder bleiben erhalten.",
+"The phone did not install the file? There are two more ways, your pictures stay in place.",
+"Телефон не встановив файл? Є ще два шляхи, знімки залишаться на місці."
+],
+"Установить другим способом": [
+"Auf anderem Weg installieren",
+"Install another way",
+"Встановити іншим способом"
+],
+"Скачать через браузер": [
+"Im Browser herunterladen",
+"Download in the browser",
+"Завантажити через браузер"
+],
+"Поменять картинки местами": [
+"Bilder tauschen",
+"Swap the pictures",
+"Поміняти картинки місцями"
+],
+"Расположить: {}": [
+"Anordnen: {}",
+"Arrange: {}",
+"Розташувати: {}"
+],
+"Переставить окошко": [
+"Fenster verschieben",
+"Move the window",
+"Переставити віконце"
+],
+"Выключить вторую камеру": [
+"Zweite Kamera ausschalten",
+"Turn off the second camera",
+"Вимкнути другу камеру"
+],
+"Мелодия играет, пока идёт запись, замолкает на паузе и продолжается с того же места. В готовом видео она ляжет чисто, без шума комнаты.": [
+"Die Melodie läuft während der Aufnahme, schweigt in der Pause und geht an derselben Stelle weiter. Im fertigen Video klingt sie sauber, ohne Raumgeräusche.",
+"The tune plays while you film, falls silent on pause and goes on from the same place. In the finished video it sounds clean, without room noise.",
+"Мелодія грає, поки йде запис, замовкає на паузі й продовжується з того самого місця. У готовому відео вона звучить чисто, без шуму кімнати."
+],
+"Звук вокруг": [
+"Umgebungston",
+"Sound around you",
+"Звук довкола"
+],
+"Слышно и мелодию, и голос. Лучше снимать в наушниках, иначе мелодия прозвучит дважды.": [
+"Man hört Melodie und Stimme. Am besten mit Kopfhörern filmen, sonst ist die Melodie doppelt zu hören.",
+"You hear both the tune and the voice. Better film with headphones, or the tune will sound twice.",
+"Чути і мелодію, і голос. Краще знімати в навушниках, інакше мелодія прозвучить двічі."
+],
+"В видео только мелодия.": [
+"Im Video ist nur die Melodie zu hören.",
+"Only the tune is in the video.",
+"У відео лише мелодія."
+],
+"Не записывать": [
+"Nicht aufnehmen",
+"Don’t record",
+"Не записувати"
+],
+"Записывать": [
+"Aufnehmen",
+"Record",
+"Записувати"
+],
+"Музыка из другого плеера": [
+"Musik aus einem anderen Player",
+"Music from another player",
+"Музика з іншого плеєра"
+],
+"Включи её на телефоне и снимай как обычно: приложение её не остановит, микрофон запишет её вместе со звуком вокруг. Громче динамик, чище звук.": [
+"Starte sie auf dem Handy und filme wie gewohnt: Die App stoppt sie nicht, das Mikrofon nimmt sie mit den Umgebungsgeräuschen auf. Je lauter der Lautsprecher, desto klarer der Ton.",
+"Play it on the phone and film as usual: the app won’t stop it, the microphone records it with the sound around you. The louder the speaker, the clearer the sound.",
+"Увімкни її на телефоні й знімай як завжди: застосунок її не зупинить, мікрофон запише її разом зі звуком довкола. Гучніший динамік, чистіший звук."
+],
+"Обе камеры снимают одновременно. Нажми на маленькую картинку, и она станет большой, даже во время записи.": [
+"Beide Kameras filmen gleichzeitig. Tippe auf das kleine Bild, und es wird groß, auch während der Aufnahme.",
+"Both cameras film at once. Tap the small picture and it becomes the big one, even while recording.",
+"Обидві камери знімають одночасно. Натисни на маленьку картинку, і вона стане великою, навіть під час запису."
+],
+"Пауза, снято {}. {}": [
+"Pause, {} gefilmt. {}",
+"Paused, {} filmed. {}",
+"Пауза, знято {}. {}"
+],
+"Нажми на маленькую картинку, чтобы поменять их местами": [
+"Tippe auf das kleine Bild, um beide zu tauschen",
+"Tap the small picture to swap them",
+"Натисни на маленьку картинку, щоб поміняти їх місцями"
+],
+"Можно сменить камеру или повернуть её на себя": [
+"Du kannst die Kamera wechseln oder zu dir drehen",
+"You can change the camera or turn it to yourself",
+"Можна змінити камеру або повернути її на себе"
+],
+"Поменять камеры местами": [
+"Kameras tauschen",
+"Swap the cameras",
+"Поміняти камери місцями"
+],
+"Поменять": [
+"Tauschen",
+"Swap",
+"Поміняти"
+],
+"Снимать под музыку": [
+"Zur Musik filmen",
+"Film to music",
+"Знімати під музику"
+],
+"Точечно": [
+"Gezielt",
+"Selective",
+"Точково"
+],
+"Кривая": [
+"Kurve",
+"Curve",
+"Крива"
+],
+"Оттенки": [
+"Farbtöne",
+"Hues",
+"Відтінки"
+],
+"Размытие": [
+"Unschärfe",
+"Blur",
+"Розмиття"
+],
+"Текст": [
+"Text",
+"Text",
+"Текст"
+],
+"Яркость": [
+"Helligkeit",
+"Brightness",
+"Яскравість"
+],
+"Тени": [
+"Schatten",
+"Shadows",
+"Тіні"
+],
+"Света": [
+"Lichter",
+"Highlights",
+"Світла"
+],
+"Чёрный": [
+"Schwarz",
+"Blacks",
+"Чорний"
+],
+"Детали": [
+"Details",
+"Details",
+"Деталі"
+],
+"Без дымки": [
+"Ohne Dunst",
+"Dehaze",
+"Без серпанку"
+],
+"Розовый": [
+"Rosa",
+"Tint",
+"Рожевий"
+],
+"Сочность": [
+"Dynamik",
+"Vibrance",
+"Соковитість"
+],
+"Свободно": [
+"Frei",
+"Free",
+"Вільно"
+],
+"Выйти без сохранения?": [
+"Ohne Speichern schließen?",
+"Leave without saving?",
+"Вийти без збереження?"
+],
+"Правки этого снимка пропадут.": [
+"Die Änderungen an diesem Bild gehen verloren.",
+"The edits to this picture will be lost.",
+"Правки цього знімка зникнуть."
+],
+"Остаться": [
+"Bleiben",
+"Stay",
+"Залишитися"
+],
+"Выйти": [
+"Schließen",
+"Leave",
+"Вийти"
+],
+"Достаточно": [
+"Genug",
+"That’s enough",
+"Достатньо"
+],
+"Убрать можно до {} мест. Отмени лишние стрелкой назад.": [
+"Bis zu {} Stellen lassen sich entfernen. Nimm überflüssige mit dem Pfeil zurück.",
+"You can remove up to {} spots. Undo extra ones with the back arrow.",
+"Прибрати можна до {} місць. Скасуй зайві стрілкою назад."
+],
+"Как прошлый снимок": [
+"Wie das letzte Bild",
+"Same as the last picture",
+"Як попередній знімок"
+],
+"Повернуть": [
+"Drehen",
+"Rotate",
+"Повернути"
+],
+"Отразить": [
+"Spiegeln",
+"Mirror",
+"Віддзеркалити"
+],
+"Весь негатив": [
+"Ganzes Negativ",
+"Whole negative",
+"Весь негатив"
+],
+"Наклон": [
+"Neigung",
+"Tilt",
+"Нахил"
+],
+"Оттенок": [
+"Farbton",
+"Hue",
+"Відтінок"
+],
+"Точка {}": [
+"Punkt {}",
+"Point {}",
+"Точка {}"
+],
+"Убрать точку": [
+"Punkt entfernen",
+"Remove point",
+"Прибрати точку"
+],
+"Размер": [
+"Größe",
+"Size",
+"Розмір"
+],
+"Нажми на лицо, небо или цветок: поменяется только это место. Точек может быть шесть.": [
+"Tippe auf Gesicht, Himmel oder Blume: Nur diese Stelle ändert sich. Bis zu sechs Punkte.",
+"Tap a face, the sky or a flower: only that place changes. Up to six points.",
+"Натисни на обличчя, небо чи квітку: зміниться лише це місце. Точок може бути шість."
+],
+"Нажми на пятно, провод или прохожего вдали. Двумя пальцами снимок увеличивается.": [
+"Tippe auf einen Fleck, ein Kabel oder einen Passanten in der Ferne. Mit zwei Fingern vergrößerst du das Bild.",
+"Tap a spot, a wire or a distant passer-by. Two fingers enlarge the picture.",
+"Натисни на пляму, дріт чи перехожого вдалині. Двома пальцями знімок збільшується."
+],
+"Вернуть всё убранное": [
+"Alles Entfernte zurückholen",
+"Bring everything back",
+"Повернути все прибране"
+],
+"Резкий круг": [
+"Scharfer Kreis",
+"Sharp circle",
+"Різке коло"
+],
+"Без размытия": [
+"Ohne Unschärfe",
+"No blur",
+"Без розмиття"
+],
+"Нажми на то, что должно остаться резким. Всё вокруг мягко размоется.": [
+"Tippe auf das, was scharf bleiben soll. Alles ringsum wird weich.",
+"Tap what should stay sharp. Everything around it softens.",
+"Натисни на те, що має залишитися різким. Усе довкола м’яко розмиється."
+],
+"Надпись {}": [
+"Text {}",
+"Text {}",
+"Напис {}"
+],
+"Новая надпись": [
+"Neuer Text",
+"New text",
+"Новий напис"
+],
+"Убрать надпись": [
+"Text entfernen",
+"Remove text",
+"Прибрати напис"
+],
+"Слова на снимке": [
+"Worte auf dem Bild",
+"Words on the picture",
+"Слова на знімку"
+],
+"От руки": [
+"Handschrift",
+"Handwritten",
+"Від руки"
+],
+"Плакат": [
+"Plakat",
+"Poster",
+"Плакат"
+],
+"Цвет {}": [
+"Farbe {}",
+"Colour {}",
+"Колір {}"
+],
+"Дата, имя или пара слов от руки. Надпись двигается пальцем прямо на снимке.": [
+"Datum, Name oder ein paar Worte in Handschrift. Der Text lässt sich mit dem Finger direkt auf dem Bild verschieben.",
+"A date, a name or a few handwritten words. Drag the text with a finger right on the picture.",
+"Дата, ім’я чи кілька слів від руки. Напис рухається пальцем просто на знімку."
+],
+"Закрыть редактор": [
+"Editor schließen",
+"Close the editor",
+"Закрити редактор"
+],
+"Отменить правку": [
+"Änderung rückgängig machen",
+"Undo",
+"Скасувати правку"
+],
+"Вернуть правку": [
+"Änderung wiederholen",
+"Redo",
+"Повернути правку"
+],
+"Показать, как было": [
+"Vorher zeigen",
+"Show the original",
+"Показати, як було"
+],
+"Сохранить правки": [
+"Änderungen speichern",
+"Save edits",
+"Зберегти правки"
+],
+"Снимок в редакторе": [
+"Bild im Editor",
+"Picture in the editor",
+"Знімок у редакторі"
+],
+"Достаём негатив": [
+"Negativ wird geholt",
+"Fetching the negative",
+"Дістаємо негатив"
+],
+"Кривая света": [
+"Lichtkurve",
+"Tone curve",
+"Крива світла"
+],
+"Выпрямить кривую": [
+"Kurve begradigen",
+"Reset the curve",
+"Випрямити криву"
+],
+"Выпрямить": [
+"Begradigen",
+"Reset",
+"Випрямити"
+],
+"Редактор: продолжить правки": [
+"Editor: weiter bearbeiten",
+"Editor: continue editing",
+"Редактор: продовжити правки"
+],
+"Редактор: свет, цвет, кадр, текст": [
+"Editor: Licht, Farbe, Ausschnitt, Text",
+"Editor: light, colour, crop, text",
+"Редактор: світло, колір, кадр, текст"
+],
+"Вернуть снимок без правок": [
+"Bild ohne Änderungen zurückholen",
+"Restore the unedited picture",
+"Повернути знімок без правок"
+],
+"Редактор": [
+"Editor",
+"Editor",
+"Редактор"
+],
+"Телефон не показал окно установки": [
+"Das Handy hat das Installationsfenster nicht gezeigt",
+"The phone did not show the install window",
+"Телефон не показав вікно встановлення"
+],
+"Код {}": [
+"Code {}",
+"Code {}",
+"Код {}"
+],
+"Добавлено: редактор фото в «Лаборатории». Свет, цвет, кривая, шесть оттенков, точечная правка, удаление пятен, размытие, кадр и текст.": [
+"Neu: Foto-Editor im „Labor“. Licht, Farbe, Kurve, sechs Farbtöne, gezielte Korrektur, Flecken entfernen, Unschärfe, Ausschnitt und Text.",
+"Added: a photo editor in the “Lab”. Light, colour, curve, six hues, selective edits, spot removal, blur, crop and text.",
+"Додано: редактор фото в «Лабораторії». Світло, колір, крива, шість відтінків, точкова правка, видалення плям, розмиття, кадр і текст."
+],
+"Добавлено: две камеры меняются местами одним нажатием на маленькую картинку, рядом кнопки расположения. Работает и во время записи, и на паузе.": [
+"Neu: Ein Tippen auf das kleine Bild tauscht beide Kameras, daneben Knöpfe für die Anordnung. Auch während der Aufnahme und in der Pause.",
+"Added: one tap on the small picture swaps the two cameras, with layout buttons next to it. Works while recording and on pause.",
+"Додано: дві камери міняються місцями одним натисканням на маленьку картинку, поруч кнопки розташування. Працює і під час запису, і на паузі."
+],
+"Добавлено: съёмка под музыку. Мелодия играет во время записи, встаёт на паузу вместе с видео и чисто ложится в готовый ролик.": [
+"Neu: Zur Musik filmen. Die Melodie läuft während der Aufnahme, pausiert mit dem Video und klingt im fertigen Clip sauber.",
+"Added: film to music. The tune plays while recording, pauses with the video and sounds clean in the finished clip.",
+"Додано: знімання під музику. Мелодія грає під час запису, стає на паузу разом із відео й чисто лягає в готовий ролик."
+],
+"Добавлено: 10 камер, среди них двухглазая 6×6, диафильм, свадебная кассета и плёнка наизнанку. Теперь их 94.": [
+"Neu: 10 Kameras, darunter die Zweiäugige 6×6, der Diastreifen, die Hochzeitskassette und der verkehrte Film. Jetzt sind es 94.",
+"Added: 10 cameras, among them the twin-lens 6×6, film strip, wedding tape and film inside out. Now there are 94.",
+"Додано: 10 камер, серед них двоока 6×6, діафільм, весільна касета й плівка навиворіт. Тепер їх 94."
+],
+"Исправлено: музыка из другого плеера не становится тише от щелчков приложения.": [
+"Behoben: Musik aus einem anderen Player wird durch Klicks der App nicht mehr leiser.",
+"Fixed: music from another player no longer gets quieter from the app’s clicks.",
+"Виправлено: музика з іншого плеєра не стає тихішою від клацань застосунку."
+],
+"Исправлено: подсказки на паузе больше не закрывают друг друга.": [
+"Behoben: Hinweise in der Pause verdecken sich nicht mehr.",
+"Fixed: hints on pause no longer cover each other.",
+"Виправлено: підказки на паузі більше не закривають одна одну."
+],
+"Изменено: установка обновлений на Xiaomi. Если телефон откажет, в приложении есть ещё два пути.": [
+"Geändert: Installation von Updates auf Xiaomi. Falls das Handy ablehnt, bietet die App zwei weitere Wege.",
+"Changed: installing updates on Xiaomi. If the phone refuses, the app offers two more ways.",
+"Змінено: встановлення оновлень на Xiaomi. Якщо телефон відмовить, у застосунку є ще два шляхи."
 ]
 },
 "plurals": {

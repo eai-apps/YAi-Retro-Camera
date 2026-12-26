@@ -20,6 +20,10 @@ export function UpdateBox({ update }: { update: AppUpdate }) {
         <T face="title" size={22}>Вышла версия {update.apk.version}</T>
         {update.apk.notes.map(n => <T key={n} size={16} color={table.soft} style={{ lineHeight: 21 }}>{n}</T>)}
         <Button icon={update.downloaded ? 'checkmark' : 'download-outline'} label={update.downloaded ? 'Установить' : `Скачать и установить, ${Math.round(update.apk.size / 1e6)} МБ`} onPress={() => { update.download().catch(problem); }}/>
+        {update.tries > 0 && <><T size={16} style={{ lineHeight: 21, marginTop: 6 }}>Телефон не установил файл? Есть ещё два пути, снимки останутся на месте.</T>
+            {!!update.trouble && <T raw size={14} color={table.soft}>{update.trouble}</T>}
+            <Button tone="line" icon="construct-outline" label="Установить другим способом" onPress={() => { update.otherWay().catch(problem); }}/>
+            <Button tone="line" icon="globe-outline" label="Скачать через браузер" onPress={() => { update.browser().catch(problem); }}/></>}
         <T size={15} color={table.soft} style={{ lineHeight: 20 }}>Снимки и черновики останутся. В первый раз Android спросит разрешение устанавливать из этого приложения: включи переключатель и вернись назад.</T></View>;
     return <View style={{ gap: 8 }}><Button tone="line" icon="refresh" label="Проверить обновление" disabled={update.working} onPress={() => { void check(); }}/>{!!status && <T size={16} color={table.soft} style={{ textAlign: 'center' }}>{status}</T>}</View>;
 }

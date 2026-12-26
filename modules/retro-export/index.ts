@@ -42,7 +42,11 @@ interface NativeModule {
     downloadUpdate(url: string, sha256: string, size: number): Promise<string>;
     updateProgress(): Promise<number>;
     stopUpdate(): Promise<void>;
-    installUpdate(name: string): Promise<'started' | 'permission'>;
+    installUpdate(name: string, other: boolean): Promise<'started' | 'permission'>;
+    /** Words of Android about the last failed installation, Android only. */
+    updateTrouble?(): Promise<string>;
+    /** Another app plays music now. */
+    musicActive?(): boolean;
     cleanUpdate(): Promise<void>;
     findPlace(language: string): Promise<FoundPlace>;
     listenShutter(on: boolean): Promise<void>;
@@ -125,7 +129,9 @@ export const RetroExport = {
     downloadUpdate: (url: string, sha256: string, size: number) => native().downloadUpdate(url, sha256, size),
     updateProgress: () => native().updateProgress(),
     stopUpdate: () => native().stopUpdate(),
-    installUpdate: (name: string) => native().installUpdate(name),
+    installUpdate: (name: string, other = false) => native().installUpdate(name, other),
+    musicActive: (): boolean => { try { return native().musicActive?.() ?? false; } catch { return false; } },
+    updateTrouble: async (): Promise<string> => await native().updateTrouble?.() ?? '',
     cleanUpdate: () => native().cleanUpdate(),
     findPlace: (language: string) => native().findPlace(language),
     /** Volume keys, Bluetooth buttons, headsets and the media buttons of a watch. */

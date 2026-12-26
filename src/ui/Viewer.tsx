@@ -36,12 +36,12 @@ function Sheet({ uri, width, height, active, onZoomed, onTap }: { uri: string; w
     return <GestureDetector gesture={gesture}><View collapsable={false} style={{ width, height, overflow: 'hidden' }}>
         <Animated.Image accessibilityLabel={active ? 'Снимок на весь экран' : undefined} source={{ uri }} resizeMode="contain" style={{ width, height, transform: [{ translateX: x }, { translateY: y }, { scale }] }}/></View></GestureDetector>;
 }
-function Act({ icon, label, onPress, disabled, tone = '#fff' }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; tone?: string }) {
+function Act({ icon, label, word = label, onPress, disabled, tone = '#fff' }: { icon: IconName; label: string; /** shorter name under the picture */ word?: string; onPress: () => void; disabled?: boolean; tone?: string }) {
     return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 8, opacity: disabled ? .45 : pressed ? .6 : 1 })}>
-        <Ionicons name={icon} size={25} color={tone}/><T face="label" size={13.5} color={tone} numberOfLines={1}>{label}</T></Pressable>;
+        <Ionicons name={icon} size={25} color={tone}/><T face="label" size={13.5} color={tone} numberOfLines={1}>{word}</T></Pressable>;
 }
 /** The whole laboratory, one print after another on the full screen. */
-export function Viewer({ shots, id, onChange, onClose, onEdit, onShare, onSave, onDelete, onMark }: { shots: Shot[]; id: string; onChange: (id: string) => void; onClose: () => void; onEdit: () => void; onShare: () => void; onSave: () => void; onDelete: () => void; onMark: () => void }) {
+export function Viewer({ shots, id, onChange, onClose, onEdit, onRetouch, onShare, onSave, onDelete, onMark }: { shots: Shot[]; id: string; onChange: (id: string) => void; onClose: () => void; onEdit: () => void; onRetouch: () => void; onShare: () => void; onSave: () => void; onDelete: () => void; onMark: () => void }) {
     const { width, height } = useWindowDimensions(), insets = useSafeAreaInsets(), list = useRef<FlatList<Shot>>(null);
     const [zoomed, setZoomed] = useState(false), [bare, setBare] = useState(false);
     const at = Math.max(0, shots.findIndex(s => s.id === id)), shot = shots[at], shown = useRef(at);
@@ -67,10 +67,10 @@ export function Viewer({ shots, id, onChange, onClose, onEdit, onShare, onSave, 
                 <Round icon={shot.favorite ? 'heart' : 'heart-outline'} label="В любимые" size={42} dark color={shot.favorite ? '#FF6B5E' : '#fff'} onPress={onMark}/>
             </View>
             <View style={[s.bottom, { paddingBottom: insets.bottom + 6 }]}>
-                {!shot.sheet && <Act icon="color-wand-outline" label="Изменить" onPress={onEdit}/>}
+                {!shot.sheet && <><Act icon="options-outline" label="Редактор" onPress={onRetouch}/><Act icon="camera-outline" label="Изменить" word="Плёнка" onPress={onEdit}/></>}
                 <Act icon="share-social-outline" label="Поделиться" onPress={onShare}/>
                 <Act icon={shot.saved ? 'checkmark' : 'download-outline'} label={shot.saved ? 'В галерее' : 'Сохранить'} disabled={shot.saved} onPress={onSave}/>
-                <Act icon="trash-outline" label="Удалить снимок" tone="#FF8A80" onPress={onDelete}/>
+                <Act icon="trash-outline" label="Удалить снимок" word="Удалить" tone="#FF8A80" onPress={onDelete}/>
             </View></>}
     </View>;
 }

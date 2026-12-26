@@ -16,6 +16,8 @@ export interface PlaceChoice { mode: 'off' | 'gps' | 'text'; text: string; found
 /** Two cameras in one picture. */
 export interface DuoPlan { on: boolean; layout: DuoLayout; corner: number; /** the person is the big picture */ swapped: boolean; /** this phone opens only one camera at a time */ alone: boolean }
 /** Cinema effect: the background melts behind people. */
+/** A tune that plays while filming and lies under the finished video. */
+export interface TunePlan { music: string; musicName: string; /** the microphone is heard as well */ voice: boolean }
 export interface CinePlan { on: boolean; blur: number; bars: boolean }
 export const paperIds: Paper[] = ['none', 'instant', 'film35', 'slide', 'white', 'wide', 'cinema', 'half', 'poster', 'magazine', 'newspaper', 'postcard', 'stamp', 'calendar', 'deckle', 'dated', 'rounded', 'cabinet', 'oval', 'case', 'glass', 'peel', 'album', 'worn', 'neg120', 'gold'];
 export interface BoothPlan { sheet: 'booth' | 'booth3' | 'grid' | 'duo'; /** Which side of the phone takes the frames */ faces: 'same' | 'turn' }
@@ -45,6 +47,7 @@ export interface AppSettings {
     /** 'one': pauses belong to one video, 'clips': every pause ends a separate clip. */
     take: 'one' | 'clips';
     duo: DuoPlan;
+    tune: TunePlan;
     cine: CinePlan;
     /** 'auto': every camera brings its own frame. */
     frame: Paper | 'auto';
@@ -76,7 +79,7 @@ export interface AppSettings {
 }
 export const defaultSettings: AppSettings = {
     cine: { on: false, blur: .7, bars: false }, frame: 'auto', marks: false,
-    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, tune: { music: '', musicName: '', voice: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
     stampMode: 'auto', stampYear: 'now', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
 const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
@@ -115,7 +118,7 @@ export function parseSettings(raw: unknown): AppSettings {
         audioMode: !('place' in v) && v.audioMode === 'live' ? 'auto' : oneOf(v.audioMode, ['auto', 'live', 'vintage', 'mute'] as const, d.audioMode),
         place: parsePlace(v.place), tapeScreen: oneOf(v.tapeScreen, ['auto', 'on', 'off'] as const, 'auto'), clipLimit: Math.round(number(v.clipLimit, 0, 600, 0)),
         booth: { sheet: oneOf(part(v.booth).sheet, ['booth', 'booth3', 'grid', 'duo'] as const, 'booth'), faces: oneOf(part(v.booth).faces, ['same', 'turn'] as const, 'same') }, remote: flag(v.remote, true),
-        language: oneOf(v.language, ['auto', ...langs.map(l => l.id)] as const, 'auto'), take: oneOf(v.take, ['one', 'clips'] as const, 'one'), duo: parseDuo(v.duo), eventText: words(v.eventText, 40),
+        language: oneOf(v.language, ['auto', ...langs.map(l => l.id)] as const, 'auto'), take: oneOf(v.take, ['one', 'clips'] as const, 'one'), duo: parseDuo(v.duo), tune: { music: words(part(v.tune).music, 400), musicName: words(part(v.tune).musicName, 80), voice: flag(part(v.tune).voice, false) }, eventText: words(v.eventText, 40),
         photoAspect: oneOf(v.photoAspect, ['3:4', '9:16', '1:1'] as const, d.photoAspect),
         videoAspect: oneOf(v.videoAspect ?? v.aspect, ['9:16', '3:4', '1:1', '16:9'] as const, d.videoAspect),
         stampMode: oneOf(v.stampMode, ['auto', 'on', 'off'] as const, d.stampMode),

@@ -73,10 +73,13 @@ class RetroExportModule:Module(){
         AsyncFunction("personMask"){uri:String,promise:Promise->background(promise){PersonMask(context.applicationContext,files).create(uri)}}
         AsyncFunction("cameraLimits"){promise:Promise->main.post{try{promise.resolve(manual("limits"))}catch(e:Exception){promise.reject("CAMERA",e.message,e)}}}
         AsyncFunction("cameraManual"){values:Map<String,Any?>,promise:Promise->main.post{try{manual("apply",values);promise.resolve(null)}catch(e:Exception){promise.reject("CAMERA",e.message,e)}}}
+        // Somebody else's player is heard now: our clicks must not make it quieter.
+        Function("musicActive"){(context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).isMusicActive}
         AsyncFunction("downloadUpdate"){url:String,sha:String,size:Double,promise:Promise->network.execute{try{promise.resolve(installer().download(url,sha,size.toLong()))}catch(e:Exception){promise.reject("UPDATE",e.message,e)}}}
         AsyncFunction("updateProgress"){promise:Promise->promise.resolve(updater?.progress?:-1)}
         AsyncFunction("stopUpdate"){promise:Promise->updater?.stop();promise.resolve(null)}
-        AsyncFunction("installUpdate"){name:String,promise:Promise->main.post{try{promise.resolve(installer().install(name))}catch(e:Exception){promise.reject("UPDATE",e.message,e)}}}
+        AsyncFunction("installUpdate"){name:String,other:Boolean?,promise:Promise->if(other==true)network.execute{try{promise.resolve(installer().install(name,true))}catch(e:Exception){promise.reject("UPDATE",e.message,e)}}else main.post{try{promise.resolve(installer().install(name))}catch(e:Exception){promise.reject("UPDATE",e.message,e)}}}
+        AsyncFunction("updateTrouble"){promise:Promise->promise.resolve(installer().trouble)}
         AsyncFunction("cleanUpdate"){promise:Promise->background(promise){installer().clean();null}}
         OnDestroy {main.post{keys?.close();keys=null};updater?.stop();network.shutdown();exporter?.close();io.shutdown()}
     }

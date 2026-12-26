@@ -18,6 +18,7 @@ import { RecordedChunk } from '../recorder/types';
 import { Awake, FilmPlayer } from './CutScreen';
 import { MiniFilmPage } from './MiniFilmPage';
 import { ShareRow } from './ShareRow';
+import { EditorPage } from './EditorPage';
 import { Viewer } from './Viewer';
 import { AdjustPanel, CameraStrip, LensPicker, Sliding } from './Tuning';
 import { FramePicker, Strength } from './FilmDrawer';
@@ -31,6 +32,7 @@ export function LabScreen({ visible, bringing, lab, openId, current, film, onClo
     const [open, setOpen] = useState('');
     /** The open print is being changed; otherwise it is only looked at. */
     const [editing, setEditing] = useState(false);
+    const [retouch, setRetouch] = useState(false);
     const [busy, setBusy] = useState('');
     const [mini, setMini] = useState<Shot[] | null>(null);
     const [only, setOnly] = useState<'all' | 'best' | 'live'>('all');
@@ -38,7 +40,7 @@ export function LabScreen({ visible, bringing, lab, openId, current, film, onClo
     useEffect(() => { if (!visible) return; setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, [visible, lab.shots]);
     const onRoll = lab.shots.filter(s => s.readyAt === NEVER).length, week = lab.shots.filter(s => !isHidden(s, now) && !s.sheet && now - s.createdAt < 7 * 864e5).slice(0, 40).reverse();
     const shown = only === 'best' ? lab.shots.filter(s => s.favorite) : only === 'live' ? lab.shots.filter(s => s.motionUri) : lab.shots;
-    useEffect(() => { if (visible) { setOpen(openId); setEditing(false); setPicked(null); setMini(null); } }, [visible, openId]);
+    useEffect(() => { if (visible) { setOpen(openId); setEditing(false); setRetouch(false); setPicked(null); setMini(null); } }, [visible, openId]);
     const run = async (label: string, work: () => Promise<unknown>) => { setBusy(label); try { await work(); } catch (e) { problem(e); } finally { setBusy(''); } };
     const shot = lab.shots.find(s => s.id === open);
     const pages = shown.filter(s => !isHidden(s, now));
@@ -62,7 +64,7 @@ export function LabScreen({ visible, bringing, lab, openId, current, film, onClo
         [{ text: 'Оставить', style: 'cancel' }, { text: 'Удалить', style: 'destructive', onPress: () => { after(); void run('Удаляем', () => lab.remove(ids)); } }]);
     return <><Page visible={visible} title={shot ? shot.sheet ? 'Лист' : nameOf(cameraById(shot.cameraId)) : 'Лаборатория'} onClose={shot && editing ? () => setEditing(false) : onClose}
         right={shot ? <Pressable accessibilityRole="button" accessibilityLabel="В любимые" accessibilityState={{ selected: !!shot.favorite }} hitSlop={10} onPress={() => { void lab.mark(shot.id, !shot.favorite); }} style={{ padding: 10 }}><Ionicons name={shot.favorite ? 'heart' : 'heart-outline'} size={26} color={shot.favorite ? table.red : table.ink}/></Pressable> : lab.shots.length > 1 ? <Pressable accessibilityRole="button" hitSlop={10} onPress={() => setPicked(p => p ? null : [])} style={{ padding: 10 }}><T face="label" size={17}>{picked ? 'Готово' : 'Выбрать'}</T></Pressable> : undefined}>
-        {shot && editing ? <Print key={shot.id} shot={shot} lab={lab} run={run} film={film} onLook={() => setEditing(false)} onOpen={id => { setOpen(id); setEditing(false); }} onDelete={() => removeMany([shot.id], () => { setOpen(''); setEditing(false); })} bottom={insets.bottom}/> : <>
+        {shot && editing ? <Print key={shot.id} shot={shot} lab={lab} run={run} film={film} onRetouch={() => setRetouch(true)} onLook={() => setEditing(false)} onOpen={id => { setOpen(id); setEditing(false); }} onDelete={() => removeMany([shot.id], () => { setOpen(''); setEditing(false); })} bottom={insets.bottom}/> : <>
             {(lab.shots.some(s => s.favorite) || lab.shots.some(s => s.motionUri)) && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 4 }}><Chip label="Все" on={only === 'all'} onPress={() => setOnly('all')}/><Chip label="Любимые" on={only === 'best'} onPress={() => setOnly('best')}/><Chip label="Живые" on={only === 'live'} onPress={() => setOnly('live')}/></View>}
             {onRoll > 0 && !picked && <View style={s.card}><View style={{ flex: 1 }}><T face="label" size={17}>Плёнка в камере: {onRoll} из {ROLL}</T><T size={15} color={table.soft}>Снимки откроются, когда она закончится</T></View><Button tone="line" label="Проявить" onPress={() => { void run('Проявляем', lab.developRoll); }}/></View>}
             {!picked && only === 'all' && week.length > 4 && <Pressable accessibilityRole="button" accessibilityLabel="Фильм недели" onPress={() => setMini(week)} style={s.card}><Ionicons name="film" size={26} color={table.red}/><View style={{ flex: 1 }}><T face="label" size={17}>Фильм недели</T><T size={15} color={table.soft}>{plural(week.length, 'снимок', 'снимка', 'снимков')} за семь дней, с музыкой</T></View><Ionicons name="chevron-forward" size={20} color={table.soft}/></Pressable>}
@@ -90,13 +92,14 @@ export function LabScreen({ visible, bringing, lab, openId, current, film, onClo
         <MiniFilmPage shots={mini} film={film} current={current} onClose={() => setMini(null)} onCut={async items => { await onCut(items); setMini(null); setPicked(null); }}/>
         {!!busy && <Busy label={busy}/>}
     </Page>
-        {visible && shot && !editing && <Viewer shots={pages.some(s => s.id === shot.id) ? pages : [shot]} id={shot.id} onChange={setOpen} onClose={() => { if (openId && openId === open) onClose(); else setOpen(''); }} onEdit={() => setEditing(true)} onMark={() => { void lab.mark(shot.id, !shot.favorite); }}
+        {visible && shot && !editing && <Viewer shots={pages.some(s => s.id === shot.id) ? pages : [shot]} id={shot.id} onChange={setOpen} onClose={() => { if (openId && openId === open) onClose(); else setOpen(''); }} onEdit={() => setEditing(true)} onRetouch={() => setRetouch(true)} onMark={() => { void lab.mark(shot.id, !shot.favorite); }}
             onShare={() => { void run('Готовим', () => RetroExport.share([shot.printUri])); }} onSave={() => { void run('Сохраняем в полном размере', () => lab.saveToGallery(shot.id)); }}
             onDelete={() => removeMany([shot.id], () => { const i = pages.findIndex(s => s.id === shot.id), next = pages[i + 1] ?? pages[i - 1]; setOpen(next?.id ?? ''); })}/>}
-        {visible && shot && !editing && !!busy && <Busy label={busy}/>}
+        {visible && shot && !editing && !retouch && !!busy && <Busy label={busy}/>}
+        {visible && shot && !shot.sheet && retouch && <EditorPage shot={shot} busy={!!busy} onClose={() => setRetouch(false)} onDone={edit => { void run('Печатаем заново', () => lab.reprint(shot.id, { edit })).then(() => setRetouch(false)); }}/>}
     </>;
 }
-function Print({ shot, lab, run, film, onOpen, onLook, onDelete, bottom }: { onLook: () => void; shot: Shot; lab: Lab; onOpen: (id: string) => void; film: FilmSettings; run: (label: string, work: () => Promise<unknown>) => Promise<void>; onDelete: () => void; bottom: number }) {
+function Print({ shot, lab, run, film, onOpen, onLook, onRetouch, onDelete, bottom }: { onLook: () => void; onRetouch: () => void; shot: Shot; lab: Lab; onOpen: (id: string) => void; film: FilmSettings; run: (label: string, work: () => Promise<unknown>) => Promise<void>; onDelete: () => void; bottom: number }) {
     const { height } = useWindowDimensions();
     const [caption, setCaption] = useState(shot.caption);
     const [clip, setClip] = useState('');
@@ -111,6 +114,8 @@ function Print({ shot, lab, run, film, onOpen, onLook, onDelete, bottom }: { onL
         {/* The picture stays in sight while its film, paper and background are chosen. */}
         <View style={{ height: height * .42, marginHorizontal: 14 }}>{clip ? <Video source={{ uri: clip }} style={s.big} resizeMode={ResizeMode.CONTAIN} shouldPlay isLooping/> : <Pressable accessibilityRole="button" accessibilityLabel="Готовый снимок" onPress={onLook} style={s.big}><Image source={{ uri: shot.printUri }} style={s.big} resizeMode="contain"/><View style={s.look}><Ionicons name="expand" size={18} color="#fff"/></View></Pressable>}</View>
         <ScrollView contentContainerStyle={{ paddingBottom: bottom + 24 }} keyboardShouldPersistTaps="handled">
+        {!shot.sheet && <View style={{ paddingHorizontal: 14, paddingTop: 12 }}><Button icon="options-outline" label={shot.edit ? 'Редактор: продолжить правки' : 'Редактор: свет, цвет, кадр, текст'} onPress={onRetouch}/>
+            {!!shot.edit && <Button tone="line" icon="refresh" label="Вернуть снимок без правок" style={{ marginTop: 8 }} onPress={() => again({ edit: undefined })}/>}</View>}
         {!!shot.motionUri && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 12 }}>
             <Button style={{ flex: 1 }} tone="line" icon={clip ? 'image-outline' : 'play'} label={clip ? 'Снимок' : 'Оживить'} onPress={() => { if (clip) setClip(''); else void run('Проявляем движение', async () => { setClip(await developMotion(shot, film)); }); }}/>
             <Button style={{ flex: 1 }} tone="line" icon="repeat" label="Бумеранг" onPress={() => { void trick(buildBoomerang); }}/></View>}
