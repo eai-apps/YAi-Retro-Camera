@@ -37,8 +37,8 @@ walk() { # device, folder, flow
   local good=1
   for attempt in 1 2; do
     (cd "$out/$2" && maestro --device "$1" test "$flow") > "$out/$2-$3.txt" 2>&1; good=$?
-    # The robot itself sometimes fails to start: only then once more.
-    [ $good != 0 ] && grep -q "driver not ready" "$out/$2-$3.txt" || break
+    # The robot itself sometimes fails to start or sees nothing on a slow Mac: only then once more.
+    [ $good != 0 ] && [ $attempt = 1 ] && { grep -q "driver not ready" "$out/$2-$3.txt" || [ "$(grep -c COMPLETED "$out/$2-$3.txt")" -le 1 ]; } && echo "second try: $2 $3" || break
   done
   grep -v "^[[:space:]]*at " "$out/$2-$3.txt" | tail -60
   if [ $good = 0 ]; then note "ok $2 $3"; else note "FAILED $2 $3"; failed=1; fi
@@ -46,6 +46,8 @@ walk() { # device, folder, flow
   # Maestro keeps its pictures in a folder of its own.
   find ~/.maestro/tests -name '?-*.png' -newer "$start" -exec cp {} "$out/$2/" \;
 }
+# Short run: only the newest walkthrough and the engine, to see a slip within half an hour.
+if [ "${QUICK:-}" = true ]; then walk "$phone" phone album; cat "$out/result.txt"; exit $failed; fi
 walk "$phone" phone walk
 walk "$phone" phone new
 walk "$phone" phone album

@@ -2,10 +2,11 @@ name: iPhone build check
 # Free macOS runner of a public repository: proves that the iPhone version compiles and that its film engine draws correctly.
 on:
   workflow_dispatch:
+    inputs: { quick: { type: boolean, default: false, description: 'Only the newest walkthrough on one iPhone; nothing is delivered' } }
   push:
     branches: [beta, next, ios]
     paths: ['modules/retro-export/ios/**', 'modules/retro-export/index.ts', 'watch/**', 'plugins/withIphone.js', 'scripts/watch-target.rb', 'src/**', 'App.tsx', 'effects/**', 'scripts/generate-shaders.cjs', 'tools/ios/**', 'package.json', 'app.json', 'app.config.js', '.github/workflows/ios.yml']
-concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
+concurrency: { group: "ios-${{ github.ref }}${{ inputs.quick && '-quick' || '' }}", cancel-in-progress: true }
 env: { EXPO_NO_TELEMETRY: '1', OTA_PLATFORM: ios }
 jobs:
   engine:
@@ -29,7 +30,7 @@ jobs:
     timeout-minutes: 200
     strategy:
       fail-fast: false
-      matrix: { target: [simulator, device] }
+      matrix: { target: '${{ fromJSON(inputs.quick && ''["simulator"]'' || ''["simulator", "device"]'') }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,7 +60,7 @@ jobs:
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
           export PATH="$PATH:$HOME/.maestro/bin"
-          bash tools/ios/check.sh "$APP" /tmp/walk
+          QUICK=${{ inputs.quick }} bash tools/ios/check.sh "$APP" /tmp/walk
       - uses: actions/upload-artifact@v4
         if: always() && matrix.target == 'simulator'
         with: { name: ios-walk, path: /tmp/walk }
@@ -97,11 +98,11 @@ jobs:
           mkdir -p smoke-output && cd walk && find . -name '*.png' | while read f; do cp "$f" "../smoke-output/$(echo "${f#./}" | tr '/' '-')"; done
           cat $(find . -name '*.txt') > ../smoke-output/logcat.txt; ls ../smoke-output
       - env: { GH_TOKEN: '${{ github.token }}' }
-        run: bash scripts/keep-shots.sh ios
+        run: bash scripts/keep-shots.sh ios${{ inputs.quick && '-quick' || '' }}
   # The link for the MacBook never changes. Only a build that passed the walk gets there.
   deliver:
     needs: app
-    if: github.ref == 'refs/heads/ios' || github.ref == 'refs/heads/beta'
+    if: github.ref == 'refs/heads/ios' && !inputs.quick
     runs-on: ubuntu-22.04
     permissions: { contents: write }
     steps:

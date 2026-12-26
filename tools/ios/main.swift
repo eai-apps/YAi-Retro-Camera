@@ -3,6 +3,7 @@ import AVFoundation
 import CoreImage
 import ImageIO
 import UniformTypeIdentifiers
+import Vision
 
 setvbuf(stdout, nil, _IONBF, 0)
 /// Optimised builds swallow the text of a precondition; this one always speaks.

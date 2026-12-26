@@ -30,12 +30,12 @@ function Sheet({ uri, width, height, active, onZoomed, onTap }: { uri: string; w
             .onEnd(() => { if (now.current.s < 1.08) put(1, 0, 0, true); });
         const pan = Gesture.Pan().runOnJS(true).enabled(near).maxPointers(1)
             .onStart(() => { from.current = { ...now.current, fx: 0, fy: 0 }; }).onUpdate(e => { put(from.current.s, from.current.x + e.translationX, from.current.y + e.translationY); });
-        const twice = Gesture.Tap().runOnJS(true).numberOfTaps(2).maxDuration(260).onEnd((e, ok) => { if (!ok) return; if (now.current.s > 1.05) put(1, 0, 0, true); else put(2.6, -(e.x - width / 2) * 1.6, -(e.y - height / 2) * 1.6, true); });
+        const twice = Gesture.Tap().runOnJS(true).numberOfTaps(2).maxDuration(260).maxDelay(350) /* iPhone waits only 200 ms by itself, too short for many fingers */.onEnd((e, ok) => { if (!ok) return; if (now.current.s > 1.05) put(1, 0, 0, true); else put(2.6, -(e.x - width / 2) * 1.6, -(e.y - height / 2) * 1.6, true); });
         const once = Gesture.Tap().runOnJS(true).onEnd((_, ok) => { if (ok) onTap(); });
         return Gesture.Race(Gesture.Simultaneous(pinch, pan), Gesture.Exclusive(twice, once));
     }, [near, put, width, height, onTap]);
     return <GestureDetector gesture={gesture}><View collapsable={false} style={{ width, height, overflow: 'hidden' }}>
-        <Animated.Image accessibilityLabel={active ? 'Снимок на весь экран' : undefined} source={{ uri }} resizeMode="contain" style={{ width, height, transform: [{ translateX: x }, { translateY: y }, { scale }] }}/></View></GestureDetector>;
+        <Animated.Image accessibilityLabel={active ? near ? 'Снимок увеличен' : 'Снимок на весь экран' : undefined} source={{ uri }} resizeMode="contain" style={{ width, height, transform: [{ translateX: x }, { translateY: y }, { scale }] }}/></View></GestureDetector>;
 }
 function Act({ icon, label, onPress, disabled, tone = '#fff' }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; tone?: string }) {
     return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 8, opacity: disabled ? .45 : pressed ? .6 : 1 })}>
