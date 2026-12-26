@@ -14,7 +14,9 @@ final class Fingers: XCTestCase {
       keep("lost")
       XCTFail("\(why): \(label)\n\(app.debugDescription.prefix(6000))")
     }
-    see("Лаборатория", "start"); find("Лаборатория").tap()
+    // The walk before may have left the app in the video mode, where this button is called otherwise.
+    see("Полка камер", "start"); find("Фото").tap()
+    see("Лаборатория", "photo mode"); find("Лаборатория").tap()
     let print = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Снимок, ")).firstMatch
     XCTAssertTrue(print.waitForExistence(timeout: 30), "no prints"); print.tap()
     see("Снимок на весь экран", "viewer")
