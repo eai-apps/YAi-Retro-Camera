@@ -65,11 +65,10 @@ langs.forEach(([code], l) => {
   // The same button as in the phone: the drawn body where there is one, a sample picture for plain filters.
   const look = (c, i, hidden) => `<button type="button" class="look" data-id="${c.id}" data-set="${i}" data-skin="${[...c.skin.plate, ...c.skin.leather, c.skin.accent].join()}" aria-pressed="false"${hidden ? ' hidden' : ''}><i${drawn.has(c.id) ? ' class="body"' : ''} style="${cell(c.id)}"></i>${A(c.name)}</button>`;
   const shelf = again => bodies.filter(c => c.id !== 'clean').map(c => `<button type="button" data-pick="${c.id}"${again ? ' tabindex="-1" aria-hidden="true"' : ''}><i class="body" style="${cell(c.id)}"></i><span>${A(c.name)}</span></button>`).join('');
-  const year = [1, 9, 8, 8].map(d => `<span><b style="--d:${d}">${Array.from({ length: 10 }, (_, i) => `<i>${i}</i>`).join('')}</b></span>`).join('');
   const foot = `<footer><div class="wrap"><p>${T('footer')}</p><nav><a href="${dirOf(l)}privacy/">${T('privacy')}</a><a href="${REPO}/blob/beta/assets/LICENSES.md">${T('licences')}</a><a href="${REPO}">GitHub</a></nav></div></footer>`;
   const body = `<a class="skip" href="#try">${T('skip')}</a>
 ${head('')}
-<main id="top"><section class="hero"><canvas id="reel" aria-hidden="true"></canvas><div class="hero-text"><h1 aria-label="${T('hero')}"><span aria-hidden="true">${T('hero').replace('1988', `<span class="years" id="years">${year}</span>`)}</span></h1><p>${T('heroText')}</p><div class="row">${send('sun', 1988)}${film(T('heroStudio'), `${homeOf}studio/`, 'dark')}</div></div></section>
+<main id="top"><section class="hero"><canvas id="reel" aria-hidden="true"></canvas><div class="hero-text"><h1 aria-label="${T('hero')}"><span aria-hidden="true">${T('hero').replace('1988', `<span id="years">1988</span>`)}</span></h1><p>${T('heroText')}</p><div class="row">${send('sun', 1988)}${film(T('heroStudio'), `${homeOf}studio/`, 'dark')}</div></div></section>
 <section class="shelf perf" aria-label="${T('shelfTitle')}"><h2>${T('shelfTitle')}</h2><div class="plank"><div class="row-of">${shelf(false)}${shelf(true)}</div></div></section>
 <section class="try perf" id="try"><div class="wrap"><div class="head"><h2>${T('tryTitle')}</h2><p>${T('tryText')}</p></div>
 <div class="demo"><div id="finder"><canvas tabindex="0" width="900" height="675" role="img" aria-label="${T('finder')}"></canvas><p class="finder-off" hidden>${T('noGl')}</p><i class="blink"></i><div class="rec" hidden><i></i>REC <b>0:00:00</b></div><i class="body" id="held" aria-hidden="true"></i></div>

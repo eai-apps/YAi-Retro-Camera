@@ -37,7 +37,9 @@ if (machine) Promise.all([engine(), import('./studio/picture.js'), faces()]).the
 // First screen. The library is heavy, so it comes after the text.
 const strip = $('#reel');
 if (strip) Promise.all([import('./reel.js'), picture('/assets/frames.webp'), document.fonts?.load('600 19px Onest').catch(() => 0)]).then(([m, image]) => {
-  const film = m.reel(strip, image, still), drums = $$('#years b'), turn = y => { String(y).split('').forEach((d, i) => drums[i].style.setProperty('--d', d)); film.era(y); };
+  const film = m.reel(strip, image, still), years = $('#years');
+  if (years && !still) { years.className = 'years'; years.innerHTML = [...years.textContent].map(d => `<span><b style="--d:${d}">${[...'0123456789'].map(n => `<i>${n}</i>`).join('')}</b></span>`).join(''); }
+  const drums = $$('#years b'), turn = y => { String(y).split('').forEach((d, i) => drums[i].style.setProperty('--d', d)); film.era(y); };
   strip.classList.add('on');
   if (still || !drums.length) return;
   // The year rolls back from today to 1988, and then the film travels on by itself while the first screen is in sight.

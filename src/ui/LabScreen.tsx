@@ -114,13 +114,15 @@ function Print({ shot, lab, run, film, onOpen, onLook, onRetouch, onDelete, bott
         {/* The picture stays in sight while its film, paper and background are chosen. */}
         <View style={{ height: height * .42, marginHorizontal: 14 }}>{clip ? <Video source={{ uri: clip }} style={s.big} resizeMode={ResizeMode.CONTAIN} shouldPlay isLooping/> : <Pressable accessibilityRole="button" accessibilityLabel="Готовый снимок" onPress={onLook} style={s.big}><Image source={{ uri: shot.printUri }} style={s.big} resizeMode="contain"/><View style={s.look}><Ionicons name="expand" size={18} color="#fff"/></View></Pressable>}</View>
         <ScrollView contentContainerStyle={{ paddingBottom: bottom + 24 }} keyboardShouldPersistTaps="handled">
-        {!shot.sheet && <View style={{ paddingHorizontal: 14, paddingTop: 12 }}><Button icon="options-outline" label={shot.edit ? 'Редактор: продолжить правки' : 'Редактор: свет, цвет, кадр, текст'} onPress={onRetouch}/>
-            {!!shot.edit && <Button tone="line" icon="refresh" label="Вернуть снимок без правок" style={{ marginTop: 8 }} onPress={() => again({ edit: undefined })}/>}</View>}
+        {!shot.sheet && <><T face="label" size={17} style={{ paddingHorizontal: 14, marginTop: 10, marginBottom: 6 }}>Перепечатать на другой камере</T>
+            <CameraStrip value={shot.cameraId} prefix="Печать на" onPick={cameraId => { if (cameraId !== shot.cameraId) again({ cameraId, stamp: null }); }}/></>}
         {!!shot.motionUri && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingTop: 12 }}>
             <Button style={{ flex: 1 }} tone="line" icon={clip ? 'image-outline' : 'play'} label={clip ? 'Снимок' : 'Оживить'} onPress={() => { if (clip) setClip(''); else void run('Проявляем движение', async () => { setClip(await developMotion(shot, film)); }); }}/>
             <Button style={{ flex: 1 }} tone="line" icon="repeat" label="Бумеранг" onPress={() => { void trick(buildBoomerang); }}/></View>}
         {!shot.sheet && <View style={{ paddingHorizontal: 18, paddingTop: 12 }}><Sliding>
-            <Button icon="time-outline" label="Машина времени" onPress={() => { void trick(buildTimeMachine); }}/>
+            <Button icon="options-outline" label="Редактор" onPress={onRetouch}/>
+            {!!shot.edit && <Button tone="line" icon="refresh" label="Вернуть снимок без правок" onPress={() => again({ edit: undefined })}/>}
+            <Button tone="line" icon="time-outline" label="Машина времени" onPress={() => { void trick(buildTimeMachine); }}/>
             <Button tone="line" icon="contrast-outline" label="Было и стало" onPress={() => { void trick(buildReveal); }}/>
             <Button tone="line" icon="grid-outline" label="Девять эпох" onPress={() => { void run('Печатаем девять эпох', async () => { const made = await lab.eras(shot.id); if (made) onOpen(made.id); }); }}/>
             {!!shot.motionUri && <><Button tone="line" icon="swap-horizontal" label="Качели 3D" onPress={() => { void trick(buildSwing); }}/><Button tone="line" icon="glasses-outline" label="Для 3D-очков" onPress={() => { void run('Совмещаем кадры', async () => { const made = await lab.glasses(shot.id); if (made) onOpen(made.id); }); }}/></>}
@@ -131,8 +133,6 @@ function Print({ shot, lab, run, film, onOpen, onLook, onRetouch, onDelete, bott
         </View>
         <View style={{ marginTop: 14 }}><ShareRow uris={() => [shot.printUri]}/></View>
         {!shot.sheet && <>
-            <T face="label" size={17} style={{ paddingHorizontal: 14, marginTop: 18, marginBottom: 6 }}>Перепечатать на другой камере</T>
-            <CameraStrip value={shot.cameraId} prefix="Печать на" onPick={cameraId => { if (cameraId !== shot.cameraId) again({ cameraId, stamp: null }); }}/>
             <View style={{ paddingHorizontal: 14 }}>
                 <Field label="Сила плёнки"><Strength value={shot.strength} onChange={strength => again({ strength })}/></Field>
                 {!shot.secondUri && <Field label="Фон за человеком"><Sliding>{backdrops.map(b => <Chip key={b.id} label={b.label} on={(shot.backdrop ?? 'none') === b.id} onPress={() => again({ backdrop: b.id })}/>)}</Sliding></Field>}
