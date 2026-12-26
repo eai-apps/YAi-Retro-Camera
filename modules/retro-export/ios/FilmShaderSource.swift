@@ -97,6 +97,7 @@ struct Uniforms { float2 uCanvasValue; float uTimeValue; float uExposureValue; f
 struct Film {
     constant Uniforms &u;
     texture2d<float, access::sample> source;
+    float remainder(float a, float b) const { return a - b * floor(a / b); }
     float3 tex(float2 uv) const {
         constexpr sampler linearSampler(coord::normalized, address::clamp_to_edge, filter::linear);
         return source.sample(linearSampler, clamp(uv, 0.0, 1.0)).rgb;
@@ -383,7 +384,7 @@ struct Film {
             float power = uSun * (0.62 + 0.75 * leaves);
             float2 q = (uv - sun) * asp;
             float d = length(q);
-            float ang = atan(q.y, q.x);
+            float ang = atan2(q.y, q.x);
             // Light scattered inside the glass: shadows go milky first.
             float3 light = float3(1.0, 0.76, 0.42) * (0.85 * exp(-d * 1.55) + 0.14);
             light += float3(1.0, 0.93, 0.78) * 1.9 * exp(-d * d * 26.0);
@@ -397,8 +398,8 @@ struct Film {
                 float wide = 0.035 + 0.13 * hash12(float2(n, 7.0)) * (0.5 + 0.2 * n);
                 float2 g = (uv - (sun + axis * place)) * asp;
                 // Rounded hexagon of the diaphragm.
-                float a = atan(g.y, g.x) + 0.3;
-                float r = length(g) * mix(1.0, cos(mod(a, 1.0472) - 0.5236) / 0.96, 0.7) / wide;
+                float a = atan2(g.y, g.x) + 0.3;
+                float r = length(g) * mix(1.0, cos(remainder(a, 1.0472) - 0.5236) / 0.96, 0.7) / wide;
                 float body = smoothstep(1.06, 0.82, r);
                 float rim = body * smoothstep(0.55, 0.98, r);
                 float3 tone = clamp(float3(0.62 + 0.5 * sin(n * 2.4 + 0.6), 0.52 + 0.34 * sin(n * 2.4 + 2.5), 0.45 + 0.5 * sin(n * 2.4 + 4.4)), 0.05, 1.0);
@@ -443,7 +444,7 @@ struct Film {
                 float2 g = (q + sway * (1.0 + n)) * (3.1 + 2.3 * n) + n * 7.3;
                 float2 cell = floor(g - 0.5);
                 for (int i = 0; i < 4; i++) {
-                    float2 id = cell + float2(mod(float(i), 2.0), floor(float(i) * 0.5));
+                    float2 id = cell + float2(remainder(float(i), 2.0), floor(float(i) * 0.5));
                     float2 at = id + 0.28 + 0.44 * float2(hash12(id + n * 31.0), hash12(id.yx + 5.0 + n * 17.0));
                     float r = 0.30 + 0.24 * hash12(id + 9.0);
                     float on = smoothstep(0.30, 0.55, hash12(id + 21.0) + 0.16 * sin(uTime * (0.8 + hash12(id)) + id.x * 3.0));

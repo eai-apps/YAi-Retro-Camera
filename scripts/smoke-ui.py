@@ -282,7 +282,7 @@ try:
     tap('Новая надпись')
     time.sleep(6)
     shot('14-editor-words')
-    aside('Красные глаза', ('Свет', 'Цвет', 'Кадр', 'Стереть', 'Точечно', 'Кривая', 'Оттенки', 'Размытие', 'Текст'))
+    aside('Глаза', ('Свет', 'Цвет', 'Кадр', 'Стереть', 'Точечно', 'Кривая', 'Оттенки', 'Размытие', 'Текст'))
     tap('Снимок в редакторе')
     time.sleep(6)
     wait_text('Убрать красные глаза')
@@ -374,7 +374,7 @@ try:
     shot('17-about')
     for folder in ('Movies', 'Pictures'):
         subprocess.run(['adb', 'pull', f'/sdcard/{folder}/YAi Retro Camera', str(OUT / folder)], check=True, timeout=120)
-    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 5, 'two photos, a living one, one from two cameras and one taken while filming must be in the phone gallery'
+    assert len(list((OUT / 'Pictures').glob('*.jpg'))) == 6, 'two photos, a living one, one from two cameras, one taken while filming and the clean one laid out for ChatGPT must be in the phone gallery'
     assert len(list((OUT / 'Movies').glob('*.mp4'))) == 5, 'one video with a pause, two films, a mini-film and the time machine must be in the phone gallery'
     print('Photo, reprint, cameras, front camera, two clips on two cameras and the joined film, restart and mini-film passed.')
 finally:

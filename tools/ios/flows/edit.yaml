@@ -29,7 +29,6 @@ appId: com.eai.retrocamera
 - extendedWaitUntil: { visible: "Нажми на пятно.*", timeout: 10000 }
 - tapOn: "Снимок в редакторе"
 - extendedWaitUntil: { visible: "Вернуть всё убранное", timeout: 20000 }
-- swipe: { from: { text: "Стереть" }, direction: LEFT }
 - tapOn: "Точечно"
 - extendedWaitUntil: { visible: "Нажми на лицо.*", timeout: 10000 }
 - tapOn: "Снимок в редакторе"
@@ -37,13 +36,11 @@ appId: com.eai.retrocamera
 - waitForAnimationToEnd
 - takeScreenshot: c-edit-point
 - tapOn: "Кривая"
-- extendedWaitUntil: { visible: "Выпрямить", timeout: 10000 }
+- extendedWaitUntil: { visible: "Выпрямить кривую", timeout: 10000 }
 - waitForAnimationToEnd
 - takeScreenshot: d-edit-curve
-- scrollUntilVisible: { element: "Оттенки", direction: RIGHT, timeout: 30000 }
 - tapOn: "Оттенки"
 - extendedWaitUntil: { visible: "Зелёный", timeout: 10000 }
-- swipe: { from: { text: "Оттенки" }, direction: LEFT }
 - tapOn: "Размытие"
 - extendedWaitUntil: { visible: "Нажми на то, что должно.*", timeout: 10000 }
 - tapOn: "Снимок в редакторе"
@@ -62,7 +59,7 @@ appId: com.eai.retrocamera
 - inputText: " 88"
 - pressKey: Enter
 - waitForAnimationToEnd
-- tapOn: "Красные глаза"
+- tapOn: "Глаза"
 - extendedWaitUntil: { visible: "Найти глаза", timeout: 10000 }
 - tapOn: "Найти глаза"
 - extendedWaitUntil: { visible: "Убрать красные глаза", timeout: 60000 }

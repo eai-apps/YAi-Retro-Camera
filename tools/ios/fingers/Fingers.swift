@@ -34,9 +34,12 @@ final class Fingers: XCTestCase {
     if !sheet.waitForExistence(timeout: 60) { keep("lost"); XCTFail("no sheet\n\(app.debugDescription.prefix(9000))") }
     sleep(2); keep("sheet")
     // Leaving the sheet is not a mistake: no message, the page is still there.
-    let close = app.buttons.matching(NSPredicate(format: "identifier IN {'header.closeButton', 'Close'} OR label IN {'Close', 'Закрыть'}")).firstMatch
-    if close.exists && close.isHittable { close.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap() }
-    XCTAssertTrue(sheet.waitForNonExistence(timeout: 20), "the sheet must close")
+    // On an iPad a touch beside the bubble is enough; on an iPhone the sheet is pulled down.
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.3)).tap()
+    if !sheet.waitForNonExistence(timeout: 6) {
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99)))
+    }
+    if !sheet.waitForNonExistence(timeout: 20) { keep("lost"); XCTFail("the sheet must close\n\(sheet.debugDescription.prefix(3000))\n\(app.debugDescription.prefix(6000))") }
     XCTAssertFalse(find("Не получилось").waitForExistence(timeout: 3), "closing is not a mistake")
     see("Отправить в приложение", "page after the sheet"); keep("after")
   }

@@ -53,7 +53,7 @@ export function AiPage({ shot, visible, onClose }: { shot: Shot; visible: boolea
         </ScrollView>
         <View style={[s.dock, { paddingBottom: insets.bottom + 12 }]}>
             {apple ? <><Button icon="share-outline" disabled={!text.trim() || busy} label="Отправить в приложение" onPress={() => { void send('chatgpt'); }}/>
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}><Button tone="line" style={{ flex: 1 }} disabled={!text.trim() || busy} label="Открыть сайт ChatGPT" onPress={() => { void send('chatgpt', true); }}/><Button tone="line" style={{ flex: 1 }} disabled={!text.trim() || busy} label="Открыть сайт Gemini" onPress={() => { void send('gemini', true); }}/></View></>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}><Button tone="line" style={{ flex: 1 }} disabled={!text.trim() || busy} label="Сайт ChatGPT" name="Открыть сайт ChatGPT" onPress={() => { void send('chatgpt', true); }}/><Button tone="line" style={{ flex: 1 }} disabled={!text.trim() || busy} label="Сайт Gemini" name="Открыть сайт Gemini" onPress={() => { void send('gemini', true); }}/></View></>
                 : <View style={{ flexDirection: 'row', gap: 8 }}><Button style={{ flex: 1 }} disabled={!text.trim() || busy} label="В ChatGPT" onPress={() => { void send('chatgpt'); }}/><Button style={{ flex: 1 }} disabled={!text.trim() || busy} label="В Gemini" onPress={() => { void send('gemini'); }}/></View>}
             {!text.trim() && <T size={14.5} color={table.soft} style={{ textAlign: 'center', marginTop: 8 }}>Сначала выбери образ</T>}
         </View>

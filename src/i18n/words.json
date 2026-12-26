@@ -6980,6 +6980,16 @@
 "Send to an app",
 "Надіслати в застосунок"
 ],
+"Сайт ChatGPT": [
+"ChatGPT im Web",
+"ChatGPT website",
+"Сайт ChatGPT"
+],
+"Сайт Gemini": [
+"Gemini im Web",
+"Gemini website",
+"Сайт Gemini"
+],
 "Открыть сайт ChatGPT": [
 "ChatGPT im Web",
 "ChatGPT website",
@@ -6999,6 +7009,11 @@
 "Die Melodie spielt nicht",
 "The tune does not play",
 "Мелодія не грає"
+],
+"Глаза": [
+"Augen",
+"Eyes",
+"Очі"
 ]
 },
 "plurals": {
