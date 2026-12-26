@@ -83,16 +83,33 @@ def find(label):
         scroll()
     raise AssertionError(f'Not found after scrolling: {label}')
 
+def on_screen(screen, name, width):
+    """Middle of the control if a finger could really press it: a row also reports controls that lie behind its edge."""
+    for n in screen.iter('node'):
+        coords = list(map(int, re.findall(r'-?\d+', n.get('bounds', ''))))
+        if not matches(n, name) or n.get('enabled') != 'true' or len(coords) != 4:
+            continue
+        x0, y0, x1, y1 = coords
+        if x1 - x0 >= width // 18 and y1 > y0 and x0 >= 0 and x1 <= width:
+            return (x0 + x1) // 2, (y0 + y1) // 2
+    return None
+
 def aside(label, row):
-    """Moves a row sideways until the control is on the screen and taps it; [row] is any control of that row."""
-    for _ in range(8):
-        if nodes(label):
-            tap(label)
+    """Moves a row sideways, first forward, then back, until the control is on the screen and taps it; [row] names controls of that row."""
+    width = int(adb('shell', 'wm', 'size').decode().split()[-1].split('x')[0])
+    for step in range(16):
+        screen = window()
+        place = on_screen(screen, label, width)
+        if place:
+            adb('shell', 'input', 'tap', str(place[0]), str(place[1]))
+            time.sleep(1)
             return
-        where = next(n for name in row for n in nodes(name))
-        x0, y0, x1, y1 = map(int, re.findall(r'-?\d+', where.get('bounds')))
-        width = int(adb('shell', 'wm', 'size').decode().split()[-1].split('x')[0])
-        adb('shell', 'input', 'swipe', str(width * 7 // 10), str((y0 + y1) // 2), str(width // 4), str((y0 + y1) // 2), '500')
+        anchor = next((p for p in (on_screen(screen, name, width) for name in row) if p), None)
+        if not anchor:
+            time.sleep(1.5)
+            continue
+        ends = (width * 7 // 10, width // 4) if step < 6 else (width // 4, width * 7 // 10)
+        adb('shell', 'input', 'swipe', str(ends[0]), str(anchor[1]), str(ends[1]), str(anchor[1]), '500')
         time.sleep(1)
     raise AssertionError(f'Not found in the row: {label}')
 

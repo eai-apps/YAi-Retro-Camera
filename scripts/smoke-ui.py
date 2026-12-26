@@ -26,7 +26,10 @@ def pick(camera):
     aside(f'Раздел {GROUPS[camera]}', ('Раздел Старые снимки', 'Раздел Кино', 'Раздел Плёнка', 'Раздел Кассета и цифра', 'Раздел Старые телефоны', 'Раздел Необычные'))
     find(f'Камера {camera}')
 
-TOOLS = ('Режим', 'Живое', 'Рамка', 'Киноэффект', 'Надписи', 'Две камеры', 'Сюжет')
+TOOLS = ('Вспышка', 'Свет', 'Режим', 'Живое', 'Запись', 'Сюжет', 'Рамка', 'Киноэффект', 'Надписи', 'Две камеры', 'Таймер', 'HDR', 'Галерея')
+
+def tool(label):
+    aside(label, TOOLS)
 
 def film_ready(seconds=900):
     wait_text('Фильм готов', timeout=seconds)
@@ -82,7 +85,7 @@ try:
             print(f'live noir: colour {colour:.1f}, light {light:.1f}')
             assert colour < 14, 'the film must be visible in the live viewfinder, not only on prints'
     # An old frame chosen by hand stays with every camera until it is given back.
-    tap('Рамка')
+    tool('Рамка')
     time.sleep(1)
     shot('06-frames')
     tap('Рамка Фигурный край')
@@ -91,14 +94,14 @@ try:
     wait_text('Снято кадров 2', timeout=120)
     time.sleep(2)
     shot('06-deckle')
-    tap('Рамка')
+    tool('Рамка')
     tap('Рамка Как у камеры')
     adb('shell', 'input', 'keyevent', '4')
     tap('Настроить')
     time.sleep(1)
     shot('07-drawer')
     tap('Закрыть панель')
-    tap('Режим')
+    tool('Режим')
     shot('07-task')
     adb('shell', 'input', 'keyevent', '4')
     tap('Повернуть камеру')
@@ -109,7 +112,7 @@ try:
     ready('Сделать фото')
     pick('Супер 8')
     # A living photo: two seconds of film around the still.
-    tap('Режим')
+    tool('Режим')
     shot('08-modes')
     tap('Режим Живое фото')
     grant_permission('microphone')
@@ -118,10 +121,10 @@ try:
     tap('Сделать фото')
     wait_text('Снято кадров 3', timeout=240)
     shot('08-living')
-    tap('Живое')
+    tool('Живое')
     tap('Режим Один кадр')
     # The view and the person in one picture: at once or one after another, as the phone allows.
-    aside('Две камеры', TOOLS)
+    tool('Две камеры')
     tap('Две камеры', last=True)
     time.sleep(1)
     shot('08-duo')
@@ -133,7 +136,7 @@ try:
     wait_text('Снято кадров 4', timeout=300)
     ready('Сделать фото', 90)
     shot('08-duo-taken')
-    aside('Две камеры', TOOLS)
+    tool('Две камеры')
     tap('Выключено')
     adb('shell', 'input', 'keyevent', '4')
     ready('Сделать фото', 90)
@@ -141,7 +144,7 @@ try:
     # One video: pause, turn the camera, go on, done.
     pick('Ч/Б классика')
     ready('Начать запись')
-    aside('Киноэффект', TOOLS)
+    tool('Киноэффект')
     tap('Включён')
     shot('09-cinema')
     adb('shell', 'input', 'keyevent', '4')
@@ -172,11 +175,11 @@ try:
     tap('Назад к камере')
     if not nodes('Начать запись'): tap('Назад к камере')
     tap('Повернуть камеру')
-    aside('Киноэффект', TOOLS)
+    tool('Киноэффект')
     tap('Выключен')
     adb('shell', 'input', 'keyevent', '4')
     # The other way of filming: every pause is a separate clip.
-    tap('Запись')
+    tool('Запись')
     find('Отдельные клипы')
     adb('shell', 'input', 'keyevent', '4')
     for number, camera in enumerate(('Супер 8', 'Кассета')):
@@ -241,7 +244,7 @@ try:
     tap('Назад к камере')
     tap('Назад к камере')
     tap('Видео')
-    tap('Сюжет')
+    tool('Сюжет')
     shot('16-stories')
     tap('Сюжет Домашнее видео')
     wait_text('Проведи камерой', contains=True)
@@ -261,7 +264,7 @@ try:
     tap('Назад к камере')
     # The city: the emulator is put in Berlin; a name or at least the coordinates must reach the picture.
     adb('emu', 'geo', 'fix', '13.405', '52.52')
-    tap('Надписи')
+    tool('Надписи')
     tap('Дата и город')
     grant_permission('location')
     for _ in range(40):
@@ -274,14 +277,14 @@ try:
     find('Свой текст')
     shot('16-words')
     adb('shell', 'input', 'keyevent', '4')
-    tap('Запись')
+    tool('Запись')
     shot('16-length')
     adb('shell', 'input', 'keyevent', '4')
     tap('Фильтр Обычная') if nodes('Фильтр Обычная') else tap('Фильтр включён')
     ready('Начать запись')
     time.sleep(3)
     shot('16-ordinary')
-    tap('Сюжет')
+    tool('Сюжет')
     tap('Закончить', begins=True)
     ready('Начать запись')
     time.sleep(2)
