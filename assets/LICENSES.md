@@ -9,7 +9,7 @@
 | Шрифты Fira Sans Condensed, Fira Sans Extra Condensed | SIL OFL 1.1 | https://github.com/mozilla/Fira |
 | Шрифт Onest | SIL OFL 1.1 | https://github.com/googlefonts/onest |
 | Шрифт Caveat | SIL OFL 1.1 | https://github.com/googlefonts/caveat |
-| Шрифт Pixelify Sans | SIL OFL 1.1 | https://github.com/eifetx/Pixelify-Sans |
+| Шрифт Pixelify Sans, дополнен буквами О, П, І | SIL OFL 1.1 | https://github.com/eifetx/Pixelify-Sans |
 | Шрифт DSEG7 | SIL OFL 1.1 | https://github.com/keshikan/DSEG |
 | expo-updates 0.27.5, expo-av 15.0.2, expo-haptics 14.0.1, expo-font 13.0.4, expo-linear-gradient 14.0.2, expo-sensors 14.0.2, expo-splash-screen 0.29.24, expo-document-picker 13.0.3, expo-keep-awake 14.0.3, @expo/vector-icons 14.0.4 (Ionicons) | MIT | https://github.com/expo/expo |
 | react-native-gesture-handler 2.20.2, react-native-safe-area-context 4.12.0 | MIT | https://github.com/software-mansion, https://github.com/th3rdwave |
