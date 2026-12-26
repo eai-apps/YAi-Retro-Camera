@@ -17,7 +17,7 @@ import { Busy, Button, Chip, IconName, Round, T, table, Tool, useRoom } from './
 
 type ToolId = 'crop' | 'light' | 'color' | 'curve' | 'hues' | 'points' | 'heal' | 'blur' | 'words';
 const tools: { id: ToolId; label: string; icon: IconName }[] = [
-    { id: 'light', label: 'Свет', icon: 'sunny-outline' }, { id: 'color', label: 'Цвет', icon: 'color-palette-outline' }, { id: 'crop', label: 'Кадр', icon: 'crop-outline' }, { id: 'heal', label: 'Убрать', icon: 'bandage-outline' },
+    { id: 'light', label: 'Свет', icon: 'sunny-outline' }, { id: 'color', label: 'Цвет', icon: 'color-palette-outline' }, { id: 'crop', label: 'Кадр', icon: 'crop-outline' }, { id: 'heal', label: 'Стереть', icon: 'bandage-outline' },
     { id: 'points', label: 'Точечно', icon: 'locate-outline' }, { id: 'curve', label: 'Кривая', icon: 'analytics-outline' }, { id: 'hues', label: 'Оттенки', icon: 'color-filter-outline' }, { id: 'blur', label: 'Размытие', icon: 'aperture-outline' }, { id: 'words', label: 'Текст', icon: 'text-outline' },
 ];
 const lightRows: [ToneKey, string][] = [['light', 'Яркость'], ['contrast', 'Контраст'], ['shadow', 'Тени'], ['high', 'Света'], ['black', 'Чёрный'], ['detail', 'Детали'], ['haze', 'Без дымки']];

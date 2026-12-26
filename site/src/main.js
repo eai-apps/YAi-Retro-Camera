@@ -36,7 +36,15 @@ if (machine) Promise.all([engine(), import('./studio/picture.js'), faces()]).the
 
 // First screen. The library is heavy, so it comes after the text.
 const strip = $('#reel');
-if (strip) Promise.all([import('./reel.js'), picture('/assets/frames.webp'), document.fonts?.load('600 19px Onest').catch(() => 0)]).then(([m, image]) => { m.reel(strip, image, still); strip.classList.add('on'); }).catch(e => console.warn('reel', e));
+if (strip) Promise.all([import('./reel.js'), picture('/assets/frames.webp'), document.fonts?.load('600 19px Onest').catch(() => 0)]).then(([m, image]) => {
+  const film = m.reel(strip, image, still), drums = $$('#years b'), turn = y => { String(y).split('').forEach((d, i) => drums[i].style.setProperty('--d', d)); film.era(y); };
+  strip.classList.add('on');
+  if (still || !drums.length) return;
+  // The year rolls back from today to 1988, and then the film travels on by itself while the first screen is in sight.
+  const stops = [1988, 1924, 1955, 1974, 1988, 1997, 2004]; let at = 0;
+  turn(new Date().getFullYear()); setTimeout(() => turn(1988), 1100);
+  setInterval(() => { if (document.hidden || scrollY > innerHeight * .7) return; at = (at + 1) % stops.length; turn(stops[at]); }, 5200);
+}).catch(e => console.warn('reel', e));
 
 // Live viewfinder.
 const finder = $('#finder');
@@ -49,9 +57,21 @@ if (finder) engine().then(async data => {
   const place = async id => { const image = await picture(`/assets/place-${id}.webp`); stop(); film.look.yaw = spots[id]; film.look.pitch = .05; film.show(image, 'room'); dirty = true; $$('[data-place]').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === id)); };
   const stop = () => { stream?.getTracks().forEach(t => t.stop()); stream = undefined; $('#mine').setAttribute('aria-pressed', 'false'); $('#photo').removeAttribute('data-on'); };
   const loose = () => $$('[data-place]').forEach(b => b.setAttribute('aria-pressed', 'false'));
-  const pick = id => { camera = cameras.find(c => c.id === id); name.textContent = camera.name; note.textContent = camera.note; rec.hidden = camera.kind !== 'tape'; dirty = true; $$('.look').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); };
+  const held = $('#held'), wink = $('.blink', finder);
+  const pick = id => { camera = cameras.find(c => c.id === id); name.textContent = camera.name; note.textContent = camera.note; rec.hidden = camera.kind !== 'tape'; dirty = true; $$('.look').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+    // The finder wears the camera's own colours, and its body stands next to it.
+    const own = $(`.look[data-id="${id}"]`); if (!own) return;
+    const [plate, , leather] = own.dataset.skin.split(','), body = $('i.body', own); finder.style.setProperty('--plate', plate); finder.style.setProperty('--leather', leather);
+    held.hidden = !body; if (body) held.style.backgroundPosition = body.style.backgroundPosition;
+    if (!still) for (const e of [held, wink]) { e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); } };
+  const group = n => { $$('[data-group]').forEach(x => x.setAttribute('aria-pressed', x.dataset.group === String(n))); $$('.look').forEach(l => { l.hidden = l.dataset.set !== String(n); }); };
   $$('.look').forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
-  $$('[data-group]').forEach(b => b.addEventListener('click', () => { $$('[data-group]').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.look').forEach(l => { l.hidden = l.dataset.set !== b.dataset.group; }); $('.looks').scrollTo({ left: 0, top: 0 }); }));
+  $$('[data-pick]').forEach(b => b.addEventListener('click', () => { const own = $(`.look[data-id="${b.dataset.pick}"]`); guide = false; group(own.dataset.set); pick(b.dataset.pick); own.scrollIntoView({ block: 'nearest', inline: 'center' }); $('#try').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }));
+  // Until somebody touches it, the finder shows by itself what it can do.
+  const tour = ['film-8', 'infra-69', 'vhs-80', 'red-84', 'noir-47', 'violet-14', 'golden-77', 'silent-20', 'neon-84']; let guide = !still, stop_ = 0;
+  $('#try').addEventListener('pointerdown', () => { guide = false; }, { passive: true }); $('#try').addEventListener('keydown', () => { guide = false; });
+  setInterval(() => { if (!guide || !seen || document.hidden) return; stop_ = (stop_ + 1) % tour.length; const own = $(`.look[data-id="${tour[stop_]}"]`); group(own.dataset.set); pick(tour[stop_]); }, 4200);
+  $$('[data-group]').forEach(b => b.addEventListener('click', () => { group(b.dataset.group); $('.looks').scrollTo({ left: 0, top: 0 }); }));
   $$('[data-place]').forEach(b => b.addEventListener('click', () => place(b.dataset.place)));
   $('#mine').addEventListener('click', async () => {
     if (stream) { place('canal'); return; }
