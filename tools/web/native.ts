@@ -26,7 +26,7 @@ export const RetroExport = {
     renderPart: async (r: any) => { (window as any).parts = [...((window as any).parts ?? []), r]; await new Promise(ok => setTimeout(ok, 250)); return { uri: `file:///part-${r.key}.mp4`, durationMs: r.durationMs, sizeBytes: 9 }; },
     joinParts: async (r: unknown) => { (window as any).joined = r; await new Promise(ok => setTimeout(ok, 400)); return { success: true, outputUri: 'content://2', durationMs: 5000, width: 1080, height: 1920 }; },
     personMask: async () => ({ uri: 'file:///mask.png', coverage: .5 }), cameraLimits: async () => ({ sensor: true, minIso: 50, maxIso: 6400, minNs: 1e5, maxNs: 5e8, near: 10, balance: [1, 2, 3, 5, 6, 8] }), cameraManual: async (v: unknown) => { (window as any).manual = v; },
-    downloadUpdate: async () => 'a.apk', updateProgress: async () => 40, stopUpdate: async () => undefined, installUpdate: async () => 'started', cleanUpdate: async () => undefined,
+    musicActive: () => false, updateTrouble: async () => '', downloadUpdate: async () => 'a.apk', updateProgress: async () => 40, stopUpdate: async () => undefined, installUpdate: async () => 'started', cleanUpdate: async () => undefined,
     findPlace: async () => ({ lat: 52.52, lon: 13.405, city: 'Берлин' }), listenShutter: async () => undefined, onShutter: (f: any) => { (window as any).press = f; return { remove() {} }; }, freeSpace: async () => 24e9,
     trimParts: async () => undefined, extractMotion: async () => null, writeMotionPhoto: async () => ({ uri: 'content://3', sizeBytes: 9 }), duplicateSource: async (uri: string) => ({ uri, durationMs: 2400, sizeBytes: 9, thumbnailUri: uri }),
     frames: async (_: string, times: number[]) => times.map(() => ({ uri: sample(), width: 100, height: 100, sizeBytes: 9 })),

@@ -128,7 +128,7 @@ export const duoLayouts: { id: DuoLayout; label: string; icon: React.ComponentPr
 export function DuoBar({ duo, locked, side, onChange }: { duo: AppSettings['duo']; side: 'left' | 'right'; /** while filming only the picture may change */ locked: boolean; onChange: (p: Partial<AppSettings['duo']>) => void }) {
     const small = duo.layout === 'pip' || duo.layout === 'round', at = duoLayouts.findIndex(l => l.id === duo.layout), next = duoLayouts[(at + 1) % duoLayouts.length];
     const key = (icon: IconName, label: string, onPress: () => void, off = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={() => { feel('dial'); onPress(); }} hitSlop={3} style={({ pressed }) => [s.duoKey, { opacity: off ? .35 : pressed ? .6 : 1 }]}><Ionicons name={icon} size={23} color="#fff"/></Pressable>;
-    return <Glass dark radius={23} style={[s.duoBar, side === 'left' ? { left: 6 } : { right: 6 }]}>
+    return <Glass dark radius={23} style={[s.duoBar, side === 'left' ? { left: 6 } : { right: 6 }, small && duo.corner < 2 && (duo.corner % 2 === 0) === (side === 'left') && { top: '40%' }]}>
         {key('swap-vertical', 'Поменять картинки местами', () => onChange({ swapped: !duo.swapped }))}
         {key(next.icon, `Расположить: ${next.label}`, () => onChange({ layout: next.id }))}
         {small && key('move-outline', 'Переставить окошко', () => onChange({ corner: [1, 3, 0, 2][duo.corner] }))}

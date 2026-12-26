@@ -26,7 +26,7 @@ def pick(camera):
     aside(f'Раздел {GROUPS[camera]}', ('Раздел Старые снимки', 'Раздел Кино', 'Раздел Плёнка', 'Раздел Кассета и цифра', 'Раздел Старые телефоны', 'Раздел Необычные'))
     find(f'Камера {camera}')
 
-TOOLS = ('Вспышка', 'Свет', 'Режим', 'Живое', 'Запись', 'Сюжет', 'Рамка', 'Киноэффект', 'Надписи', 'Две камеры', 'Таймер', 'HDR', 'Галерея')
+TOOLS = ('Вспышка', 'Свет', 'Режим', 'Живое', 'Запись', 'Музыка', 'Сюжет', 'Рамка', 'Киноэффект', 'Надписи', 'Две камеры', 'Таймер', 'HDR', 'Галерея')
 
 def tool(label):
     aside(label, TOOLS)
@@ -132,6 +132,10 @@ try:
     time.sleep(12)
     ready('Сделать фото', 90)
     shot('08-duo-finder')
+    # The two pictures change places right in the finder.
+    tap('Поменять картинки местами')
+    ready('Сделать фото', 90)
+    shot('08-duo-swapped')
     tap('Сделать фото')
     wait_text('Снято кадров 4', timeout=300)
     ready('Сделать фото', 90)
@@ -235,6 +239,29 @@ try:
         print(f'print not turned at {pace} ms', flush=True)
     if title != '2 из 4': raise AssertionError(f'One swipe led from 1 из 4 to {title}')
     shot('14-next-print')
+    # The editor opens the negative, corrects the light by itself, turns the frame and prints the picture again.
+    tap('Редактор')
+    wait_text('Снимок в редакторе', timeout=120)
+    time.sleep(8)
+    tap('Авто')
+    time.sleep(6)
+    shot('14-editor-light')
+    tap('Кадр', last=True)
+    tap('1:1', last=True)
+    time.sleep(6)
+    shot('14-editor-crop')
+    aside('Текст', ('Свет', 'Цвет', 'Кадр', 'Убрать', 'Точечно', 'Кривая', 'Оттенки', 'Размытие'))
+    tap('Новая надпись')
+    time.sleep(6)
+    shot('14-editor-words')
+    tap('Сохранить правки')
+    for _ in range(240):
+        if not nodes('Сохранить правки'): break
+        time.sleep(1)
+    else: raise AssertionError('The edited picture was not printed')
+    wait_text('2 из 4', contains=True)
+    time.sleep(3)
+    shot('14-edited')
     tap('Закрыть снимок')
     tap('Мини-фильм')
     tap('Снимок, Синема 16')

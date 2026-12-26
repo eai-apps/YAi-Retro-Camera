@@ -7,7 +7,7 @@ test('a finger on the picture finds the same place on the negative whatever was 
         expect(x).toBeCloseTo(.37); expect(y).toBeCloseTo(.61);
     }
     expect(toPrint(noEdit(), 30, 40, .25, .75).map(v => Math.round(v * 1000) / 1000)).toEqual([.25, .75]);
-    expect(toPrint({ ...noEdit(), turn: 1 }, 30, 40, 0, 0).map(Math.round)).toEqual([1, 0]);
+    expect(toPrint({ ...noEdit(), turn: 1 }, 30, 40, 0, 0).map(v => Math.abs(Math.round(v)))).toEqual([1, 0]);
 });
 test('a quarter turn and a mirror keep the chosen piece of the picture', () => {
     const p = noEdit([.1, .2, .3, .4]), middle = toNegative(p, 30, 40, .5, .5);

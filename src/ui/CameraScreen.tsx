@@ -554,11 +554,11 @@ export function CameraScreen() {
                         onFocus={(x, y) => { source.current?.focus({ x, y }).catch(() => undefined); }} onTwice={both ? swapPair : undefined} small={duo.on && (duo.layout === 'pip' || duo.layout === 'round') && !turnMs ? places[1] : null} onSmall={swapPair} frame={byTurns && !recording && !shooting && (mode === 'photo' || RetroExport.can.pair()) ? places[duo.swapped ? 0 : 1] : null}/>
                     {blink > 0 && <Blink key={blink}/>}
                     {permission.camera && !!device && !shooting && !both && <ZoomBar zoom={zoom} neutral={neutralZoom} min={device.minZoom} max={Math.min(device.maxZoom, neutralZoom * 10)} onZoom={setZoom}/>}
-                    {permission.camera && duo.on && !shooting && !turnMs && <DuoBar duo={duo} side={both ? 'right' : 'left'} locked={locked} onChange={p => update({ duo: { ...settingsRef.current.duo, ...p } })}/>}
+                    {permission.camera && duo.on && !shooting && !turnMs && <DuoBar duo={duo} side={!both || (duo.layout === 'pip' || duo.layout === 'round') && duo.corner % 2 === 1 ? 'left' : 'right'} locked={locked} onChange={p => update({ duo: { ...settingsRef.current.duo, ...p } })}/>}
                 </View>
                 {!permission.camera && <View style={s.notice}><T size={17} style={{ textAlign: 'center' }}>Нет доступа к камере телефона</T><Pressable accessibilityRole="button" onPress={() => void Linking.openSettings()} style={s.noticeButton}><T face="label" size={17} color={table.onInk}>Открыть настройки</T></Pressable></View>}
                 {session.errorMessage && <Pressable accessibilityRole="button" onPress={() => { setRestart(v => v + 1); void session.initialize(); }} style={s.error}><T size={15} color="#fff" style={{ textAlign: 'center' }}>{session.errorMessage}. Нажми, чтобы перезапустить камеру.</T></Pressable>}
-                <View style={s.hints} pointerEvents="none">
+                <View style={[s.hints, duo.on && (duo.layout === 'pip' || duo.layout === 'round') && duo.corner < 2 && { top: undefined, bottom: 14 }]} pointerEvents="none">
                     {!!notice && <Hint text={notice}/>}
                     {advising && <Hint text="Смотрю, что в кадре"/>}
                     {settings.place.mode === 'gps' && !where.place && !recording && <Hint text="Ищу город. Снимать уже можно, надпись добавится сама"/>}
