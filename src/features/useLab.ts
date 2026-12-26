@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { RetroExport } from '../../modules/retro-export';
 import { cameraById, Paper } from '../cameras';
 import { anaglyph, developFrame, editedNegative, encodeJpeg, printOn } from '../engine/develop';
+import { cropTo, MOST_EYES, noEdit } from '../engine/edit';
+import { aspectRatio } from '../engine/effect';
 import { FilmSettings } from './filmExport';
 import { isHidden, NEVER, ROLL } from './extras';
 import { ages, developMotion } from './miniFilm';
@@ -22,7 +24,7 @@ async function toGallery(shot: Shot | (Recipe & { createdAt: number }), film: Fi
     const still = await RetroExport.writeImage(encodeJpeg(await print({ ...shot, paper: 'none' }, FINAL)), 'print');
     try { await RetroExport.writeMotionPhoto(still.uri, clip); } finally { await RetroExport.deleteSource(still.uri).catch(() => undefined); }
 }
-export function useLab(film: FilmSettings & { autoSave: boolean }) {
+export function useLab(film: FilmSettings & { autoSave: boolean; redEyes: boolean }) {
     const filmRef = useRef(film);
     filmRef.current = film;
     const [shots, setShots] = useState<Shot[]>([]);
@@ -52,10 +54,20 @@ export function useLab(film: FilmSettings & { autoSave: boolean }) {
             const found = await RetroExport.personMask(recipe.negativeUri).catch(e => { console.warn('person', e); return { uri: '', coverage: 0 }; });
             if (found.coverage < .015) { if (found.uri) await RetroExport.deleteSource(found.uri).catch(() => undefined); recipe = { ...recipe, backdrop: undefined }; } else recipe = { ...recipe, maskUri: found.uri };
         }
+        let editedUri: string | undefined;
+        if (filmRef.current.redEyes && recipe.cameraId !== 'clean' && !recipe.edit && !recipe.secondUri) {
+            const found = await RetroExport.eyesOf(recipe.negativeUri).catch(e => { console.warn('eyes', e); return null; });
+            if (found?.eyes.length) {
+                let r = aspectRatio(recipe.aspect);
+                if (found.width > found.height && r < 1) r = 1 / r;
+                recipe = { ...recipe, edit: { ...noEdit(cropTo([0, 0, 1, 1], found.width, found.height, r)), eyes: found.eyes.slice(0, MOST_EYES) } };
+                editedUri = (await RetroExport.writeImage(encodeJpeg(await editedNegative(recipe, PRINT), 92), 'print')).uri;
+            }
+        }
         const printed = await RetroExport.writeImage(encodeJpeg(await print(recipe, PRINT), 90), 'print');
         let saved = false;
         // The negative is safe in the catalogue before the slower full-size work starts.
-        const shot: Shot = { ...recipe, id: newId(), printUri: printed.uri, createdAt, saved };
+        const shot: Shot = { ...recipe, editedUri, id: newId(), printUri: printed.uri, createdAt, saved };
         await store([shot, ...latest.current]);
         onPrint?.(shot);
         // Film that is still in the camera goes to the gallery on the day it is developed.

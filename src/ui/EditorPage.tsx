@@ -7,18 +7,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cameraById } from '../cameras';
 import { editNegative, exposeNegative, throughFilm, writeWords } from '../engine/develop';
 import { aspectRatio } from '../engine/effect';
-import { autoTone, cropTo, curveAt, dragCrop, EditPlan, FLAT, frameOf, healFrom, HUES, mirrored, MOST_POINTS, MOST_SPOTS, MOST_WORDS, noEdit, Point, Tone, ToneKey, toNegative, toPrint, turned, Words } from '../engine/edit';
+import { autoTone, cropTo, curveAt, dragCrop, EditPlan, FLAT, frameOf, healFrom, HUES, mirrored, MOST_EYES, MOST_POINTS, MOST_SPOTS, MOST_WORDS, noEdit, Point, Tone, ToneKey, toNegative, toPrint, turned, Words } from '../engine/edit';
 import { feel } from '../features/feel';
 import { tr } from '../i18n';
 import { Shot } from '../features/lab';
+import { RetroExport } from '../../modules/retro-export';
 import { Alert, Pressable, TextInput } from './speak';
 import { Row, Sliding } from './Tuning';
 import { Busy, Button, Chip, IconName, Round, T, table, Tool, useRoom } from './kit';
 
-type ToolId = 'crop' | 'light' | 'color' | 'curve' | 'hues' | 'points' | 'heal' | 'blur' | 'words';
+type ToolId = 'crop' | 'light' | 'color' | 'curve' | 'hues' | 'points' | 'heal' | 'blur' | 'words' | 'eyes';
 const tools: { id: ToolId; label: string; icon: IconName }[] = [
     { id: 'light', label: 'Свет', icon: 'sunny-outline' }, { id: 'color', label: 'Цвет', icon: 'color-palette-outline' }, { id: 'crop', label: 'Кадр', icon: 'crop-outline' }, { id: 'heal', label: 'Стереть', icon: 'bandage-outline' },
-    { id: 'points', label: 'Точечно', icon: 'locate-outline' }, { id: 'curve', label: 'Кривая', icon: 'analytics-outline' }, { id: 'hues', label: 'Оттенки', icon: 'color-filter-outline' }, { id: 'blur', label: 'Размытие', icon: 'aperture-outline' }, { id: 'words', label: 'Текст', icon: 'text-outline' },
+    { id: 'points', label: 'Точечно', icon: 'locate-outline' }, { id: 'curve', label: 'Кривая', icon: 'analytics-outline' }, { id: 'hues', label: 'Оттенки', icon: 'color-filter-outline' }, { id: 'blur', label: 'Размытие', icon: 'aperture-outline' }, { id: 'words', label: 'Текст', icon: 'text-outline' }, { id: 'eyes', label: 'Красные глаза', icon: 'eye-outline' },
 ];
 const lightRows: [ToneKey, string][] = [['light', 'Яркость'], ['contrast', 'Контраст'], ['shadow', 'Тени'], ['high', 'Света'], ['black', 'Чёрный'], ['detail', 'Детали'], ['haze', 'Без дымки']];
 const colorRows: [ToneKey, string][] = [['warm', 'Тепло'], ['tint', 'Розовый'], ['color', 'Цвет'], ['vivid', 'Сочность']];
@@ -51,7 +52,7 @@ export function EditorPage({ shot, busy, onClose, onDone }: { shot: Shot; busy: 
     const [hue, setHue] = useState(0), [chosen, setChosen] = useState(0), [word, setWord] = useState(0), [brush, setBrush] = useState(.035);
     const [area, setArea] = useState({ w: 0, h: 0 });
     const [shown, setShown] = useState<SkImage | null>(null);
-    const [compare, setCompare] = useState(false);
+    const [compare, setCompare] = useState(false), [seeking, setSeeking] = useState(false);
     const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
     const live = useRef(plan), old = useRef<SkImage[]>([]), first = useRef(plan), timer = useRef<ReturnType<typeof setTimeout>>(), sharp = useRef<ReturnType<typeof setTimeout>>(), alive = useRef(true);
     const W = base?.large.width() ?? 3, H = base?.large.height() ?? 4;
@@ -126,6 +127,11 @@ export function EditorPage({ shot, busy, onClose, onDone }: { shot: Shot; busy: 
                 if (plan.spots.length >= MOST_SPOTS) { Alert.alert('Достаточно', `Убрать можно до ${MOST_SPOTS} мест. Отмени лишние стрелкой назад.`); return; }
                 const map = base && pixels(base.large, 420), r = brush / turn.zoom / zoom.k;
                 if (map) { feel('dial'); set({ spots: [...plan.spots, { x: nx, y: ny, r, ...healFrom(map, nx, ny, r) }] }); }
+            } else if (tool === 'eyes') {
+                const hit = plan.eyes.findIndex(p => near(p.x, p.y) < 22);
+                feel('dial');
+                if (hit >= 0) set({ eyes: plan.eyes.filter((_, i) => i !== hit) });
+                else if (plan.eyes.length < MOST_EYES) set({ eyes: [...plan.eyes, { x: nx, y: ny, r: plan.eyes[0]?.r ?? clip(.018 / turn.zoom / zoom.k, .002, .1) }] });
             } else if (tool === 'points') {
                 const hit = plan.points.findIndex(p => near(p.x, p.y) < 30);
                 if (hit >= 0) setChosen(hit); else if (plan.points.length < MOST_POINTS) { feel('dial'); setChosen(plan.points.length); set({ points: [...plan.points, { x: nx, y: ny, r: .3, light: .25, contrast: 0, color: 0, warm: 0 }] }); }
@@ -167,14 +173,26 @@ export function EditorPage({ shot, busy, onClose, onDone }: { shot: Shot; busy: 
     const point = plan.points[chosen], points = (patch: Partial<Point>) => plan.points.map((p, i) => i === chosen ? { ...p, ...patch } : p);
     const letters = plan.words[word], words = (patch: Partial<Words>) => plan.words.map((t, i) => i === word ? { ...t, ...patch } : t);
     const hues = (at: number, v: number) => plan.hues.map((h, i) => i === hue ? h.map((x, j) => j === at ? v : x) : h);
+    /** All pupils change together and keep their proportions. */
+    const grown = (v: number) => plan.eyes.map(e => ({ ...e, r: clip(e.r * v / plan.eyes[0].r, .001, .1) }));
+    const seek = async () => {
+        if (seeking) return;
+        setSeeking(true);
+        try {
+            const found = await RetroExport.eyesOf(shot.negativeUri);
+            if (!alive.current) return;
+            if (found.eyes.length) { feel('dial'); set({ eyes: found.eyes.slice(0, MOST_EYES) }); } else Alert.alert('Глаза не нашлись', 'Телефон видит лица, которые смотрят в камеру. Нажми на зрачки пальцем.');
+        } catch (e) { Alert.alert('Не получилось', e instanceof Error ? e.message : String(e)); } finally { if (alive.current) setSeeking(false); }
+    };
     const note = (text: string) => <T size={15} color={table.soft} style={{ lineHeight: 19, marginBottom: 6 }}>{text}</T>;
     const panel = () => {
         switch (tool) {
             case 'light': return <><Sliding><Chip icon="sparkles-outline" label="Авто" onPress={() => { const map = base && pixels(base.small, 96); if (map) set({ tone: { ...plan.tone, ...autoTone(map) } }); }}/>
                 {remembered && <Chip icon="copy-outline" label="Как прошлый снимок" onPress={() => set({ ...remembered! })}/>}</Sliding>{tone(lightRows)}</>;
             case 'color': return <>{tone(colorRows)}</>;
-            case 'crop': return <><Sliding><Chip icon="refresh-outline" label="Повернуть" onPress={() => { set(turned(plan)); setRatio(r => r ? 1 / r : 0); }}/><Chip icon="swap-horizontal-outline" label="Отразить" onPress={() => set(mirrored(plan))}/>
-                {ratios.map(([label, r]) => <Chip key={label} label={label} on={Math.abs(ratio - r) < .001} onPress={() => { setRatio(r); set({ crop: cropTo(plan.crop, turn.W, turn.H, r) }); }}/>)}<Chip label="Весь негатив" onPress={() => { setRatio(0); set({ crop: [0, 0, 1, 1] }); }}/></Sliding>
+            case 'crop': return <><Sliding>{ratios.map(([label, r]) => <Chip key={label} label={label} on={Math.abs(ratio - r) < .001} onPress={() => { setRatio(r); set({ crop: cropTo(plan.crop, turn.W, turn.H, r) }); }}/>)}</Sliding>
+                <View style={{ height: 8 }}/><Sliding><Chip icon="refresh-outline" label="Повернуть" onPress={() => { set(turned(plan)); setRatio(r => r ? 1 / r : 0); }}/><Chip icon="swap-horizontal-outline" label="Отразить" onPress={() => set(mirrored(plan))}/>
+                <Chip label="Весь негатив" onPress={() => { setRatio(0); set({ crop: [0, 0, 1, 1] }); }}/></Sliding>
                 <Row label="Наклон" value={plan.tilt} min={-1} max={1} show={v => `${Math.round(v * 20)}°`} onSlide={v => try_({ tilt: v })} onChange={v => set({ tilt: Math.abs(v) < .02 ? 0 : v })}/></>;
             case 'curve': return <CurveBox key={past.length + next.length * 100} value={plan.curve} onSlide={curve => try_({ curve })} onChange={curve => set({ curve })}/>;
             case 'hues': return <><View style={s.inks}>{HUES.map((name, i) => <Pressable key={name} accessibilityRole="button" accessibilityLabel={name} accessibilityState={{ selected: hue === i }} onPress={() => setHue(i)} style={[s.ink, { backgroundColor: hueInks[i], borderColor: hue === i ? '#fff' : 'transparent' }]}/>)}</View>
@@ -184,6 +202,9 @@ export function EditorPage({ shot, busy, onClose, onDone }: { shot: Shot; busy: 
                 <Row key={`r${chosen}`} label="Размер" value={point.r} min={.06} max={1} show={v => `${Math.round(v * 100)}%`} onSlide={v => try_({ points: points({ r: v }) })} onChange={v => set({ points: points({ r: v }) })}/></> : note('Нажми на лицо, небо или цветок: поменяется только это место. Точек может быть шесть.');
             case 'heal': return <>{note('Нажми на пятно, провод или прохожего вдали. Двумя пальцами снимок увеличивается.')}<Row label="Размер" value={brush} min={.01} max={.14} show={v => `${Math.round(v * 100)}%`} onChange={setBrush}/>
                 {plan.spots.length > 0 && <Button tone="line" icon="refresh" label="Вернуть всё убранное" onPress={() => set({ spots: [] })}/>}</>;
+            case 'eyes': return <>{note('Как от вспышки старой мыльницы. Нажми на зрачок: он загорится, второе нажатие погасит. Двумя пальцами снимок увеличивается.')}
+                <Sliding><Chip icon="eye-outline" label={seeking ? 'Ищем лица' : 'Найти глаза'} onPress={() => { void seek(); }}/>{plan.eyes.length > 0 && <Chip icon="close" label="Убрать красные глаза" onPress={() => set({ eyes: [] })}/>}</Sliding>
+                {plan.eyes.length > 0 && <Row label="Размер" value={plan.eyes[0].r} min={.002} max={.05} show={v => `${Math.round(v * 1000) / 10}%`} onSlide={v => try_({ eyes: grown(v) })} onChange={v => set({ eyes: grown(v) })}/>}</>;
             case 'blur': return plan.blur ? <><Row label="Размытие" value={plan.blur.amount} min={.05} max={1} show={v => `${Math.round(v * 100)}%`} onSlide={v => try_({ blur: { ...plan.blur!, amount: v } })} onChange={v => set({ blur: { ...plan.blur!, amount: v } })}/>
                 <Row label="Резкий круг" value={plan.blur.r} min={.08} max={.9} show={v => `${Math.round(v * 100)}%`} onSlide={v => try_({ blur: { ...plan.blur!, r: v } })} onChange={v => set({ blur: { ...plan.blur!, r: v } })}/><Button tone="line" icon="close" label="Без размытия" onPress={() => set({ blur: null })}/></> : note('Нажми на то, что должно остаться резким. Всё вокруг мягко размоется.');
             case 'words': return <><Sliding>{plan.words.map((t, i) => <Chip key={i} label={`Надпись ${i + 1}`} on={i === word} onPress={() => setWord(i)}/>)}{plan.words.length < MOST_WORDS && <Chip icon="add" label="Новая надпись" onPress={() => { setWord(plan.words.length); set({ words: [...plan.words, { text: tr('Лето'), x: .5, y: .82, size: .12, face: 'hand', color: '#FFFFFF' }] }); }}/>}

@@ -26,6 +26,10 @@ export type DuoLayout = 'pip' | 'round' | 'rows' | 'sides';
 export interface PairRequest { first: string; second: string; layout: DuoLayout; /** 0 top left, 1 top right, 2 bottom left, 3 bottom right */ corner: number; aspect: string; quality: string; sound: 'both' | 'first' | 'second' }
 /** What the phone itself sees on a picture: ImageNet classes and simple light. */
 export interface SceneInfo { classes: number[]; scores: number[]; light: number; warm: number; green: number; blue: number }
+/** Pupils on the picture, places are 0..1, the radius is a part of the short side. */
+export interface Eyes { width: number; height: number; eyes: { x: number; y: number; r: number }[] }
+/** 'sent': the app got the photo and the words; 'opened': only opened, the photo is in the gallery and the words are copied; 'missing': no such app. */
+export type AiSent = 'sent' | 'opened' | 'missing';
 interface NativeModule {
     /** Present where renderPart understands "depth". */
     knowsDepth?(): boolean;
@@ -37,6 +41,8 @@ interface NativeModule {
     duoStop?(): Promise<string>;
     duoPhoto?(): Promise<string>;
     personMask(uri: string): Promise<{ uri: string; coverage: number }>;
+    eyesOf?(uri: string): Promise<Eyes>;
+    sendToAi?(uri: string, text: string, app: string): Promise<AiSent>;
     cameraLimits(): Promise<CameraLimits>;
     cameraManual(values: ManualValues): Promise<void>;
     downloadUpdate(url: string, sha256: string, size: number): Promise<string>;
@@ -124,6 +130,8 @@ export const RetroExport = {
     exportProgress: () => native().exportProgress(),
     cancelExport: () => native().cancelExport(),
     personMask: (uri: string) => native().personMask(uri),
+    eyesOf: (uri: string) => need(native().eyesOf?.(uri)),
+    sendToAi: (uri: string, text: string, app: string) => need(native().sendToAi?.(uri, text, app)),
     cameraLimits: () => native().cameraLimits(),
     cameraManual: (values: ManualValues) => native().cameraManual(values),
     downloadUpdate: (url: string, sha256: string, size: number) => native().downloadUpdate(url, sha256, size),

@@ -6609,6 +6609,196 @@
 "Entfernen",
 "Erase",
 "Стерти"
+],
+"Снимок лежит в галерее телефона, текст скопирован. Прикрепи снимок и вставь текст.": [
+"Das Foto liegt in der Galerie, der Text ist kopiert. Häng das Foto an und füge den Text ein.",
+"The photo is in your gallery and the text is copied. Attach the photo and paste the text.",
+"Знімок лежить у галереї телефона, текст скопійовано. Прикріпи знімок і встав текст."
+],
+"Текст скопирован. Сохрани снимок в галерею, прикрепи его и вставь текст.": [
+"Der Text ist kopiert. Speichere das Foto in der Galerie, häng es an und füge den Text ein.",
+"The text is copied. Save the photo to the gallery, attach it and paste the text.",
+"Текст скопійовано. Збережи знімок у галерею, прикріпи його і встав текст."
+],
+"Приложения {} нет на телефоне": [
+"{} ist nicht auf diesem Handy",
+"{} is not on this phone",
+"Застосунку {} немає на телефоні"
+],
+"Закрыть": [
+"Schließen",
+"Close",
+"Закрити"
+],
+"Открыть сайт": [
+"Website öffnen",
+"Open website",
+"Відкрити сайт"
+],
+"Осталось прикрепить снимок": [
+"Nur noch das Foto anhängen",
+"Just attach the photo",
+"Залишилося прикріпити знімок"
+],
+"Снимок в нейросеть": [
+"Foto an die KI",
+"Photo to AI",
+"Знімок у нейромережу"
+],
+"Выбери, кем стать. Снимок и готовый текст откроются в твоём приложении ChatGPT или Gemini, там и появится новая картинка.": [
+"Wähle, wer du sein willst. Foto und fertiger Text öffnen sich in deiner ChatGPT- oder Gemini-App, dort entsteht das neue Bild.",
+"Choose who to become. The photo and a ready text open in your ChatGPT or Gemini app, and the new picture appears there.",
+"Обери, ким стати. Знімок і готовий текст відкриються у твоєму застосунку ChatGPT або Gemini, там і з’явиться нова картинка."
+],
+"Чистый снимок": [
+"Foto ohne Film",
+"Clean photo",
+"Чистий знімок"
+],
+"С плёнкой": [
+"Mit Film",
+"With film",
+"З плівкою"
+],
+"Промпт {}": [
+"Prompt {}",
+"Prompt {}",
+"Промпт {}"
+],
+"Текст для нейросети": [
+"Text für die KI",
+"Text for the AI",
+"Текст для нейромережі"
+],
+"Картинку делает не наше приложение, а сервис, где ты входишь со своим аккаунтом. Доступ мы не выдаём. Сколько картинок бесплатно, решает сам сервис. Отправляй только свои снимки или снимки людей, которые согласны.": [
+"Das Bild macht nicht unsere App, sondern der Dienst, bei dem du mit deinem eigenen Konto angemeldet bist. Zugänge vergeben wir nicht. Wie viele Bilder kostenlos sind, legt der Dienst fest. Sende nur eigene Fotos oder Fotos von Menschen, die einverstanden sind.",
+"The picture is made not by our app but by the service where you sign in with your own account. We do not provide access. The service decides how many pictures are free. Send only your own photos or photos of people who agree.",
+"Картинку робить не наш застосунок, а сервіс, де ти входиш зі своїм акаунтом. Доступ ми не надаємо. Скільки картинок безкоштовно, вирішує сам сервіс. Надсилай лише свої знімки або знімки людей, які згодні."
+],
+"В ChatGPT": [
+"An ChatGPT",
+"To ChatGPT",
+"У ChatGPT"
+],
+"В Gemini": [
+"An Gemini",
+"To Gemini",
+"У Gemini"
+],
+"Сначала выбери образ": [
+"Wähle zuerst einen Look",
+"Choose a look first",
+"Спершу обери образ"
+],
+"Готовим снимок": [
+"Foto wird vorbereitet",
+"Preparing the photo",
+"Готуємо знімок"
+],
+"Красные глаза": [
+"Rote Augen",
+"Red eyes",
+"Червоні очі"
+],
+"Глаза не нашлись": [
+"Keine Augen gefunden",
+"No eyes found",
+"Очі не знайшлися"
+],
+"Телефон видит лица, которые смотрят в камеру. Нажми на зрачки пальцем.": [
+"Das Handy erkennt Gesichter, die in die Kamera schauen. Tippe selbst auf die Pupillen.",
+"The phone sees faces that look into the camera. Tap the pupils yourself.",
+"Телефон бачить обличчя, які дивляться в камеру. Натисни на зіниці пальцем."
+],
+"Как от вспышки старой мыльницы. Нажми на зрачок: он загорится, второе нажатие погасит. Двумя пальцами снимок увеличивается.": [
+"Wie vom Blitz einer alten Kompaktkamera. Tippe auf eine Pupille: Sie leuchtet, ein zweites Tippen löscht sie. Mit zwei Fingern wird das Foto größer.",
+"As from the flash of an old compact camera. Tap a pupil and it glows, tap again to put it out. Pinch to enlarge the photo.",
+"Як від спалаху старої мильниці. Натисни на зіницю: вона засвітиться, друге натискання погасить. Двома пальцями знімок збільшується."
+],
+"Ищем лица": [
+"Suche Gesichter",
+"Looking for faces",
+"Шукаємо обличчя"
+],
+"Найти глаза": [
+"Augen finden",
+"Find eyes",
+"Знайти очі"
+],
+"Убрать красные глаза": [
+"Rote Augen entfernen",
+"Remove red eyes",
+"Прибрати червоні очі"
+],
+"Живой свет": [
+"Lebendiges Licht",
+"Living light",
+"Живе світло"
+],
+"На видео свет движется, на фото остаётся один миг.": [
+"Im Video bewegt sich das Licht, auf dem Foto bleibt ein Augenblick.",
+"In video the light moves, a photo keeps one moment of it.",
+"На відео світло рухається, на фото лишається одна мить."
+],
+"Другая эпоха в ChatGPT или Gemini": [
+"Andere Epoche in ChatGPT oder Gemini",
+"Another era in ChatGPT or Gemini",
+"Інша епоха в ChatGPT або Gemini"
+],
+"Телефон сам находит лица, и зрачки горят, как от вспышки старой мыльницы. Убрать можно в редакторе.": [
+"Das Handy findet Gesichter selbst, die Pupillen leuchten wie beim Blitz einer alten Kompaktkamera. Im Editor lässt es sich entfernen.",
+"The phone finds faces by itself and the pupils glow as from the flash of an old compact camera. You can remove it in the editor.",
+"Телефон сам знаходить обличчя, і зіниці світяться, як від спалаху старої мильниці. Прибрати можна в редакторі."
+],
+"Зайчики": [
+"Lichtfleck",
+"Sunbeam",
+"Зайчики"
+],
+"Листва": [
+"Laub",
+"Leaves",
+"Листя"
+],
+"Солнце в объективе": [
+"Sonne im Objektiv",
+"Sun in the lens",
+"Сонце в об’єктиві"
+],
+"Солнечные зайчики": [
+"Tanzende Lichtflecken",
+"Dancing sunbeams",
+"Сонячні зайчики"
+],
+"Сквозь листву": [
+"Durch das Laub",
+"Through the leaves",
+"Крізь листя"
+],
+"Засветка плёнки": [
+"Lichteinfall",
+"Light leak on film",
+"Засвітка плівки"
+],
+"Добавлено: живой свет старых камер. Солнце в объективе идёт через весь кадр, солнечные зайчики бегут по снимку, свет дрожит сквозь листву. Включается на экране плёнки.": [
+"Neu: lebendiges Licht alter Kameras. Die Sonne im Objektiv zieht durch das ganze Bild, Lichtflecken tanzen, Licht zittert durch das Laub. Einschalten im Filmfenster.",
+"Added: living light of old cameras. The sun in the lens crosses the whole frame, sunbeams dance, light trembles through leaves. Switch it on in the film panel.",
+"Додано: живе світло старих камер. Сонце в об’єктиві йде через увесь кадр, сонячні зайчики біжать по знімку, світло тремтить крізь листя. Вмикається на екрані плівки."
+],
+"Изменено: засветка плёнки стала мягкой и естественной.": [
+"Geändert: Lichteinfall auf dem Film ist jetzt weich und natürlich.",
+"Changed: light leaks are now soft and natural.",
+"Змінено: засвітка плівки стала м’якою і природною."
+],
+"Добавлено: красные глаза, как от вспышки старой мыльницы. В настройках для всех новых снимков или в редакторе для одного.": [
+"Neu: rote Augen wie vom Blitz einer alten Kompaktkamera. In den Einstellungen für alle neuen Fotos oder im Editor für eines.",
+"Added: red eyes as from the flash of an old compact camera. In the settings for all new photos or in the editor for one.",
+"Додано: червоні очі, як від спалаху старої мильниці. У налаштуваннях для всіх нових знімків або в редакторі для одного."
+],
+"Добавлено: из «Лаборатории» снимок с готовым текстом уходит в твой ChatGPT или Gemini. 50 образов: эпохи, ковбои, причёски, реставрация.": [
+"Neu: Aus dem Labor geht ein Foto mit fertigem Text an dein ChatGPT oder Gemini. 50 Looks: Epochen, Cowboys, Frisuren, Restaurierung.",
+"Added: the Lab sends a photo with a ready text to your ChatGPT or Gemini. 50 looks: decades, cowboys, hairstyles, restoration.",
+"Додано: з «Лабораторії» знімок із готовим текстом іде у твій ChatGPT або Gemini. 50 образів: епохи, ковбої, зачіски, реставрація."
 ]
 },
 "plurals": {

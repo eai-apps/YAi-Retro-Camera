@@ -37,6 +37,8 @@ export interface AppSettings {
     fps60: boolean;
     /** Knocks on tape cameras tear the picture. */
     shake: boolean;
+    /** Pupils of people glow red, as after the flash of an old compact camera. */
+    redEyes: boolean;
     darkroom: Darkroom;
     manual: Manual;
     daily: Daily;
@@ -79,7 +81,7 @@ export interface AppSettings {
 }
 export const defaultSettings: AppSettings = {
     cine: { on: false, blur: .7, bars: false }, frame: 'auto', marks: false,
-    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, tune: { music: '', musicName: '', voice: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, redEyes: false, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, tune: { music: '', musicName: '', voice: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
     stampMode: 'auto', stampYear: 'now', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
 const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
@@ -111,7 +113,7 @@ export function parseSettings(raw: unknown): AppSettings {
         mode: oneOf(v.mode, ['photo', 'video'] as const, d.mode),
         strength: number(v.strength, 0, 1, 1), exposure: number(v.exposure, -.6, .6, 0),
         adjust: parseAdjust(v.adjust), lens: oneOf(v.lens, lensIds, 'none'), drive: oneOf(v.drive, ['single', 'live', 'burst', 'booth', 'double', 'session', 'cartoon', 'lapse'] as const, 'single'),
-        surprise: flag(v.surprise, false), steady: flag(v.steady, false), fps60: flag(v.fps60, false), shake: flag(v.shake, true), darkroom: oneOf(v.darkroom, ['off', 'hour', 'morning', 'roll'] as const, 'off'),
+        surprise: flag(v.surprise, false), steady: flag(v.steady, false), fps60: flag(v.fps60, false), shake: flag(v.shake, true), redEyes: flag(v.redEyes, false), darkroom: oneOf(v.darkroom, ['off', 'hour', 'morning', 'roll'] as const, 'off'),
         manual: parseManual(v.manual), daily: parseDaily(v.daily),
         favorites: Array.isArray(v.favorites) ? v.favorites.filter((x): x is string => cameras.some(c => c.id === x)) : [],
         quality: oneOf(v.quality, ['720', '1080', '4k'] as const, d.quality),

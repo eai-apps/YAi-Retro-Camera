@@ -99,6 +99,16 @@ class MediaFiles(val context:Context) {
         if(direct!=null)try{context.startActivity(Intent(intent).setPackage(direct).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));return}catch(_:android.content.ActivityNotFoundException){}
         context.startActivity(Intent.createChooser(intent,null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
+    private val thinkers=mapOf("chatgpt" to "com.openai.chatgpt","gemini" to "com.google.android.apps.bard")
+    /** Photo and words go to an AI app of the person. The words are copied as well: an app may take the picture and drop the text. */
+    fun sendToAi(uri:String,text:String,app:String):String {
+        (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("prompt",text))
+        val name=thinkers[app]?:return "missing";val home=context.packageManager.getLaunchIntentForPackage(name)?:return "missing";val photo=resolveForOthers(uri)
+        val intent=Intent(Intent.ACTION_SEND).apply{type="image/jpeg";putExtra(Intent.EXTRA_STREAM,photo);putExtra(Intent.EXTRA_TEXT,text);clipData=android.content.ClipData.newRawUri("",photo)
+            setPackage(name);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)}
+        try{context.startActivity(intent);return "sent"}catch(_:android.content.ActivityNotFoundException){}catch(_:SecurityException){}
+        context.startActivity(home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));return "opened"
+    }
     private fun resolveForOthers(uri:String):Uri {val parsed=Uri.parse(uri);return if(parsed.scheme=="file")FileProvider.getUriForFile(context,context.packageName+".retro.files",privateFile(uri)) else {
         require(parsed.scheme=="content"&&parsed.authority=="media"){"Некорректная ссылка"};parsed}}
     private fun mimeOf(uri:String)=if(uri.endsWith(".jpg",true)||uri.contains("/images/"))"image/jpeg" else "video/mp4"

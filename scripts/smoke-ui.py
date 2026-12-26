@@ -2,7 +2,7 @@
 """Whole journey: permissions, photo, reprint, every camera, clips on two cameras, one film, front camera."""
 import subprocess
 import time
-from smoke_lib import OUT, adb, aside, begin, find, grant_permission, nodes, shot, tap, wait_text, window
+from smoke_lib import OUT, adb, aside, begin, find, grant_permission, nodes, scroll, shot, tap, wait_text, window
 
 def ready(label, seconds=60):
     for _ in range(seconds):
@@ -64,6 +64,20 @@ try:
     wait_text('Синема 16', timeout=60)
     time.sleep(6)
     shot('05-reprint')
+    # A photo with a ready text for an AI app. This phone has none, so the app must say so and offer the site.
+    for _ in range(4):
+        if nodes('Другая эпоха в ChatGPT или Gemini'): break
+        scroll()
+    tap('Другая эпоха в ChatGPT или Gemini')
+    tap('Промпт 1850-е, дагеротип')
+    time.sleep(2)
+    shot('05-ai')
+    tap('В ChatGPT')
+    wait_text('Приложения ChatGPT нет на телефоне', timeout=120)
+    shot('05-ai-missing')
+    tap('Закрыть')
+    tap('Назад к камере', last=True)
+    wait_text('Готовый снимок')
     tap('Назад к камере')
     wait_text('Снимок на весь экран')
     tap('Закрыть снимок')
@@ -100,6 +114,20 @@ try:
     tap('Настроить')
     time.sleep(1)
     shot('07-drawer')
+    # The sun walks through the lens in the live picture.
+    for _ in range(4):
+        if nodes('Солнце в объективе'): break
+        scroll()
+    tap('Солнце в объективе')
+    tap('Закрыть панель')
+    ready('Сделать фото')
+    time.sleep(20)
+    shot('07-sun')
+    tap('Настроить')
+    for _ in range(4):
+        if nodes('Солнце в объективе'): break
+        scroll()
+    tap('Солнце в объективе')
     tap('Закрыть панель')
     tool('Режим')
     shot('07-task')
@@ -254,6 +282,11 @@ try:
     tap('Новая надпись')
     time.sleep(6)
     shot('14-editor-words')
+    aside('Красные глаза', ('Свет', 'Цвет', 'Кадр', 'Стереть', 'Точечно', 'Кривая', 'Оттенки', 'Размытие', 'Текст'))
+    tap('Снимок в редакторе')
+    time.sleep(6)
+    wait_text('Убрать красные глаза')
+    shot('14-editor-eyes')
     tap('Сохранить правки')
     for _ in range(240):
         if not nodes('Сохранить правки'): break

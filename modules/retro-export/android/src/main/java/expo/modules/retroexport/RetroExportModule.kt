@@ -70,6 +70,8 @@ class RetroExportModule:Module(){
         AsyncFunction("extractMotion"){uri:String,promise:Promise->background(promise){MotionPhotos(files).extract(uri)}}
         AsyncFunction("writeMotionPhoto"){jpeg:String,video:String,promise:Promise->background(promise){MotionPhotos(files).write(jpeg,video)}}
         AsyncFunction("frames"){uri:String,times:List<Double>,promise:Promise->background(promise){MotionPhotos(files).frames(uri,times)}}
+        AsyncFunction("eyesOf"){uri:String,promise:Promise->background(promise){EyeFinder.look(files.privateFile(uri))}}
+        AsyncFunction("sendToAi"){uri:String,text:String,app:String,promise:Promise->main.post{try{promise.resolve(files.sendToAi(uri,text,app))}catch(e:Exception){promise.reject("SHARE",e.message,e)}}}
         AsyncFunction("personMask"){uri:String,promise:Promise->background(promise){PersonMask(context.applicationContext,files).create(uri)}}
         AsyncFunction("cameraLimits"){promise:Promise->main.post{try{promise.resolve(manual("limits"))}catch(e:Exception){promise.reject("CAMERA",e.message,e)}}}
         AsyncFunction("cameraManual"){values:Map<String,Any?>,promise:Promise->main.post{try{manual("apply",values);promise.resolve(null)}catch(e:Exception){promise.reject("CAMERA",e.message,e)}}}

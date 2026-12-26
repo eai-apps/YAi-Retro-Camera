@@ -3,6 +3,8 @@ export const toneKeys = ['light', 'contrast', 'high', 'shadow', 'black', 'detail
 export type ToneKey = typeof toneKeys[number];
 export type Tone = Partial<Record<ToneKey, number>>;
 export interface Spot { /** place on the whole negative, 0..1 */ x: number; y: number; /** part of its short side */ r: number; /** where the clean patch is taken from, 0..1 of the negative */ dx: number; dy: number; /** colour difference between the place and the patch */ shift: [number, number, number] }
+/** A pupil that answers the flash with red. */
+export interface Eye { x: number; y: number; /** part of the short side of the negative */ r: number }
 export interface Point { x: number; y: number; r: number; light: number; contrast: number; color: number; warm: number }
 export interface Blur { x: number; y: number; r: number; amount: number }
 export type WordsFace = 'title' | 'hand' | 'pixel' | 'segment';
@@ -11,12 +13,12 @@ export interface EditPlan {
     /** quarter turns clockwise */ turn: number; flip: boolean; /** -1..1 = 20 degrees each way */ tilt: number;
     /** part of the turned negative that is left: x, y, width, height */ crop: [number, number, number, number];
     tone: Tone; /** heights of the tone curve at 0, 1/4, 1/2, 3/4 and 1 */ curve: number[]; /** red, orange-yellow, green, cyan, blue, purple: hue, colour, light */ hues: number[][];
-    spots: Spot[]; points: Point[]; blur: Blur | null; words: Words[];
+    spots: Spot[]; points: Point[]; blur: Blur | null; words: Words[]; eyes: Eye[];
 }
 export const FLAT = [0, .25, .5, .75, 1];
 export const HUES = ['Красный', 'Жёлтый', 'Зелёный', 'Голубой', 'Синий', 'Пурпурный'];
-export const MOST_SPOTS = 24, MOST_POINTS = 6, MOST_WORDS = 3, TILT = 20;
-export const noEdit = (crop: EditPlan['crop'] = [0, 0, 1, 1]): EditPlan => ({ turn: 0, flip: false, tilt: 0, crop, tone: {}, curve: [...FLAT], hues: HUES.map(() => [0, 0, 0]), spots: [], points: [], blur: null, words: [] });
+export const MOST_SPOTS = 24, MOST_POINTS = 6, MOST_WORDS = 3, MOST_EYES = 16, TILT = 20;
+export const noEdit = (crop: EditPlan['crop'] = [0, 0, 1, 1]): EditPlan => ({ turn: 0, flip: false, tilt: 0, crop, tone: {}, curve: [...FLAT], hues: HUES.map(() => [0, 0, 0]), spots: [], points: [], blur: null, words: [], eyes: [] });
 
 const num = (v: unknown, lo: number, hi: number, or: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : or;
 const obj = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
@@ -33,6 +35,7 @@ export function parseEdit(raw: unknown): EditPlan | undefined {
         spots: many(v.spots, MOST_SPOTS).map(s => ({ x: num(s.x, 0, 1, .5), y: num(s.y, 0, 1, .5), r: num(s.r, .004, .3, .03), dx: num(s.dx, -1, 1, 0), dy: num(s.dy, -1, 1, 0), shift: [0, 1, 2].map(i => num(Array.isArray(s.shift) ? s.shift[i] : 0, -.6, .6, 0)) as Spot['shift'] })),
         points: many(v.points, MOST_POINTS).map(p => ({ x: num(p.x, 0, 1, .5), y: num(p.y, 0, 1, .5), r: num(p.r, .04, 1.2, .25), light: num(p.light, -1, 1, 0), contrast: num(p.contrast, -1, 1, 0), color: num(p.color, -1, 1, 0), warm: num(p.warm, -1, 1, 0) })),
         blur: v.blur && num(b.amount, 0, 1, 0) > .004 ? { x: num(b.x, 0, 1, .5), y: num(b.y, 0, 1, .5), r: num(b.r, .04, 1.2, .3), amount: num(b.amount, 0, 1, 0) } : null,
+        eyes: many(v.eyes, MOST_EYES).map(e => ({ x: num(e.x, 0, 1, .5), y: num(e.y, 0, 1, .5), r: num(e.r, .001, .1, .01) })),
         words: many(v.words, MOST_WORDS).filter(w => typeof w.text === 'string' && w.text.trim()).map(w => ({ text: String(w.text).slice(0, 60), x: num(w.x, 0, 1, .5), y: num(w.y, 0, 1, .5), size: num(w.size, .02, .3, .08), face: (['title', 'hand', 'pixel', 'segment'] as const).find(f => f === w.face) ?? 'title', color: typeof w.color === 'string' && /^#[0-9a-f]{6}$/i.test(w.color) ? w.color : '#FFFFFF' })),
     };
 }

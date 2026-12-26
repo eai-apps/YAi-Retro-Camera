@@ -280,6 +280,18 @@ function heal(from: SkImage, plan: EditPlan): SkImage {
     }
     return take(made);
 }
+/** The flash of an old compact camera comes back from the bottom of the eye. The glow is added to the pupil, so the catchlight stays white. */
+function redden(from: SkImage, eyes: EditPlan['eyes']): SkImage {
+    const w = from.width(), h = from.height(), made = surface(w, h), c = made.getCanvas();
+    c.drawImage(from, 0, 0);
+    for (const e of eyes) {
+        const x = e.x * w, y = e.y * h, r = Math.max(1, e.r * Math.min(w, h)), glow = Skia.Paint();
+        glow.setBlendMode(BlendMode.Screen);
+        glow.setShader(Skia.Shader.MakeRadialGradient(Skia.Point(x, y), r, [Skia.Color('#FF5A3CFF'), Skia.Color('#E8281CFF'), Skia.Color('#B0140FE0'), Skia.Color('#70000000')], [0, .45, .74, 1], TileMode.Clamp));
+        c.drawCircle(x, y, r, glow);
+    }
+    return take(made);
+}
 /** Light and colour. */
 function tone(from: SkImage, plan: EditPlan): SkImage {
     if (!editor) { const made = Skia.RuntimeEffect.Make(EDIT_SKSL); if (!made) throw new Error('Не удалось подготовить редактор'); editor = made; }
@@ -299,6 +311,7 @@ export function editNegative(base: SkImage, plan: EditPlan): SkImage {
     let now = base;
     const next = (made: SkImage) => { if (now !== base) now.dispose(); now = made; };
     if (plan.spots.length) next(heal(now, plan));
+    if (plan.eyes?.length) next(redden(now, plan.eyes));
     if (touchesColour(plan)) next(tone(now, plan));
     const { W, H, zoom } = frameOf(plan, now.width(), now.height()), [x, y, w, h] = plan.crop, made = surface(Math.max(2, W * w), Math.max(2, H * h)), c = made.getCanvas(), paint = Skia.Paint();
     paint.setAntiAlias(true);

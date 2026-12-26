@@ -40,6 +40,7 @@ export function SettingsPage({ settings, update, appUpdate, onAbout, onAll }: { 
         <Toggle label="Звуки камеры" hint="Затвор, перемотка и щелчки. В запись видео они не попадают." value={settings.sounds} onChange={sounds => update({ sounds })}/>
         <Toggle label="Сетка" hint="Помогает держать горизонт. На снимке её не будет." value={settings.grid} onChange={grid => update({ grid })}/>
         <Toggle label="Помехи от удара" hint="На кассетных камерах картинка рвётся, если стукнуть по телефону." value={settings.shake} onChange={shake => update({ shake })}/>
+        <Toggle label="Красные глаза" hint="Телефон сам находит лица, и зрачки горят, как от вспышки старой мыльницы. Убрать можно в редакторе." value={settings.redEyes} onChange={redEyes => update({ redEyes })}/>
         <Toggle label="Кнопки громкости, пульт и часы" hint="Снимают кнопки громкости, Bluetooth-пульт и наушники. На часах открой управление музыкой: «пуск» нажимает затвор, «дальше» меняет камеру, «назад» поворачивает." value={settings.remote} onChange={remote => update({ remote })}/>
         <T face="title" size={22} style={{ marginTop: 26 }}>Проявка</T>
         <T size={15} color={table.soft} style={{ lineHeight: 20, marginBottom: 10 }}>{{ off: 'Снимок виден сразу.', hour: 'Снимок откроется через час, как у срочной лаборатории.', morning: 'Всё снятое сегодня откроется завтра в девять утра.', roll: 'Плёнка на 24 кадра. Снимки откроются, когда она закончится или когда ты сам её проявишь.' }[settings.darkroom]}</T>

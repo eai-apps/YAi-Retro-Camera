@@ -176,6 +176,15 @@ class MediaPipelineTest {
         assertTrue("face ${alpha(.44,.27)}",alpha(.44,.27)>230);assertTrue("wall ${alpha(.2,.08)}",alpha(.2,.08)<25);assertTrue("rocket ${alpha(.83,.3)}",alpha(.83,.3)<25)
         files.deleteSource(made["uri"] as String);files.deleteSource(Uri.fromFile(file).toString())
     }
+    /** Red eyes must land on the pupils of the portrait; a picture without people must not break the search. */
+    @Test fun pupilsAreFoundOnThePortrait(){
+        val folder=File(files.root,"photos").apply{mkdirs()}
+        fun look(name:String):List<Map<String,Double>>{val file=File(folder,"eyes-$name");instrumentation.context.assets.open(name).use{input->file.outputStream().use{input.copyTo(it)}}
+            @Suppress("UNCHECKED_CAST") val found=EyeFinder.look(file)["eyes"] as List<Map<String,Double>>;println("eyes $name $found");file.delete();return found}
+        val eyes=look("person.jpg")
+        for((x,y) in listOf(.397 to .197,.484 to .201))assertTrue("pupil $x $y: $eyes",eyes.any{Math.hypot(it["x"]!!-x,it["y"]!!-y)<.013})
+        assertTrue(look("cup.jpg").size<=2)
+    }
     /** The cinema effect: what stands behind the person loses its detail, the face keeps it, on both roads. */
     @Test fun backgroundMeltsBehindThePerson(){
         val file=File(File(files.root,"photos").apply{mkdirs()},"cine.jpg");instrumentation.context.assets.open("person.jpg").use{input->file.outputStream().use{input.copyTo(it)}}

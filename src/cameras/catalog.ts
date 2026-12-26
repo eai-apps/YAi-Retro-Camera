@@ -20,7 +20,7 @@ export const cameras: CameraProfile[] = [
         skin: skin(silver, '#2A2724', ['#5B3A2B', '#38221A'], '#F1E4D0', '#F0A33A'),
         sound: { lowpass: .3, highpass: .02, hiss: .004, motor: .02 },
         filterConfig: { dens: .7, field: .4, exposure: .06, warmth: .42, tint: -.08, contrast: 1.06, saturation: 1.12, lut0: .055, lut1: .25, lut2: .54, lut3: .8, lut4: .965, shR: .035, shG: .01, shB: -.02, hiR: .03, hiG: .012, hiB: -.055, skin: .5,
-            soft: .42, halation: .45, bloom: .22, grain: .52, grainScale: 2.7, grainSpeed: 18, grainColor: .35, vignette: .34, dust: .85, scratches: .6, leak: .2, flicker: .6, weave: .85, gate: 1, burn: .7, edge: .6, stain: .22 },
+            soft: .42, halation: .45, bloom: .22, grain: .52, grainScale: 2.7, grainSpeed: 18, grainColor: .35, vignette: .34, dust: .85, scratches: .6, leak: .2, sun: .42, flicker: .6, weave: .85, gate: 1, burn: .7, edge: .6, stain: .22 },
     },
     {
         id: 'cine-16', name: 'Синема 16', mark: 'Kino 16', year: '1968', kind: 'cine', group: 'Кино', model: 'cine16', stamp: 'none', paper: 'none', fps: 24, isPaid: false,
@@ -288,7 +288,7 @@ export const cameras: CameraProfile[] = [
         skin: skin(['#D8B27A', '#9C7440'], '#2B1B0C', ['#4B3A2C', '#2B2019'], '#F9E9CF', '#F2B04C'),
         sound: { lowpass: .55, highpass: .01, hiss: .002, motor: .006 },
         filterConfig: { dens: .8, field: .2, exposure: .08, warmth: .34, tint: -.04, contrast: 1.06, saturation: 1.08, lut0: .05, lut1: .25, lut2: .54, lut3: .81, lut4: .975, shR: -.05, shG: .015, shB: .045, hiR: .05, hiG: .02, hiB: -.075, skin: .4,
-            soft: .24, halation: .7, bloom: .5, grain: .26, grainScale: 1.9, grainColor: .25, vignette: .2, leak: .22, weave: .15 },
+            soft: .24, halation: .7, bloom: .5, grain: .26, grainScale: 1.9, grainColor: .25, vignette: .2, leak: .22, sun: .6, weave: .15 },
     },
     {
         id: 'techni-55', name: 'Цветное кино', mark: 'Three Strip', year: '1955', kind: 'cine', group: 'Кино', model: 'handcrank', stamp: 'none', paper: 'cinema', fps: 24, isPaid: false,
