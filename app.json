@@ -81,7 +81,7 @@
       "bundler": "metro",
       "output": "single"
     },
-    "runtimeVersion": "retro-7",
+    "runtimeVersion": "retro-8",
     "userInterfaceStyle": "light",
     "updates": {
       "enabled": true,
