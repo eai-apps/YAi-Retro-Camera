@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, BackHandler, FlatList, StyleSheet, View } from 'react-native';
+import { Animated, BackHandler, FlatList, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -50,12 +50,17 @@ export function Viewer({ shots, id, onChange, onClose, onEdit, onShare, onSave, 
     // A deleted or newly chosen print: the strip follows without a jump through all others.
     useEffect(() => { if (shown.current !== at) { shown.current = at; list.current?.scrollToOffset({ offset: at * width, animated: false }); } }, [at, width]);
     const tap = useCallback(() => setBare(v => !v), []);
+    // Android may drop the last scroll event of a slow page turn, so the end of the movement names the print once more: the buttons below must act on the print one sees.
+    const settle = (e: NativeSyntheticEvent<NativeScrollEvent>, slack: number) => {
+        const place = e.nativeEvent.contentOffset.x / width, i = Math.max(0, Math.min(shots.length - 1, Math.round(place)));
+        if (Math.abs(place - i) <= slack && i !== shown.current) { shown.current = i; onChange(shots[i].id); }
+    };
     if (!shot) return null;
     return <View style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }]}>
         {/* A turned iPad has pages of another width: the strip is laid anew at the same print. */}
         <FlatList key={width} ref={list} horizontal pagingEnabled data={shots} keyExtractor={s => s.id} scrollEnabled={!zoomed} showsHorizontalScrollIndicator={false} initialScrollIndex={at} getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
             initialNumToRender={1} maxToRenderPerBatch={2} windowSize={3} removeClippedSubviews={false} extraData={[id, width]}
-            scrollEventThrottle={32} onScroll={e => { const place = e.nativeEvent.contentOffset.x / width, i = Math.max(0, Math.min(shots.length - 1, Math.round(place))); if (Math.abs(place - i) < .05 && i !== shown.current) { shown.current = i; onChange(shots[i].id); } }}
+            scrollEventThrottle={16} onScroll={e => settle(e, .05)} onMomentumScrollEnd={e => settle(e, .5)}
             renderItem={({ item }) => <Sheet uri={item.printUri} width={width} height={height} active={item.id === shot.id} onZoomed={setZoomed} onTap={tap}/>}/>
         {!bare && <>
             <View style={[s.top, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">

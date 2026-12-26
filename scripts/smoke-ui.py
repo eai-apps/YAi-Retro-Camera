@@ -226,13 +226,14 @@ try:
     tap('Снимок, Супер 8')
     wait_text('1 из 4', contains=True)
     width, height = (int(x) for x in adb('shell', 'wm', 'size').decode().split()[-1].split('x'))
-    # The software GPU of Android 15 draws a large print slowly and swallows a quick flick, so the finger moves as calmly as a person's.
-    for pace in (900, 1500, 600, 1200):
+    # One swipe turns exactly one print, and the title must follow. A swallowed swipe may be repeated, a skipped number is an error of the app.
+    for pace in (600, 900, 1200):
         adb('shell', 'input', 'swipe', str(width * 8 // 10), str(height // 2), str(width * 2 // 10), str(height // 2), str(pace))
-        time.sleep(3)
-        if any('2 из 4' in (n.get('text') or '') for n in window().iter('node')): break
+        time.sleep(6)
+        title = next((n.get('text') for n in window().iter('node') if (n.get('text') or '').endswith(' из 4')), '')
+        if title != '1 из 4': break
         print(f'print not turned at {pace} ms', flush=True)
-    wait_text('2 из 4', contains=True)
+    if title != '2 из 4': raise AssertionError(f'One swipe led from 1 из 4 to {title}')
     shot('14-next-print')
     tap('Закрыть снимок')
     tap('Мини-фильм')
