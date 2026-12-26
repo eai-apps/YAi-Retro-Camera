@@ -2,24 +2,46 @@ import XCTest
 
 /// Maestro sends two taps as two separate commands, too far apart for a double tap, and has no second finger. The system's own test can do both.
 final class Fingers: XCTestCase {
-  func testPhotoIsEnlarged() throws {
+  private let app = XCUIApplication(bundleIdentifier: "com.eai.retrocamera")
+  private func find(_ label: String) -> XCUIElement { app.descendants(matching: .any)[label].firstMatch }
+  private func keep(_ name: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/fingers-\(name).png")) }
+  private func see(_ label: String, _ why: String) {
+    if find(label).waitForExistence(timeout: 60) { return }
+    keep("lost")
+    XCTFail("\(why): \(label)\n\(app.debugDescription.prefix(6000))")
+  }
+  /// Opens the first print of the album on the whole screen.
+  private func openPrint() {
     continueAfterFailure = false
-    let app = XCUIApplication(bundleIdentifier: "com.eai.retrocamera")
     app.launchArguments = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
     app.launch()
-    func find(_ label: String) -> XCUIElement { app.descendants(matching: .any)[label].firstMatch }
-    func keep(_ name: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/fingers-\(name).png")) }
-    func see(_ label: String, _ why: String) { 
-      if find(label).waitForExistence(timeout: 60) { return }
-      keep("lost")
-      XCTFail("\(why): \(label)\n\(app.debugDescription.prefix(6000))")
-    }
     // The walk before may have left the app in the video mode, where this button is called otherwise.
     see("Полка камер", "start"); find("Фото").tap()
     see("Лаборатория", "photo mode"); find("Лаборатория").tap()
     let print = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Снимок, ")).firstMatch
     XCTAssertTrue(print.waitForExistence(timeout: 30), "no prints"); print.tap()
     see("Снимок на весь экран", "viewer")
+  }
+  /// The photo with its text goes out through the system sheet. On an iPad the sheet needs a place to grow from, otherwise the app falls.
+  func testPhotoGoesToAi() throws {
+    openPrint()
+    find("Изменить").tap()
+    see("Другая эпоха в ChatGPT или Gemini", "print page"); find("Другая эпоха в ChatGPT или Gemini").tap()
+    see("Промпт 1850-е, дагеротип", "list"); find("Промпт 1850-е, дагеротип").tap()
+    see("Открыть сайт Gemini", "sites"); keep("ai")
+    find("Отправить в приложение").tap()
+    let sheet = app.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS 'ActivityListView' OR label IN {'Скопировать', 'Copy', 'Сохранить изображение', 'Save Image'}")).firstMatch
+    if !sheet.waitForExistence(timeout: 60) { keep("lost"); XCTFail("no sheet\n\(app.debugDescription.prefix(9000))") }
+    sleep(2); keep("sheet")
+    // Leaving the sheet is not a mistake: no message, the page is still there.
+    let close = app.buttons.matching(NSPredicate(format: "identifier IN {'header.closeButton', 'Close'} OR label IN {'Close', 'Закрыть'}")).firstMatch
+    if close.exists && close.isHittable { close.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap() }
+    XCTAssertTrue(sheet.waitForNonExistence(timeout: 20), "the sheet must close")
+    XCTAssertFalse(find("Не получилось").waitForExistence(timeout: 3), "closing is not a mistake")
+    see("Отправить в приложение", "page after the sheet"); keep("after")
+  }
+  func testPhotoIsEnlarged() throws {
+    openPrint()
     let spot = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
     spot.doubleTap()
     see("Снимок увеличен", "double tap"); keep("double")

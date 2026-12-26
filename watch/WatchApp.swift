@@ -36,10 +36,14 @@ struct Remote: View {
       }
       shutter.frame(maxHeight: .infinity)
       HStack(spacing: 6) {
-        small("arrow.triangle.2.circlepath.camera", finder.front ? "Селфи" : "Вид", "Повернуть камеру", "turn")
-        small("timer", finder.timer > 0 ? "\(finder.timer) с" : "Сразу", "Таймер", "timer")
-        small(finder.video ? "camera" : "video", finder.video ? "В фото" : "В видео", finder.video ? "Перейти к фото" : "Перейти к видео", "mode")
-      }.opacity(finder.recording ? 0.3 : 1).disabled(finder.recording || finder.busy)
+        // Only the two pictures may change places while the film runs.
+        if finder.pair { small("rectangle.2.swap", "Местами", "Поменять картинки местами", "swap").disabled(!finder.ready) }
+        Group {
+          small("arrow.triangle.2.circlepath.camera", finder.front ? "Селфи" : "Вид", "Повернуть камеру", "turn")
+          small("timer", finder.timer > 0 ? "\(finder.timer) с" : "Сразу", "Таймер", "timer")
+          small(finder.video ? "camera" : "video", finder.video ? "В фото" : "В видео", finder.video ? "Перейти к фото" : "Перейти к видео", "mode")
+        }.opacity(finder.recording ? 0.3 : 1).disabled(finder.recording || finder.busy)
+      }
     }.padding(.horizontal, 2)
   }
   private func arrow(_ icon: String, _ label: String, _ key: String) -> some View {

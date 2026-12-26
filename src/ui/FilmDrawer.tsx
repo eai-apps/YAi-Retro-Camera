@@ -8,7 +8,7 @@ import { framePictures } from './framePictures';
 import { Aspect } from '../engine/effect';
 import { CameraLimits } from '../../modules/retro-export';
 import { AppSettings } from '../features/settings';
-import { AdjustPanel, LensPicker, Row } from './Tuning';
+import { AdjustPanel, LensPicker, LightPicker, Row } from './Tuning';
 import { Chip, Chips, Field, T, table } from './kit';
 
 export const papers: { id: Paper; label: string }[] = [{ id: 'none', label: 'Без рамки' },
@@ -42,6 +42,7 @@ export function FilmDrawer({ camera, settings, update, format, limits }: {
     return <View>
         <Field label={`Сила плёнки «${nameOf(camera)}»`}><Strength value={settings.strength} onChange={strength => update({ strength })}/></Field>
         <Field label="Объектив"><LensPicker value={settings.lens} onChange={lens => update({ lens })}/></Field>
+        <Field label="Живой свет" hint="На видео свет движется, на фото остаётся один миг."><LightPicker value={settings.adjust} onChange={adjust => update({ adjust })}/></Field>
         <Field label="Подкрутить плёнку" hint="Середина значит «как у камеры». Меняется сразу в видоискателе."><AdjustPanel value={settings.adjust} onChange={adjust => update({ adjust })}/></Field>
         <Field label="Кадр"><Chips>{aspects.map(a => <Chip key={a.id} label={a.label} on={(photo ? settings.photoAspect : settings.videoAspect) === a.id} onPress={() => update(photo ? { photoAspect: a.id } : { videoAspect: a.id })}/>)}</Chips></Field>
         <Field label="Ручная съёмка" hint={settings.manual.on ? limits.sensor ? 'Длинная выдержка смазывает движение, высокое ISO добавляет света и шума.' : 'Этот телефон не даёт управлять ISO и выдержкой. Свет и резкость менять можно.' : undefined}>

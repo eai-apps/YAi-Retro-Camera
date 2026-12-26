@@ -26,6 +26,9 @@ export function useAppUpdate(busy: boolean) {
     const [apk, setApk] = useState<FreshApk | null>(null);
     const [progress, setProgress] = useState(-1);
     const [file, setFile] = useState('');
+    /** How many times the installer was opened and the old version is still here. */
+    const [tries, setTries] = useState(0);
+    const [trouble, setTrouble] = useState('');
     const asked = useRef(false);
     const check = useCallback(async () => {
         if (!Updates.isEnabled || __DEV__) return false;
@@ -39,7 +42,7 @@ export function useAppUpdate(busy: boolean) {
         if (found.isAvailable) await Updates.fetchUpdateAsync();
         return fresh || found.isAvailable;
     }, []);
-    const install = useCallback(async (name: string) => { asked.current = await RetroExport.installUpdate(name) === 'permission'; }, []);
+    const install = useCallback(async (name: string, other = false) => { setTrouble(''); asked.current = await RetroExport.installUpdate(name, other) === 'permission'; if (!asked.current) setTries(n => n + 1); }, []);
     const download = useCallback(async () => {
         if (!apk || progress >= 0) return;
         if (file) { await install(file); return; }
@@ -65,10 +68,11 @@ export function useAppUpdate(busy: boolean) {
             if (state !== 'active') return;
             // Back from the system page with the permission: go on without another tap.
             if (asked.current && file) { asked.current = false; install(file).catch(e => Alert.alert('Не получилось', e instanceof Error ? e.message : String(e))); return; }
+            RetroExport.updateTrouble().then(setTrouble).catch(() => undefined);
             check().catch(() => undefined);
         });
         return () => sub.remove();
     }, [check, file, install]);
-    return { ready: isUpdatePending && !busy, working: isDownloading || isChecking, check, apply: () => Updates.reloadAsync(), apk: busy ? null : apk, progress, downloaded: !!file, download, stop: () => RetroExport.stopUpdate(), version: release.version, notes: release.notes };
+    return { ready: isUpdatePending && !busy, working: isDownloading || isChecking, check, apply: () => Updates.reloadAsync(), apk: busy ? null : apk, progress, downloaded: !!file, tries, trouble, download, otherWay: async () => { if (file) await install(file, true); }, browser: () => Linking.openURL(DOWNLOAD), stop: () => RetroExport.stopUpdate(), version: release.version, notes: release.notes };
 }
 export type AppUpdate = ReturnType<typeof useAppUpdate>;

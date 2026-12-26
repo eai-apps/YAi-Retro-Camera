@@ -19,8 +19,8 @@ export function resolveEffect(config: CameraFilterConfig, strength = 1): CameraF
     return result;
 }
 /** Hand tuning on top of a camera, every value -1..1 with 0 in the middle. */
-export interface Adjust { grain?: number; warmth?: number; contrast?: number; color?: number; fade?: number; vignette?: number; leak?: number; glow?: number; beauty?: number; /** wide light, 0..1 */ hdr?: number; sharp?: number }
-export const adjustKeys: (keyof Adjust)[] = ['warmth', 'contrast', 'color', 'fade', 'grain', 'glow', 'vignette', 'leak', 'beauty', 'hdr', 'sharp'];
+export interface Adjust { grain?: number; warmth?: number; contrast?: number; color?: number; fade?: number; vignette?: number; leak?: number; /** the sun in the lens */ sun?: number; /** sunbeam from water or a mirror */ hare?: number; /** sun through leaves */ leaves?: number; glow?: number; beauty?: number; /** wide light, 0..1 */ hdr?: number; sharp?: number }
+export const adjustKeys: (keyof Adjust)[] = ['warmth', 'contrast', 'color', 'fade', 'grain', 'glow', 'vignette', 'leak', 'sun', 'hare', 'leaves', 'beauty', 'hdr', 'sharp'];
 export type LensId = 'none' | 'fish' | 'prism' | 'star' | 'mirror' | 'mist' | 'pink' | 'blue' | 'green' | 'glitch';
 const lensParts: Record<LensId, CameraFilterConfig> = {
     none: {}, fish: { fish: 1 }, prism: { prism: .75 }, star: { star: .8 }, mirror: { fold: 1 }, mist: { soft: .3, bloom: .75, halation: .2 },
@@ -50,6 +50,7 @@ export function lookFor(config: CameraFilterConfig, { strength = 1, exposure = 0
     if (a.hdr) add('hdr', Math.max(0, a.hdr));
     if (a.sharp) add('sharpen', a.sharp * .7);
     if (a.leak) add('leak', a.leak * .8);
+    for (const k of ['sun', 'hare', 'leaves'] as const) if (a[k]) add(k, a[k]!);
     if (bars) look.bars = Math.max(look.bars, .1);
     look.jolt = Math.max(0, Math.min(1, jolt));
     for (const [key, value] of Object.entries(lensParts[lens] ?? {})) look[key] = key === 'hue' ? value : Math.max(look[key], value);

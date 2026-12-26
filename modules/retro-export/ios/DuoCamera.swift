@@ -251,9 +251,12 @@ final class DuoEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     }
   }
   private func listen() -> Bool {
-    if let ear = ear { if !ear.isRunning { ear.startRunning() }; return ear.isRunning }
+    // The system would stop music of other apps by itself; we ask it to let everything sound together.
+    let ours = (try? TunePlayer.openSession()) != nil
+    if let ear = ear { ear.automaticallyConfiguresApplicationAudioSession = !ours; if !ear.isRunning { ear.startRunning() }; return ear.isRunning }
     guard let device = AVCaptureDevice.default(for: .audio), let input = try? AVCaptureDeviceInput(device: device) else { return false }
     let made = AVCaptureSession()
+    made.automaticallyConfiguresApplicationAudioSession = !ours
     mouth.setSampleBufferDelegate(self, queue: DuoEngine.work)
     guard made.canAddInput(input), made.canAddOutput(mouth) else { return false }
     made.addInput(input); made.addOutput(mouth)

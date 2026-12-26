@@ -2,7 +2,7 @@
 """Whole journey: permissions, photo, reprint, every camera, clips on two cameras, one film, front camera."""
 import subprocess
 import time
-from smoke_lib import OUT, adb, aside, begin, find, grant_permission, nodes, shot, tap, wait_text, window
+from smoke_lib import OUT, adb, aside, begin, find, grant_permission, nodes, scroll, shot, tap, wait_text, window
 
 def ready(label, seconds=60):
     for _ in range(seconds):
@@ -26,7 +26,7 @@ def pick(camera):
     aside(f'Раздел {GROUPS[camera]}', ('Раздел Старые снимки', 'Раздел Кино', 'Раздел Плёнка', 'Раздел Кассета и цифра', 'Раздел Старые телефоны', 'Раздел Необычные'))
     find(f'Камера {camera}')
 
-TOOLS = ('Вспышка', 'Свет', 'Режим', 'Живое', 'Запись', 'Сюжет', 'Рамка', 'Киноэффект', 'Надписи', 'Две камеры', 'Таймер', 'HDR', 'Галерея')
+TOOLS = ('Вспышка', 'Свет', 'Режим', 'Живое', 'Запись', 'Музыка', 'Сюжет', 'Рамка', 'Киноэффект', 'Надписи', 'Две камеры', 'Таймер', 'HDR', 'Галерея')
 
 def tool(label):
     aside(label, TOOLS)
@@ -64,6 +64,20 @@ try:
     wait_text('Синема 16', timeout=60)
     time.sleep(6)
     shot('05-reprint')
+    # A photo with a ready text for an AI app. This phone has none, so the app must say so and offer the site.
+    for _ in range(4):
+        if nodes('Другая эпоха в ChatGPT или Gemini'): break
+        scroll()
+    tap('Другая эпоха в ChatGPT или Gemini')
+    tap('Промпт 1850-е, дагеротип')
+    time.sleep(2)
+    shot('05-ai')
+    tap('В ChatGPT')
+    wait_text('Приложения ChatGPT нет на телефоне', timeout=120)
+    shot('05-ai-missing')
+    tap('Закрыть')
+    tap('Назад к камере', last=True)
+    wait_text('Готовый снимок')
     tap('Назад к камере')
     wait_text('Снимок на весь экран')
     tap('Закрыть снимок')
@@ -100,6 +114,20 @@ try:
     tap('Настроить')
     time.sleep(1)
     shot('07-drawer')
+    # The sun walks through the lens in the live picture.
+    for _ in range(4):
+        if nodes('Солнце в объективе'): break
+        scroll()
+    tap('Солнце в объективе')
+    tap('Закрыть панель')
+    ready('Сделать фото')
+    time.sleep(20)
+    shot('07-sun')
+    tap('Настроить')
+    for _ in range(4):
+        if nodes('Солнце в объективе'): break
+        scroll()
+    tap('Солнце в объективе')
     tap('Закрыть панель')
     tool('Режим')
     shot('07-task')
@@ -132,6 +160,10 @@ try:
     time.sleep(12)
     ready('Сделать фото', 90)
     shot('08-duo-finder')
+    # The two pictures change places right in the finder.
+    tap('Поменять картинки местами')
+    ready('Сделать фото', 90)
+    shot('08-duo-swapped')
     tap('Сделать фото')
     wait_text('Снято кадров 4', timeout=300)
     ready('Сделать фото', 90)
@@ -235,6 +267,34 @@ try:
         print(f'print not turned at {pace} ms', flush=True)
     if title != '2 из 4': raise AssertionError(f'One swipe led from 1 из 4 to {title}')
     shot('14-next-print')
+    # The editor opens the negative, corrects the light by itself, turns the frame and prints the picture again.
+    tap('Редактор')
+    wait_text('Снимок в редакторе', timeout=120)
+    time.sleep(8)
+    tap('Авто')
+    time.sleep(6)
+    shot('14-editor-light')
+    tap('Кадр', last=True)
+    tap('1:1', last=True)
+    time.sleep(6)
+    shot('14-editor-crop')
+    aside('Текст', ('Свет', 'Цвет', 'Кадр', 'Стереть', 'Точечно', 'Кривая', 'Оттенки', 'Размытие'))
+    tap('Новая надпись')
+    time.sleep(6)
+    shot('14-editor-words')
+    aside('Красные глаза', ('Свет', 'Цвет', 'Кадр', 'Стереть', 'Точечно', 'Кривая', 'Оттенки', 'Размытие', 'Текст'))
+    tap('Снимок в редакторе')
+    time.sleep(6)
+    wait_text('Убрать красные глаза')
+    shot('14-editor-eyes')
+    tap('Сохранить правки')
+    for _ in range(240):
+        if not nodes('Сохранить правки'): break
+        time.sleep(1)
+    else: raise AssertionError('The edited picture was not printed')
+    wait_text('2 из 4', contains=True)
+    time.sleep(3)
+    shot('14-edited')
     tap('Закрыть снимок')
     tap('Мини-фильм')
     tap('Снимок, Синема 16')

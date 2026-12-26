@@ -12,12 +12,15 @@ public class RetroExportModule: Module {
   private var finders: [UUID: PlaceFinder] = [:]
   private let watch = WatchLink()
   private var sounds: [String: SystemSoundID] = [:]
+  private let tune = TunePlayer()
+  /// Starting a sound can wait for the hardware, so it never happens on the main thread; one after another, or a pause could overtake the start.
+  private let music = DispatchQueue(label: "yai.retro.tune")
 
   public func definition() -> ModuleDefinition {
     Name("RetroExport")
     Events("onShutter")
     OnCreate { DispatchQueue.main.async { self.watch.start { [weak self] key in self?.sendEvent("onShutter", ["key": key]) } } }
-    OnDestroy { for id in self.sounds.values { AudioServicesDisposeSystemSoundID(id) } }
+    OnDestroy { self.music.async { self.tune.close() }; for id in self.sounds.values { AudioServicesDisposeSystemSoundID(id) } }
     View(DuoCameraView.self) {
       Events("onReady", "onProblem")
       Prop("layout") { (view: DuoCameraView, layout: String) in view.plan.layout = layout }
@@ -52,6 +55,22 @@ public class RetroExportModule: Module {
           guard app == "instagram", all.count == 1, let address = try Sharing.instagram(all[0], files) else { sheet(); return }
           DispatchQueue.main.async { UIApplication.shared.open(address) { opened in if opened { promise.resolve(nil) } else { sheet() } } }
         } catch { promise.reject("SHARE", error.localizedDescription) }
+      }
+    }
+    AsyncFunction("tunePlay") { (uri: String, atMs: Double, promise: Promise) in
+      guard let url = URL(string: uri), url.isFileURL else { promise.reject("TUNE", "Мелодия не читается"); return }
+      self.music.async { do { try self.tune.play(url, at: atMs / 1000); promise.resolve(nil) } catch { promise.reject("TUNE", error.localizedDescription) } }
+    }
+    AsyncFunction("tunePause") { (promise: Promise) in self.music.async { self.tune.pause(); promise.resolve(nil) } }
+    AsyncFunction("tuneClose") { (promise: Promise) in self.music.async { self.tune.close(); promise.resolve(nil) } }
+    Function("musicActive") { () -> Bool in AVAudioSession.sharedInstance().isOtherAudioPlaying }
+    AsyncFunction("eyesOf") { (uri: String, promise: Promise) in self.run(promise) { try EyeFinder.look($0.privateFile(uri)) } }
+    AsyncFunction("sendToAi") { (uri: String, text: String, app: String, promise: Promise) in
+      DispatchQueue.main.async {
+        UIPasteboard.general.string = text
+        // For the web page of the service the words are enough.
+        if app == "site" { promise.resolve("opened"); return }
+        self.present(promise, settle: false) { files in Sharing.request(try files.privateFile(uri), text) { promise.resolve($0 ? "sent" : "closed") } }
       }
     }
     AsyncFunction("tellWatch") { (state: [String: Any]) -> Void in DispatchQueue.main.async { self.watch.tell(state) } }
@@ -166,7 +185,7 @@ public class RetroExportModule: Module {
   private func run(_ promise: Promise, _ work: @escaping (MediaFiles) throws -> Any?) {
     io.async { do { promise.resolve(try work(self.files.get())) } catch { promise.reject("MEDIA", error.localizedDescription) } }
   }
-  private func present(_ promise: Promise, _ make: @escaping (MediaFiles) throws -> UIViewController) {
+  private func present(_ promise: Promise, settle: Bool = true, _ make: @escaping (MediaFiles) throws -> UIViewController) {
     DispatchQueue.main.async {
       do {
         let screen = try make(self.files.get())
@@ -176,7 +195,7 @@ public class RetroExportModule: Module {
         screen.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
         screen.popoverPresentationController?.permittedArrowDirections = []
         top.present(screen, animated: true)
-        promise.resolve(nil)
+        if settle { promise.resolve(nil) }
       } catch { promise.reject("OPEN", error.localizedDescription) }
     }
   }

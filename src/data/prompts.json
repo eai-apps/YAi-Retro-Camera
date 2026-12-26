@@ -1,0 +1,1979 @@
+{
+"about": "Общий список промптов для сайта и приложения (Android и iPhone). t = название [ru, de, en, uk]; ru и en = готовый текст; app = 1: показывать в приложении; pic = рисунок-подсказка на сайте (волосы, одежда, шляпа, тон).",
+"groups": [
+{
+"id": "eras",
+"t": [
+"Эпохи",
+"Epochen",
+"Decades",
+"Епохи"
+]
+},
+{
+"id": "roles",
+"t": [
+"Герои и роли",
+"Rollen und Helden",
+"Characters",
+"Герої та ролі"
+]
+},
+{
+"id": "hair",
+"t": [
+"Причёски",
+"Frisuren",
+"Hairstyles",
+"Зачіски"
+]
+},
+{
+"id": "look",
+"t": [
+"Плёнка и старые камеры",
+"Film und alte Kameras",
+"Film and old cameras",
+"Плівка й старі камери"
+]
+},
+{
+"id": "places",
+"t": [
+"Страны и праздники",
+"Länder und Feste",
+"Places and holidays",
+"Країни та свята"
+]
+},
+{
+"id": "restore",
+"t": [
+"Реставрация старых фото",
+"Alte Fotos restaurieren",
+"Restore old photos",
+"Реставрація старих фото"
+]
+},
+{
+"id": "better",
+"t": [
+"Улучшить обычное фото",
+"Normales Foto verbessern",
+"Improve an ordinary photo",
+"Покращити звичайне фото"
+]
+},
+{
+"id": "fun",
+"t": [
+"Необычное",
+"Ungewöhnliches",
+"Unusual",
+"Незвичайне"
+]
+}
+],
+"items": [
+{
+"id": "e1850",
+"g": "eras",
+"app": 1,
+"t": [
+"1850-е, дагеротип",
+"1850er, Daguerreotypie",
+"1850s daguerreotype",
+"1850-ті, дагеротип"
+],
+"ru": "Переделай моё фото: одежда и причёска 1850-х годов: тёмный сюртук или платье с высоким воротником, строгая посадка; снимок как дагеротип на серебряной пластинке, холодный серебристый тон, мягкие края. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1850s clothing and hair: a dark frock coat or high-collared dress, formal posture; the picture looks like a silver-plate daguerreotype with a cool silvery tone and soft edges. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bun",
+"high",
+"none",
+"silver"
+]
+},
+{
+"id": "e1870",
+"g": "eras",
+"app": 0,
+"t": [
+"1870-е, мокрый коллодий",
+"1870er, Kollodium-Nassplatte",
+"1870s wet plate",
+"1870-ті, мокрий колодій"
+],
+"ru": "Переделай моё фото: одежда 1870-х: жилет и сюртук или платье с турнюром; снимок как мокрый коллодий, очень светлые глаза, тёмная кожа, подтёки эмульсии по краям. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1870s clothing: waistcoat and frock coat or bustle dress; the picture looks like a wet collodion plate with pale eyes, deep skin tones and emulsion streaks at the edges. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"coat",
+"none",
+"silver"
+]
+},
+{
+"id": "e1890",
+"g": "eras",
+"app": 1,
+"t": [
+"1890-е, викторианский портрет",
+"1890er, viktorianisches Porträt",
+"1890s Victorian portrait",
+"1890-ті, вікторіанський портрет"
+],
+"ru": "Переделай моё фото: викторианская одежда 1890-х: кружевной воротник и брошь или жилет с цепочкой часов, гладко убранные волосы; снимок как кабинетная карточка тёплого коричневого тона. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1890s Victorian clothing: lace collar and brooch or waistcoat with a watch chain, neatly pinned hair; the picture looks like a warm brown cabinet card. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bun",
+"high",
+"none",
+"sepia"
+]
+},
+{
+"id": "e1905",
+"g": "eras",
+"app": 0,
+"t": [
+"1905 год, прогулка в парке",
+"1905, Spaziergang im Park",
+"1905 park stroll",
+"1905 рік, прогулянка парком"
+],
+"ru": "Переделай моё фото: одежда 1905 года: светлая блуза с высоким воротом или костюм-тройка с соломенной шляпой канотье; ранний цветной автохром с зернистыми пастельными точками. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1905 clothing: a pale high-neck blouse or three-piece suit with a straw boater; an early autochrome colour plate with grainy pastel dots. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bun",
+"high",
+"boater",
+"auto"
+]
+},
+{
+"id": "e1914",
+"g": "eras",
+"app": 0,
+"t": [
+"1910-е, открытка с фронта",
+"1910er, Feldpostkarte",
+"1910s postcard portrait",
+"1910-ті, листівка"
+],
+"ru": "Переделай моё фото: одежда 1910-х: простое шерстяное пальто, кепка или платок, скромная причёска; снимок как почтовая карточка с тёплым сепия-тоном и замятыми углами. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1910s clothing: plain wool coat, cap or headscarf, modest hair; the picture looks like a sepia postcard print with worn corners. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"coat",
+"cap",
+"sepia"
+]
+},
+{
+"id": "e1925",
+"g": "eras",
+"app": 1,
+"t": [
+"1920-е, джаз",
+"1920er, Jazz",
+"1920s jazz age",
+"1920-ті, джаз"
+],
+"ru": "Переделай моё фото: стиль 1920-х: короткое каре волнами и платье с бахромой или смокинг и напомаженные волосы; чёрно-белый студийный снимок с мягким светом. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1920s style: finger-waved bob and fringed dress, or tuxedo and slicked hair; a black-and-white studio photo with soft light. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bob",
+"deco",
+"band",
+"bw"
+]
+},
+{
+"id": "e1935",
+"g": "eras",
+"app": 0,
+"t": [
+"1930-е, голливудский свет",
+"1930er, Hollywood-Licht",
+"1930s Hollywood light",
+"1930-ті, голлівудське світло"
+],
+"ru": "Переделай моё фото: стиль 1930-х: уложенные волны, шёлковое платье или двубортный костюм; чёрно-белый портрет с резким верхним светом, блеском на волосах и глубокими тенями. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1930s style: sculpted waves, satin gown or double-breasted suit; a black-and-white portrait with hard top light, shine on the hair and deep shadows. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"wave",
+"deco",
+"none",
+"bw"
+]
+},
+{
+"id": "e1943",
+"g": "eras",
+"app": 1,
+"t": [
+"1940-е, вокзал",
+"1940er, Am Bahnhof",
+"1940s station farewell",
+"1940-ві, вокзал"
+],
+"ru": "Переделай моё фото: стиль 1940-х: волосы валиком и платье с подплечниками или шерстяное пальто и шляпа; чёрно-белая плёнка с мелким зерном и мягким контрастом. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1940s style: victory rolls and a padded-shoulder dress, or wool coat and felt hat; black-and-white film with fine grain and soft contrast. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"roll",
+"coat",
+"fedora",
+"bw"
+]
+},
+{
+"id": "e1950",
+"g": "eras",
+"app": 1,
+"t": [
+"1950-е, цветной слайд",
+"1950er, Farbdia",
+"1950s colour slide",
+"1950-ті, кольоровий слайд"
+],
+"ru": "Переделай моё фото: стиль 1950-х: пышная юбка и шейный платок или рубашка с коротким рукавом и набриолиненные волосы; насыщенный цветной слайд с глубоким красным и бирюзовым. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1950s style: full skirt and neck scarf, or short-sleeved shirt and greased hair; a rich colour slide with deep red and turquoise. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"roll",
+"polka",
+"none",
+"slide"
+]
+},
+{
+"id": "e1955",
+"g": "eras",
+"app": 0,
+"t": [
+"1955 год, рок-н-ролл",
+"1955, Rock ’n’ Roll",
+"1955 rock ’n’ roll",
+"1955 рік, рок-н-рол"
+],
+"ru": "Переделай моё фото: стиль рок-н-ролла 1955 года: кожаная куртка, белая футболка, высокий кок или хвост с лентой; цветная плёнка с тёплой кожей и лёгким выцветанием. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1955 rock ’n’ roll style: leather jacket, white T-shirt, tall quiff or ribboned ponytail; colour film with warm skin and slight fading. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"quiff",
+"leather",
+"none",
+"slide"
+]
+},
+{
+"id": "e1963",
+"g": "eras",
+"app": 1,
+"t": [
+"1960-е, стиляги",
+"1960er, Mod-Look",
+"1960s mod",
+"1960-ті, мод"
+],
+"ru": "Переделай моё фото: стиль 1960-х: геометричная стрижка и платье-трапеция или узкий костюм с тонким галстуком; снимок на среднеформатную плёнку, чистые пастельные цвета. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1960s mod style: geometric haircut and shift dress, or slim suit with a narrow tie; medium-format film with clean pastel colours. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bob",
+"mod",
+"none",
+"pastel"
+]
+},
+{
+"id": "e1969",
+"g": "eras",
+"app": 1,
+"t": [
+"1969 год, хиппи",
+"1969, Hippies",
+"1969 hippie summer",
+"1969 рік, гіпі"
+],
+"ru": "Переделай моё фото: стиль хиппи 1969 года: длинные распущенные волосы, повязка на голове, рубашка с вышивкой, бусы; тёплая выцветшая плёнка, солнечный контровой свет. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1969 hippie style: long loose hair, headband, embroidered shirt, beads; warm faded film with sun behind. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"long",
+"boho",
+"band",
+"faded"
+]
+},
+{
+"id": "e1974",
+"g": "eras",
+"app": 1,
+"t": [
+"1970-е, семейный альбом",
+"1970er, Familienalbum",
+"1970s family album",
+"1970-ті, сімейний альбом"
+],
+"ru": "Переделай моё фото: стиль 1970-х: водолазка, замшевая куртка, расклешённые брюки, длинноватые волосы; отпечаток из семейного альбома, оранжево-коричневый тон, выцветшие тени. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1970s style: turtleneck, suede jacket, flared trousers, longish hair; a family-album print with an orange-brown cast and faded shadows. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"shag",
+"turtle",
+"none",
+"faded"
+]
+},
+{
+"id": "e1978",
+"g": "eras",
+"app": 1,
+"t": [
+"1978 год, диско",
+"1978, Disco",
+"1978 disco",
+"1978 рік, диско"
+],
+"ru": "Переделай моё фото: стиль диско 1978 года: блестящая рубашка с широким воротником или платье с пайетками, пышные кудри; прямая вспышка и тёплое зерно. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1978 disco style: shiny wide-collar shirt or sequin dress, big curls; direct flash and warm grain. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"afro",
+"disco",
+"none",
+"flash"
+]
+},
+{
+"id": "e1980",
+"g": "eras",
+"app": 0,
+"t": [
+"1980 год, олимпийское лето",
+"1980, Sommer in Trainingsjacke",
+"1980 tracksuit summer",
+"1980 рік, спортивне літо"
+],
+"ru": "Переделай моё фото: одежда 1980 года: спортивная куртка с полосками на рукавах, простая стрижка; любительская цветная плёнка со слегка зелёным оттенком. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1980 clothing: track jacket with striped sleeves, simple haircut; amateur colour film with a slight green cast. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"shag",
+"track",
+"none",
+"green"
+]
+},
+{
+"id": "e1986",
+"g": "eras",
+"app": 1,
+"t": [
+"1980-е, неон",
+"1980er, Neon",
+"1980s neon",
+"1980-ті, неон"
+],
+"ru": "Переделай моё фото: стиль 1986 года: пышная начёсанная причёска, джинсовая куртка, яркие серьги, широкие плечи; студийная вспышка с розовым и синим светом. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1986 style: big teased hair, denim jacket, bright earrings, wide shoulders; studio flash with pink and blue light. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"big",
+"denim",
+"none",
+"neon"
+]
+},
+{
+"id": "e1989",
+"g": "eras",
+"app": 0,
+"t": [
+"1989 год, школьный портрет",
+"1989, Schulfoto",
+"1989 school portrait",
+"1989 рік, шкільний портрет"
+],
+"ru": "Переделай моё фото: школьный портрет 1989 года: свитер с узором или рубашка с большим воротником, аккуратная чёлка; мягкий студийный свет, цвета лабораторной печати. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1989 school portrait: patterned sweater or big-collar shirt, neat fringe; soft studio light and drugstore-print colours. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"big",
+"sweater",
+"none",
+"faded"
+]
+},
+{
+"id": "e1994",
+"g": "eras",
+"app": 1,
+"t": [
+"1990-е, мыльница",
+"1990er, Kompaktkamera",
+"1990s point-and-shoot",
+"1990-ті, мильниця"
+],
+"ru": "Переделай моё фото: стиль 1994 года: клетчатая рубашка поверх футболки, прямые джинсы, небрежные волосы; снимок мыльницей с прямой вспышкой, тёмные углы, красноватая кожа. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1994 style: flannel shirt over a T-shirt, straight jeans, messy hair; a compact-camera shot with direct flash, dark corners and reddish skin. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"shag",
+"flannel",
+"none",
+"flash"
+]
+},
+{
+"id": "e1998",
+"g": "eras",
+"app": 0,
+"t": [
+"1998 год, клуб",
+"1998, Club",
+"1998 club night",
+"1998 рік, клуб"
+],
+"ru": "Переделай моё фото: стиль 1998 года: блестящий топ или нейлоновая куртка, тонкие косички или короткие волосы с гелем; вспышка в темноте, контрастная плёнка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1998 style: shiny top or nylon jacket, thin braids or gelled short hair; flash in the dark on contrasty film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"spike",
+"track",
+"none",
+"neon"
+]
+},
+{
+"id": "e2003",
+"g": "eras",
+"app": 1,
+"t": [
+"2003 год, первая цифра",
+"2003, erste Digicam",
+"2003 first digicam",
+"2003 рік, перша цифра"
+],
+"ru": "Переделай моё фото: стиль 2003 года: мелирование, футболка с принтом без надписей, джинсы с низкой посадкой; снимок первой цифровой камерой, холодный баланс, выбитый свет, шум. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 2003 style: highlighted hair, graphic T-shirt without lettering, low-rise jeans; an early digicam shot with cool balance, clipped highlights and noise. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"spike",
+"tee",
+"none",
+"digi"
+]
+},
+{
+"id": "r1",
+"g": "roles",
+"app": 1,
+"t": [
+"Ковбой Дикого Запада",
+"Cowboy im Wilden Westen",
+"Wild West cowboy",
+"Ковбой Дикого Заходу"
+],
+"ru": "Переделай моё фото: образ ковбоя 1880-х: широкополая шляпа, шейный платок, кожаный жилет, потёртая рубашка; коричневатый снимок как с тех времён. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: an 1880s cowboy look: wide-brimmed hat, neckerchief, leather vest, worn shirt; a brownish photograph as if taken back then. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"vest",
+"cowboy",
+"sepia"
+]
+},
+{
+"id": "r2",
+"g": "roles",
+"app": 1,
+"t": [
+"Шериф из вестерна",
+"Sheriff im Western",
+"Western sheriff",
+"Шериф із вестерну"
+],
+"ru": "Переделай моё фото: образ шерифа: тёмная шляпа, жилет со звездой, длинный плащ; широкоэкранная цветная плёнка 1960-х, песочные тона. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a sheriff look: dark hat, vest with a star, long duster coat; 1960s widescreen colour film with sandy tones. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"vest",
+"cowboy",
+"slide"
+]
+},
+{
+"id": "r3",
+"g": "roles",
+"app": 1,
+"t": [
+"Гангстер двадцатых",
+"Gangster der Zwanziger",
+"Twenties gangster",
+"Гангстер двадцятих"
+],
+"ru": "Переделай моё фото: образ гангстера 1920-х: костюм в тонкую полоску, шляпа федора, белый платок в кармане; чёрно-белый снимок с жёсткими тенями. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1920s gangster look: pinstripe suit, fedora, white pocket square; black and white with hard shadows. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"stripe",
+"fedora",
+"bw"
+]
+},
+{
+"id": "r4",
+"g": "roles",
+"app": 1,
+"t": [
+"Детектив из нуара",
+"Detektiv im Film noir",
+"Film-noir detective",
+"Детектив із нуару"
+],
+"ru": "Переделай моё фото: образ детектива 1940-х: плащ с поднятым воротником, шляпа; чёрно-белый нуар, свет через жалюзи полосами по лицу. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1940s detective look: trench coat with raised collar, hat; black-and-white noir with light falling in blind-like stripes across the face. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"trench",
+"fedora",
+"noir"
+]
+},
+{
+"id": "r5",
+"g": "roles",
+"app": 1,
+"t": [
+"Лётчик тридцатых",
+"Pilot der Dreißiger",
+"Thirties aviator",
+"Льотчик тридцятих"
+],
+"ru": "Переделай моё фото: образ лётчика 1930-х: кожаная куртка с меховым воротником, шлем и очки на лбу, белый шарф; чёрно-белый репортажный снимок. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1930s aviator look: shearling leather jacket, helmet with goggles on the forehead, white scarf; a black-and-white press photo. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"leather",
+"pilot",
+"bw"
+]
+},
+{
+"id": "r6",
+"g": "roles",
+"app": 0,
+"t": [
+"Моряк",
+"Matrose",
+"Sailor",
+"Моряк"
+],
+"ru": "Переделай моё фото: образ моряка 1940-х: форма с отложным воротником и бескозырка без надписей; чёрно-белая плёнка с ветром и солнцем. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1940s sailor look: uniform with square collar and plain cap without lettering; black-and-white film with wind and sun. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"short",
+"sailor",
+"sailorcap",
+"bw"
+]
+},
+{
+"id": "r7",
+"g": "roles",
+"app": 1,
+"t": [
+"Звезда немого кино",
+"Stummfilmstar",
+"Silent-film star",
+"Зірка німого кіно"
+],
+"ru": "Переделай моё фото: образ звезды немого кино: выразительные тёмные глаза, бледная кожа, волны на волосах; кадр немого фильма, мерцание, виньетка, мягкий фокус. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a silent-film star look: expressive dark eyes, pale skin, waved hair; a silent movie frame with flicker, vignette and soft focus. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bob",
+"deco",
+"none",
+"noir"
+]
+},
+{
+"id": "r8",
+"g": "roles",
+"app": 1,
+"t": [
+"Рок-музыкант семидесятых",
+"Rockmusiker der Siebziger",
+"Seventies rock musician",
+"Рок-музикант сімдесятих"
+],
+"ru": "Переделай моё фото: образ рок-музыканта 1970-х: длинные волосы, расшитая куртка, шарф; концертный свет, высокочувствительная плёнка с крупным зерном. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1970s rock musician look: long hair, embroidered jacket, scarf; stage light on fast, coarse-grained film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"long",
+"leather",
+"none",
+"neon"
+]
+},
+{
+"id": "r9",
+"g": "roles",
+"app": 0,
+"t": [
+"Космонавт шестидесятых",
+"Raumfahrer der Sechziger",
+"Sixties space explorer",
+"Космонавт шістдесятих"
+],
+"ru": "Переделай моё фото: образ космонавта 1960-х: оранжевый скафандр с металлическим кольцом на шее, без эмблем; официальный портрет на цветную плёнку. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1960s space explorer look: orange pressure suit with a metal neck ring, no insignia; an official portrait on colour film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"short",
+"space",
+"none",
+"slide"
+]
+},
+{
+"id": "r10",
+"g": "roles",
+"app": 1,
+"t": [
+"Гонщик шестидесятых",
+"Rennfahrer der Sechziger",
+"Sixties racing driver",
+"Гонщик шістдесятих"
+],
+"ru": "Переделай моё фото: образ гонщика 1960-х: светлый комбинезон, шлем в руках не добавлять, очки на шее, следы пыли на лице; репортажная цветная плёнка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1960s racing driver look: pale overalls, goggles around the neck, dust on the face, no extra objects; reportage colour film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"quiff",
+"overall",
+"none",
+"slide"
+]
+},
+{
+"id": "r11",
+"g": "roles",
+"app": 0,
+"t": [
+"Балерина или танцор",
+"Ballett um 1910",
+"1910s ballet",
+"Балет 1910-х"
+],
+"ru": "Переделай моё фото: образ артиста балета 1910-х: сценический костюм, гладкие волосы, мягкий рассеянный свет; старая театральная карточка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1910s ballet look: stage costume, smooth hair, soft diffused light; an old theatre card. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bun",
+"deco",
+"none",
+"sepia"
+]
+},
+{
+"id": "r12",
+"g": "roles",
+"app": 1,
+"t": [
+"Королевский портрет",
+"Höfisches Porträt",
+"Royal portrait",
+"Королівський портрет"
+],
+"ru": "Переделай моё фото: образ аристократа XIX века: парадный мундир без наград или бархатное платье с жемчугом; снимок как раскрашенная вручную фотография. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 19th-century aristocrat look: dress uniform without medals or velvet gown with pearls; the picture looks like a hand-tinted photograph. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"roll",
+"velvet",
+"none",
+"tint"
+]
+},
+{
+"id": "r13",
+"g": "roles",
+"app": 0,
+"t": [
+"Путешественник-исследователь",
+"Forschungsreisender",
+"Explorer",
+"Мандрівник-дослідник"
+],
+"ru": "Переделай моё фото: образ исследователя 1900-х: светлая полотняная куртка, пробковый шлем или шляпа, загар; снимок из экспедиционного альбома. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1900s explorer look: pale canvas jacket, sun hat, tan; a picture from an expedition album. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"safari",
+"boater",
+"sepia"
+]
+},
+{
+"id": "r14",
+"g": "roles",
+"app": 1,
+"t": [
+"Официант ретро-кафе",
+"Bedienung im Diner",
+"Diner waiter",
+"Офіціант ретро-кафе"
+],
+"ru": "Переделай моё фото: образ работника закусочной 1950-х: светлая форма с цветным воротником, пилотка; яркий цветной слайд. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1950s diner worker look: pale uniform with coloured collar, paper cap; a vivid colour slide. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"quiff",
+"diner",
+"sailorcap",
+"slide"
+]
+},
+{
+"id": "r15",
+"g": "roles",
+"app": 0,
+"t": [
+"Почтальон старого города",
+"Briefträger der alten Stadt",
+"Old-town postman",
+"Листоноша старого міста"
+],
+"ru": "Переделай моё фото: образ почтальона 1930-х: тёмная форма с пуговицами, фуражка без надписей; чёрно-белый уличный снимок. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1930s postman look: dark buttoned uniform, plain peaked cap; a black-and-white street photo. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"short",
+"coat",
+"cap",
+"bw"
+]
+},
+{
+"id": "r16",
+"g": "roles",
+"app": 1,
+"t": [
+"Байкер",
+"Biker",
+"Biker",
+"Байкер"
+],
+"ru": "Переделай моё фото: образ байкера 1950-х: кожаная куртка с молнией, кепка, тёмные очки; зернистая чёрно-белая плёнка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1950s biker look: zipped leather jacket, cap, dark glasses; grainy black-and-white film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"quiff",
+"leather",
+"cap",
+"bw"
+]
+},
+{
+"id": "r17",
+"g": "roles",
+"app": 0,
+"t": [
+"Цирковой артист",
+"Zirkusartist",
+"Circus performer",
+"Цирковий артист"
+],
+"ru": "Переделай моё фото: образ циркового артиста 1920-х: яркий костюм с золотой тесьмой; афишный раскрашенный снимок без надписей. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1920s circus performer look: bright costume with gold braid; a hand-coloured poster photo without lettering. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"velvet",
+"tophat",
+"tint"
+]
+},
+{
+"id": "r18",
+"g": "roles",
+"app": 1,
+"t": [
+"Джентльмен в цилиндре",
+"Gentleman mit Zylinder",
+"Gentleman in a top hat",
+"Джентльмен у циліндрі"
+],
+"ru": "Переделай моё фото: образ джентльмена 1890-х: цилиндр, фрак, белый шарф; студийная карточка тёплого тона. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: an 1890s gentleman look: top hat, tailcoat, white scarf; a warm-toned studio card. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"coat",
+"tophat",
+"sepia"
+]
+},
+{
+"id": "h1",
+"g": "hair",
+"app": 1,
+"t": [
+"Каре двадцатых",
+"Bubikopf der Zwanziger",
+"Twenties bob",
+"Каре двадцятих"
+],
+"ru": "Поменяй на моём фото только причёску: короткое гладкое каре 1920-х с волнами и прямой чёлкой. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: a short sleek 1920s bob with finger waves and a straight fringe. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"bob",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h2",
+"g": "hair",
+"app": 0,
+"t": [
+"Холодная волна",
+"Wasserwelle",
+"Finger waves",
+"Холодна хвиля"
+],
+"ru": "Поменяй на моём фото только причёску: причёска «холодная волна» 1930-х с чёткими S-образными изгибами. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: 1930s finger waves with crisp S-shaped ridges. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"wave",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h3",
+"g": "hair",
+"app": 1,
+"t": [
+"Валики сороковых",
+"Victory Rolls",
+"Victory rolls",
+"Валики сорокових"
+],
+"ru": "Поменяй на моём фото только причёску: причёска 1940-х с валиками надо лбом и локонами на плечах. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: 1940s victory rolls above the forehead with curls on the shoulders. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"roll",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h4",
+"g": "hair",
+"app": 1,
+"t": [
+"Высокий кок",
+"Haartolle",
+"Tall quiff",
+"Високий кок"
+],
+"ru": "Поменяй на моём фото только причёску: высокий кок 1950-х, гладкие бока, лёгкий блеск. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: a tall 1950s quiff with smooth sides and a slight shine. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"quiff",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h5",
+"g": "hair",
+"app": 0,
+"t": [
+"Бабетта",
+"Bienenkorb-Frisur",
+"Beehive",
+"Бабета"
+],
+"ru": "Поменяй на моём фото только причёску: высокая причёска «бабетта» 1960-х с широкой лентой. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: a tall 1960s beehive with a wide ribbon. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"bun",
+"plain",
+"band",
+"clean"
+]
+},
+{
+"id": "h6",
+"g": "hair",
+"app": 1,
+"t": [
+"Кудри диско",
+"Disco-Locken",
+"Disco curls",
+"Кучері диско"
+],
+"ru": "Поменяй на моём фото только причёску: большие объёмные кудри конца 1970-х. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: big voluminous late-1970s curls. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"afro",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h7",
+"g": "hair",
+"app": 0,
+"t": [
+"Каскад семидесятых",
+"Stufenschnitt der Siebziger",
+"Seventies layers",
+"Каскад сімдесятих"
+],
+"ru": "Поменяй на моём фото только причёску: длинная стрижка каскадом 1970-х с отогнутыми назад прядями. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: a long layered 1970s cut with strands flicked back. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"shag",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h8",
+"g": "hair",
+"app": 1,
+"t": [
+"Начёс восьмидесятых",
+"Toupierte Achtziger-Mähne",
+"Teased eighties hair",
+"Начіс вісімдесятих"
+],
+"ru": "Поменяй на моём фото только причёску: пышный начёс 1980-х с чёлкой и лаком. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: big teased 1980s hair with a sprayed fringe. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"big",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h9",
+"g": "hair",
+"app": 0,
+"t": [
+"Маллет",
+"Vokuhila",
+"Mullet",
+"Малет"
+],
+"ru": "Поменяй на моём фото только причёску: стрижка маллет 1980-х: коротко спереди, длинно сзади. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: a 1980s mullet: short in front, long at the back. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"mullet",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h10",
+"g": "hair",
+"app": 0,
+"t": [
+"Ирокез",
+"Irokese",
+"Mohawk",
+"Ірокез"
+],
+"ru": "Поменяй на моём фото только причёску: панковский ирокез начала 1980-х, один яркий цвет. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: an early-1980s punk mohawk in one bright colour. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"mohawk",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h11",
+"g": "hair",
+"app": 0,
+"t": [
+"Каре девяностых",
+"Neunziger-Stufenbob",
+"Nineties layered bob",
+"Каре дев’яностих"
+],
+"ru": "Поменяй на моём фото только причёску: градуированное каре 1990-х с прядями у лица. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: a layered 1990s bob with face-framing strands. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"bob",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h12",
+"g": "hair",
+"app": 1,
+"t": [
+"Ёжик с гелем",
+"Gel-Stacheln",
+"Gelled spikes",
+"Їжачок з гелем"
+],
+"ru": "Поменяй на моём фото только причёску: короткие волосы начала 2000-х, уложенные гелем торчком. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: short early-2000s hair spiked with gel. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"spike",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h13",
+"g": "hair",
+"app": 0,
+"t": [
+"Длинные волосы хиппи",
+"Lange Hippie-Haare",
+"Long hippie hair",
+"Довге волосся гіпі"
+],
+"ru": "Поменяй на моём фото только причёску: длинные прямые волосы с пробором посередине, как в 1969 году. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: long straight centre-parted hair as in 1969. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"long",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "h14",
+"g": "hair",
+"app": 1,
+"t": [
+"Усы и пробор 1910-х",
+"Scheitel und Bart um 1910",
+"1910s parting and moustache",
+"Вуса й проділ 1910-х"
+],
+"ru": "Поменяй на моём фото только причёску: ровный боковой пробор и аккуратные закрученные усы 1910-х, если борода и усы уместны для человека на фото. Лицо, возраст, одежду, позу, фон и свет не меняй. Ничего не добавляй. Причёска должна выглядеть настоящей.",
+"en": "Change only the hairstyle in my photo: a neat 1910s side parting and a tidy curled moustache, if facial hair suits the person in the photo. Do not change face, age, clothing, pose, background or light. Add nothing. The hair must look real.",
+"pic": [
+"side",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "l1",
+"g": "look",
+"app": 1,
+"t": [
+"Моментальная карточка",
+"Sofortbild",
+"Instant print",
+"Миттєва картка"
+],
+"ru": "Переделай моё фото: цвета и свет моментальной карточки 1970-х: мягкий контраст, кремовые света, голубоватые тени, белая рамка с широким нижним полем. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: the colours and light of a 1970s instant print: gentle contrast, creamy highlights, bluish shadows, white frame with a wide lower border. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"faded"
+]
+},
+{
+"id": "l2",
+"g": "look",
+"app": 1,
+"t": [
+"Кадр с видеокассеты",
+"Bild von der VHS-Kassette",
+"VHS still",
+"Кадр із відеокасети"
+],
+"ru": "Переделай моё фото: вид стоп-кадра с видеокассеты 1980-х: смазанный цвет, строки, шум внизу кадра, без надписей. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: the look of a paused 1980s videotape: smeared colour, scan lines, noise at the bottom, no lettering. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"vhs"
+]
+},
+{
+"id": "l3",
+"g": "look",
+"app": 1,
+"t": [
+"Плёнка Супер 8",
+"Super-8-Film",
+"Super 8 film",
+"Плівка Супер 8"
+],
+"ru": "Переделай моё фото: вид любительской восьмимиллиметровой плёнки: тёплый цвет, крупное зерно, пылинки, солнечный блик в объективе. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: the look of 8 mm home movie film: warm colour, coarse grain, dust, sun flare in the lens. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"sun"
+]
+},
+{
+"id": "l4",
+"g": "look",
+"app": 0,
+"t": [
+"Одноразовая камера",
+"Einwegkamera",
+"Disposable camera",
+"Одноразова камера"
+],
+"ru": "Переделай моё фото: вид снимка одноразовой камерой: вспышка в лоб, тёмный фон, лёгкая нерезкость, зелёные тени. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: the look of a disposable camera: frontal flash, dark background, slight softness, green shadows. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"flash"
+]
+},
+{
+"id": "l5",
+"g": "look",
+"app": 1,
+"t": [
+"Чёрно-белый репортаж",
+"Schwarz-Weiß-Reportage",
+"Black-and-white reportage",
+"Чорно-білий репортаж"
+],
+"ru": "Переделай моё фото: чёрно-белая репортажная плёнка 1960-х: выразительное зерно, глубокие чёрные, живой свет. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1960s black-and-white reportage film: expressive grain, deep blacks, natural light. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"bw"
+]
+},
+{
+"id": "l6",
+"g": "look",
+"app": 0,
+"t": [
+"Тонированная сепия",
+"Sepia-Tonung",
+"Sepia toning",
+"Сепія"
+],
+"ru": "Переделай моё фото: старый отпечаток в сепии: коричневые тона, мягкая бумага, слабая виньетка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: an old sepia-toned print: brown tones, matte paper, faint vignette. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"sepia"
+]
+},
+{
+"id": "l7",
+"g": "look",
+"app": 1,
+"t": [
+"Раскрашено от руки",
+"Handkoloriert",
+"Hand-tinted",
+"Розфарбовано від руки"
+],
+"ru": "Переделай моё фото: чёрно-белый снимок начала XX века, нежно раскрашенный акварелью вручную. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: an early-20th-century black-and-white photo delicately hand-coloured with watercolour. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"tint"
+]
+},
+{
+"id": "l8",
+"g": "look",
+"app": 0,
+"t": [
+"Кинокадр семидесятых",
+"Filmbild der Siebziger",
+"Seventies movie still",
+"Кінокадр сімдесятих"
+],
+"ru": "Переделай моё фото: кадр кино 1970-х на 35 мм: мягкий свет, оранжевые лампы, сине-зелёные тени, анаморфотные блики. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1970s 35 mm movie still: soft light, orange lamps, teal shadows, anamorphic flares. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"cine"
+]
+},
+{
+"id": "l9",
+"g": "look",
+"app": 0,
+"t": [
+"Двойная экспозиция",
+"Doppelbelichtung",
+"Double exposure",
+"Подвійна експозиція"
+],
+"ru": "Переделай моё фото: мягкая двойная экспозиция: силуэт человека и тот же фон наложены друг на друга, как при непромотанной плёнке. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a gentle double exposure: the person’s silhouette and the same background overlap as on film that was not wound on. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"cool"
+]
+},
+{
+"id": "l10",
+"g": "look",
+"app": 0,
+"t": [
+"Засвеченная плёнка",
+"Film mit Lichteinfall",
+"Light-struck film",
+"Засвічена плівка"
+],
+"ru": "Переделай моё фото: плёнка с естественной засветкой: оранжевый свет мягко заходит с одного края. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: film with a natural light leak: orange light gently entering from one edge. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"sun"
+]
+},
+{
+"id": "l11",
+"g": "look",
+"app": 1,
+"t": [
+"Первая фотография на телефон",
+"Erstes Handyfoto",
+"First phone photo",
+"Перше фото на телефон"
+],
+"ru": "Переделай моё фото: снимок камерой телефона 2004 года: мало деталей, шум, бледный цвет, прямоугольники сжатия. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 2004 phone-camera photo: little detail, noise, pale colour, compression blocks. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"digi"
+]
+},
+{
+"id": "l12",
+"g": "look",
+"app": 0,
+"t": [
+"Обложка пластинки",
+"Plattencover-Look",
+"Record-sleeve look",
+"Обкладинка платівки"
+],
+"ru": "Переделай моё фото: квадратный портрет в духе фотографий для пластинок 1970-х: тёплый боковой свет, мягкий фокус, без надписей. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a square portrait in the spirit of 1970s record-sleeve photography: warm side light, soft focus, no lettering. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"=",
+"plain",
+"none",
+"cine"
+]
+},
+{
+"id": "p1",
+"g": "places",
+"app": 0,
+"t": [
+"Париж пятидесятых",
+"Paris der Fünfziger",
+"Fifties Paris",
+"Париж п’ятдесятих"
+],
+"ru": "Переделай моё фото: мода Парижа 1950-х: приталенное пальто, берет или шляпка, шёлковый платок; мягкая чёрно-белая плёнка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1950s Paris fashion: fitted coat, beret or small hat, silk scarf; soft black-and-white film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"roll",
+"coat",
+"beret",
+"bw"
+]
+},
+{
+"id": "p2",
+"g": "places",
+"app": 1,
+"t": [
+"Берлин восьмидесятых",
+"Berlin der Achtziger",
+"Eighties Berlin",
+"Берлін вісімдесятих"
+],
+"ru": "Переделай моё фото: одежда Берлина 1980-х: длинное пальто, чёрный свитер, асимметричная стрижка; холодная зернистая плёнка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1980s Berlin clothing: long coat, black sweater, asymmetric haircut; cold grainy film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"spike",
+"turtle",
+"none",
+"cool"
+]
+},
+{
+"id": "p3",
+"g": "places",
+"app": 1,
+"t": [
+"Советская семья семидесятых",
+"Sowjetischer Alltag der Siebziger",
+"Seventies Soviet everyday life",
+"Радянська родина сімдесятих"
+],
+"ru": "Переделай моё фото: повседневная одежда СССР 1970-х: ситцевое платье или рубашка с широким воротником и свитер; цвет выцветшего домашнего отпечатка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: everyday 1970s Soviet clothing: cotton print dress or wide-collar shirt with sweater; colours of a faded home print. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bun",
+"polka",
+"none",
+"green"
+]
+},
+{
+"id": "p4",
+"g": "places",
+"app": 0,
+"t": [
+"Италия шестидесятых",
+"Italien der Sechziger",
+"Sixties Italy",
+"Італія шістдесятих"
+],
+"ru": "Переделай моё фото: летняя мода Италии 1960-х: льняная рубашка или платье без рукавов, тёмные очки; солнечная цветная плёнка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1960s Italian summer fashion: linen shirt or sleeveless dress, sunglasses; sunny colour film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"roll",
+"mod",
+"none",
+"slide"
+]
+},
+{
+"id": "p5",
+"g": "places",
+"app": 0,
+"t": [
+"Токио восьмидесятых",
+"Tokio der Achtziger",
+"Eighties Tokyo",
+"Токіо вісімдесятих"
+],
+"ru": "Переделай моё фото: городская мода Токио 1980-х: свободный пиджак, пастельная рубашка, объёмная стрижка; ночная плёнка с мягкими цветными бликами. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1980s Tokyo city fashion: loose blazer, pastel shirt, voluminous haircut; night film with soft coloured highlights. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"big",
+"mod",
+"none",
+"neon"
+]
+},
+{
+"id": "p6",
+"g": "places",
+"app": 0,
+"t": [
+"Американская глубинка тридцатых",
+"Ländliches Amerika der Dreißiger",
+"Thirties rural America",
+"Американська глибинка тридцятих"
+],
+"ru": "Переделай моё фото: простая одежда 1930-х: комбинезон, выгоревшая рубашка, ситцевое платье; документальный чёрно-белый снимок. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: plain 1930s clothing: overalls, sun-bleached shirt, cotton dress; a documentary black-and-white photograph. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"side",
+"overall",
+"none",
+"bw"
+]
+},
+{
+"id": "p7",
+"g": "places",
+"app": 1,
+"t": [
+"Новый год восьмидесятых",
+"Silvester der Achtziger",
+"Eighties New Year",
+"Новий рік вісімдесятих"
+],
+"ru": "Переделай моё фото: нарядная одежда домашнего праздника 1980-х: блестящая блузка или костюм с галстуком, завитые волосы; вспышка и тёплая лампа. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: festive 1980s home-party clothes: shiny blouse or suit and tie, curled hair; flash and a warm lamp. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"big",
+"disco",
+"none",
+"flash"
+]
+},
+{
+"id": "p8",
+"g": "places",
+"app": 1,
+"t": [
+"Свадьба пятидесятых",
+"Hochzeit der Fünfziger",
+"Fifties wedding",
+"Весілля п’ятдесятих"
+],
+"ru": "Переделай моё фото: свадебный наряд 1950-х: кружевное платье с короткой фатой или тёмный костюм с бутоньеркой; чёрно-белый студийный снимок. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1950s wedding clothes: lace dress with a short veil, or dark suit with a boutonnière; a black-and-white studio photo. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"roll",
+"lace",
+"veil",
+"bw"
+]
+},
+{
+"id": "p9",
+"g": "places",
+"app": 0,
+"t": [
+"Рождество двадцатых",
+"Weihnachten der Zwanziger",
+"Twenties Christmas",
+"Різдво двадцятих"
+],
+"ru": "Переделай моё фото: праздничная одежда 1920-х: бархатное платье или костюм с бабочкой; тёплая сепия, свет как от свечей. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1920s festive clothes: velvet dress or suit with bow tie; warm sepia, light as if from candles. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bob",
+"velvet",
+"none",
+"sepia"
+]
+},
+{
+"id": "p10",
+"g": "places",
+"app": 0,
+"t": [
+"Выпускной девяностых",
+"Abschlussball der Neunziger",
+"Nineties prom",
+"Випускний дев’яностих"
+],
+"ru": "Переделай моё фото: наряд выпускного 1990-х: атласное платье или костюм на размер больше, локоны; студийный свет, лабораторная печать. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: 1990s prom clothes: satin dress or slightly oversized suit, ringlets; studio light and lab-print colours. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"wave",
+"deco",
+"none",
+"faded"
+]
+},
+{
+"id": "s1",
+"g": "restore",
+"app": 1,
+"t": [
+"Полная реставрация",
+"Komplett restaurieren",
+"Full restoration",
+"Повна реставрація"
+],
+"ru": "Отреставрируй эту старую фотографию. Убери царапины, трещины, пятна, заломы и пыль, восстанови утраченные участки по соседним деталям, верни резкость и ровный контраст. Не меняй лица, возраст, причёски, одежду и фон, ничего не добавляй. Сохрани исходный цвет: если снимок чёрно-белый, оставь его чёрно-белым.",
+"en": "Restore this old photograph. Remove scratches, cracks, stains, creases and dust, rebuild missing areas from the surrounding detail, and bring back sharpness and even contrast. Do not change faces, ages, hair, clothing or background, and add nothing. Keep the original colour: if it is black and white, leave it black and white.",
+"pic": [
+"side",
+"coat",
+"none",
+"broken"
+]
+},
+{
+"id": "s2",
+"g": "restore",
+"app": 1,
+"t": [
+"Убрать царапины",
+"Kratzer entfernen",
+"Remove scratches",
+"Прибрати подряпини"
+],
+"ru": "Убери с этой фотографии только царапины, пыль, волоски и пятна. Всё остальное оставь точно таким же: лица, зерно, тон, резкость и фон.",
+"en": "Remove only the scratches, dust, hairs and stains from this photograph. Leave everything else exactly as it is: faces, grain, tone, sharpness and background.",
+"pic": [
+"bun",
+"high",
+"none",
+"broken"
+]
+},
+{
+"id": "s3",
+"g": "restore",
+"app": 1,
+"t": [
+"Старое фото как современное",
+"Altes Foto wie heute aufgenommen",
+"Old photo as if shot today",
+"Старе фото як сучасне"
+],
+"ru": "Сделай из этой старой фотографии снимок, будто его сняли сегодня хорошей камерой: убери повреждения, верни чёткость и естественные цвета кожи, волос, одежды и фона. Люди должны остаться полностью узнаваемыми. Не меняй черты лица, одежду, позы и обстановку, ничего не добавляй.",
+"en": "Turn this old photograph into one that looks as if it was taken today with a good camera: remove damage, restore clarity and natural colours of skin, hair, clothing and background. The people must stay fully recognisable. Do not change facial features, clothing, poses or surroundings, and add nothing.",
+"pic": [
+"roll",
+"polka",
+"none",
+"broken"
+]
+},
+{
+"id": "s4",
+"g": "restore",
+"app": 1,
+"t": [
+"Раскрасить чёрно-белое",
+"Schwarz-Weiß kolorieren",
+"Colourise black and white",
+"Розфарбувати чорно-біле"
+],
+"ru": "Раскрась эту чёрно-белую фотографию естественными спокойными цветами, подходящими времени съёмки. Не меняй лица, детали, свет и композицию, не добавляй предметы.",
+"en": "Colourise this black-and-white photograph with natural, restrained colours that suit its period. Do not change faces, details, light or composition, and do not add objects.",
+"pic": [
+"side",
+"coat",
+"fedora",
+"broken"
+]
+},
+{
+"id": "s5",
+"g": "restore",
+"app": 0,
+"t": [
+"Вернуть выцветшие цвета",
+"Verblasste Farben zurückholen",
+"Bring back faded colours",
+"Повернути вицвілі кольори"
+],
+"ru": "Верни этой выцветшей цветной фотографии её цвета: убери красный или жёлтый налёт, восстанови плотность теней и чистый белый. Всё остальное не трогай.",
+"en": "Bring the colours of this faded colour photograph back: remove the red or yellow cast, restore shadow density and a clean white. Leave everything else alone.",
+"pic": [
+"shag",
+"turtle",
+"none",
+"broken"
+]
+},
+{
+"id": "s6",
+"g": "restore",
+"app": 0,
+"t": [
+"Сделать лица чётче",
+"Gesichter schärfen",
+"Make faces clearer",
+"Зробити обличчя чіткішими"
+],
+"ru": "Сделай лица на этой старой фотографии чётче, очень осторожно. Сохрани настоящие черты, форму глаз, носа и губ, морщины и возраст. Если деталей не хватает, оставь мягко, не придумывай новое лицо.",
+"en": "Make the faces in this old photograph clearer, very carefully. Keep the real features, the shape of eyes, nose and lips, wrinkles and age. Where detail is missing, leave it soft instead of inventing a new face.",
+"pic": [
+"bun",
+"high",
+"none",
+"broken"
+]
+},
+{
+"id": "s7",
+"g": "restore",
+"app": 0,
+"t": [
+"Склеить порванное фото",
+"Zerrissenes Foto zusammensetzen",
+"Repair a torn photo",
+"Склеїти порване фото"
+],
+"ru": "На фотографии разрыв и недостающие кусочки. Соедини части, убери линию разрыва и восстанови пропавшие места по соседним деталям. Лица и предметы не меняй.",
+"en": "This photograph is torn and has missing pieces. Join the parts, remove the tear line and rebuild the missing areas from neighbouring detail. Do not change faces or objects.",
+"pic": [
+"side",
+"vest",
+"none",
+"broken"
+]
+},
+{
+"id": "s8",
+"g": "restore",
+"app": 0,
+"t": [
+"Убрать блик от стекла",
+"Spiegelung entfernen",
+"Remove glare",
+"Прибрати відблиск"
+],
+"ru": "Это переснятая старая фотография. Убери блики, тени от руки и перекос, выровняй края и покажи только сам снимок прямоугольником.",
+"en": "This is a photo of an old print. Remove glare, hand shadows and distortion, straighten the edges and show only the print itself as a rectangle.",
+"pic": [
+"roll",
+"coat",
+"none",
+"broken"
+]
+},
+{
+"id": "s9",
+"g": "restore",
+"app": 0,
+"t": [
+"Увеличить маленькую карточку",
+"Kleinen Abzug vergrößern",
+"Enlarge a small print",
+"Збільшити маленьку картку"
+],
+"ru": "Увеличь эту маленькую старую карточку для печати: добавь чёткости, сохрани зерно и характер плёнки, не меняй лица и не добавляй деталей, которых не видно.",
+"en": "Enlarge this small old print for printing: add clarity, keep the grain and film character, do not change faces and do not add details that cannot be seen.",
+"pic": [
+"bob",
+"deco",
+"none",
+"broken"
+]
+},
+{
+"id": "s10",
+"g": "restore",
+"app": 1,
+"t": [
+"Реставрация с сохранением старины",
+"Restaurieren, aber alt lassen",
+"Restore but keep its age",
+"Реставрація зі збереженням старовини"
+],
+"ru": "Аккуратно отреставрируй снимок, но сохрани его возраст: тёплый тон бумаги, мягкость и лёгкое зерно должны остаться. Убери только грубые повреждения.",
+"en": "Restore the picture gently but keep its age: the warm paper tone, softness and light grain must stay. Remove only the serious damage.",
+"pic": [
+"bun",
+"high",
+"none",
+"broken"
+]
+},
+{
+"id": "s11",
+"g": "restore",
+"app": 0,
+"t": [
+"Убрать дату и подпись",
+"Datum und Schrift entfernen",
+"Remove date or writing",
+"Прибрати дату й підпис"
+],
+"ru": "Убери с моей семейной фотографии напечатанную дату и надписи от руки, восстанови под ними фон. Остальное не меняй.",
+"en": "Remove the printed date and handwriting from my family photograph and rebuild the background beneath. Change nothing else.",
+"pic": [
+"big",
+"sweater",
+"none",
+"broken"
+]
+},
+{
+"id": "s12",
+"g": "restore",
+"app": 0,
+"t": [
+"Два варианта сразу",
+"Zwei Fassungen auf einmal",
+"Two versions at once",
+"Два варіанти відразу"
+],
+"ru": "Отреставрируй эту фотографию и покажи два варианта: первый в исходном тоне, второй раскрашенный естественными цветами. Лица, одежда и фон должны совпадать с оригиналом.",
+"en": "Restore this photograph and show two versions: the first in its original tone, the second colourised naturally. Faces, clothing and background must match the original.",
+"pic": [
+"quiff",
+"leather",
+"none",
+"broken"
+]
+},
+{
+"id": "b1",
+"g": "better",
+"app": 1,
+"t": [
+"Просто лучше",
+"Einfach besser",
+"Simply better",
+"Просто краще"
+],
+"ru": "Улучши эту фотографию, не меняя её содержания: выровняй свет и цвет, убери шум, верни детали в тенях и светлых местах. Лицо, фигуру и фон оставь как есть, кожу не сглаживай.",
+"en": "Improve this photograph without changing its content: even out light and colour, remove noise, recover detail in shadows and highlights. Leave face, body and background as they are and do not smooth the skin.",
+"pic": [
+"=",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "b2",
+"g": "better",
+"app": 0,
+"t": [
+"Спасти тёмный снимок",
+"Dunkles Foto retten",
+"Rescue a dark photo",
+"Врятувати темний знімок"
+],
+"ru": "Осветли этот тёмный снимок естественно, как при хорошем вечернем свете. Убери шум, сохрани атмосферу. Ничего не добавляй и не меняй лица.",
+"en": "Brighten this dark photo naturally, as in good evening light. Remove noise and keep the mood. Add nothing and do not change faces.",
+"pic": [
+"=",
+"plain",
+"none",
+"cool"
+]
+},
+{
+"id": "b3",
+"g": "better",
+"app": 0,
+"t": [
+"Убрать смаз",
+"Unschärfe entfernen",
+"Remove blur",
+"Прибрати змаз"
+],
+"ru": "Сделай этот слегка смазанный снимок чётче. Не придумывай новые детали и не меняй черты лица.",
+"en": "Make this slightly blurred photo clearer. Do not invent new details or change facial features.",
+"pic": [
+"=",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "b4",
+"g": "better",
+"app": 1,
+"t": [
+"Золотой час",
+"Goldene Stunde",
+"Golden hour",
+"Золота година"
+],
+"ru": "Поменяй только свет: пусть сцена будет снята на закате, солнце низко сбоку, тёплые блики на волосах. Лица, одежда, фон и композиция остаются прежними.",
+"en": "Change only the light: the scene should look shot at sunset with low side sun and warm highlights on the hair. Faces, clothing, background and composition stay the same.",
+"pic": [
+"=",
+"plain",
+"none",
+"sun"
+]
+},
+{
+"id": "b5",
+"g": "better",
+"app": 0,
+"t": [
+"Студийный свет",
+"Studiolicht",
+"Studio light",
+"Студійне світло"
+],
+"ru": "Поменяй только освещение на мягкий студийный свет, как в портретной мастерской. Лицо, одежда и фон остаются прежними.",
+"en": "Change only the lighting to soft studio light as in a portrait workshop. Face, clothing and background stay the same.",
+"pic": [
+"=",
+"plain",
+"none",
+"cine"
+]
+},
+{
+"id": "b6",
+"g": "better",
+"app": 0,
+"t": [
+"Чистый фон",
+"Hintergrund aufräumen",
+"Tidy background",
+"Чисте тло"
+],
+"ru": "Убери с фона случайных прохожих и мусор, восстанови место под ними. Ничего нового не добавляй, человека впереди не меняй.",
+"en": "Remove accidental passers-by and litter from the background and rebuild the area beneath. Add nothing new and do not change the person in front.",
+"pic": [
+"=",
+"plain",
+"none",
+"clean"
+]
+},
+{
+"id": "b7",
+"g": "better",
+"app": 0,
+"t": [
+"Фото на документ в старом стиле",
+"Passbild im alten Stil",
+"Vintage ID-style portrait",
+"Портрет як у старому документі"
+],
+"ru": "Сделай памятный портрет в духе старых карточек на документы: ровный свет, спокойный взгляд, чёрно-белый тон, фигурный край бумаги. Лицо не меняй. Это сувенир, не документ.",
+"en": "Make a keepsake portrait in the spirit of old ID photos: even light, calm look, black-and-white tone, deckled paper edge. Do not change the face. This is a souvenir, not a document.",
+"pic": [
+"side",
+"coat",
+"none",
+"bw"
+]
+},
+{
+"id": "b8",
+"g": "better",
+"app": 0,
+"t": [
+"Семья в одной эпохе",
+"Familie in einer Epoche",
+"Family in one era",
+"Родина в одній епосі"
+],
+"ru": "На фото несколько человек. Одень всех в одежду 1970-х и сделай снимок похожим на страницу семейного альбома. Число людей, лица, позы и фон не меняй.",
+"en": "There are several people in the photo. Dress everyone in 1970s clothing and make the picture look like a family-album print. Do not change the number of people, faces, poses or background.",
+"pic": [
+"shag",
+"turtle",
+"none",
+"faded"
+]
+},
+{
+"id": "f1",
+"g": "fun",
+"app": 0,
+"t": [
+"Кадр старого мультфильма",
+"Alter Zeichentrick",
+"Vintage cartoon frame",
+"Кадр старого мультфільму"
+],
+"ru": "Переделай моё фото: рисованный кадр мультфильма 1930-х собственного стиля, чёрно-белый, с мягкими контурами; человек остаётся узнаваемым. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a hand-drawn 1930s-style cartoon frame of an original design, black and white with soft outlines; the person stays recognisable. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bob",
+"mod",
+"none",
+"bw"
+]
+},
+{
+"id": "f2",
+"g": "fun",
+"app": 1,
+"t": [
+"Афиша без надписей",
+"Filmplakat ohne Schrift",
+"Poster without lettering",
+"Афіша без написів"
+],
+"ru": "Переделай моё фото: живописный портрет в духе киноафиш 1950-х, крупные мазки гуаши, без надписей. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a painted portrait in the spirit of 1950s film posters, broad gouache strokes, no lettering. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"quiff",
+"leather",
+"none",
+"tint"
+]
+},
+{
+"id": "f3",
+"g": "fun",
+"app": 0,
+"t": [
+"Стереоснимок",
+"Stereobild",
+"Stereo card",
+"Стереознімок"
+],
+"ru": "Переделай моё фото: вид старой стереокарточки: два почти одинаковых кадра рядом, тёплая сепия. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: the look of an old stereo card: two almost identical frames side by side in warm sepia. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bun",
+"high",
+"none",
+"sepia"
+]
+},
+{
+"id": "f4",
+"g": "fun",
+"app": 0,
+"t": [
+"Фотобудка",
+"Fotoautomat",
+"Photo booth",
+"Фотобудка"
+],
+"ru": "Переделай моё фото: лента из четырёх чёрно-белых кадров фотобудки 1960-х с разным выражением лица. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a strip of four 1960s black-and-white photo-booth frames with different expressions. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bob",
+"mod",
+"none",
+"bw"
+]
+},
+{
+"id": "f5",
+"g": "fun",
+"app": 1,
+"t": [
+"Одно лицо, шесть эпох",
+"Ein Gesicht, sechs Epochen",
+"One face, six eras",
+"Одне обличчя, шість епох"
+],
+"ru": "Переделай моё фото: лист из шести портретов одного человека: 1890-е, 1920-е, 1950-е, 1970-е, 1980-е и 2000-е, в каждом своя одежда, причёска и плёнка. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a sheet of six portraits of the same person: 1890s, 1920s, 1950s, 1970s, 1980s and 2000s, each with its own clothing, hair and film. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"big",
+"denim",
+"none",
+"slide"
+]
+},
+{
+"id": "f6",
+"g": "fun",
+"app": 0,
+"t": [
+"Акварель начала века",
+"Aquarell um 1900",
+"1900s watercolour",
+"Акварель початку століття"
+],
+"ru": "Переделай моё фото: акварельный портрет 1900-х на шероховатой бумаге, прозрачные краски. Сохрани моё лицо, возраст, фигуру, позу и выражение узнаваемыми. Оставь тот же фон, место и ракурс. Не добавляй новых людей, предметов и надписей. Результат — одна фотография.",
+"en": "Restyle my photo: a 1900s watercolour portrait on rough paper with transparent paint. Keep my face, age, body, pose and expression recognisable. Keep the same background, place and angle. Do not add new people, objects or lettering. The result is a single picture.",
+"pic": [
+"bun",
+"high",
+"none",
+"tint"
+]
+}
+]
+}

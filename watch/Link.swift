@@ -4,7 +4,7 @@ import WatchKit
 
 /// What the iPhone says about its camera. Same names as WatchState in modules/retro-export/index.ts.
 struct Finder: Equatable {
-  var ready = false, video = false, recording = false, busy = false, front = false
+  var ready = false, video = false, recording = false, busy = false, front = false, pair = false
   var since: Date?
   var timer = 0, countdown = 0, pieces = 0
   var camera = "", accent = Color.orange
@@ -13,7 +13,7 @@ struct Finder: Equatable {
   init(_ m: [String: Any]) {
     func number(_ key: String) -> Double { (m[key] as? NSNumber)?.doubleValue ?? 0 }
     func flag(_ key: String) -> Bool { (m[key] as? NSNumber)?.boolValue ?? false }
-    ready = flag("ready"); recording = flag("recording"); busy = flag("busy"); front = flag("front")
+    ready = flag("ready"); recording = flag("recording"); busy = flag("busy"); front = flag("front"); pair = flag("duo")
     video = m["mode"] as? String == "video"
     timer = Int(number("timer")); countdown = Int(number("countdown")); pieces = Int(number("pieces"))
     camera = m["camera"] as? String ?? ""
@@ -37,7 +37,7 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate {
     super.init()
     // For pictures of the watch screen on the build server.
     if arguments.contains("-demo") {
-      finder = Finder(["ready": true, "mode": "video", "recording": arguments.contains("-rolling"), "seconds": 12, "timer": 3, "camera": "Супер 8", "accent": "#FF9D4D", "pieces": 3] as [String: Any])
+      finder = Finder(["ready": true, "mode": "video", "recording": arguments.contains("-rolling"), "seconds": 12, "timer": 3, "camera": "Супер 8", "accent": "#FF9D4D", "pieces": 3, "duo": true] as [String: Any])
       near = true
       return
     }

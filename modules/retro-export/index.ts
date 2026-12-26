@@ -22,18 +22,25 @@ export interface JoinRequest { parts: string[]; /** Refuse instead of encoding a
 export interface CameraLimits { sensor?: boolean; minIso?: number; maxIso?: number; minNs?: number; maxNs?: number; near?: number; balance?: number[] }
 export interface ManualValues { iso?: number; ns?: number; balance?: number; focus?: number }
 /** What the watch shows; the watch app has no memory of its own. */
-export interface WatchState { ready: boolean; mode: 'photo' | 'video'; recording: boolean; /** seconds already filmed by this clip */ seconds: number; busy: boolean; timer: number; countdown: number; camera: string; accent: string; front: boolean; pieces: number }
+export interface WatchState { ready: boolean; mode: 'photo' | 'video'; recording: boolean; /** seconds already filmed by this clip */ seconds: number; busy: boolean; timer: number; countdown: number; camera: string; accent: string; front: boolean; pieces: number; /** two cameras are on and may change places */ duo: boolean }
 /** Two pictures in one frame. */
 export type DuoLayout = 'pip' | 'round' | 'rows' | 'sides';
 export interface PairRequest { first: string; second: string; layout: DuoLayout; /** 0 top left, 1 top right, 2 bottom left, 3 bottom right */ corner: number; aspect: string; quality: string; sound: 'both' | 'first' | 'second' }
 /** What the phone itself sees on a picture: ImageNet classes and simple light. */
 export interface SceneInfo { classes: number[]; scores: number[]; light: number; warm: number; green: number; blue: number }
+/** Pupils on the picture, places are 0..1, the radius is a part of the short side. */
+export interface Eyes { width: number; height: number; eyes: { x: number; y: number; r: number }[] }
+/** 'sent': the app got the photo and the words; 'opened': only opened, the photo is in the gallery and the words are copied; 'missing': no such app; 'closed': iPhone, the sheet was left without sending. */
+export type AiSent = 'sent' | 'opened' | 'missing' | 'closed';
 interface NativeModule {
     /** iPhone only */
     limitsOf?(device: string): Promise<CameraLimits>;
     manualOf?(device: string, values: ManualValues): Promise<void>;
     focusAt?(device: string, x: number, y: number, keepLight: boolean): Promise<void>;
     playSound?(uri: string): Promise<void>;
+    tunePlay?(uri: string, atMs: number): Promise<void>;
+    tunePause?(): Promise<void>;
+    tuneClose?(): Promise<void>;
     tellWatch?(state: WatchState): Promise<void>;
     /** Present where renderPart understands "depth". */
     knowsDepth?(): boolean;
@@ -45,12 +52,18 @@ interface NativeModule {
     duoStop?(): Promise<string>;
     duoPhoto?(): Promise<string>;
     personMask(uri: string): Promise<{ uri: string; coverage: number }>;
+    eyesOf?(uri: string): Promise<Eyes>;
+    sendToAi?(uri: string, text: string, app: string): Promise<AiSent>;
     cameraLimits(): Promise<CameraLimits>;
     cameraManual(values: ManualValues): Promise<void>;
     downloadUpdate(url: string, sha256: string, size: number): Promise<string>;
     updateProgress(): Promise<number>;
     stopUpdate(): Promise<void>;
-    installUpdate(name: string): Promise<'started' | 'permission'>;
+    installUpdate(name: string, other: boolean): Promise<'started' | 'permission'>;
+    /** Words of Android about the last failed installation, Android only. */
+    updateTrouble?(): Promise<string>;
+    /** Another app plays music now. */
+    musicActive?(): boolean;
     cleanUpdate(): Promise<void>;
     findPlace(language: string): Promise<FoundPlace>;
     listenShutter(on: boolean): Promise<void>;
@@ -134,13 +147,22 @@ export const RetroExport = {
     get canFocusAt() { return !!native().focusAt; },
     focusAt: async (device: string, x: number, y: number, keepLight: boolean) => { await native().focusAt?.(device, x, y, keepLight); },
     playSound: async (uri: string) => { await native().playSound?.(uri); },
+    /** iPhone: a tune that does not take the microphone away from the recording. */
+    get hasTune() { return !!native().tunePlay; },
+    tunePlay: async (uri: string, atMs: number) => { await native().tunePlay?.(uri, atMs); },
+    tunePause: async () => { await native().tunePause?.(); },
+    tuneClose: async () => { await native().tuneClose?.(); },
     /** Apple Watch app; nothing happens where there is none. */
     get hasWatchApp() { return !!native().tellWatch; },
     tellWatch: async (state: WatchState) => { await native().tellWatch?.(state); },
+    eyesOf: (uri: string) => need(native().eyesOf?.(uri)),
+    sendToAi: (uri: string, text: string, app: string) => need(native().sendToAi?.(uri, text, app)),
     downloadUpdate: (url: string, sha256: string, size: number) => native().downloadUpdate(url, sha256, size),
     updateProgress: () => native().updateProgress(),
     stopUpdate: () => native().stopUpdate(),
-    installUpdate: (name: string) => native().installUpdate(name),
+    installUpdate: (name: string, other = false) => native().installUpdate(name, other),
+    musicActive: (): boolean => { try { return native().musicActive?.() ?? false; } catch { return false; } },
+    updateTrouble: async (): Promise<string> => await native().updateTrouble?.() ?? '',
     cleanUpdate: () => native().cleanUpdate(),
     findPlace: (language: string) => native().findPlace(language),
     /** Volume keys, Bluetooth buttons, headsets and the media buttons of a watch. */

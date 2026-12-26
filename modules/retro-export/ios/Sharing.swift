@@ -14,6 +14,14 @@ enum Sharing {
     if direct { sheet.excludedActivityTypes = [.addToReadingList, .airDrop, .assignToContact, .copyToPasteboard, .mail, .markupAsPDF, .message, .openInIBooks, .print, .saveToCameraRoll] }
     return sheet
   }
+  /// A photo with a ready request for an AI app. iPhone lets nobody open the app of one's choice, so the person picks it in the sheet.
+  static func request(_ photo: URL, _ text: String, _ done: @escaping (Bool) -> Void) -> UIActivityViewController {
+    let sheet = UIActivityViewController(activityItems: [photo, text], applicationActivities: nil)
+    var told = false
+    // The sheet may report more than once: first about an app that was left, then about itself.
+    sheet.completionWithItemsHandler = { _, completed, _, _ in if !told { told = true; done(completed) } }
+    return sheet
+  }
   /// Instagram takes a film only from the gallery, by its number there. Runs away from the main thread: the gallery may ask for permission.
   static func instagram(_ file: URL, _ files: MediaFiles) throws -> URL? {
     let number = try files.galleryNumber(file)

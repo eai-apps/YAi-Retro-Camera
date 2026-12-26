@@ -1,5 +1,5 @@
 import { Asset } from 'expo-asset';
-import { BlendMode, ClipOp, FilterMode, ImageFormat, MipmapMode, PaintStyle, SkCanvas, SkImage, SkSurface, SkTypeface, Skia, TileMode } from '@shopify/react-native-skia';
+import { AlphaType, BlendMode, ClipOp, ColorType, FilterMode, ImageFormat, MipmapMode, PaintStyle, SkCanvas, SkImage, SkSurface, SkTypeface, Skia, TileMode } from '@shopify/react-native-skia';
 import { CameraProfile, Paper } from '../cameras/types';
 import { fontFiles } from '../ui/fonts';
 import type { DuoLayout } from '../../modules/retro-export';
@@ -7,6 +7,7 @@ import { duoPlaces } from './duo';
 import { locale, tr } from '../i18n';
 import { Adjust, Aspect, aspectRatio, centreCrop, effectValues, LensId, lookFor } from './effect';
 import { Backdrop, paintBackdrop } from './backdrop';
+import { curveAt, curveMoved, EDIT_SKSL, EditPlan, editValues, frameOf, TILT, touchesColour } from './edit';
 import { filmProgram } from './films';
 import { drawOldFrame, oldFrames } from './frames';
 import { counterText, daySeconds, isQuartzDate, StampLines, Ticks, TickSlot, unitSlot } from './stampText';
@@ -194,23 +195,27 @@ export interface DevelopOptions {
     backdrop?: Backdrop;
     aspect: Aspect;
     stamp: StampLines | null;
+    /** Hand editing of the negative; then the whole negative is on the table and the frame is the person's own. */
+    edit?: EditPlan;
     /** Second exposure on the same frame. */
     secondUri?: string;
     longSide: number;
     /** Same number gives the same grain, dust and leak. */
     seed: number;
 }
-/** Exposes one negative through a camera. */
-export async function developFrame(uri: string, options: DevelopOptions): Promise<SkImage> {
-    if (options.stamp) await loadFaces();
+/** The negative on the table: turned upright, cut to the frame, with its new background or second exposure. */
+export async function exposeNegative(uri: string, options: Pick<DevelopOptions, 'aspect' | 'edit' | 'longSide' | 'maskUri' | 'backdrop' | 'secondUri'>): Promise<SkImage> {
     const source = await loadImage(uri);
     const portrait = source.height() >= source.width();
     let ratio = aspectRatio(options.aspect);
     // A landscape shot keeps its side: 3:4 becomes 4:3.
     if (!portrait && ratio < 1) ratio = 1 / ratio;
+    if (options.edit) ratio = source.width() / source.height();
     const crop = centreCrop(source.width(), source.height(), ratio);
     const cw = source.width() * crop[2], ch = source.height() * crop[3];
-    const scale = Math.min(1, options.longSide / Math.max(cw, ch));
+    const left = options.edit?.crop, sides = options.edit && options.edit.turn % 2 ? [ch, cw] : [cw, ch];
+    // A small piece of the negative keeps its own pixels, but the whole never outgrows the memory of the phone.
+    const scale = Math.min(1, options.longSide / Math.max(sides[0] * (left?.[2] ?? 1), sides[1] * (left?.[3] ?? 1)), 4608 / Math.max(cw, ch));
     const w = Math.max(2, Math.round(cw * scale)), h = Math.max(2, Math.round(ch * scale));
     const frame = surface(w, h), canvas = frame.getCanvas(), paint = Skia.Paint();
     const place = (image: SkImage) => {
@@ -243,20 +248,132 @@ export async function developFrame(uri: string, options: DevelopOptions): Promis
         hold.setColor(Skia.Color('#D8D8D8'));
         canvas.drawRect(Skia.XYWHRect(0, 0, w, h), hold);
     }
-    if (options.stamp) drawStamp(canvas, w, h, options.stamp);
-    const exposed = take(frame);
-    const numbers = lookFor(options.camera.filterConfig, options);
+    return take(frame);
+}
+let editor: NonNullable<ReturnType<typeof Skia.RuntimeEffect.Make>> | undefined;
+/** Small blurred copy; the shader stretches it back. */
+function blurred(from: SkImage, longSide: number, sigma: number): SkImage {
+    const k = Math.min(1, longSide / Math.max(from.width(), from.height())), w = Math.max(2, Math.round(from.width() * k)), h = Math.max(2, Math.round(from.height() * k));
+    const small = surface(w, h), whole = Skia.XYWHRect(0, 0, w, h);
+    small.getCanvas().drawImageRectOptions(from, Skia.XYWHRect(0, 0, from.width(), from.height()), whole, FilterMode.Linear, MipmapMode.Linear, Skia.Paint());
+    // The same part of the picture at any size: the preview must not lie about the print.
+    const plain = take(small), made = surface(w, h), paint = Skia.Paint(), soft = sigma * Math.max(w, h) / longSide;
+    paint.setImageFilter(Skia.ImageFilter.MakeBlur(soft, soft, TileMode.Clamp, null));
+    made.getCanvas().drawImage(plain, 0, 0, paint);
+    const result = take(made);
+    plain.dispose();
+    return result;
+}
+/** Removes specks: a soft-edged patch from nearby covers each of them. */
+function heal(from: SkImage, plan: EditPlan): SkImage {
+    const w = from.width(), h = from.height(), made = surface(w, h), c = made.getCanvas();
+    c.drawImage(from, 0, 0);
+    for (const s of plan.spots) {
+        const x = s.x * w, y = s.y * h, r = s.r * Math.min(w, h), box = Skia.XYWHRect(x - r, y - r, r * 2, r * 2), patch = Skia.Paint(), edge = Skia.Paint();
+        patch.setColorFilter(Skia.ColorFilter.MakeMatrix([1, 0, 0, 0, s.shift[0], 0, 1, 0, 0, s.shift[1], 0, 0, 1, 0, s.shift[2], 0, 0, 0, 1, 0]));
+        c.saveLayer(undefined, box);
+        c.drawImageRectOptions(from, Skia.XYWHRect(x - r + s.dx * w, y - r + s.dy * h, r * 2, r * 2), box, FilterMode.Linear, MipmapMode.None, patch);
+        edge.setBlendMode(BlendMode.DstIn);
+        edge.setShader(Skia.Shader.MakeRadialGradient(Skia.Point(x, y), r, [Skia.Color('#000000FF'), Skia.Color('#000000FF'), Skia.Color('#00000000')], [0, .62, 1], TileMode.Clamp));
+        c.drawRect(box, edge);
+        c.restore();
+    }
+    return take(made);
+}
+/** The flash of an old compact camera comes back from the bottom of the eye. The glow is added to the pupil, so the catchlight stays white. */
+function redden(from: SkImage, eyes: EditPlan['eyes']): SkImage {
+    const w = from.width(), h = from.height(), made = surface(w, h), c = made.getCanvas();
+    c.drawImage(from, 0, 0);
+    for (const e of eyes) {
+        const x = e.x * w, y = e.y * h, r = Math.max(1, e.r * Math.min(w, h)), glow = Skia.Paint();
+        glow.setBlendMode(BlendMode.Screen);
+        glow.setShader(Skia.Shader.MakeRadialGradient(Skia.Point(x, y), r, [Skia.Color('#FF5A3CFF'), Skia.Color('#E8281CFF'), Skia.Color('#B0140FE0'), Skia.Color('#70000000')], [0, .45, .74, 1], TileMode.Clamp));
+        c.drawCircle(x, y, r, glow);
+    }
+    return take(made);
+}
+/** Light and colour. */
+function tone(from: SkImage, plan: EditPlan): SkImage {
+    if (!editor) { const made = Skia.RuntimeEffect.Make(EDIT_SKSL); if (!made) throw new Error('Не удалось подготовить редактор'); editor = made; }
+    const w = from.width(), h = from.height(), soft = blurred(from, 900, 5), wide = blurred(from, 300, 7), bytes = new Uint8Array(1024);
+    for (let i = 0; i < 256; i++) { const v = Math.round((curveMoved(plan) ? curveAt(plan.curve, i / 255) : i / 255) * 255); bytes.set([v, v, v, 255], i * 4); }
+    const lut = Skia.Image.MakeImage({ width: 256, height: 1, alphaType: AlphaType.Opaque, colorType: ColorType.RGBA_8888 }, Skia.Data.fromBytes(bytes), 1024);
+    if (!lut) throw new Error('Не удалось подготовить редактор');
+    const read = (i: SkImage, filter = FilterMode.Linear) => i.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, filter, MipmapMode.None), paint = Skia.Paint(), made = surface(w, h);
+    paint.setShader(editor.makeShaderWithChildren(editValues(plan, w, h, soft.width(), soft.height(), wide.width(), wide.height()), [read(from), read(soft), read(wide), read(lut, FilterMode.Nearest)]));
+    made.getCanvas().drawRect(Skia.XYWHRect(0, 0, w, h), paint);
+    const result = take(made);
+    [soft, wide, lut].forEach(i => i.dispose());
+    return result;
+}
+/** Everything the person changed by hand, without letters: those lie on top of the film. The given picture stays alive. */
+export function editNegative(base: SkImage, plan: EditPlan): SkImage {
+    let now = base;
+    const next = (made: SkImage) => { if (now !== base) now.dispose(); now = made; };
+    if (plan.spots.length) next(heal(now, plan));
+    if (plan.eyes?.length) next(redden(now, plan.eyes));
+    if (touchesColour(plan)) next(tone(now, plan));
+    const { W, H, zoom } = frameOf(plan, now.width(), now.height()), [x, y, w, h] = plan.crop, made = surface(Math.max(2, W * w), Math.max(2, H * h)), c = made.getCanvas(), paint = Skia.Paint();
+    paint.setAntiAlias(true);
+    c.translate((.5 - x) * W, (.5 - y) * H);
+    c.rotate(plan.tilt * TILT, 0, 0);
+    c.scale(zoom * (plan.flip ? -1 : 1), zoom);
+    c.rotate(plan.turn * 90, 0, 0);
+    c.drawImageOptions(now, -now.width() / 2, -now.height() / 2, FilterMode.Linear, MipmapMode.Linear, paint);
+    next(take(made));
+    return now;
+}
+/** The edited picture before any film. */
+export async function editedNegative(shot: { negativeUri: string; aspect: Aspect; edit?: EditPlan; secondUri?: string }, longSide: number): Promise<SkImage> {
+    const base = await exposeNegative(shot.negativeUri, { aspect: shot.aspect, edit: shot.edit, secondUri: shot.secondUri, longSide });
+    if (!shot.edit) return base;
+    const made = editNegative(base, shot.edit);
+    if (made !== base) base.dispose();
+    return made;
+}
+/** Lays the camera's film over a finished frame. The given picture stays alive. */
+export function throughFilm(exposed: SkImage, options: Pick<DevelopOptions, 'camera' | 'strength' | 'exposure' | 'adjust' | 'lens' | 'jolt' | 'seed'>): SkImage {
+    const w = exposed.width(), h = exposed.height(), numbers = lookFor(options.camera.filterConfig, options);
     // Stains and folds lie differently on every print and stay the same when it is printed again.
     if (numbers.aged || numbers.wear || numbers.plate) numbers.seed = options.seed % 97 + 1;
-    const look = filmProgram(effectValues(numbers));
-    const film = Skia.Paint();
+    const look = filmProgram(effectValues(numbers)), film = Skia.Paint();
     const child = exposed.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.None);
     film.setShader(look.effect.makeShaderWithChildren([w, h, w, h, 0, 0, 1, 1, 0, 0, (options.seed % 997) / 7, ...look.live], [child]));
     const print = surface(w, h);
     print.getCanvas().drawRect(Skia.XYWHRect(0, 0, w, h), film);
-    const result = take(print);
+    return take(print);
+}
+/** Letters over the picture. */
+export async function writeWords(from: SkImage, words: EditPlan['words']): Promise<SkImage> {
+    if (!words.length) return from;
+    await loadFaces();
+    const w = from.width(), h = from.height(), made = surface(w, h), c = made.getCanvas();
+    c.drawImage(from, 0, 0);
+    for (const t of words) {
+        // Long words shrink instead of leaving the picture.
+        const wide = Skia.Font(faces[t.face], 100).getTextWidth(t.text) / 100, size = Math.min(t.size * w, w * .94 / Math.max(.1, wide)), half = wide * size / 2;
+        const x = Math.max(half + w * .02, Math.min(w - half - w * .02, t.x * w)), y = Math.max(size, Math.min(h - size * .3, t.y * h + size * .35));
+        text(c, t.text, x + size * .03, y + size * .03, size, t.face, '#00000080', 'center');
+        text(c, t.text, x, y, size, t.face, t.color, 'center');
+    }
+    from.dispose();
+    return take(made);
+}
+/** Exposes one negative through a camera. */
+export async function developFrame(uri: string, options: DevelopOptions): Promise<SkImage> {
+    if (options.stamp) await loadFaces();
+    let exposed = await exposeNegative(uri, options);
+    if (options.edit) { const made = editNegative(exposed, options.edit); if (made !== exposed) exposed.dispose(); exposed = made; }
+    if (options.stamp) {
+        const marked = surface(exposed.width(), exposed.height());
+        marked.getCanvas().drawImage(exposed, 0, 0);
+        drawStamp(marked.getCanvas(), exposed.width(), exposed.height(), options.stamp);
+        exposed.dispose();
+        exposed = take(marked);
+    }
+    const result = throughFilm(exposed, options);
     exposed.dispose();
-    return result;
+    return options.edit ? writeWords(result, options.edit.words) : result;
 }
 const PAPER = '#F4F0E4';
 function sheet(w: number, h: number, color: string) {

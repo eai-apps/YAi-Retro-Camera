@@ -36,7 +36,17 @@ if (machine) Promise.all([engine(), import('./studio/picture.js'), faces()]).the
 
 // First screen. The library is heavy, so it comes after the text.
 const strip = $('#reel');
-if (strip) Promise.all([import('./reel.js'), picture('/assets/frames.webp'), document.fonts?.load('600 19px Onest').catch(() => 0)]).then(([m, image]) => { m.reel(strip, image, still); strip.classList.add('on'); }).catch(e => console.warn('reel', e));
+if (strip) Promise.all([import('./reel.js'), picture('/assets/frames.webp'), document.fonts?.load('600 19px Onest').catch(() => 0)]).then(([m, image]) => {
+  const film = m.reel(strip, image, still), years = $('#years');
+  if (years && !still) { years.className = 'years'; years.innerHTML = [...years.textContent].map(d => `<span><b style="--d:${d}">${[...'0123456789'].map(n => `<i>${n}</i>`).join('')}</b></span>`).join(''); }
+  const drums = $$('#years b'), turn = y => { String(y).split('').forEach((d, i) => drums[i].style.setProperty('--d', d)); film.era(y); };
+  strip.classList.add('on');
+  if (still || !drums.length) return;
+  // The year rolls back from today to 1988, and then the film travels on by itself while the first screen is in sight.
+  const stops = [1988, 1924, 1955, 1974, 1988, 1997, 2004]; let at = 0;
+  turn(new Date().getFullYear()); setTimeout(() => turn(1988), 1100);
+  setInterval(() => { if (document.hidden || scrollY > innerHeight * .7) return; at = (at + 1) % stops.length; turn(stops[at]); }, 5200);
+}).catch(e => console.warn('reel', e));
 
 // Live viewfinder.
 const finder = $('#finder');
@@ -49,9 +59,21 @@ if (finder) engine().then(async data => {
   const place = async id => { const image = await picture(`/assets/place-${id}.webp`); stop(); film.look.yaw = spots[id]; film.look.pitch = .05; film.show(image, 'room'); dirty = true; $$('[data-place]').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === id)); };
   const stop = () => { stream?.getTracks().forEach(t => t.stop()); stream = undefined; $('#mine').setAttribute('aria-pressed', 'false'); $('#photo').removeAttribute('data-on'); };
   const loose = () => $$('[data-place]').forEach(b => b.setAttribute('aria-pressed', 'false'));
-  const pick = id => { camera = cameras.find(c => c.id === id); name.textContent = camera.name; note.textContent = camera.note; rec.hidden = camera.kind !== 'tape'; dirty = true; $$('.look').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); };
+  const held = $('#held'), wink = $('.blink', finder);
+  const pick = id => { camera = cameras.find(c => c.id === id); name.textContent = camera.name; note.textContent = camera.note; rec.hidden = camera.kind !== 'tape'; dirty = true; $$('.look').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+    // The finder wears the camera's own colours, and its body stands next to it.
+    const own = $(`.look[data-id="${id}"]`); if (!own) return;
+    const [plate, , leather] = own.dataset.skin.split(','), body = $('i.body', own); finder.style.setProperty('--plate', plate); finder.style.setProperty('--leather', leather);
+    held.hidden = !body; if (body) held.style.backgroundPosition = body.style.backgroundPosition;
+    if (!still) for (const e of [held, wink]) { e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); } };
+  const group = n => { $$('[data-group]').forEach(x => x.setAttribute('aria-pressed', x.dataset.group === String(n))); $$('.look').forEach(l => { l.hidden = l.dataset.set !== String(n); }); };
   $$('.look').forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
-  $$('[data-group]').forEach(b => b.addEventListener('click', () => { $$('[data-group]').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.look').forEach(l => { l.hidden = l.dataset.set !== b.dataset.group; }); $('.looks').scrollTo({ left: 0, top: 0 }); }));
+  $$('[data-pick]').forEach(b => b.addEventListener('click', () => { const own = $(`.look[data-id="${b.dataset.pick}"]`); guide = false; group(own.dataset.set); pick(b.dataset.pick); own.scrollIntoView({ block: 'nearest', inline: 'center' }); $('#try').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }));
+  // Until somebody touches it, the finder shows by itself what it can do.
+  const tour = ['film-8', 'infra-69', 'vhs-80', 'red-84', 'noir-47', 'violet-14', 'golden-77', 'silent-20', 'neon-84']; let guide = !still, stop_ = 0;
+  $('#try').addEventListener('pointerdown', () => { guide = false; }, { passive: true }); $('#try').addEventListener('keydown', () => { guide = false; });
+  setInterval(() => { if (!guide || !seen || document.hidden) return; stop_ = (stop_ + 1) % tour.length; const own = $(`.look[data-id="${tour[stop_]}"]`); group(own.dataset.set); pick(tour[stop_]); }, 4200);
+  $$('[data-group]').forEach(b => b.addEventListener('click', () => { group(b.dataset.group); $('.looks').scrollTo({ left: 0, top: 0 }); }));
   $$('[data-place]').forEach(b => b.addEventListener('click', () => place(b.dataset.place)));
   $('#mine').addEventListener('click', async () => {
     if (stream) { place('canal'); return; }
@@ -130,3 +152,28 @@ if (meta) fetch('https://raw.githubusercontent.com/eai-apps/YAi-Retro-Camera/ota
   if (!/^[\d.]{3,12}$/.test(v.version) || !/^[0-9a-f]{64}$/.test(v.sha256)) return;
   meta.textContent = words.getMeta.replace('{}', v.version).replace('{}', Math.round(v.size / 1e6)); $('#sum').textContent = v.sha256; $('#sum-box').hidden = false;
 }).catch(() => undefined);
+
+// A hundred looks: the text is copied, the picture is made on the person's own page of ChatGPT, Gemini or Flow.
+const looks100 = $('#prompts');
+if (looks100) {
+  const told = $('#told'), file = $('#own-photo'), where = () => $('#where [aria-pressed=true]'); let timer, waiting = '', mine = null;
+  const say = text => { told.textContent = text; told.hidden = false; clearTimeout(timer); timer = setTimeout(() => { told.hidden = true; }, 5000); };
+  const show = kind => { if (!$(`[data-kind="${kind}"]`)) return; $$('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind)); $$('.recipe').forEach(c => { c.hidden = c.dataset.group !== kind; }); };
+  const choose = id => { const b = $(`[data-where="${id}"]`); if (!b) return; $$('#where button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-act=go] span').forEach(s => { s.textContent = `${s.dataset.text ??= s.textContent} ${b.textContent}`; }); try { localStorage.setItem('ai', id); } catch { /* private window */ } };
+  let last = 'chatgpt'; try { last = localStorage.getItem('ai') || last; } catch { /* private window */ } choose(last);
+  $('#where').addEventListener('click', e => { const b = e.target.closest('[data-where]'); if (b) choose(b.dataset.where); });
+  $('#kinds').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b) return; show(b.dataset.kind); history.replaceState(null, '', `#${b.dataset.kind}`); if ($('#recipes').getBoundingClientRect().top < 0) $('#kinds').scrollIntoView(); });
+  const arrive = () => { const at = decodeURIComponent(location.hash.slice(1)), one = at.startsWith('p-') && document.getElementById(at); if (one) { show(one.dataset.group); one.scrollIntoView({ block: 'center' }); } else if (at) { show(at); if ($(`[data-kind="${CSS.escape(at)}"]`)) $('#kinds').scrollIntoView(); } };
+  arrive(); addEventListener('hashchange', arrive);
+  const copy = async text => { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } };
+  // Phones can hand a photo and a text to an installed app; the photo does not pass through us.
+  const can = (() => { try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({ files: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
+  if (can) $$('[data-act=photo]').forEach(b => { b.hidden = false; });
+  const share = async () => { try { await copy(waiting); await navigator.share({ files: [mine], text: waiting }); mine = null; say(told.dataset.share); } catch (e) { if (e.name === 'NotAllowedError') say(told.dataset.again); else mine = null; } };
+  file.addEventListener('change', () => { mine = file.files[0] ?? null; file.value = ''; if (mine) void share(); });
+  $('#recipes').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const text = $('details p', b.closest('.recipe')).textContent;
+    if (b.dataset.act === 'photo') { waiting = text; if (mine) void share(); else file.click(); return; }
+    void copy(text).then(() => say(told.dataset.done)); if (b.dataset.act === 'go') window.open(where().dataset.url, '_blank', 'noopener');
+  });
+}

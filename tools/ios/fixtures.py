@@ -10,8 +10,10 @@ for i, (name, ms, camera) in enumerate([('one', 2000, 'vhs-80'), ('two', 1500, '
     chunks.append(dict(id=f'c{i}', uri=f'{uri}chunks/{name}.mp4', cameraId=camera, strength=1, durationMs=ms, fileSizeBytes=(source / f'chunks/{name}.mp4').stat().st_size, hasAudio=True, width=720, height=1280, createdAt=now - (3 - i) * 60000, place='Берлин', event='С Новым годом', cine=.7, tapeMs=i * 2000))
 (target / 'current.json').write_text(json.dumps(dict(sessionId='s1', createdAt=1, cameraProfileId='film-8', totalDurationMs=3500, picks=True, chunks=chunks)))
 items = []
+person = pathlib.Path(__file__).resolve().parents[2] / 'modules/retro-export/android/src/androidTest/assets/person.jpg'
 for i, camera in enumerate(['golden-77', 'polaroid', 'noir-400', 'techni-55', 'tv-79', 'fish-85', 'cam-94', 'film-8']):
-    shutil.copy(photo, target / f'photos/n{i}.jpg'); shutil.copy(photo, target / f'prints/p{i}.jpg')
+    # The first print shows a face: red eyes are looked for on it.
+    for place in (f'photos/n{i}.jpg', f'prints/p{i}.jpg'): shutil.copy(photo if i else person, target / place)
     items.append(dict(id=f'p{i}', negativeUri=f'{uri}photos/n{i}.jpg', printUri=f'{uri}prints/p{i}.jpg', cameraId=camera, strength=1, exposure=0, aspect='3:4', paper='none', caption='', stamp=None, seed=5, createdAt=now - i * 3600000, saved=True))
 (target / 'doc_lab.json').write_text(json.dumps(dict(version=1, items=items)))
 (target / 'settings.json').write_text(json.dumps(dict(welcomed=True, cameraId='film-8', mode='photo', quality='720', place=dict(mode='text', text='Берлин'))))

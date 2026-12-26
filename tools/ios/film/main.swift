@@ -73,6 +73,28 @@ func upright(_ info: [String: Any], _ name: String, _ w: Int, _ h: Int, _ ms: In
   demand(abs(number(info, "durationMs") - ms) < 130, "\(name): length, expected \(ms)")
   demand(seen.0[0] > 140 && seen.0[2] < 90 && seen.1[2] > 140 && seen.1[0] < 90, "\(name): must stand upright")
 }
+// The tune plays while the microphone stays open, music of other apps goes on, and a pause keeps the place.
+do {
+  let tune = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("assets/music/disco.m4a"), player = TunePlayer(), session = AVAudioSession.sharedInstance()
+  // A film was watched before: the phone stands on "playback only".
+  try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+  try player.play(tune, at: 3)
+  Thread.sleep(forTimeInterval: 1)
+  let first = player.place
+  print("tune", first, session.category.rawValue, session.mode.rawValue, session.categoryOptions.rawValue)
+  demand(session.category == .playAndRecord && session.mode == .videoRecording, "the microphone must stay open under the tune")
+  demand(session.categoryOptions.contains([.mixWithOthers, .defaultToSpeaker]) && !session.categoryOptions.contains(.duckOthers), "other music must go on")
+  demand(player.isPlaying && first > 3.4 && first < 5, "the tune must run from its place")
+  player.pause()
+  let held = player.place
+  Thread.sleep(forTimeInterval: 0.6)
+  demand(!player.isPlaying && abs(player.place - held) < 0.05, "a pause must hold the tune")
+  try player.play(tune, at: held)
+  Thread.sleep(forTimeInterval: 0.5)
+  demand(player.isPlaying && player.place > held, "the tune must go on")
+  player.close()
+  print("tune plays, waits and goes on")
+} catch { print("FAILED: tune", error.localizedDescription, error); exit(1) }
 do {
   let one = try film("one", 1280, 720, seconds: 2), two = try film("two", 1280, 720, seconds: 1.5), small = try film("small", 640, 360, seconds: 1)
   try upright(files.inspect(files.privateFile(one)), "recording", 720, 1280, 2000)

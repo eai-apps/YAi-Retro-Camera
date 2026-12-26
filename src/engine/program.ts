@@ -5,11 +5,11 @@ const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uSlip', 'uPixel'
 const BASIC = /^u(Exposure|Warmth|Tint|Contrast|Saturation|Lut\d|GrainScale|GrainSpeed)$/;
 /** Ready filters of the ordinary camera: colour only, no grain, no optics that read many pixels. */
 const COLOUR = /^u(Sh[RGB]|Hi[RGB]|Mono|Dens|Skin|Sharpen|Soft|Vignette|Halation|Bloom)$/;
-/** Damage of an old reel always comes together, so all old reels share one program. */
-const OLD = ['uBurn', 'uEdge', 'uStain'];
+/** Damage of an old reel and the sun in its lens always come together, so all old reels share one program. */
+const OLD = ['uBurn', 'uEdge', 'uStain', 'uSun'];
 /** Age of a paper print and processes older than film: they come together and share one program. */
 const PRINT = ['uDyeC', 'uDyeM', 'uDyeY', 'uPaper', 'uAged', 'uWear', 'uSilk', 'uSeed', 'uPlate', 'uStarch', 'uDots', 'uHand'];
-const RARE = ['uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uHdr', 'uStreak', 'uBlock', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
+const RARE = ['uHare', 'uLeaves', 'uFish', 'uFold', 'uPrism', 'uStar', 'uGel', 'uHue', 'uInfra', 'uHeat', 'uCrt', 'uBeauty', 'uHdr', 'uStreak', 'uBlock', 'uJoltA', 'uJoltB', 'uJoltC', 'uMove', 'uLength', 'uEnter', 'uLeave'];
 /**
  * For the live picture: most cameras share one compiled program, so changing the camera does not stop the viewfinder.
  * Compiling holds camera frames; on a slow GPU (Android 10 emulator, run 12) that made the phone's camera fail.

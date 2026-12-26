@@ -69,11 +69,21 @@ do {
   let root = URL(fileURLWithPath: CommandLine.arguments[2])
   let all = try checkCameras(list: URL(fileURLWithPath: CommandLine.arguments[3]), root: root, sheet: folder.appendingPathComponent("cameras.png"))
   print("cameras", all.count, "furthest from Android:", all.worst, all.difference)
-  demand(all.count == 84 && all.difference < 16, "a camera looks different from Android")
+  demand(all.count == 94 && all.difference < 16, "a camera looks different from Android")
   let wrong = try checkScenes(root: root)
   demand(wrong.isEmpty, "not recognised: \(wrong)")
 } catch { print("FAILED:", error); exit(1) }
 print("every camera looks like on Android")
+
+// Living light: the viewfinder and photos are drawn by Skia, finished films by Metal. The sun must stand in the same place at the same second.
+do {
+  let root = URL(fileURLWithPath: CommandLine.arguments[2]), drawn = URL(fileURLWithPath: CommandLine.arguments[4])
+  let light = try checkCameras(list: drawn.appendingPathComponent("light.json"), root: root, sheet: folder.appendingPathComponent("light.png"), drawn: drawn)
+  print("living light", light.count, "furthest from the viewfinder:", light.worst, light.difference)
+  demand(light.count == 14 && light.difference < 6, "a film has another light than its viewfinder")
+  if let wrong = try checkEyes(root: root, folder: folder) { demand(false, wrong) }
+} catch { print("FAILED:", error); exit(1) }
+print("living light and red eyes work")
 
 // Cinema effect: behind a person the wall melts, the person stays; without people nothing changes.
 do {

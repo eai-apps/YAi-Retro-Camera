@@ -1,0 +1,121 @@
+# What came with 1.6.0 and 1.7.0: the photo editor, living light, red eyes, two cameras changing places, filming to a tune.
+appId: com.eai.retrocamera
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
+- tapOn: "Лаборатория"
+- extendedWaitUntil: { visible: "Из галереи", timeout: 10000 }
+- waitForAnimationToEnd
+- tapOn: { text: "Снимок, .*", index: 0 }
+- extendedWaitUntil: { visible: "Закрыть снимок", timeout: 10000 }
+- waitForAnimationToEnd
+- tapOn: "Редактор"
+- extendedWaitUntil: { visible: "Снимок в редакторе", timeout: 60000 }
+- waitForAnimationToEnd
+- tapOn: "Авто"
+- waitForAnimationToEnd
+- takeScreenshot: a-edit-light
+- tapOn: "Цвет"
+- extendedWaitUntil: { visible: "Сочность", timeout: 10000 }
+- tapOn: "Кадр"
+- extendedWaitUntil: { visible: "Весь негатив", timeout: 10000 }
+- tapOn: "1:1"
+- tapOn: "Повернуть"
+- waitForAnimationToEnd
+- takeScreenshot: b-edit-crop
+- tapOn: "Отменить правку"
+- tapOn: "Стереть"
+- extendedWaitUntil: { visible: "Нажми на пятно.*", timeout: 10000 }
+- tapOn: "Снимок в редакторе"
+- extendedWaitUntil: { visible: "Вернуть всё убранное", timeout: 20000 }
+- swipe: { from: { text: "Стереть" }, direction: LEFT }
+- tapOn: "Точечно"
+- extendedWaitUntil: { visible: "Нажми на лицо.*", timeout: 10000 }
+- tapOn: "Снимок в редакторе"
+- extendedWaitUntil: { visible: "Точка 1", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: c-edit-point
+- tapOn: "Кривая"
+- extendedWaitUntil: { visible: "Выпрямить", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: d-edit-curve
+- scrollUntilVisible: { element: "Оттенки", direction: RIGHT, timeout: 30000 }
+- tapOn: "Оттенки"
+- extendedWaitUntil: { visible: "Зелёный", timeout: 10000 }
+- swipe: { from: { text: "Оттенки" }, direction: LEFT }
+- tapOn: "Размытие"
+- extendedWaitUntil: { visible: "Нажми на то, что должно.*", timeout: 10000 }
+- tapOn: "Снимок в редакторе"
+- extendedWaitUntil: { visible: "Без размытия", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: e-edit-blur
+- tapOn: "Без размытия"
+- tapOn: "Текст"
+- tapOn: "Новая надпись"
+- extendedWaitUntil: { visible: "Слова на снимке", timeout: 10000 }
+- tapOn: "Слова на снимке"
+- waitForAnimationToEnd
+# The keyboard must not lie on the field.
+- assertVisible: "Слова на снимке"
+- takeScreenshot: f-edit-words
+- inputText: " 88"
+- pressKey: Enter
+- waitForAnimationToEnd
+- tapOn: "Красные глаза"
+- extendedWaitUntil: { visible: "Найти глаза", timeout: 10000 }
+- tapOn: "Найти глаза"
+- extendedWaitUntil: { visible: "Убрать красные глаза", timeout: 60000 }
+- waitForAnimationToEnd
+- takeScreenshot: g-edit-eyes
+- tapOn: "Сохранить правки"
+- extendedWaitUntil: { notVisible: "Сохранить правки", timeout: 120000 }
+- waitForAnimationToEnd
+- takeScreenshot: h-edited
+- tapOn: "Изменить"
+- extendedWaitUntil: { visible: "Готовый снимок", timeout: 20000 }
+- scrollUntilVisible: { element: "Солнце в объективе", direction: DOWN, timeout: 40000 }
+- waitForAnimationToEnd
+- tapOn: "Солнце в объективе"
+- extendedWaitUntil: { notVisible: "Печатаем заново", timeout: 120000 }
+- waitForAnimationToEnd
+- takeScreenshot: i-sun
+- tapOn: "Назад к камере"
+- extendedWaitUntil: { visible: "Закрыть снимок", timeout: 10000 }
+- tapOn: "Закрыть снимок"
+- waitForAnimationToEnd
+- tapOn: "Назад к камере"
+- waitForAnimationToEnd
+# Two cameras: the simulator films by turns, the little picture and the keys are the same.
+- swipe: { from: { text: "Рамка" }, direction: LEFT }
+- tapOn: "Две камеры"
+- extendedWaitUntil: { visible: "Вид и ты в одном кадре", timeout: 10000 }
+- tapOn: { text: "Две камеры", below: "Вид и ты в одном кадре", rightOf: "Выключено" }
+- extendedWaitUntil: { visible: "Как расположить", timeout: 10000 }
+- tapOn: "Закрыть панель"
+- extendedWaitUntil: { visible: "Здесь будешь ты", timeout: 30000 }
+- waitForAnimationToEnd
+- takeScreenshot: j-duo-bar
+- tapOn: "Здесь будешь ты"
+- waitForAnimationToEnd
+- takeScreenshot: k-duo-small
+- tapOn: "Поменять картинки местами"
+- waitForAnimationToEnd
+- takeScreenshot: l-duo-key
+- tapOn: "Поменять картинки местами"
+- tapOn: "Переставить окошко"
+- waitForAnimationToEnd
+- tapOn: "Выключить вторую камеру"
+- waitForAnimationToEnd
+- tapOn: "Видео"
+- waitForAnimationToEnd
+- tapOn: "Музыка"
+- extendedWaitUntil: { visible: "Музыка из другого плеера", timeout: 10000 }
+- tapOn: "Диско"
+- extendedWaitUntil: { visible: "Звук вокруг", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: m-tune
+- tapOn: "Закрыть панель"
+- waitForAnimationToEnd
+- tapOn: "Фото"
+- waitForAnimationToEnd

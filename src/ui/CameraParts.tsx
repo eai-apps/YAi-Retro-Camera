@@ -11,7 +11,8 @@ import { art } from './art';
 import { looks } from './looks';
 import { DuoLayout } from '../../modules/retro-export';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Chip, Chips, clock, Field, Glass, T, table, useRoom } from './kit';
+import { Chip, Chips, clock, Field, Glass, IconName, T, table, useRoom } from './kit';
+import { MusicPicker } from './Tuning';
 import { taskOf } from '../features/extras';
 import { useElapsed } from './ticking';
 
@@ -123,10 +124,31 @@ export function WordsDrawer({ settings, update, camera, looking, onFind }: { set
 }
 export const duoLayouts: { id: DuoLayout; label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [{ id: 'pip', label: 'Окошко в углу', icon: 'albums-outline' }, { id: 'round', label: 'Кружок', icon: 'ellipse-outline' }, { id: 'rows', label: 'Пополам: сверху и снизу', icon: 'reorder-two-outline' }, { id: 'sides', label: 'Пополам: рядом', icon: 'pause-outline' }];
 /** Two cameras in one picture. */
+/** Swaps the two pictures, moves the small one and switches the second camera off without opening the panel. */
+export function DuoBar({ duo, locked, side, onChange }: { duo: AppSettings['duo']; side: 'left' | 'right'; /** while filming only the picture may change */ locked: boolean; onChange: (p: Partial<AppSettings['duo']>) => void }) {
+    const small = duo.layout === 'pip' || duo.layout === 'round', at = duoLayouts.findIndex(l => l.id === duo.layout), next = duoLayouts[(at + 1) % duoLayouts.length];
+    const key = (icon: IconName, label: string, onPress: () => void, off = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={() => { feel('dial'); onPress(); }} hitSlop={3} style={({ pressed }) => [s.duoKey, { opacity: off ? .35 : pressed ? .6 : 1 }]}><Ionicons name={icon} size={23} color="#fff"/></Pressable>;
+    return <Glass dark radius={23} style={[s.duoBar, side === 'left' ? { left: 6 } : { right: 6 }, small && duo.corner < 2 && (duo.corner % 2 === 0) === (side === 'left') && { top: '40%' }]}>
+        {key('swap-vertical', 'Поменять картинки местами', () => onChange({ swapped: !duo.swapped }))}
+        {key(next.icon, `Расположить: ${next.label}`, () => onChange({ layout: next.id }))}
+        {small && key('move-outline', 'Переставить окошко', () => onChange({ corner: [1, 3, 0, 2][duo.corner] }))}
+        {key('close', 'Выключить вторую камеру', () => onChange({ on: false }), locked)}
+    </Glass>;
+}
+/** The tune one films to. */
+export function TuneDrawer({ settings, update }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void }) {
+    const { tune } = settings, set = (p: Partial<typeof tune>) => update({ tune: { ...tune, ...p } });
+    return <View>
+        <T size={15.5} color={table.soft} style={{ lineHeight: 20, marginTop: 8, marginBottom: 12 }}>Мелодия играет, пока идёт запись, замолкает на паузе и продолжается с того же места. В готовом видео она ляжет чисто, без шума комнаты.</T>
+        <MusicPicker plan={{ music: tune.music, musicName: tune.musicName }} volume={false} onChange={p => set({ music: p.music ?? tune.music, musicName: p.musicName ?? tune.musicName })}/>
+        {!!tune.music && <Field label="Звук вокруг" hint={tune.voice ? 'Слышно и мелодию, и голос. Лучше снимать в наушниках, иначе мелодия прозвучит дважды.' : 'В видео только мелодия.'}><Chips><Chip label="Не записывать" on={!tune.voice} onPress={() => set({ voice: false })}/><Chip icon="mic-outline" label="Записывать" on={tune.voice} onPress={() => set({ voice: true })}/></Chips></Field>}
+        <Field label="Музыка из другого плеера" hint="Включи её на телефоне и снимай как обычно: приложение её не остановит, микрофон запишет её вместе со звуком вокруг. Громче динамик, чище звук."><View/></Field>
+    </View>;
+}
 export function DuoDrawer({ settings, update, video }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; video: boolean }) {
     const { duo } = settings, set = (p: Partial<typeof duo>) => update({ duo: { ...duo, ...p } }), small = duo.layout === 'pip' || duo.layout === 'round';
     return <View>
-        <Field label="Вид и ты в одном кадре" hint={!duo.on ? 'Снимай то, что перед тобой, и своё лицо вместе.' : duo.alone ? video ? 'Этот телефон не открывает две камеры сразу, поэтому снимаем по очереди: сначала вид, потом ты столько же секунд. Приложение само повернёт камеру и соединит.' : 'Этот телефон не открывает две камеры сразу. Приложение само снимет вид, повернёт камеру и снимет тебя.' : 'Обе камеры снимают одновременно. Двойное нажатие на кадр меняет их местами, даже во время записи.'}>
+        <Field label="Вид и ты в одном кадре" hint={!duo.on ? 'Снимай то, что перед тобой, и своё лицо вместе.' : duo.alone ? video ? 'Этот телефон не открывает две камеры сразу, поэтому снимаем по очереди: сначала вид, потом ты столько же секунд. Приложение само повернёт камеру и соединит.' : 'Этот телефон не открывает две камеры сразу. Приложение само снимет вид, повернёт камеру и снимет тебя.' : 'Обе камеры снимают одновременно. Нажми на маленькую картинку, и она станет большой, даже во время записи.'}>
             <Chips><Chip label="Выключено" on={!duo.on} onPress={() => set({ on: false })}/><Chip icon="people-outline" label="Две камеры" on={duo.on} onPress={() => set({ on: true })}/></Chips></Field>
         {duo.on && <><Field label="Как расположить"><Chips>{duoLayouts.map(l => <Chip key={l.id} icon={l.icon} label={l.label} on={duo.layout === l.id} onPress={() => set({ layout: l.id })}/>)}</Chips></Field>
             <Field label={small ? 'Что крупно' : 'Что первым'}><Chips><Chip label="Вид" on={!duo.swapped} onPress={() => set({ swapped: false })}/><Chip label="Я" on={duo.swapped} onPress={() => set({ swapped: true })}/></Chips></Field>
@@ -155,6 +177,8 @@ const s = StyleSheet.create({
     time: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#E5372CE6' },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },
     hint: { paddingHorizontal: 14, paddingVertical: 7 },
+    duoBar: { position: 'absolute', top: '26%', width: 46, alignItems: 'center', paddingVertical: 4 },
+    duoKey: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
     zoom: { position: 'absolute', right: 6, top: '26%', width: 42, alignItems: 'center', paddingVertical: 2 },
     zoomEnd: { width: 42, height: 38, alignItems: 'center', justifyContent: 'center' },
     zoomMark: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginVertical: 1 },

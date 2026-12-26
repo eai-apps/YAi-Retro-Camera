@@ -104,6 +104,6 @@ export function RetroCameraPreview({ look, ratio, device, cameraRef, isActive, m
 const s = StyleSheet.create({
     centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     text: { color: '#EDE8DD', textAlign: 'center', fontFamily: 'body', fontSize: 16 },
-    plain: { position: 'absolute', top: 44, left: 10, right: 10, backgroundColor: '#000A', borderRadius: 8, padding: 8 },
+    plain: { position: 'absolute', bottom: 12, left: 10, right: 10, backgroundColor: '#000A', borderRadius: 8, padding: 8 },
     plainText: { color: '#F3E2C2', fontSize: 13, textAlign: 'center', fontFamily: 'ui' },
 });

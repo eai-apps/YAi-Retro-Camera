@@ -33,7 +33,7 @@ appId: com.eai.retrocamera
 - waitForAnimationToEnd
 - tapOn: "Видео"
 - waitForAnimationToEnd
-- swipe: { from: { text: "Сюжет" }, direction: LEFT }
+- swipe: { from: { text: "Музыка" }, direction: LEFT }
 - tapOn: "Киноэффект"
 - extendedWaitUntil: { visible: "Включён", timeout: 10000 }
 - tapOn: "Включён"

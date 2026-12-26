@@ -3,7 +3,7 @@ import WatchConnectivity
 
 /// Talks to the Apple Watch app: buttons come in, the state of the camera goes out.
 final class WatchLink: NSObject, WCSessionDelegate {
-  static let keys: Set<String> = ["shutter", "turn", "next", "prev", "timer", "mode", "sync"]
+  static let keys: Set<String> = ["shutter", "turn", "next", "prev", "timer", "mode", "swap", "sync"]
   private var press: ((String) -> Void)?
   private var last: [String: Any] = [:]
 

@@ -15,12 +15,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          npm ci --ignore-scripts --no-audit --no-fund --legacy-peer-deps && node tools/ios/cameras.cjs > /tmp/cameras.json
+          npm ci --ignore-scripts --no-audit --no-fund --legacy-peer-deps && node tools/ios/cameras.cjs > /tmp/cameras.json && node tools/ios/light.cjs /tmp/light
           cd modules/retro-export/ios
           # The film test itself runs much later; a slip in it must show up here.
-          xcrun --sdk iphonesimulator swiftc -typecheck -suppress-warnings -target arm64-apple-ios17.0-simulator RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift VideoExporter.swift ../../../tools/ios/film/main.swift
-          xcrun --sdk macosx swiftc -O -o /tmp/engine RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift ../../../tools/ios/Looks.swift ../../../tools/ios/main.swift
-          /tmp/engine /tmp/engine-out "$GITHUB_WORKSPACE" /tmp/cameras.json
+          xcrun --sdk iphonesimulator swiftc -typecheck -suppress-warnings -target arm64-apple-ios17.0-simulator RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift TunePlayer.swift VideoExporter.swift ../../../tools/ios/film/main.swift
+          xcrun --sdk macosx swiftc -O -o /tmp/engine RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift EyeFinder.swift ../../../tools/ios/Looks.swift ../../../tools/ios/main.swift
+          /tmp/engine /tmp/engine-out "$GITHUB_WORKSPACE" /tmp/cameras.json /tmp/light
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ios-engine, path: /tmp/engine-out }

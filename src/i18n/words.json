@@ -6199,6 +6199,806 @@
 "Bild vergrößert",
 "Photo enlarged",
 "Знімок збільшено"
+],
+"Двухглазая 6×6": [
+"Zweiäugige 6×6",
+"Twin-lens 6×6",
+"Двоока 6×6"
+],
+"Смотришь в неё сверху, держа у пояса. Большой кадр: мелкое зерно и мягкие переходы серого.": [
+"Man schaut von oben hinein, die Kamera an der Hüfte. Großes Bild: feines Korn und weiche Grautöne.",
+"You look into it from above, holding it at the waist. Large frame: fine grain and soft greys.",
+"Дивишся в неї згори, тримаючи біля пояса. Великий кадр: дрібне зерно й м’які переходи сірого."
+],
+"Диафильм": [
+"Diastreifen",
+"Film strip",
+"Діафільм"
+],
+"Цветная лента для проектора: тёплая лампа, пыль на стекле, кадр светлее в середине.": [
+"Farbstreifen für den Projektor: warme Lampe, Staub auf dem Glas, hellere Mitte.",
+"Colour strip for a projector: warm lamp, dust on the glass, a brighter centre.",
+"Кольорова стрічка для проєктора: тепла лампа, пил на склі, кадр світліший посередині."
+],
+"Ночной репортаж 3200": [
+"Nachtreportage 3200",
+"Night reporter 3200",
+"Нічний репортаж 3200"
+],
+"Плёнку передержали в проявителе, чтобы снять без вспышки: концерт, бар, улица ночью. Зерно как песок.": [
+"Der Film blieb länger im Entwickler, um ohne Blitz zu fotografieren: Konzert, Bar, Straße bei Nacht. Korn wie Sand.",
+"The film stayed longer in the developer to shoot without flash: a concert, a bar, a street at night. Grain like sand.",
+"Плівку довше тримали в проявнику, щоб знімати без спалаху: концерт, бар, нічна вулиця. Зерно як пісок."
+],
+"Серебро в цвете": [
+"Silber in Farbe",
+"Silver in colour",
+"Срібло в кольорі"
+],
+"Так проявляли военное кино: серебро не смывали, и цвет стал скупым, а тени железными.": [
+"So wurden Kriegsfilme entwickelt: Das Silber blieb im Film, die Farben wurden karg, die Schatten eisern.",
+"War films were developed this way: the silver stayed in, colours turned sparse and shadows iron.",
+"Так проявляли воєнне кіно: срібло не змивали, і колір став скупим, а тіні залізними."
+],
+"Плёнка наизнанку": [
+"Film verkehrt herum",
+"Film inside out",
+"Плівка навиворіт"
+],
+"Плёнку зарядили задом наперёд: мир становится красным, оранжевым и янтарным.": [
+"Der Film wurde verkehrt herum eingelegt: Die Welt wird rot, orange und bernsteinfarben.",
+"The film was loaded back to front: the world turns red, orange and amber.",
+"Плівку зарядили задом наперед: світ стає червоним, помаранчевим і бурштиновим."
+],
+"Фиолетовый мир": [
+"Violette Welt",
+"Violet world",
+"Фіолетовий світ"
+],
+"Зелёное становится лиловым, а небо бирюзовым. Для парков, полей и длинных прогулок.": [
+"Grün wird lila und der Himmel tiefblau. Für Parks, Felder und lange Spaziergänge.",
+"Green turns lilac and the sky deep blue. For parks, fields and long walks.",
+"Зелене стає ліловим, а небо густо-синім. Для парків, полів і довгих прогулянок."
+],
+"Карточка в кошелёк": [
+"Bild fürs Portemonnaie",
+"Wallet print",
+"Картка в гаманець"
+],
+"Маленькая моментальная карточка: светлая кожа, холодные тени, вспышка в лоб.": [
+"Kleines Sofortbild: helle Haut, kühle Schatten, Blitz von vorn.",
+"A small instant print: light skin, cool shadows, flash straight on.",
+"Маленька миттєва картка: світла шкіра, холодні тіні, спалах в обличчя."
+],
+"Свадебная кассета": [
+"Hochzeitskassette",
+"Wedding tape",
+"Весільна касета"
+],
+"Чулок на объективе, лампа в лицо и тёплый туман. Так снимали свадьбы и выпускные.": [
+"Strumpf vor dem Objektiv, Lampe ins Gesicht und warmer Nebel. So filmte man Hochzeiten und Abschlussfeiern.",
+"A stocking over the lens, a lamp in the face and warm haze. That is how weddings and proms were filmed.",
+"Панчоха на об’єктиві, лампа в обличчя й теплий туман. Так знімали весілля та випускні."
+],
+"Телерепортаж": [
+"TV-Reportage",
+"TV news",
+"Телерепортаж"
+],
+"Плечевая камера телестудии: резко, холодно, каждая ступенька видна.": [
+"Schulterkamera eines TV-Studios: scharf, kühl, jede Kante sichtbar.",
+"A studio shoulder camera: sharp, cool, every edge visible.",
+"Плечова камера телестудії: різко, холодно, видно кожну сходинку."
+],
+"Камера на шлем": [
+"Helmkamera",
+"Helmet camera",
+"Камера на шолом"
+],
+"Первые камеры для сноуборда и велика: широкий угол, ядовитый цвет, перерезкость.": [
+"Die ersten Kameras für Snowboard und Rad: Weitwinkel, giftige Farben, überschärft.",
+"The first cameras for snowboards and bikes: wide angle, toxic colour, oversharpened.",
+"Перші камери для сноуборда й велосипеда: широкий кут, отруйний колір, надмірна різкість."
+],
+"Не удалось подготовить редактор": [
+"Der Editor konnte nicht gestartet werden",
+"Could not start the editor",
+"Не вдалося підготувати редактор"
+],
+"Красный": [
+"Rot",
+"Red",
+"Червоний"
+],
+"Жёлтый": [
+"Gelb",
+"Yellow",
+"Жовтий"
+],
+"Зелёный": [
+"Grün",
+"Green",
+"Зелений"
+],
+"Голубой": [
+"Hellblau",
+"Cyan",
+"Блакитний"
+],
+"Синий": [
+"Blau",
+"Blue",
+"Синій"
+],
+"Пурпурный": [
+"Purpur",
+"Purple",
+"Пурпуровий"
+],
+"Телефон не установил файл? Есть ещё два пути, снимки останутся на месте.": [
+"Hat das Handy die Datei nicht installiert? Es gibt noch zwei Wege, die Bilder bleiben erhalten.",
+"The phone did not install the file? There are two more ways, your pictures stay in place.",
+"Телефон не встановив файл? Є ще два шляхи, знімки залишаться на місці."
+],
+"Установить другим способом": [
+"Auf anderem Weg installieren",
+"Install another way",
+"Встановити іншим способом"
+],
+"Скачать через браузер": [
+"Im Browser herunterladen",
+"Download in the browser",
+"Завантажити через браузер"
+],
+"Поменять картинки местами": [
+"Bilder tauschen",
+"Swap the pictures",
+"Поміняти картинки місцями"
+],
+"Расположить: {}": [
+"Anordnen: {}",
+"Arrange: {}",
+"Розташувати: {}"
+],
+"Переставить окошко": [
+"Fenster verschieben",
+"Move the window",
+"Переставити віконце"
+],
+"Выключить вторую камеру": [
+"Zweite Kamera ausschalten",
+"Turn off the second camera",
+"Вимкнути другу камеру"
+],
+"Мелодия играет, пока идёт запись, замолкает на паузе и продолжается с того же места. В готовом видео она ляжет чисто, без шума комнаты.": [
+"Die Melodie läuft während der Aufnahme, schweigt in der Pause und geht an derselben Stelle weiter. Im fertigen Video klingt sie sauber, ohne Raumgeräusche.",
+"The tune plays while you film, falls silent on pause and goes on from the same place. In the finished video it sounds clean, without room noise.",
+"Мелодія грає, поки йде запис, замовкає на паузі й продовжується з того самого місця. У готовому відео вона звучить чисто, без шуму кімнати."
+],
+"Звук вокруг": [
+"Umgebungston",
+"Sound around you",
+"Звук довкола"
+],
+"Слышно и мелодию, и голос. Лучше снимать в наушниках, иначе мелодия прозвучит дважды.": [
+"Man hört Melodie und Stimme. Am besten mit Kopfhörern filmen, sonst ist die Melodie doppelt zu hören.",
+"You hear both the tune and the voice. Better film with headphones, or the tune will sound twice.",
+"Чути і мелодію, і голос. Краще знімати в навушниках, інакше мелодія прозвучить двічі."
+],
+"В видео только мелодия.": [
+"Im Video ist nur die Melodie zu hören.",
+"Only the tune is in the video.",
+"У відео лише мелодія."
+],
+"Не записывать": [
+"Nicht aufnehmen",
+"Don’t record",
+"Не записувати"
+],
+"Записывать": [
+"Aufnehmen",
+"Record",
+"Записувати"
+],
+"Музыка из другого плеера": [
+"Musik aus einem anderen Player",
+"Music from another player",
+"Музика з іншого плеєра"
+],
+"Включи её на телефоне и снимай как обычно: приложение её не остановит, микрофон запишет её вместе со звуком вокруг. Громче динамик, чище звук.": [
+"Starte sie auf dem Handy und filme wie gewohnt: Die App stoppt sie nicht, das Mikrofon nimmt sie mit den Umgebungsgeräuschen auf. Je lauter der Lautsprecher, desto klarer der Ton.",
+"Play it on the phone and film as usual: the app won’t stop it, the microphone records it with the sound around you. The louder the speaker, the clearer the sound.",
+"Увімкни її на телефоні й знімай як завжди: застосунок її не зупинить, мікрофон запише її разом зі звуком довкола. Гучніший динамік, чистіший звук."
+],
+"Обе камеры снимают одновременно. Нажми на маленькую картинку, и она станет большой, даже во время записи.": [
+"Beide Kameras filmen gleichzeitig. Tippe auf das kleine Bild, und es wird groß, auch während der Aufnahme.",
+"Both cameras film at once. Tap the small picture and it becomes the big one, even while recording.",
+"Обидві камери знімають одночасно. Натисни на маленьку картинку, і вона стане великою, навіть під час запису."
+],
+"Пауза, снято {}. {}": [
+"Pause, {} gefilmt. {}",
+"Paused, {} filmed. {}",
+"Пауза, знято {}. {}"
+],
+"Нажми на маленькую картинку, чтобы поменять их местами": [
+"Tippe auf das kleine Bild, um beide zu tauschen",
+"Tap the small picture to swap them",
+"Натисни на маленьку картинку, щоб поміняти їх місцями"
+],
+"Можно сменить камеру или повернуть её на себя": [
+"Du kannst die Kamera wechseln oder zu dir drehen",
+"You can change the camera or turn it to yourself",
+"Можна змінити камеру або повернути її на себе"
+],
+"Поменять камеры местами": [
+"Kameras tauschen",
+"Swap the cameras",
+"Поміняти камери місцями"
+],
+"Поменять": [
+"Tauschen",
+"Swap",
+"Поміняти"
+],
+"Снимать под музыку": [
+"Zur Musik filmen",
+"Film to music",
+"Знімати під музику"
+],
+"Точечно": [
+"Gezielt",
+"Selective",
+"Точково"
+],
+"Кривая": [
+"Kurve",
+"Curve",
+"Крива"
+],
+"Оттенки": [
+"Farbtöne",
+"Hues",
+"Відтінки"
+],
+"Размытие": [
+"Unschärfe",
+"Blur",
+"Розмиття"
+],
+"Текст": [
+"Text",
+"Text",
+"Текст"
+],
+"Яркость": [
+"Helligkeit",
+"Brightness",
+"Яскравість"
+],
+"Тени": [
+"Schatten",
+"Shadows",
+"Тіні"
+],
+"Света": [
+"Lichter",
+"Highlights",
+"Світла"
+],
+"Чёрный": [
+"Schwarz",
+"Blacks",
+"Чорний"
+],
+"Детали": [
+"Details",
+"Details",
+"Деталі"
+],
+"Без дымки": [
+"Ohne Dunst",
+"Dehaze",
+"Без серпанку"
+],
+"Розовый": [
+"Rosa",
+"Tint",
+"Рожевий"
+],
+"Сочность": [
+"Dynamik",
+"Vibrance",
+"Соковитість"
+],
+"Свободно": [
+"Frei",
+"Free",
+"Вільно"
+],
+"Выйти без сохранения?": [
+"Ohne Speichern schließen?",
+"Leave without saving?",
+"Вийти без збереження?"
+],
+"Правки этого снимка пропадут.": [
+"Die Änderungen an diesem Bild gehen verloren.",
+"The edits to this picture will be lost.",
+"Правки цього знімка зникнуть."
+],
+"Остаться": [
+"Bleiben",
+"Stay",
+"Залишитися"
+],
+"Выйти": [
+"Schließen",
+"Leave",
+"Вийти"
+],
+"Достаточно": [
+"Genug",
+"That’s enough",
+"Достатньо"
+],
+"Убрать можно до {} мест. Отмени лишние стрелкой назад.": [
+"Bis zu {} Stellen lassen sich entfernen. Nimm überflüssige mit dem Pfeil zurück.",
+"You can remove up to {} spots. Undo extra ones with the back arrow.",
+"Прибрати можна до {} місць. Скасуй зайві стрілкою назад."
+],
+"Как прошлый снимок": [
+"Wie das letzte Bild",
+"Same as the last picture",
+"Як попередній знімок"
+],
+"Повернуть": [
+"Drehen",
+"Rotate",
+"Повернути"
+],
+"Отразить": [
+"Spiegeln",
+"Mirror",
+"Віддзеркалити"
+],
+"Весь негатив": [
+"Ganzes Negativ",
+"Whole negative",
+"Весь негатив"
+],
+"Наклон": [
+"Neigung",
+"Tilt",
+"Нахил"
+],
+"Оттенок": [
+"Farbton",
+"Hue",
+"Відтінок"
+],
+"Точка {}": [
+"Punkt {}",
+"Point {}",
+"Точка {}"
+],
+"Убрать точку": [
+"Punkt entfernen",
+"Remove point",
+"Прибрати точку"
+],
+"Размер": [
+"Größe",
+"Size",
+"Розмір"
+],
+"Нажми на лицо, небо или цветок: поменяется только это место. Точек может быть шесть.": [
+"Tippe auf Gesicht, Himmel oder Blume: Nur diese Stelle ändert sich. Bis zu sechs Punkte.",
+"Tap a face, the sky or a flower: only that place changes. Up to six points.",
+"Натисни на обличчя, небо чи квітку: зміниться лише це місце. Точок може бути шість."
+],
+"Нажми на пятно, провод или прохожего вдали. Двумя пальцами снимок увеличивается.": [
+"Tippe auf einen Fleck, ein Kabel oder einen Passanten in der Ferne. Mit zwei Fingern vergrößerst du das Bild.",
+"Tap a spot, a wire or a distant passer-by. Two fingers enlarge the picture.",
+"Натисни на пляму, дріт чи перехожого вдалині. Двома пальцями знімок збільшується."
+],
+"Вернуть всё убранное": [
+"Alles Entfernte zurückholen",
+"Bring everything back",
+"Повернути все прибране"
+],
+"Резкий круг": [
+"Scharfer Kreis",
+"Sharp circle",
+"Різке коло"
+],
+"Без размытия": [
+"Ohne Unschärfe",
+"No blur",
+"Без розмиття"
+],
+"Нажми на то, что должно остаться резким. Всё вокруг мягко размоется.": [
+"Tippe auf das, was scharf bleiben soll. Alles ringsum wird weich.",
+"Tap what should stay sharp. Everything around it softens.",
+"Натисни на те, що має залишитися різким. Усе довкола м’яко розмиється."
+],
+"Надпись {}": [
+"Text {}",
+"Text {}",
+"Напис {}"
+],
+"Новая надпись": [
+"Neuer Text",
+"New text",
+"Новий напис"
+],
+"Убрать надпись": [
+"Text entfernen",
+"Remove text",
+"Прибрати напис"
+],
+"Слова на снимке": [
+"Worte auf dem Bild",
+"Words on the picture",
+"Слова на знімку"
+],
+"От руки": [
+"Handschrift",
+"Handwritten",
+"Від руки"
+],
+"Плакат": [
+"Plakat",
+"Poster",
+"Плакат"
+],
+"Цвет {}": [
+"Farbe {}",
+"Colour {}",
+"Колір {}"
+],
+"Дата, имя или пара слов от руки. Надпись двигается пальцем прямо на снимке.": [
+"Datum, Name oder ein paar Worte in Handschrift. Der Text lässt sich mit dem Finger direkt auf dem Bild verschieben.",
+"A date, a name or a few handwritten words. Drag the text with a finger right on the picture.",
+"Дата, ім’я чи кілька слів від руки. Напис рухається пальцем просто на знімку."
+],
+"Закрыть редактор": [
+"Editor schließen",
+"Close the editor",
+"Закрити редактор"
+],
+"Отменить правку": [
+"Änderung rückgängig machen",
+"Undo",
+"Скасувати правку"
+],
+"Вернуть правку": [
+"Änderung wiederholen",
+"Redo",
+"Повернути правку"
+],
+"Показать, как было": [
+"Vorher zeigen",
+"Show the original",
+"Показати, як було"
+],
+"Сохранить правки": [
+"Änderungen speichern",
+"Save edits",
+"Зберегти правки"
+],
+"Снимок в редакторе": [
+"Bild im Editor",
+"Picture in the editor",
+"Знімок у редакторі"
+],
+"Достаём негатив": [
+"Negativ wird geholt",
+"Fetching the negative",
+"Дістаємо негатив"
+],
+"Кривая света": [
+"Lichtkurve",
+"Tone curve",
+"Крива світла"
+],
+"Выпрямить кривую": [
+"Kurve begradigen",
+"Reset the curve",
+"Випрямити криву"
+],
+"Выпрямить": [
+"Begradigen",
+"Reset",
+"Випрямити"
+],
+"Редактор: продолжить правки": [
+"Editor: weiter bearbeiten",
+"Editor: continue editing",
+"Редактор: продовжити правки"
+],
+"Редактор: свет, цвет, кадр, текст": [
+"Editor: Licht, Farbe, Ausschnitt, Text",
+"Editor: light, colour, crop, text",
+"Редактор: світло, колір, кадр, текст"
+],
+"Вернуть снимок без правок": [
+"Bild ohne Änderungen zurückholen",
+"Restore the unedited picture",
+"Повернути знімок без правок"
+],
+"Редактор": [
+"Editor",
+"Editor",
+"Редактор"
+],
+"Телефон не показал окно установки": [
+"Das Handy hat das Installationsfenster nicht gezeigt",
+"The phone did not show the install window",
+"Телефон не показав вікно встановлення"
+],
+"Код {}": [
+"Code {}",
+"Code {}",
+"Код {}"
+],
+"Добавлено: редактор фото в «Лаборатории». Свет, цвет, кривая, шесть оттенков, точечная правка, удаление пятен, размытие, кадр и текст.": [
+"Neu: Foto-Editor im „Labor“. Licht, Farbe, Kurve, sechs Farbtöne, gezielte Korrektur, Flecken entfernen, Unschärfe, Ausschnitt und Text.",
+"Added: a photo editor in the “Lab”. Light, colour, curve, six hues, selective edits, spot removal, blur, crop and text.",
+"Додано: редактор фото в «Лабораторії». Світло, колір, крива, шість відтінків, точкова правка, видалення плям, розмиття, кадр і текст."
+],
+"Добавлено: две камеры меняются местами одним нажатием на маленькую картинку, рядом кнопки расположения. Работает и во время записи, и на паузе.": [
+"Neu: Ein Tippen auf das kleine Bild tauscht beide Kameras, daneben Knöpfe für die Anordnung. Auch während der Aufnahme und in der Pause.",
+"Added: one tap on the small picture swaps the two cameras, with layout buttons next to it. Works while recording and on pause.",
+"Додано: дві камери міняються місцями одним натисканням на маленьку картинку, поруч кнопки розташування. Працює і під час запису, і на паузі."
+],
+"Добавлено: съёмка под музыку. Мелодия играет во время записи, встаёт на паузу вместе с видео и чисто ложится в готовый ролик.": [
+"Neu: Zur Musik filmen. Die Melodie läuft während der Aufnahme, pausiert mit dem Video und klingt im fertigen Clip sauber.",
+"Added: film to music. The tune plays while recording, pauses with the video and sounds clean in the finished clip.",
+"Додано: знімання під музику. Мелодія грає під час запису, стає на паузу разом із відео й чисто лягає в готовий ролик."
+],
+"Добавлено: 10 камер, среди них двухглазая 6×6, диафильм, свадебная кассета и плёнка наизнанку. Теперь их 94.": [
+"Neu: 10 Kameras, darunter die Zweiäugige 6×6, der Diastreifen, die Hochzeitskassette und der verkehrte Film. Jetzt sind es 94.",
+"Added: 10 cameras, among them the twin-lens 6×6, film strip, wedding tape and film inside out. Now there are 94.",
+"Додано: 10 камер, серед них двоока 6×6, діафільм, весільна касета й плівка навиворіт. Тепер їх 94."
+],
+"Исправлено: музыка из другого плеера не становится тише от щелчков приложения.": [
+"Behoben: Musik aus einem anderen Player wird durch Klicks der App nicht mehr leiser.",
+"Fixed: music from another player no longer gets quieter from the app’s clicks.",
+"Виправлено: музика з іншого плеєра не стає тихішою від клацань застосунку."
+],
+"Исправлено: подсказки на паузе больше не закрывают друг друга.": [
+"Behoben: Hinweise in der Pause verdecken sich nicht mehr.",
+"Fixed: hints on pause no longer cover each other.",
+"Виправлено: підказки на паузі більше не закривають одна одну."
+],
+"Изменено: установка обновлений на Xiaomi. Если телефон откажет, в приложении есть ещё два пути.": [
+"Geändert: Installation von Updates auf Xiaomi. Falls das Handy ablehnt, bietet die App zwei weitere Wege.",
+"Changed: installing updates on Xiaomi. If the phone refuses, the app offers two more ways.",
+"Змінено: встановлення оновлень на Xiaomi. Якщо телефон відмовить, у застосунку є ще два шляхи."
+],
+"Стереть": [
+"Entfernen",
+"Erase",
+"Стерти"
+],
+"Снимок лежит в галерее телефона, текст скопирован. Прикрепи снимок и вставь текст.": [
+"Das Foto liegt in der Galerie, der Text ist kopiert. Häng das Foto an und füge den Text ein.",
+"The photo is in your gallery and the text is copied. Attach the photo and paste the text.",
+"Знімок лежить у галереї телефона, текст скопійовано. Прикріпи знімок і встав текст."
+],
+"Текст скопирован. Сохрани снимок в галерею, прикрепи его и вставь текст.": [
+"Der Text ist kopiert. Speichere das Foto in der Galerie, häng es an und füge den Text ein.",
+"The text is copied. Save the photo to the gallery, attach it and paste the text.",
+"Текст скопійовано. Збережи знімок у галерею, прикріпи його і встав текст."
+],
+"Приложения {} нет на телефоне": [
+"{} ist nicht auf diesem Handy",
+"{} is not on this phone",
+"Застосунку {} немає на телефоні"
+],
+"Закрыть": [
+"Schließen",
+"Close",
+"Закрити"
+],
+"Открыть сайт": [
+"Website öffnen",
+"Open website",
+"Відкрити сайт"
+],
+"Осталось прикрепить снимок": [
+"Nur noch das Foto anhängen",
+"Just attach the photo",
+"Залишилося прикріпити знімок"
+],
+"Снимок в нейросеть": [
+"Foto an die KI",
+"Photo to AI",
+"Знімок у нейромережу"
+],
+"Выбери, кем стать. Снимок и готовый текст откроются в твоём приложении ChatGPT или Gemini, там и появится новая картинка.": [
+"Wähle, wer du sein willst. Foto und fertiger Text öffnen sich in deiner ChatGPT- oder Gemini-App, dort entsteht das neue Bild.",
+"Choose who to become. The photo and a ready text open in your ChatGPT or Gemini app, and the new picture appears there.",
+"Обери, ким стати. Знімок і готовий текст відкриються у твоєму застосунку ChatGPT або Gemini, там і з’явиться нова картинка."
+],
+"Чистый снимок": [
+"Foto ohne Film",
+"Clean photo",
+"Чистий знімок"
+],
+"С плёнкой": [
+"Mit Film",
+"With film",
+"З плівкою"
+],
+"Промпт {}": [
+"Prompt {}",
+"Prompt {}",
+"Промпт {}"
+],
+"Текст для нейросети": [
+"Text für die KI",
+"Text for the AI",
+"Текст для нейромережі"
+],
+"Картинку делает не наше приложение, а сервис, где ты входишь со своим аккаунтом. Доступ мы не выдаём. Сколько картинок бесплатно, решает сам сервис. Отправляй только свои снимки или снимки людей, которые согласны.": [
+"Das Bild macht nicht unsere App, sondern der Dienst, bei dem du mit deinem eigenen Konto angemeldet bist. Zugänge vergeben wir nicht. Wie viele Bilder kostenlos sind, legt der Dienst fest. Sende nur eigene Fotos oder Fotos von Menschen, die einverstanden sind.",
+"The picture is made not by our app but by the service where you sign in with your own account. We do not provide access. The service decides how many pictures are free. Send only your own photos or photos of people who agree.",
+"Картинку робить не наш застосунок, а сервіс, де ти входиш зі своїм акаунтом. Доступ ми не надаємо. Скільки картинок безкоштовно, вирішує сам сервіс. Надсилай лише свої знімки або знімки людей, які згодні."
+],
+"В ChatGPT": [
+"An ChatGPT",
+"To ChatGPT",
+"У ChatGPT"
+],
+"В Gemini": [
+"An Gemini",
+"To Gemini",
+"У Gemini"
+],
+"Сначала выбери образ": [
+"Wähle zuerst einen Look",
+"Choose a look first",
+"Спершу обери образ"
+],
+"Готовим снимок": [
+"Foto wird vorbereitet",
+"Preparing the photo",
+"Готуємо знімок"
+],
+"Красные глаза": [
+"Rote Augen",
+"Red eyes",
+"Червоні очі"
+],
+"Глаза не нашлись": [
+"Keine Augen gefunden",
+"No eyes found",
+"Очі не знайшлися"
+],
+"Телефон видит лица, которые смотрят в камеру. Нажми на зрачки пальцем.": [
+"Das Handy erkennt Gesichter, die in die Kamera schauen. Tippe selbst auf die Pupillen.",
+"The phone sees faces that look into the camera. Tap the pupils yourself.",
+"Телефон бачить обличчя, які дивляться в камеру. Натисни на зіниці пальцем."
+],
+"Как от вспышки старой мыльницы. Нажми на зрачок: он загорится, второе нажатие погасит. Двумя пальцами снимок увеличивается.": [
+"Wie vom Blitz einer alten Kompaktkamera. Tippe auf eine Pupille: Sie leuchtet, ein zweites Tippen löscht sie. Mit zwei Fingern wird das Foto größer.",
+"As from the flash of an old compact camera. Tap a pupil and it glows, tap again to put it out. Pinch to enlarge the photo.",
+"Як від спалаху старої мильниці. Натисни на зіницю: вона засвітиться, друге натискання погасить. Двома пальцями знімок збільшується."
+],
+"Ищем лица": [
+"Suche Gesichter",
+"Looking for faces",
+"Шукаємо обличчя"
+],
+"Найти глаза": [
+"Augen finden",
+"Find eyes",
+"Знайти очі"
+],
+"Убрать красные глаза": [
+"Rote Augen entfernen",
+"Remove red eyes",
+"Прибрати червоні очі"
+],
+"Живой свет": [
+"Lebendiges Licht",
+"Living light",
+"Живе світло"
+],
+"На видео свет движется, на фото остаётся один миг.": [
+"Im Video bewegt sich das Licht, auf dem Foto bleibt ein Augenblick.",
+"In video the light moves, a photo keeps one moment of it.",
+"На відео світло рухається, на фото лишається одна мить."
+],
+"Другая эпоха в ChatGPT или Gemini": [
+"Andere Epoche in ChatGPT oder Gemini",
+"Another era in ChatGPT or Gemini",
+"Інша епоха в ChatGPT або Gemini"
+],
+"Телефон сам находит лица, и зрачки горят, как от вспышки старой мыльницы. Убрать можно в редакторе.": [
+"Das Handy findet Gesichter selbst, die Pupillen leuchten wie beim Blitz einer alten Kompaktkamera. Im Editor lässt es sich entfernen.",
+"The phone finds faces by itself and the pupils glow as from the flash of an old compact camera. You can remove it in the editor.",
+"Телефон сам знаходить обличчя, і зіниці світяться, як від спалаху старої мильниці. Прибрати можна в редакторі."
+],
+"Зайчики": [
+"Lichtfleck",
+"Sunbeam",
+"Зайчики"
+],
+"Листва": [
+"Laub",
+"Leaves",
+"Листя"
+],
+"Солнце в объективе": [
+"Sonne im Objektiv",
+"Sun in the lens",
+"Сонце в об’єктиві"
+],
+"Солнечные зайчики": [
+"Tanzende Lichtflecken",
+"Dancing sunbeams",
+"Сонячні зайчики"
+],
+"Сквозь листву": [
+"Durch das Laub",
+"Through the leaves",
+"Крізь листя"
+],
+"Засветка плёнки": [
+"Lichteinfall",
+"Light leak on film",
+"Засвітка плівки"
+],
+"Добавлено: живой свет старых камер. Солнце в объективе идёт через весь кадр, солнечные зайчики бегут по снимку, свет дрожит сквозь листву. Включается на экране плёнки.": [
+"Neu: lebendiges Licht alter Kameras. Die Sonne im Objektiv zieht durch das ganze Bild, Lichtflecken tanzen, Licht zittert durch das Laub. Einschalten im Filmfenster.",
+"Added: living light of old cameras. The sun in the lens crosses the whole frame, sunbeams dance, light trembles through leaves. Switch it on in the film panel.",
+"Додано: живе світло старих камер. Сонце в об’єктиві йде через увесь кадр, сонячні зайчики біжать по знімку, світло тремтить крізь листя. Вмикається на екрані плівки."
+],
+"Изменено: засветка плёнки стала мягкой и естественной.": [
+"Geändert: Lichteinfall auf dem Film ist jetzt weich und natürlich.",
+"Changed: light leaks are now soft and natural.",
+"Змінено: засвітка плівки стала м’якою і природною."
+],
+"Добавлено: красные глаза, как от вспышки старой мыльницы. В настройках для всех новых снимков или в редакторе для одного.": [
+"Neu: rote Augen wie vom Blitz einer alten Kompaktkamera. In den Einstellungen für alle neuen Fotos oder im Editor für eines.",
+"Added: red eyes as from the flash of an old compact camera. In the settings for all new photos or in the editor for one.",
+"Додано: червоні очі, як від спалаху старої мильниці. У налаштуваннях для всіх нових знімків або в редакторі для одного."
+],
+"Добавлено: из «Лаборатории» снимок с готовым текстом уходит в твой ChatGPT или Gemini. 50 образов: эпохи, ковбои, причёски, реставрация.": [
+"Neu: Aus dem Labor geht ein Foto mit fertigem Text an dein ChatGPT oder Gemini. 50 Looks: Epochen, Cowboys, Frisuren, Restaurierung.",
+"Added: the Lab sends a photo with a ready text to your ChatGPT or Gemini. 50 looks: decades, cowboys, hairstyles, restoration.",
+"Додано: з «Лабораторії» знімок із готовим текстом іде у твій ChatGPT або Gemini. 50 образів: епохи, ковбої, зачіски, реставрація."
+],
+"Выбери, кем стать. Откроется меню «Поделиться»: нажми там ChatGPT или Gemini. Если текста в приложении нет, вставь его: он уже скопирован.": [
+"Wähle, wer du sein möchtest. Es öffnet sich das Menü „Teilen“: Tippe dort auf ChatGPT oder Gemini. Fehlt der Text in der App, füge ihn ein: Er ist schon kopiert.",
+"Choose who to become. The Share menu opens: tap ChatGPT or Gemini there. If the text is missing in the app, paste it: it is already copied.",
+"Обери, ким стати. Відкриється меню «Поділитися»: натисни там ChatGPT або Gemini. Якщо тексту в застосунку немає, встав його: він уже скопійований."
+],
+"Отправить в приложение": [
+"An eine App senden",
+"Send to an app",
+"Надіслати в застосунок"
+],
+"Открыть сайт ChatGPT": [
+"ChatGPT im Web",
+"ChatGPT website",
+"Сайт ChatGPT"
+],
+"Открыть сайт Gemini": [
+"Gemini im Web",
+"Gemini website",
+"Сайт Gemini"
+],
+"Мелодия не читается": [
+"Die Melodie lässt sich nicht lesen",
+"The tune cannot be read",
+"Мелодія не читається"
+],
+"Мелодия не играет": [
+"Die Melodie spielt nicht",
+"The tune does not play",
+"Мелодія не грає"
 ]
 },
 "plurals": {

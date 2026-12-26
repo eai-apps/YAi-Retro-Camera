@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 W, H = 300, 375
 PHOTO = {'Кино': 'dawn', 'Старые снимки': 'canal', 'Плёнка': 'canal', 'Кассета и цифра': 'dawn', 'Старые телефоны': 'dawn', 'Необычные': 'canal', 'Фильтры': 'canal', 'Без эффектов': 'canal', 'Фотосессия': 'canal'}
 # Lamps show what night films are made for; a cup shows food.
-OWN = {'night-800': 'night', 'neon-84': 'night', 'anam-79': 'night', 'block-35': 'night', 'noir-47': 'night', 'night-91': 'night', 'cam-94': 'night', 'f-night': 'night', 'f-food': 'cup'}
+OWN = {'push-78': 'night', 'news-93': 'night', 'night-800': 'night', 'neon-84': 'night', 'anam-79': 'night', 'block-35': 'night', 'noir-47': 'night', 'night-91': 'night', 'cam-94': 'night', 'f-night': 'night', 'f-food': 'cup'}
 data = json.loads(subprocess.check_output(['node', '-e', '''
 const fs=require('fs'),R=process.argv[1]+'/',ts=require(R+'node_modules/typescript');
 const src=ts.transpile(fs.readFileSync(R+'src/cameras/catalog.ts','utf8'),{module:1,target:7});const m={};new Function('exports','require',src)(m,()=>({}));
