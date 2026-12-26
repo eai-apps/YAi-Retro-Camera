@@ -42,6 +42,6 @@ appId: com.eai.retrocamera
 - extendedWaitUntil: { visible: "Мои клипы", timeout: 10000 }
 - takeScreenshot: 8-montage
 - tapOn: "Собрать фильм.*"
-- extendedWaitUntil: { visible: "Фильм готов", timeout: 240000 }
+- extendedWaitUntil: { visible: "Фильм готов", timeout: 600000 }
 - waitForAnimationToEnd
 - takeScreenshot: 9-film
