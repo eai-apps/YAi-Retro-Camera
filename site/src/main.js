@@ -152,3 +152,28 @@ if (meta) fetch('https://raw.githubusercontent.com/eai-apps/YAi-Retro-Camera/ota
   if (!/^[\d.]{3,12}$/.test(v.version) || !/^[0-9a-f]{64}$/.test(v.sha256)) return;
   meta.textContent = words.getMeta.replace('{}', v.version).replace('{}', Math.round(v.size / 1e6)); $('#sum').textContent = v.sha256; $('#sum-box').hidden = false;
 }).catch(() => undefined);
+
+// A hundred looks: the text is copied, the picture is made on the person's own page of ChatGPT, Gemini or Flow.
+const looks100 = $('#prompts');
+if (looks100) {
+  const told = $('#told'), file = $('#own-photo'), where = () => $('#where [aria-pressed=true]'); let timer, waiting = '', mine = null;
+  const say = text => { told.textContent = text; told.hidden = false; clearTimeout(timer); timer = setTimeout(() => { told.hidden = true; }, 5000); };
+  const show = kind => { if (!$(`[data-kind="${kind}"]`)) return; $$('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind)); $$('.recipe').forEach(c => { c.hidden = c.dataset.group !== kind; }); };
+  const choose = id => { const b = $(`[data-where="${id}"]`); if (!b) return; $$('#where button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-act=go] span').forEach(s => { s.textContent = `${s.dataset.text ??= s.textContent} ${b.textContent}`; }); try { localStorage.setItem('ai', id); } catch { /* private window */ } };
+  let last = 'chatgpt'; try { last = localStorage.getItem('ai') || last; } catch { /* private window */ } choose(last);
+  $('#where').addEventListener('click', e => { const b = e.target.closest('[data-where]'); if (b) choose(b.dataset.where); });
+  $('#kinds').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b) return; show(b.dataset.kind); history.replaceState(null, '', `#${b.dataset.kind}`); if ($('#recipes').getBoundingClientRect().top < 0) $('#kinds').scrollIntoView(); });
+  const arrive = () => { const at = decodeURIComponent(location.hash.slice(1)), one = at.startsWith('p-') && document.getElementById(at); if (one) { show(one.dataset.group); one.scrollIntoView({ block: 'center' }); } else if (at) { show(at); if ($(`[data-kind="${CSS.escape(at)}"]`)) $('#kinds').scrollIntoView(); } };
+  arrive(); addEventListener('hashchange', arrive);
+  const copy = async text => { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } };
+  // Phones can hand a photo and a text to an installed app; the photo does not pass through us.
+  const can = (() => { try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({ files: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })();
+  if (can) $$('[data-act=photo]').forEach(b => { b.hidden = false; });
+  const share = async () => { try { await copy(waiting); await navigator.share({ files: [mine], text: waiting }); mine = null; say(told.dataset.share); } catch (e) { if (e.name === 'NotAllowedError') say(told.dataset.again); else mine = null; } };
+  file.addEventListener('change', () => { mine = file.files[0] ?? null; file.value = ''; if (mine) void share(); });
+  $('#recipes').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const text = $('details p', b.closest('.recipe')).textContent;
+    if (b.dataset.act === 'photo') { waiting = text; if (mine) void share(); else file.click(); return; }
+    void copy(text).then(() => say(told.dataset.done)); if (b.dataset.act === 'go') window.open(where().dataset.url, '_blank', 'noopener');
+  });
+}
