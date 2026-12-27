@@ -4,6 +4,7 @@ import { Alert } from './speak';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cameras } from '../cameras';
 import { AppUpdate, SITE } from '../features/useAppUpdate';
+import { lastBuild } from '../features/filmExport';
 import { tr } from '../i18n';
 import { Button, T, table } from './kit';
 
@@ -38,6 +39,10 @@ export function AboutPage({ update }: { update: AppUpdate }) {
             <View style={{ flex: 1 }}><T face="title" size={26}>YAi Retro Camera</T><T face="label" size={17} color={table.soft}>Версия {update.version}</T></View>
         </View>
         <UpdateBox update={update}/>
+        {!!lastBuild && <View style={{ marginTop: 14 }}>
+            {line(`Последнее видео: ${lastBuild.film} с, собрано за ${lastBuild.seconds} с.`)}
+            {lastBuild.road === 'long' && <T raw size={14} color={table.soft}>long road: {lastBuild.why}</T>}
+        </View>}
         {head('Что нового')}{update.notes.map(line)}
         {head('Что умеет')}
         {line(`${cameras.length} камеры и фильтра: от стеклянных пластин до первых смартфонов. Каждая снимает и фото, и видео.`)}

@@ -5,7 +5,7 @@ const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uSlip', 'uPixel'
 const BASIC = /^u(Exposure|Warmth|Tint|Contrast|Saturation|Lut\d|GrainScale|GrainSpeed)$/;
 /** Ready filters of the ordinary camera: colour only, no grain, no optics that read many pixels. */
 const COLOUR = /^u(Sh[RGB]|Hi[RGB]|Mono|Dens|Skin|Sharpen|Soft|Vignette|Halation|Bloom)$/;
-/** Damage of an old reel and the sun in its lens always come together, so all old reels share one program. */
+/** Damage of an old reel and the sun in its lens share one program. */
 const OLD = ['uBurn', 'uEdge', 'uStain', 'uSun'];
 /** Age of a paper print and processes older than film: they come together and share one program. */
 const PRINT = ['uDyeC', 'uDyeM', 'uDyeY', 'uPaper', 'uAged', 'uWear', 'uSilk', 'uSeed', 'uPlate', 'uStarch', 'uDots', 'uHand'];
@@ -22,6 +22,16 @@ export function unusedLive(names: string[], values: number[]): boolean[] {
     const noOld = names.every((n, i) => !OLD.includes(n) || values[i] === 0);
     const noPrint = names.every((n, i) => !PRINT.includes(n) || n === 'uSeed' || values[i] === 0);
     return names.map((n, i) => RARE.includes(n) ? values[i] === 0 : PRINT.includes(n) ? noPrint : OLD.includes(n) ? noOld : TAPE.includes(n) && noTape);
+}
+/**
+ * Old film cameras are the heaviest for a phone: wide glow and soft corners read two dozen points for every pixel,
+ * and on a Xiaomi Mi 8 the viewfinder of Super 8 stuttered (owner, 27.12.2026). The viewfinder leaves these out;
+ * the photo and the finished film keep them.
+ */
+const HEAVY = ['uHalation', 'uBloom', 'uField', 'uStain'];
+export function lightLive(names: string[], values: number[]): number[] {
+    const reel = (values[names.indexOf('uGate')] ?? 0) > 0;
+    return reel ? values.map((v, i) => HEAVY.includes(names[i]) ? 0 : v) : values;
 }
 /** A switched-off effect becomes the constant 0, so the GPU compiler deletes its whole branch. */
 export function pruneShader(source: string, names: string[], off: boolean[]): string {

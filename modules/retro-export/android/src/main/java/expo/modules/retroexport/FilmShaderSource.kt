@@ -373,44 +373,31 @@ vec3 film(vec2 uv, vec2 size) {
     }
 
     if (uSun > 0.001) {
-        // The sun looks into the lens. It crosses the frame from corner to corner as the hand moves, hides behind leaves and comes back.
-        // All of it is light: it adds to the picture before the film, so the film burns, warms and grains it like the rest.
+        // Sun in the lens, as a real one behaves: it stands where the light of the scene really is and moves only with the camera.
+        // Nine wide looks find that place. With nothing bright in sight the sun waits just above the upper corner.
         vec2 asp = vec2(size.x, size.y) / min(size.x, size.y);
-        float t = uTime * 0.13;
-        float way = 0.5 - 0.5 * cos(t * 3.1416);
-        float turn2 = step(0.5, fract(floor(t) * 0.5 + 0.25));
-        vec2 from = mix(vec2(-0.06, 0.02), vec2(1.06, -0.02), turn2);
-        vec2 sun = mix(from, vec2(1.0 - from.x, 0.82 + 0.1 * sin(t * 2.3)), way);
-        sun += vec2(sin(uTime * 1.7) + 0.5 * sin(uTime * 3.9 + 1.0), cos(uTime * 1.3) + 0.5 * sin(uTime * 4.7)) * 0.009;
-        float leaves = smoothstep(0.16, 0.62, vnoise(vec2(uTime * 0.9, 5.0)) * 0.75 + vnoise(vec2(uTime * 3.1, 9.0)) * 0.25);
-        float power = uSun * (0.62 + 0.75 * leaves);
+        vec3 found = vec3(0.0);
+        for (int i = 0; i < 9; i++) {
+            vec2 at = vec2(0.17 + 0.33 * mod(float(i), 3.0), 0.12 + 0.27 * floor(float(i) / 3.0));
+            float w = smoothstep(0.74, 1.0, luma(tex(at)));
+            w *= w;
+            found += vec3(at * w, w);
+        }
+        float sure = smoothstep(0.02, 0.6, found.z);
+        vec2 sun = mix(vec2(0.93, -0.06), found.xy / max(found.z, 0.0001), sure);
+        float breath = 0.9 + 0.1 * vnoise(vec2(uTime * 0.7, 5.0));
+        float power = uSun * breath * (0.8 + 0.3 * sure);
         vec2 q = (uv - sun) * asp;
         float d = length(q);
-        float ang = atan(q.y, q.x);
-        // Light scattered inside the glass: shadows go milky first.
-        vec3 light = vec3(1.0, 0.76, 0.42) * (0.85 * exp(-d * 1.55) + 0.14);
-        light += vec3(1.0, 0.93, 0.78) * 1.9 * exp(-d * d * 26.0);
-        float rays = vnoise(vec2(ang * 3.2 + 7.0, uTime * 0.23)) * vnoise(vec2(ang * 8.5 + 31.0, uTime * 0.31 + 4.0));
-        light += vec3(1.0, 0.84, 0.58) * rays * 2.4 * exp(-d * 1.9) * smoothstep(0.03, 0.2, d);
-        // Reflections between the lenses stand on the line through the middle of the frame and run the other way.
+        // Veiling glare: a warm haze that lifts the shadows on the side of the sun, and a soft white heart.
+        vec3 light = vec3(1.0, 0.72, 0.42) * (0.62 * exp(-d * 1.7) + 0.05);
+        light += vec3(1.0, 0.92, 0.78) * 0.9 * exp(-d * d * 14.0);
+        // Two faint reflections between the lenses, on the line through the middle of the frame.
         vec2 axis = vec2(0.5) - sun;
-        for (int i = 0; i < 6; i++) {
-            float n = float(i);
-            float place = 0.55 + n * 0.36 + 0.14 * hash12(vec2(n, 3.0));
-            float wide = 0.035 + 0.13 * hash12(vec2(n, 7.0)) * (0.5 + 0.2 * n);
-            vec2 g = (uv - (sun + axis * place)) * asp;
-            // Rounded hexagon of the diaphragm.
-            float a = atan(g.y, g.x) + 0.3;
-            float r = length(g) * mix(1.0, cos(mod(a, 1.0472) - 0.5236) / 0.96, 0.7) / wide;
-            float body = smoothstep(1.06, 0.82, r);
-            float rim = body * smoothstep(0.55, 0.98, r);
-            vec3 tone = clamp(vec3(0.62 + 0.5 * sin(n * 2.4 + 0.6), 0.52 + 0.34 * sin(n * 2.4 + 2.5), 0.45 + 0.5 * sin(n * 2.4 + 4.4)), 0.05, 1.0);
-            light += tone * (0.17 * body + 0.30 * rim) * (0.6 + 0.6 * hash12(vec2(n, 13.0)));
-        }
-        light *= power;
-        col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * exp(-light * 1.35);
-        // Against the light everything else becomes a little darker: the camera closes its eye.
-        col *= 1.0 - 0.16 * power * smoothstep(0.25, 1.1, d);
+        float g1 = length((uv - (sun + axis * 1.35)) * asp) / 0.10;
+        float g2 = length((uv - (sun + axis * 1.75)) * asp) / 0.045;
+        light += (vec3(0.45, 0.85, 0.55) * 0.07 * smoothstep(1.15, 0.55, g1) + vec3(0.95, 0.55, 0.85) * 0.09 * smoothstep(1.2, 0.4, g2)) * (0.3 + 0.7 * sure);
+        col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * exp(-light * power * 1.25);
     }
 
     if (uHare > 0.001) {

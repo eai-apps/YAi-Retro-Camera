@@ -86,6 +86,8 @@ export function isRaw(chunk: RecordedChunk, settings: FilmSettings): boolean {
     return !lines.length && soundMode(settings.audioMode, camera) !== 'vintage' && (chunk.plain || isNeutral(lookFor(camera.filterConfig, chunk)));
 }
 let job = 0;
+/** How the last film was built, shown on the About page: a slow phone is told apart from a phone that needs the long way. */
+export let lastBuild: { seconds: number; film: number; road: string; why: string } | null = null;
 export function stopFilm() { job++; return RetroExport.cancelExport(); }
 /** Develops what is not developed yet, then glues everything. Changing one piece costs one piece. */
 export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, settings: FilmSettings, onProgress?: (percent: number) => void, keepPrivate = false, cardMs = 2300): Promise<ExportResult> {
@@ -132,12 +134,14 @@ export async function buildFilm(chunks: RecordedChunk[], plan: FilmPlan, setting
             return join(parts, false);
         };
         let result: ExportResult;
+        const began = Date.now();
         try { result = await make(); } catch (e) {
             // The system may have cleaned the cache; develop everything once more before giving up.
             if (me !== job || !/не найден/i.test(e instanceof Error ? e.message : '')) throw e;
             done.clear();
             result = await make();
         }
+        lastBuild = { seconds: Math.round((Date.now() - began) / 1000), film: Math.round(total / 1000), ...RetroExport.exportRoad?.() ?? { road: '', why: '' } };
         onProgress?.(100);
         return result;
     } finally {

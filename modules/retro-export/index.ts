@@ -33,6 +33,8 @@ export type AiSent = 'sent' | 'opened' | 'missing';
 interface NativeModule {
     /** Present where renderPart understands "depth". */
     knowsDepth?(): boolean;
+    /** Which way the last clip was developed: 'short' or 'long', and why long. */
+    exportRoad?(): { road: string; why: string };
     shareApps?(): Promise<string[]>;
     shareTo?(uris: string[], app: string): Promise<void>;
     sceneOf?(uri: string): Promise<SceneInfo>;
@@ -103,6 +105,7 @@ const need = <T,>(work: Promise<T> | undefined): Promise<T> => work ?? Promise.r
 export const RetroExport = {
     /** What this build can do: the two systems get new parts at different times. */
     can: { depth: () => has('knowsDepth'), pair: () => has('joinPair'), scene: () => has('sceneOf'), shareTo: () => has('shareTo') },
+    exportRoad: (): { road: string; why: string } => native().exportRoad?.() ?? { road: '', why: '' },
     shareApps: (): Promise<string[]> => native().shareApps?.() ?? Promise.resolve([]),
     shareTo: (uris: string[], app: string): Promise<void> => native().shareTo?.(uris, app) ?? native().share(uris),
     sceneOf: (uri: string) => need(native().sceneOf?.(uri)),

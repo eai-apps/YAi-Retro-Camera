@@ -6804,6 +6804,26 @@
 "Augen",
 "Eyes",
 "Очі"
+],
+"Последнее видео: {} с, собрано за {} с.": [
+"Letztes Video: {} s, erstellt in {} s.",
+"Last video: {} s, built in {} s.",
+"Останнє відео: {} с, зібрано за {} с."
+],
+"Супер 8: видеоискатель стал легче и не должен дёргаться на старых телефонах.": [
+"Super 8: Der Sucher ist leichter und sollte auf alten Handys nicht mehr ruckeln.",
+"Super 8: the viewfinder is lighter and should no longer stutter on older phones.",
+"Супер 8: видошукач став легшим і не повинен смикатися на старих телефонах."
+],
+"Супер 8: картинка чётче, зерно мельче, меньше царапин и засветок.": [
+"Super 8: schärferes Bild, feineres Korn, weniger Kratzer und Lichtlecks.",
+"Super 8: a sharper picture, finer grain, fewer scratches and light leaks.",
+"Супер 8: картинка чіткіша, зерно дрібніше, менше подряпин і засвіток."
+],
+"Солнце в объективе стоит там, где свет в кадре, и движется вместе с камерой.": [
+"Die Sonne im Objektiv steht dort, wo das Licht im Bild ist, und bewegt sich mit der Kamera.",
+"The sun in the lens stands where the light in the frame is and moves with the camera.",
+"Сонце в об’єктиві стоїть там, де світло в кадрі, і рухається разом із камерою."
 ]
 },
 "plurals": {
