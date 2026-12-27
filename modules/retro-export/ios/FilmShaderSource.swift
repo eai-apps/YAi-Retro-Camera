@@ -97,6 +97,7 @@ struct Uniforms { float2 uCanvasValue; float uTimeValue; float uExposureValue; f
 struct Film {
     constant Uniforms &u;
     texture2d<float, access::sample> source;
+    float remainder(float a, float b) const { return a - b * floor(a / b); }
     float3 tex(float2 uv) const {
         constexpr sampler linearSampler(coord::normalized, address::clamp_to_edge, filter::linear);
         return source.sample(linearSampler, clamp(uv, 0.0, 1.0)).rgb;
@@ -375,7 +376,7 @@ struct Film {
             float2 asp = float2(size.x, size.y) / min(size.x, size.y);
             float3 found = float3(0.0);
             for (int i = 0; i < 9; i++) {
-                float2 at = float2(0.17 + 0.33 * mod(float(i), 3.0), 0.12 + 0.27 * floor(float(i) / 3.0));
+                float2 at = float2(0.17 + 0.33 * remainder(float(i), 3.0), 0.12 + 0.27 * floor(float(i) / 3.0));
                 float w = smoothstep(0.74, 1.0, luma(tex(at)));
                 w *= w;
                 found += float3(at * w, w);
@@ -430,7 +431,7 @@ struct Film {
                 float2 g = (q + sway * (1.0 + n)) * (3.1 + 2.3 * n) + n * 7.3;
                 float2 cell = floor(g - 0.5);
                 for (int i = 0; i < 4; i++) {
-                    float2 id = cell + float2(mod(float(i), 2.0), floor(float(i) * 0.5));
+                    float2 id = cell + float2(remainder(float(i), 2.0), floor(float(i) * 0.5));
                     float2 at = id + 0.28 + 0.44 * float2(hash12(id + n * 31.0), hash12(id.yx + 5.0 + n * 17.0));
                     float r = 0.30 + 0.24 * hash12(id + 9.0);
                     float on = smoothstep(0.30, 0.55, hash12(id + 21.0) + 0.16 * sin(uTime * (0.8 + hash12(id)) + id.x * 3.0));

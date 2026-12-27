@@ -57,7 +57,9 @@ void main() {
 `;
 // Metal has no global uniforms, so the engine becomes the methods of a struct.
 const metalBody = math
-  .replace(/\bvec2\b/g, 'float2').replace(/\bvec3\b/g, 'float3').replace(/\bvec4\b/g, 'float4');
+  .replace(/\bvec2\b/g, 'float2').replace(/\bvec3\b/g, 'float3').replace(/\bvec4\b/g, 'float4')
+  // Same words, other names: the angle of a point, and the remainder that Metal does not have at all.
+  .replace(/\batan\((?=[^()]*,)/g, 'atan2(').replace(/\bmod\(/g, 'remainder(');
 const msl = `#include <metal_stdlib>
 using namespace metal;
 struct Uniforms { float2 uCanvas; float uTime; ${names.map(n => `float ${n};`).join(' ')} };
@@ -66,6 +68,7 @@ ${['uTime', ...names].map(n => `#define ${n} u.${n}Value`).join('\n')}
 struct Film {
     constant Uniforms &u;
     texture2d<float, access::sample> source;
+    float remainder(float a, float b) const { return a - b * floor(a / b); }
     float3 tex(float2 uv) const {
         constexpr sampler linearSampler(coord::normalized, address::clamp_to_edge, filter::linear);
         return source.sample(linearSampler, clamp(uv, 0.0, 1.0)).rgb;
