@@ -1,6 +1,6 @@
 {
-  "runtimeVersion": "retro-10",
-  "native": "98b9bc561f93da81d82a6e8779d252b699151361b48b0093e2cfc08537404c40",
+  "runtimeVersion": "retro-11",
+  "native": "e8c6127733b6cab0c20aab222c8a2f68e7e5d81ec28a5d8ab1bf501c4ad4d69c",
   "ios": {
     "runtimeVersion": "iphone-4",
     "native": "fd3d6dc9c21566f082ba2698c3e7ca6cc5c3805e49fbc55adf6a173a318077c4"

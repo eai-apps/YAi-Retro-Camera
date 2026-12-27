@@ -5,8 +5,15 @@ const { parameters } = require(path.join(root, 'scripts/generate-shaders.cjs')),
 const names = parameters.map(p => 'u' + p[0][0].toUpperCase() + p[0].slice(1)), W = 300, H = 375, list = [];
 const add = (id, photo, time, config) => list.push({ id: `${id}-${String(time).replace('.', '_')}`, photo, time, uniforms: Object.fromEntries(parameters.map((p, i) => [names[i], config[p[0]] ?? p[1]])) });
 for (const t of [0.5, 3, 5.5, 40]) add('sun', 'canal', t, { sun: 1 });
+// The sun stands where the light is: a second photo, so that both finders are asked about another place.
+for (const t of [1, 6]) add('sunset', 'dawn', t, { sun: 1 });
 for (const t of [1, 6]) { add('hare', 'dawn', t, { hare: 1 }); add('leaves', 'canal', t, { leaves: 1 }); add('leak', 'canal', t, { leak: 1 }); }
 for (const id of ['film-8', 'golden-77']) for (const t of [1, 5]) add(id, 'dawn', t, cameras.find(c => c.id === id).filterConfig);
+// Old reels have a lighter viewfinder (lightLive): the values of the heavy effects must reach the live program as zero.
+for (const c of cameras.filter(c => c.filterConfig.gate > 0)) {
+  const light = program.lightLive(names, names.map((n, i) => c.filterConfig[parameters[i][0]] ?? parameters[i][1]));
+  for (const n of ['uHalation', 'uBloom', 'uField', 'uStain']) if (light[names.indexOf(n)] !== 0) throw Error(`${c.id}: ${n} is still in the viewfinder`);
+}
 require('canvaskit-wasm/bin/canvaskit.js')({ locateFile: f => path.join(root, 'node_modules/canvaskit-wasm/bin', f) }).then(K => {
   fs.mkdirSync(out, { recursive: true });
   for (const c of list) {

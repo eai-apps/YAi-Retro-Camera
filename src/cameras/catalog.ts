@@ -19,8 +19,8 @@ export const cameras: CameraProfile[] = [
         note: 'Домашнее кино: 18 кадров в секунду, дрожь, цветные засветки с края, свет через перфорацию.',
         skin: skin(silver, '#2A2724', ['#5B3A2B', '#38221A'], '#F1E4D0', '#F0A33A'),
         sound: { lowpass: .3, highpass: .02, hiss: .004, motor: .02 },
-        filterConfig: { dens: .7, field: .4, exposure: .06, warmth: .42, tint: -.08, contrast: 1.06, saturation: 1.12, lut0: .055, lut1: .25, lut2: .54, lut3: .8, lut4: .965, shR: .035, shG: .01, shB: -.02, hiR: .03, hiG: .012, hiB: -.055, skin: .5,
-            soft: .42, halation: .45, bloom: .22, grain: .52, grainScale: 2.7, grainSpeed: 18, grainColor: .35, vignette: .34, dust: .85, scratches: .6, leak: .2, sun: .42, flicker: .6, weave: .85, gate: 1, burn: .7, edge: .6, stain: .22 },
+        filterConfig: { dens: .7, exposure: .06, warmth: .3, tint: -.08, contrast: 1.14, saturation: 1.2, lut0: .025, lut1: .225, lut2: .54, lut3: .8, lut4: .965, shR: .035, shG: .01, shB: -.02, hiR: .03, hiG: .012, hiB: -.055, skin: .5,
+            soft: .14, halation: .3, bloom: .12, grain: .42, grainScale: 2, grainSpeed: 18, grainColor: .35, vignette: .3, dust: .3, scratches: .15, leak: .16, flicker: .3, weave: .4, gate: 1, burn: .22, edge: .3, sharpen: .3 },
     },
     {
         id: 'cine-16', name: 'Синема 16', mark: 'Kino 16', year: '1968', kind: 'cine', group: 'Кино', model: 'cine16', stamp: 'none', paper: 'none', fps: 24, isPaid: false,
@@ -444,7 +444,7 @@ export const cameras: CameraProfile[] = [
         note: 'Отпуск на солнечной плёнке: густая синева, красные купальники, блики в объективе.',
         skin: skin(['#E9DDC4', '#B9A77F'], '#23303A', ['#1D5F7A', '#113C50'], '#E8F6FB', '#FF7A4D'),
         sound: { lowpass: .32, highpass: .02, hiss: .004, motor: .02 },
-        filterConfig: { dens: .8, field: .4, exposure: .1, warmth: .16, tint: .02, contrast: 1.16, saturation: 1.36, lut0: .04, lut1: .225, lut2: .54, lut3: .83, lut4: .98, shR: -.02, shG: .01, shB: .05, hiR: .05, hiG: .02, hiB: -.05, skin: .4, soft: .36, halation: .4, bloom: .4, grain: .42, grainScale: 2.6, grainSpeed: 18, grainColor: .35, vignette: .26, dust: .45, scratches: .3, flicker: .36, weave: .6, gate: 1, burn: .85, edge: .45 },
+        filterConfig: { dens: .8, exposure: .1, warmth: .16, tint: .02, contrast: 1.16, saturation: 1.36, lut0: .04, lut1: .225, lut2: .54, lut3: .83, lut4: .98, shR: -.02, shG: .01, shB: .05, hiR: .05, hiG: .02, hiB: -.05, skin: .4, soft: .18, halation: .4, bloom: .4, grain: .42, grainScale: 2.6, grainSpeed: 18, grainColor: .35, vignette: .26, dust: .45, scratches: .3, flicker: .36, weave: .4, gate: 1, burn: .85, edge: .45, sharpen: .2 },
     },
     {
         id: 'family-59', name: 'Кинолетопись', mark: 'Family Reel', year: '1959', kind: 'cine', group: 'Кино', model: 'cine16', stamp: 'none', paper: 'none', fps: 16, isPaid: false,

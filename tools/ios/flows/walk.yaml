@@ -45,3 +45,16 @@ appId: com.eai.retrocamera
 - extendedWaitUntil: { visible: "Фильм готов", timeout: 600000 }
 - waitForAnimationToEnd
 - takeScreenshot: 9-film
+# 1.7.1: the About page says how long the last film took to build.
+- tapOn: "Назад к камере"
+- waitForAnimationToEnd
+- runFlow:
+    when: { visible: "Назад к камере" }
+    commands:
+      - tapOn: "Назад к камере"
+      - waitForAnimationToEnd
+- tapOn: "Настройки"
+- extendedWaitUntil: { visible: "О приложении", timeout: 10000 }
+- tapOn: "О приложении"
+- extendedWaitUntil: { visible: ".*Последнее видео.*", timeout: 10000 }
+- takeScreenshot: 10-about-time

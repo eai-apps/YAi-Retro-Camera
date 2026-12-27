@@ -84,7 +84,7 @@ do {
   let root = URL(fileURLWithPath: CommandLine.arguments[2]), drawn = URL(fileURLWithPath: CommandLine.arguments[4])
   let light = try checkCameras(list: drawn.appendingPathComponent("light.json"), root: root, sheet: folder.appendingPathComponent("light.png"), drawn: drawn)
   print("living light", light.count, "furthest from the viewfinder:", light.worst, light.difference)
-  demand(light.count == 14 && light.difference < 6, "a film has another light than its viewfinder")
+  demand(light.count == 16 && light.difference < 6, "a film has another light than its viewfinder")
 } catch { print("FAILED:", error); exit(1) }
 print("living light works")
 
