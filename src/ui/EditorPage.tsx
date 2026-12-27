@@ -235,9 +235,10 @@ export function EditorPage({ shot, busy, onClose, onDone }: { shot: Shot; busy: 
             {!shown && <Busy label="Достаём негатив"/>}
         </View></GestureDetector>
         <View style={{ width: room, alignSelf: 'center', backgroundColor: '#151922', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: insets.bottom + 4 }}>
-            <ScrollView style={{ height: 190 }} contentContainerStyle={{ paddingHorizontal: 18, paddingVertical: 12 }} keyboardShouldPersistTaps="handled">{panel()}</ScrollView>
+            {/* iPhone: while words are typed the keyboard takes half of the screen, the picture needs the rest. */}
+            <ScrollView style={{ height: keyboard ? 128 : 190 }} contentContainerStyle={{ paddingHorizontal: 18, paddingVertical: 12 }} keyboardShouldPersistTaps="handled">{panel()}</ScrollView>
             {/* Every tool in sight: a row that has to be pushed hides the last ones, and near the edge the system takes the swipe. */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: '#FFFFFF1C', paddingTop: 6 }}>{tools.map(t => <View key={t.id} style={{ width: '20%', alignItems: 'center' }}><Tool icon={t.icon} label={t.label} on={tool === t.id} accent="#FFC65C" onPress={() => setTool(t.id)}/></View>)}</View>
+            {!keyboard && <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: '#FFFFFF1C', paddingTop: 6 }}>{tools.map(t => <View key={t.id} style={{ width: '20%', alignItems: 'center' }}><Tool icon={t.icon} label={t.label} on={tool === t.id} accent="#FFC65C" onPress={() => setTool(t.id)}/></View>)}</View>}
         </View>
         {busy && <Busy label="Печатаем заново"/>}
     </View>;

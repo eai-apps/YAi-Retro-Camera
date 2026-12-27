@@ -94,6 +94,7 @@ do {
   demand(player.isPlaying && player.place > held, "the tune must go on")
   player.close()
   print("tune plays, waits and goes on")
+  print("eyes in the simulator", try EyeFinder.look(URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("modules/retro-export/android/src/androidTest/assets/person.jpg")))
 } catch { print("FAILED: tune", error.localizedDescription, error); exit(1) }
 do {
   let one = try film("one", 1280, 720, seconds: 2), two = try film("two", 1280, 720, seconds: 1.5), small = try film("small", 640, 360, seconds: 1)

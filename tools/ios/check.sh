@@ -17,7 +17,7 @@ for lang in ru de en uk; do for key in NSCameraUsageDescription NSMicrophoneUsag
 done; done; cat "$out/asks.txt"
 # 1. Film road with the real Swift files.
 target="arm64-apple-ios$major.0-simulator"
-(cd modules/retro-export/ios && xcrun --sdk iphonesimulator swiftc -O -suppress-warnings -target "$target" -o /tmp/film RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift TunePlayer.swift VideoExporter.swift ../../../tools/ios/film/main.swift) || { note "FAILED film test does not compile"; exit 1; }
+(cd modules/retro-export/ios && xcrun --sdk iphonesimulator swiftc -O -suppress-warnings -target "$target" -o /tmp/film RetroError.swift FilmShaderSource.swift RunningTitle.swift FilmCompositor.swift Portrait.swift AudioTools.swift MediaFiles.swift PairPainter.swift PairCompositor.swift DuoTape.swift SceneGuess.swift TunePlayer.swift EyeFinder.swift VideoExporter.swift ../../../tools/ios/film/main.swift) || { note "FAILED film test does not compile"; exit 1; }
 xcrun simctl spawn "$phone" /tmp/film "$PWD" 2>&1 | tee "$out/film.txt"
 grep -q "iPhone film road works" "$out/film.txt" && note "ok film road" || { note "FAILED film road"; failed=1; }
 pairs=$(find ~/Library/Developer/CoreSimulator/Devices/"$phone"/data -type d -name retro_sessions | head -1)

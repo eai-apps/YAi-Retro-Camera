@@ -64,6 +64,10 @@ print("clock", seven, eight, empty)
 demand(abs(Int(seven[0]) - 178) < 14 && abs(Int(eight[0]) - 204) < 14 && empty[3] == 0, "the clock on the recording must run in its place")
 print("iPhone clock runs correctly")
 
+// Red eyes stand on the pupils.
+do { if let wrong = try checkEyes(root: URL(fileURLWithPath: CommandLine.arguments[2]), folder: folder) { demand(false, wrong) } } catch { print("FAILED:", error); exit(1) }
+print("red eyes work")
+
 // All cameras of the shelf, and the advice which of them fits.
 do {
   let root = URL(fileURLWithPath: CommandLine.arguments[2])
@@ -81,9 +85,8 @@ do {
   let light = try checkCameras(list: drawn.appendingPathComponent("light.json"), root: root, sheet: folder.appendingPathComponent("light.png"), drawn: drawn)
   print("living light", light.count, "furthest from the viewfinder:", light.worst, light.difference)
   demand(light.count == 14 && light.difference < 6, "a film has another light than its viewfinder")
-  if let wrong = try checkEyes(root: root, folder: folder) { demand(false, wrong) }
 } catch { print("FAILED:", error); exit(1) }
-print("living light and red eyes work")
+print("living light works")
 
 // Cinema effect: behind a person the wall melts, the person stays; without people nothing changes.
 do {

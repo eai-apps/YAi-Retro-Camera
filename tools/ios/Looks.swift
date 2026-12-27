@@ -51,6 +51,11 @@ func checkEyes(root: URL, folder: URL) throws -> String? {
   let lying = CIImage(contentsOf: person)!.oriented(.left), file = CGImageDestinationCreateWithURL(aside as CFURL, "public.jpeg" as CFString, 1, nil)!
   CGImageDestinationAddImage(file, CIContext().createCGImage(lying, from: lying.extent)!, [kCGImagePropertyOrientation: 6] as CFDictionary)
   CGImageDestinationFinalize(file)
+  // What Vision itself says, to see at once which step lost the eyes.
+  let raw = VNDetectFaceLandmarksRequest()
+  try VNImageRequestHandler(url: person, options: [:]).perform([raw])
+  for face in raw.results ?? [] { print("eyes raw", face.confidence, face.boundingBox, "pupils", face.landmarks?.leftPupil?.normalizedPoints as Any, face.landmarks?.rightPupil?.normalizedPoints as Any, "lids", face.landmarks?.leftEye?.normalizedPoints as Any, face.landmarks?.rightEye?.normalizedPoints as Any) }
+  print("eyes raw faces", raw.results?.count ?? -1)
   let first = try EyeFinder.look(person)
   for (name, url) in [("upright", person), ("lying", aside)] {
     let seen = try EyeFinder.look(url), eyes = seen["eyes"] as! [[String: Double]]
