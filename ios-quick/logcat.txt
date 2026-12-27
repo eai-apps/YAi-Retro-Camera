@@ -1,0 +1,3 @@
+camera sun-5_5 0.0
+camera sun-40 0.0
+camera golden-77-5 0.0
