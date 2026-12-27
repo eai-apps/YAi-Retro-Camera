@@ -63,10 +63,11 @@ swapped() { # device, folder
 # The words for ChatGPT and Gemini must wait in the clipboard after the test "fingers" has opened the sheet.
 words() { xcrun simctl pbpaste "$1" > "$out/clipboard-$2.txt"; [ "$(wc -c < "$out/clipboard-$2.txt")" -gt 100 ] && note "ok $2 words in the clipboard" || { note "FAILED $2 clipboard"; failed=1; }; }
 # Short run: only the newest walkthrough and the engine, to see a slip within half an hour.
-if [ "${QUICK:-}" = true ]; then walk "$phone" phone edit; swapped "$phone" phone; fingers "$phone" phone; words "$phone" phone; cat "$out/result.txt"; exit $failed; fi
+if [ "${QUICK:-}" = true ]; then walk "$phone" phone eyes; walk "$phone" phone edit; swapped "$phone" phone; fingers "$phone" phone; words "$phone" phone; cat "$out/result.txt"; exit $failed; fi
 walk "$phone" phone walk
 walk "$phone" phone new
 walk "$phone" phone album
+walk "$phone" phone eyes
 walk "$phone" phone edit
 swapped "$phone" phone
 fingers "$phone" phone
@@ -80,6 +81,7 @@ xcrun simctl boot "$pad"; xcrun simctl bootstatus "$pad" -b > /dev/null; russian
 walk "$pad" pad walk
 walk "$pad" pad new
 walk "$pad" pad album
+walk "$pad" pad eyes
 walk "$pad" pad edit
 swapped "$pad" pad
 fingers "$pad" pad

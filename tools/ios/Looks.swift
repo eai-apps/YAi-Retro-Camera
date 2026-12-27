@@ -56,6 +56,10 @@ func checkEyes(root: URL, folder: URL) throws -> String? {
   try VNImageRequestHandler(url: person, options: [:]).perform([raw])
   for face in raw.results ?? [] { print("eyes raw", face.confidence, face.boundingBox, "pupils", face.landmarks?.leftPupil?.normalizedPoints as Any, face.landmarks?.rightPupil?.normalizedPoints as Any, "lids", face.landmarks?.leftEye?.normalizedPoints as Any, face.landmarks?.rightEye?.normalizedPoints as Any) }
   print("eyes raw faces", raw.results?.count ?? -1)
+  // The second way of searching must find the same pupils.
+  let second = EyeFinder.search(CIContext().createCGImage(CIImage(contentsOf: person)!, from: CIImage(contentsOf: person)!.extent)!)
+  print("eyes second way", second)
+  for (x, y) in [(0.397, 0.197), (0.484, 0.201)] where !second.contains(where: { hypot($0["x"]! - x, $0["y"]! - y) < 0.013 }) { return "second way: no pupil at \(x) \(y)" }
   let first = try EyeFinder.look(person)
   for (name, url) in [("upright", person), ("lying", aside)] {
     let seen = try EyeFinder.look(url), eyes = seen["eyes"] as! [[String: Double]]

@@ -61,8 +61,8 @@ appId: com.eai.retrocamera
 - waitForAnimationToEnd
 - tapOn: "Глаза"
 - extendedWaitUntil: { visible: "Найти глаза", timeout: 10000 }
-- tapOn: "Найти глаза"
-- extendedWaitUntil: { visible: "Убрать красные глаза", timeout: 60000 }
+- tapOn: "Снимок в редакторе"
+- extendedWaitUntil: { visible: "Убрать красные глаза", timeout: 20000 }
 - waitForAnimationToEnd
 - takeScreenshot: g-edit-eyes
 - tapOn: "Сохранить правки"
