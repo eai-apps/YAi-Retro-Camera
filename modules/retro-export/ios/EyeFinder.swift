@@ -14,10 +14,6 @@ enum EyeFinder {
     let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: min(side, max(wide, high))]
     guard let picture = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { throw RetroError("Не удалось открыть снимок") }
     let request = VNDetectFaceLandmarksRequest()
-    #if targetEnvironment(simulator)
-    // The simulator has no neural engine and silently finds nobody.
-    request.usesCPUOnly = true
-    #endif
     try VNImageRequestHandler(cgImage: picture, orientation: .up, options: [:]).perform([request])
     let size = CGSize(width: picture.width, height: picture.height)
     var eyes: [[String: Double]] = []

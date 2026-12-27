@@ -61,7 +61,16 @@ appId: com.eai.retrocamera
 - waitForAnimationToEnd
 - tapOn: "Глаза"
 - extendedWaitUntil: { visible: "Найти глаза", timeout: 10000 }
-- tapOn: "Снимок в редакторе"
+- tapOn: "Найти глаза"
+# The simulator has no face search at all: Vision and the older one both see nobody there, while the same code finds the pupils on a Mac (tools/ios/Looks.swift).
+# So here the app must say it plainly, and the finger must do the work.
+- extendedWaitUntil: { visible: "Глаза не нашлись|Убрать красные глаза", timeout: 60000 }
+- runFlow:
+    when: { visible: "Глаза не нашлись" }
+    commands:
+      - tapOn: "OK|ОК"
+      - waitForAnimationToEnd
+      - tapOn: "Снимок в редакторе"
 - extendedWaitUntil: { visible: "Убрать красные глаза", timeout: 20000 }
 - waitForAnimationToEnd
 - takeScreenshot: g-edit-eyes
@@ -71,7 +80,13 @@ appId: com.eai.retrocamera
 - takeScreenshot: h-edited
 - tapOn: "Изменить"
 - extendedWaitUntil: { visible: "Готовый снимок", timeout: 20000 }
-- scrollUntilVisible: { element: "Солнце в объективе", direction: DOWN, timeout: 40000 }
+# The upper half is the picture, only the lower half scrolls.
+- repeat:
+    while: { notVisible: "Солнце в объективе" }
+    times: 10
+    commands:
+      - swipe: { start: "50%,85%", end: "50%,62%", duration: 500 }
+- swipe: { start: "50%,85%", end: "50%,75%", duration: 500 }
 - waitForAnimationToEnd
 - tapOn: "Солнце в объективе"
 - extendedWaitUntil: { notVisible: "Печатаем заново", timeout: 120000 }
@@ -107,9 +122,8 @@ appId: com.eai.retrocamera
 - tapOn: "Видео"
 - waitForAnimationToEnd
 - tapOn: "Музыка"
-- extendedWaitUntil: { visible: "Музыка из другого плеера", timeout: 10000 }
-- tapOn: "Диско"
-- extendedWaitUntil: { visible: "Звук вокруг", timeout: 10000 }
+- extendedWaitUntil: { visible: "Звуки места", timeout: 10000 }
+- tapOn: "Немое кино"
 - waitForAnimationToEnd
 - takeScreenshot: m-tune
 - tapOn: "Закрыть панель"
