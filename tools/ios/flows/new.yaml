@@ -5,7 +5,10 @@ appId: com.eai.retrocamera
     stopApp: true
 - extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
 - tapOn: "Полка камер"
-- extendedWaitUntil: { visible: "Раздел Кино", timeout: 10000 }
+- extendedWaitUntil: { visible: "Раздел Недавние", timeout: 10000 }
+# 1.8.0 put two more sections in front: a slow swipe brings the row back to where it was.
+- swipe: { from: { text: "Раздел Недавние" }, direction: LEFT, duration: 1500 }
+- waitForAnimationToEnd
 - tapOn: "Раздел Плёнка"
 - waitForAnimationToEnd
 - swipe: { from: { text: "Раздел Плёнка" }, direction: LEFT }

@@ -60,15 +60,15 @@ swapped() { # device, folder
   python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('two cameras:',d['duo'],'tune:',d['tune']);sys.exit(not(d['duo']['swapped'] and not d['duo']['on'] and d['duo']['corner']!=1 and d['tune']['music']))" \
     "$(xcrun simctl get_app_container "$1" $id data)/Library/Application Support/retro_sessions/settings.json" && note "ok $2 two cameras and tune" || { note "FAILED $2 two cameras and tune"; failed=1; }
 }
+# The words for ChatGPT and Gemini must wait in the clipboard after the test "fingers" has opened the sheet.
+words() { xcrun simctl pbpaste "$1" > "$out/clipboard-$2.txt"; [ "$(wc -c < "$out/clipboard-$2.txt")" -gt 100 ] && note "ok $2 words in the clipboard" || { note "FAILED $2 clipboard"; failed=1; }; }
 # What the walk "eight" has left: a favourite, a recent camera, the little window where the finger put it.
 eighth() { # device, folder
   python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('favorites:',d['favorites'],'recent:',d['recent'],'duo:',d['duo']);sys.exit(not('film-8' in d['favorites'] and 'film-8' in d['recent'] and d['duo']['corner']>=100))" \
     "$(xcrun simctl get_app_container "$1" $id data)/Library/Application Support/retro_sessions/settings.json" && note "ok $2 favourites and dragged window" || { note "FAILED $2 favourites and dragged window"; failed=1; }
 }
-# The words for ChatGPT and Gemini must wait in the clipboard after the test "fingers" has opened the sheet.
-words() { xcrun simctl pbpaste "$1" > "$out/clipboard-$2.txt"; [ "$(wc -c < "$out/clipboard-$2.txt")" -gt 100 ] && note "ok $2 words in the clipboard" || { note "FAILED $2 clipboard"; failed=1; }; }
-# Short run: only the newest walkthrough and the engine, to see a slip within half an hour.
-if [ "${QUICK:-}" = true ]; then walk "$phone" phone edit; swapped "$phone" phone; fingers "$phone" phone; words "$phone" phone; cat "$out/result.txt"; exit $failed; fi
+# Short run: only the newest walkthroughs and the engine, to see a slip within half an hour.
+if [ "${QUICK:-}" = true ]; then walk "$phone" phone new; walk "$phone" phone eight; eighth "$phone" phone; cat "$out/result.txt"; exit $failed; fi
 walk "$phone" phone walk
 walk "$phone" phone new
 walk "$phone" phone album
