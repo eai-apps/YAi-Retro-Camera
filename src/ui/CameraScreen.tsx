@@ -590,7 +590,7 @@ export function CameraScreen() {
                         exposure={settings.exposure} recording={recording} onZoom={zoomTo} onExposure={exposure => { if (!recording) update({ exposure }); }}
                         onFocus={(x, y) => { source.current?.focus({ x, y }).catch(() => undefined); }} onTwice={both ? swapPair : undefined} frame={byTurns && !recording && !shooting && (mode === 'photo' || RetroExport.can.pair()) ? places[duo.swapped ? 0 : 1] : null}/>
                     {blink > 0 && <Blink key={blink}/>}
-                    {permission.camera && duo.on && little && !turnMs && !countdown && (both || byTurns && !duo.swapped && !recording && !shooting) && <Movable size={box} box={places[1]} corner={duo.corner} onMove={corner => update({ duo: { ...settingsRef.current.duo, corner } })} onTap={both ? swapPair : undefined}/>}
+                    {permission.camera && duo.on && little && !turnMs && !countdown && (both || !recording && !shooting) && <Movable size={box} box={places[1]} corner={duo.corner} onMove={corner => update({ duo: { ...settingsRef.current.duo, corner } })} onTap={swapPair}/>}
                     {permission.camera && !!device && !shooting && !both && <ZoomBar zoom={zoom} neutral={neutralZoom} min={device.minZoom} max={farthest} onZoom={zoomTo}/>}
                     {permission.camera && duo.on && !shooting && !turnMs && <DuoBar duo={duo} side={!both || (duo.layout === 'pip' || duo.layout === 'round') && duo.corner % 2 === 1 ? 'left' : 'right'} locked={locked} onChange={p => update({ duo: { ...settingsRef.current.duo, ...p } })}/>}
                 </View>
