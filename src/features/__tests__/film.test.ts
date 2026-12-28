@@ -92,5 +92,7 @@ test('a clip of the ordinary camera goes into the film untouched, anything else 
     expect(isRaw(clip, base)).toBe(true);
     for (const patch of [{ cameraId: 'film-8' }, { trimEndMs: 900 }, { speed: 2 }, { enter: 'black' as const }, { place: 'Рим' }, { label: 'Привет' }, { adjust: { hdr: .5 } }, { exposure: .2 }, { width: 1280 }, { hasAudio: false }]) expect(isRaw({ ...clip, ...patch }, base)).toBe(false);
     expect(isRaw({ ...clip, cameraId: 'film-8', plain: true }, base)).toBe(true);
-    expect(isRaw(clip, { ...base, audioMode: 'vintage' })).toBe(false);
+    // The ordinary camera never gets old-camera sound, whatever was chosen for the retro ones.
+    expect(isRaw(clip, { ...base, audioMode: 'vintage' })).toBe(true);
+    expect(isRaw({ ...clip, cameraId: 'film-8' }, { ...base, audioMode: 'vintage' })).toBe(false);
 });

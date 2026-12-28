@@ -1,0 +1,57 @@
+# What came with 1.8.0: favourites and recent cameras, the clean screen, the second window under the finger.
+appId: com.eai.retrocamera
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: "Полка камер", timeout: 60000 }
+- tapOn: "Полка камер"
+- extendedWaitUntil: { visible: "Раздел Избранное", timeout: 10000 }
+- tapOn: "Раздел Кино"
+- waitForAnimationToEnd
+- tapOn: "Камера Супер 8"
+- waitForAnimationToEnd
+- longPressOn: "Фильтр Супер 8"
+- extendedWaitUntil: { visible: "Добавлено в избранное|Убрано из избранного", timeout: 10000 }
+- tapOn: "Полка камер"
+- tapOn: "Раздел Избранное"
+- extendedWaitUntil: { visible: "Камера Супер 8", timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: t-favourites
+- tapOn: "Раздел Недавние"
+- extendedWaitUntil: { visible: "Камера Супер 8", timeout: 10000 }
+- takeScreenshot: t-recent
+- tapOn: "Назад к камере"
+- waitForAnimationToEnd
+- tapOn: "Лента: только мои камеры"
+- waitForAnimationToEnd
+- takeScreenshot: u-short-row
+- tapOn: "Лента: только мои камеры"
+- tapOn: "Убрать лишнее с экрана"
+- extendedWaitUntil: { visible: "Вернуть кнопки", timeout: 10000 }
+- assertNotVisible: "Настроить"
+- waitForAnimationToEnd
+- takeScreenshot: v-clean-screen
+- tapOn: "Вернуть кнопки"
+- extendedWaitUntil: { visible: "Настроить", timeout: 10000 }
+# The ordinary camera carries no frames and no writing.
+- tapOn: "Фильтр включён"
+- waitForAnimationToEnd
+- assertNotVisible: "Надписи"
+- assertNotVisible: "Рамка"
+- takeScreenshot: w-ordinary
+- tapOn: "Две камеры"
+- extendedWaitUntil: { visible: "Вид и ты в одном кадре", timeout: 10000 }
+- tapOn: { text: "Две камеры", below: "Вид и ты в одном кадре", rightOf: "Выключено" }
+- extendedWaitUntil: { visible: "Как расположить", timeout: 10000 }
+- tapOn: "Окошко в углу"
+- tapOn: "Закрыть панель"
+- extendedWaitUntil: { visible: "Маленькое окно, двигай пальцем", timeout: 30000 }
+- waitForAnimationToEnd
+- swipe: { from: { text: "Маленькое окно, двигай пальцем" }, direction: LEFT, duration: 900 }
+- waitForAnimationToEnd
+- takeScreenshot: x-dragged
+# Leave the app as the next walk expects it.
+- tapOn: "Выключить вторую камеру"
+- waitForAnimationToEnd
+- tapOn: "Фильтр включён"
+- waitForAnimationToEnd

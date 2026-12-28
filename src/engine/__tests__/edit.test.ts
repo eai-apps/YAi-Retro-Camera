@@ -49,3 +49,21 @@ test('a speck is covered from a similar place, and a dark picture is made lighte
     expect(45 + healFrom({ data, w, h }, .75, .5, .05).dx * w).toBeGreaterThan(33);
     expect(autoTone({ data: new Uint8Array(400).fill(40), w: 10, h: 10 }).light).toBeGreaterThan(.1);
 });
+
+test('the little window of two cameras goes where the finger leaves it', () => {
+    const { duoPlaces, duoSpot, duoAt } = require('../duo');
+    expect(duoSpot(1)).toEqual([1, 0]);
+    expect(duoSpot(duoAt(.5, .25))).toEqual([.5, .25]);
+    expect(duoPlaces('pip', duoAt(1, 0), 1080, 1920)[1]).toEqual(duoPlaces('pip', 1, 1080, 1920)[1]);
+    expect(duoPlaces('pip', duoAt(0, 1), 1080, 1920)[1]).toEqual(duoPlaces('pip', 2, 1080, 1920)[1]);
+});
+
+test('the ordinary camera takes nothing from the retro ones, and the enlargement is a number of times', () => {
+    const { plain } = require('../../features/plain'), { magnifyOf, zoomFor } = require('../effect');
+    const dirty = { cameraId: 'clean', lens: 'fish', audioMode: 'vintage', adjust: { sun: .8, grain: .5, warmth: .3 }, tune: { music: 'projector', musicName: '', voice: false }, eventText: 'Отпуск' };
+    const clean = plain(dirty);
+    expect(clean).toMatchObject({ lens: 'none', audioMode: 'live', adjust: { warmth: .3 }, tune: { music: '' }, eventText: '', frame: 'none' });
+    expect(plain({ ...dirty, cameraId: 'film-8' }).lens).toBe('fish');
+    expect(magnifyOf(zoomFor(5))).toBeCloseTo(5, 5);
+    expect(magnifyOf(zoomFor(1))).toBe(1);
+});

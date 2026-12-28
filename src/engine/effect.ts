@@ -19,14 +19,16 @@ export function resolveEffect(config: CameraFilterConfig, strength = 1): CameraF
     return result;
 }
 /** Hand tuning on top of a camera, every value -1..1 with 0 in the middle. */
-export interface Adjust { grain?: number; warmth?: number; contrast?: number; color?: number; fade?: number; vignette?: number; leak?: number; /** the sun in the lens */ sun?: number; /** sunbeam from water or a mirror */ hare?: number; /** sun through leaves */ leaves?: number; glow?: number; beauty?: number; /** wide light, 0..1 */ hdr?: number; sharp?: number }
-export const adjustKeys: (keyof Adjust)[] = ['warmth', 'contrast', 'color', 'fade', 'grain', 'glow', 'vignette', 'leak', 'sun', 'hare', 'leaves', 'beauty', 'hdr', 'sharp'];
+export interface Adjust { grain?: number; warmth?: number; contrast?: number; color?: number; fade?: number; vignette?: number; leak?: number; /** the sun in the lens */ sun?: number; /** sunbeam from water or a mirror */ hare?: number; /** sun through leaves */ leaves?: number; glow?: number; beauty?: number; /** wide light, 0..1 */ hdr?: number; sharp?: number; /** digital zoom, 0..1 = 1..20 times */ zoom?: number }
+export const adjustKeys: (keyof Adjust)[] = ['warmth', 'contrast', 'color', 'fade', 'grain', 'glow', 'vignette', 'leak', 'sun', 'hare', 'leaves', 'beauty', 'hdr', 'sharp', 'zoom'];
 export type LensId = 'none' | 'fish' | 'prism' | 'star' | 'mirror' | 'mist' | 'pink' | 'blue' | 'green' | 'glitch';
 const lensParts: Record<LensId, CameraFilterConfig> = {
     none: {}, fish: { fish: 1 }, prism: { prism: .75 }, star: { star: .8 }, mirror: { fold: 1 }, mist: { soft: .3, bloom: .75, halation: .2 },
     pink: { gel: .75, hue: .93 }, blue: { gel: .75, hue: .6 }, green: { gel: .7, hue: .36 }, glitch: { aberration: 1, jitter: .8, tracking: .7, chroma: .6 },
 };
 const limits = Object.fromEntries(parameters.map(p => [String(p[0]), { neutral: Number(p[1]), min: Number(p[2]), max: Number(p[3]) }]));
+export const magnifyOf = (zoom: number) => Math.pow(20, Math.max(0, Math.min(1, zoom)));
+export const zoomFor = (magnify: number) => magnify > 1.07 ? Math.min(1, Math.log(magnify) / Math.log(20)) : 0;
 export function parseAdjust(raw: unknown): Adjust {
     const v = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>, out: Adjust = {};
     for (const k of adjustKeys) { const n = v[k]; if (typeof n === 'number' && Number.isFinite(n) && Math.abs(n) > .02) out[k] = Math.max(-1, Math.min(1, n)); }
@@ -51,6 +53,7 @@ export function lookFor(config: CameraFilterConfig, { strength = 1, exposure = 0
     if (a.sharp) add('sharpen', a.sharp * .7);
     if (a.leak) add('leak', a.leak * .8);
     for (const k of ['sun', 'hare', 'leaves'] as const) if (a[k]) add(k, a[k]!);
+    if (a.zoom && a.zoom > 0) look.magnify = magnifyOf(a.zoom);
     if (bars) look.bars = Math.max(look.bars, .1);
     look.jolt = Math.max(0, Math.min(1, jolt));
     for (const [key, value] of Object.entries(lensParts[lens] ?? {})) look[key] = key === 'hue' ? value : Math.max(look[key], value);

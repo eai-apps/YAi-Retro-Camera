@@ -2,7 +2,7 @@
 export const unused = (values: number[]): boolean[] => values.map(v => v === 0);
 const TAPE = ['uScanlines', 'uJitter', 'uChroma', 'uTracking', 'uSlip', 'uPixel', 'uDistort', 'uJolt'];
 /** Light and colour, always kept adjustable. Sizes and speeds of grain do nothing without grain. */
-const BASIC = /^u(Exposure|Warmth|Tint|Contrast|Saturation|Lut\d|GrainScale|GrainSpeed)$/;
+const BASIC = /^u(Magnify|Exposure|Warmth|Tint|Contrast|Saturation|Lut\d|GrainScale|GrainSpeed)$/;
 /** Ready filters of the ordinary camera: colour only, no grain, no optics that read many pixels. */
 const COLOUR = /^u(Sh[RGB]|Hi[RGB]|Mono|Dens|Skin|Sharpen|Soft|Vignette|Halation|Bloom)$/;
 /** Damage of an old reel and the sun in its lens share one program. */

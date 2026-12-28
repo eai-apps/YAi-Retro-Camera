@@ -73,6 +73,9 @@ vec3 film(vec2 uv, vec2 size) {
         p.x += cut * (hash12(vec2(floor(uv.y * 42.0), floor(uTime * 24.0))) - 0.5) * 0.5;
     }
 
+    // --- digital zoom, past the reach of the phone's own camera
+    if (uMagnify > 1.001) p = 0.5 + (p - 0.5) / uMagnify;
+
     // --- lens in front of the camera
     float glass = 1.0;
     if (uFish > 0.001) {

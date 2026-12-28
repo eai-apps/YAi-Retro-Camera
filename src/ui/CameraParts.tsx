@@ -10,6 +10,8 @@ import { AppSettings, Drive, Quality } from '../features/settings';
 import { art } from './art';
 import { looks } from './looks';
 import { DuoLayout } from '../../modules/retro-export';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { duoAt, duoSpot } from '../engine/duo';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Chip, Chips, clock, Field, Glass, IconName, T, table, useRoom } from './kit';
 import { MusicPicker } from './Tuning';
@@ -18,16 +20,22 @@ import { useElapsed } from './ticking';
 
 const ITEM = 84;
 /** Every camera with its own body in one row under the picture; colour filters without a body stand at the end. The ordinary camera is always first. */
-export const LookStrip = React.memo(function LookStrip({ value, favorites, accent, disabled, onPick, onAll }: { value: string; favorites: string[]; accent: string; disabled: boolean; onPick: (id: string) => void; onAll: () => void }) {
+export const LookStrip = React.memo(function LookStrip({ value, favorites, recent, short, accent, disabled, onPick, onAll, onShort, onLike }: { value: string; favorites: string[]; recent: string[]; /** only the chosen and the recent ones */ short: boolean; accent: string; disabled: boolean; onPick: (id: string) => void; onAll: () => void; onShort: () => void; /** a long press keeps a camera */ onLike: (id: string) => void }) {
     const list = useRef<FlatList<CameraProfile>>(null), room = useRoom() - 62;
-    const row = useMemo(() => { const first = cameras.filter(c => c.id === 'clean'), liked = cameras.filter(c => c.id !== 'clean' && favorites.includes(c.id)); return [...first, ...liked, ...cameras.filter(c => c.id !== 'clean' && c.group !== 'Фильтры' && !favorites.includes(c.id)), ...cameras.filter(c => c.group === 'Фильтры' && !favorites.includes(c.id))]; }, [favorites]);
+    const row = useMemo(() => {
+        const first = cameras.filter(c => c.id === 'clean'), liked = cameras.filter(c => c.id !== 'clean' && favorites.includes(c.id));
+        if (short) return [...first, ...liked, ...recent.filter(id => !favorites.includes(id)).map(id => cameras.find(c => c.id === id)!)];
+        return [...first, ...liked, ...cameras.filter(c => c.id !== 'clean' && c.group !== 'Фильтры' && !favorites.includes(c.id)), ...cameras.filter(c => c.group === 'Фильтры' && !favorites.includes(c.id))];
+    }, [favorites, recent, short]);
     const at = row.findIndex(c => c.id === value);
     useEffect(() => { if (at >= 0) list.current?.scrollToOffset({ offset: Math.max(0, at * ITEM + ITEM / 2 + 8 - room / 2), animated: true }); }, [at, room]);
-    return <View style={{ flexDirection: 'row' }}><Pressable accessibilityRole="button" accessibilityLabel="Все камеры и фильтры" disabled={disabled} onPress={onAll} style={[s.look, { width: 62, opacity: disabled ? .3 : 1 }]}><Glass radius={14} style={[s.lookArt, { width: 54 }]}><Ionicons name="grid" size={22} color="#F5F6F8"/></Glass><T face="label" size={12.5}>Все</T></Pressable>
-        <FlatList ref={list} horizontal data={row} keyExtractor={c => c.id} showsHorizontalScrollIndicator={false} extraData={value} style={{ flex: 1, opacity: disabled ? .3 : 1 }} contentContainerStyle={{ paddingHorizontal: 8 }}
+    return <View style={{ flexDirection: 'row' }}><View style={{ width: 62, opacity: disabled ? .3 : 1, gap: 4 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Все камеры и фильтры" disabled={disabled} onPress={onAll} style={{ alignItems: 'center' }}><Glass radius={12} style={s.shelfKey}><Ionicons name="grid" size={18} color="#F5F6F8"/><T face="label" size={12}>Все</T></Glass></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Лента: только мои камеры" accessibilityState={{ selected: short }} disabled={disabled} onPress={onShort} style={{ alignItems: 'center' }}><Glass radius={12} style={[s.shelfKey, short && { backgroundColor: '#F5F6F8' }]}><Ionicons name="heart" size={16} color={short ? '#E0453A' : '#F5F6F8'}/><T face="label" size={12} color={short ? '#111318' : '#F5F6F8'}>Мои</T></Glass></Pressable></View>
+        <FlatList ref={list} horizontal data={row} keyExtractor={c => c.id} showsHorizontalScrollIndicator={false} extraData={[value, favorites]} style={{ flex: 1, opacity: disabled ? .3 : 1 }} contentContainerStyle={{ paddingHorizontal: 8 }}
         initialNumToRender={9} getItemLayout={(_, i) => ({ length: ITEM, offset: 8 + ITEM * i, index: i })}
-        renderItem={({ item }) => { const on = item.id === value; return <Pressable accessibilityRole="button" accessibilityLabel={`Фильтр ${item.name}`} accessibilityState={{ selected: on }} disabled={disabled} onPress={() => onPick(item.id)} style={s.look}>
-            <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={art[item.id] ?? looks[item.id]} style={art[item.id] ? { width: 72, height: 54 } : { width: '100%', height: '100%' }} resizeMode={art[item.id] ? 'contain' : 'cover'}/></View>
+        renderItem={({ item }) => { const on = item.id === value; return <Pressable accessibilityRole="button" accessibilityLabel={`Фильтр ${item.name}`} accessibilityState={{ selected: on }} disabled={disabled} onPress={() => onPick(item.id)} onLongPress={() => onLike(item.id)} style={s.look}>
+            <View style={[s.lookArt, on && { borderColor: accent, backgroundColor: '#FFFFFF26' }]}><Image source={art[item.id] ?? looks[item.id]} style={art[item.id] ? { width: 72, height: 54 } : { width: '100%', height: '100%' }} resizeMode={art[item.id] ? 'contain' : 'cover'}/>{favorites.includes(item.id) && <Ionicons name="heart" size={13} color="#FF6B5E" style={{ position: 'absolute', right: 4, top: 3 }}/>}</View>
             <T face="label" size={12.5} numberOfLines={1} color={on ? accent : '#C6CCD8'} style={{ maxWidth: ITEM - 4 }}>{nameOf(item)}</T></Pressable>; }}/></View>;
 });
 /** Red time of the running clip. */
@@ -46,7 +54,7 @@ export function ZoomBar({ zoom, neutral, min, max, onZoom }: { zoom: number; neu
     const stop = () => { clearInterval(timer.current); timer.current = undefined; };
     useEffect(() => stop, []);
     const go = (side: 1 | -1) => { stop(); const step = () => { const z = Math.max(min, Math.min(max, now.current * (side > 0 ? 1.035 : 1 / 1.035))); if (Math.abs(z - now.current) < .001) stop(); else { now.current = z; onZoom(z); } }; step(); timer.current = setInterval(step, 50); };
-    const marks = [min < neutral ? min : 0, neutral, neutral * 2, neutral * 5].filter(z => z && z <= max);
+    const marks = [min < neutral ? min : 0, neutral, neutral * 2, neutral * 5, neutral * 10, neutral * 50].filter(z => z && z <= max * 1.001);
     if (max / min < 1.2) return null;
     const near = marks.reduce((a, b) => Math.abs(Math.log(b / zoom)) < Math.abs(Math.log(a / zoom)) ? b : a);
     const name = (z: number) => { const v = z / neutral; return v < 1 || v % 1 > .05 && v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v)); };
@@ -128,10 +136,10 @@ export const duoLayouts: { id: DuoLayout; label: string; icon: React.ComponentPr
 export function DuoBar({ duo, locked, side, onChange }: { duo: AppSettings['duo']; side: 'left' | 'right'; /** while filming only the picture may change */ locked: boolean; onChange: (p: Partial<AppSettings['duo']>) => void }) {
     const small = duo.layout === 'pip' || duo.layout === 'round', at = duoLayouts.findIndex(l => l.id === duo.layout), next = duoLayouts[(at + 1) % duoLayouts.length];
     const key = (icon: IconName, label: string, onPress: () => void, off = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={off} onPress={() => { feel('dial'); onPress(); }} hitSlop={3} style={({ pressed }) => [s.duoKey, { opacity: off ? .35 : pressed ? .6 : 1 }]}><Ionicons name={icon} size={23} color="#fff"/></Pressable>;
-    return <Glass dark radius={23} style={[s.duoBar, side === 'left' ? { left: 6 } : { right: 6 }, small && duo.corner < 2 && (duo.corner % 2 === 0) === (side === 'left') && { top: '40%' }]}>
+    return <Glass dark radius={23} style={[s.duoBar, side === 'left' ? { left: 6 } : { right: 6 }, small && duoSpot(duo.corner)[1] < .4 && (duoSpot(duo.corner)[0] < .5) === (side === 'left') && { top: '40%' }]}>
         {key('swap-vertical', 'Поменять картинки местами', () => onChange({ swapped: !duo.swapped }))}
         {key(next.icon, `Расположить: ${next.label}`, () => onChange({ layout: next.id }))}
-        {small && key('move-outline', 'Переставить окошко', () => onChange({ corner: [1, 3, 0, 2][duo.corner] }))}
+        {small && key('move-outline', 'Переставить окошко', () => onChange({ corner: duo.corner < 4 ? [1, 3, 0, 2][duo.corner] : 1 }))}
         {key('close', 'Выключить вторую камеру', () => onChange({ on: false }), locked)}
     </Glass>;
 }
@@ -145,6 +153,14 @@ export function TuneDrawer({ settings, update }: { settings: AppSettings; update
         <Field label="Музыка из другого плеера" hint="Включи её на телефоне и снимай как обычно: приложение её не остановит, микрофон запишет её вместе со звуком вокруг. Громче динамик, чище звук."><View/></Field>
     </View>;
 }
+/** A little phone: the window goes where the finger takes it. */
+function DuoPad({ corner, round, onMove }: { corner: number; round: boolean; onMove: (corner: number) => void }) {
+    const width = 130, height = 200, w = 40, h = round ? 40 : 52, gap = 6, [u, v] = duoSpot(corner);
+    const put = (x: number, y: number) => onMove(duoAt((x - gap - w / 2) / (width - 2 * gap - w), (y - gap - h / 2) / (height - 2 * gap - h)));
+    const drag = Gesture.Pan().runOnJS(true).minDistance(0).onBegin(e => put(e.x, e.y)).onUpdate(e => put(e.x, e.y));
+    return <GestureDetector gesture={drag}><View collapsable={false} accessibilityLabel="Место окошка" style={{ alignSelf: 'center', width, height, borderRadius: 18, borderWidth: 1.5, borderColor: '#FFFFFF4D', backgroundColor: '#FFFFFF12', marginBottom: 10 }}>
+        <View style={{ position: 'absolute', left: gap + (width - 2 * gap - w - 3) * u, top: gap + (height - 2 * gap - h - 3) * v, width: w, height: h, borderRadius: round ? w / 2 : 8, backgroundColor: '#F5F6F8' }}/></View></GestureDetector>;
+}
 export function DuoDrawer({ settings, update, video }: { settings: AppSettings; update: (p: Partial<AppSettings>) => void; video: boolean }) {
     const { duo } = settings, set = (p: Partial<typeof duo>) => update({ duo: { ...duo, ...p } }), small = duo.layout === 'pip' || duo.layout === 'round';
     return <View>
@@ -152,7 +168,7 @@ export function DuoDrawer({ settings, update, video }: { settings: AppSettings; 
             <Chips><Chip label="Выключено" on={!duo.on} onPress={() => set({ on: false })}/><Chip icon="people-outline" label="Две камеры" on={duo.on} onPress={() => set({ on: true })}/></Chips></Field>
         {duo.on && <><Field label="Как расположить"><Chips>{duoLayouts.map(l => <Chip key={l.id} icon={l.icon} label={l.label} on={duo.layout === l.id} onPress={() => set({ layout: l.id })}/>)}</Chips></Field>
             <Field label={small ? 'Что крупно' : 'Что первым'}><Chips><Chip label="Вид" on={!duo.swapped} onPress={() => set({ swapped: false })}/><Chip label="Я" on={duo.swapped} onPress={() => set({ swapped: true })}/></Chips></Field>
-            {small && <Field label="Где окошко"><Chips>{['Вверху слева', 'Вверху справа', 'Внизу слева', 'Внизу справа'].map((label, i) => <Chip key={label} label={label} on={duo.corner === i} onPress={() => set({ corner: i })}/>)}</Chips></Field>}
+            {small && <Field label="Где окошко" hint="Двигай квадратик пальцем. На экране съёмки окошко двигается так же."><DuoPad corner={duo.corner} round={duo.layout === 'round'} onMove={corner => set({ corner })}/><Chips>{['Вверху слева', 'Вверху справа', 'Внизу слева', 'Внизу справа'].map((label, i) => <Chip key={label} label={label} on={duo.corner === i} onPress={() => set({ corner: i })}/>)}</Chips></Field>}
             {duo.alone && <Field label="Проверить ещё раз" hint="Иногда вторая камера занята другой программой."><Chips><Chip icon="refresh" label="Попробовать обе сразу" onPress={() => set({ alone: false })}/></Chips></Field>}</>}
     </View>;
 }
@@ -173,6 +189,7 @@ export function DriveDrawer({ settings, update, scene, setScene, today, onTask, 
 }
 const s = StyleSheet.create({
     look: { width: ITEM, height: 78, alignItems: 'center', gap: 3 },
+    shelfKey: { width: 54, height: 37, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
     lookArt: { width: 76, height: 58, overflow: 'hidden', borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', backgroundColor: '#FFFFFF0F', alignItems: 'center', justifyContent: 'center' },
     time: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#E5372CE6' },
     dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },

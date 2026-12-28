@@ -1,8 +1,8 @@
 {
-  "runtimeVersion": "retro-11",
-  "native": "e8c6127733b6cab0c20aab222c8a2f68e7e5d81ec28a5d8ab1bf501c4ad4d69c",
+  "runtimeVersion": "retro-12",
+  "native": "41c232cabd3d097e30a074d8d36bf2402024529538f50fb842143f33c09d8ffb",
   "ios": {
-    "runtimeVersion": "iphone-4",
-    "native": "fd3d6dc9c21566f082ba2698c3e7ca6cc5c3805e49fbc55adf6a173a318077c4"
+    "runtimeVersion": "iphone-5",
+    "native": "59d1ddbdb29ffacb350b5332134d66885add695657a9859a00a33d5243c68b7b"
   }
 }

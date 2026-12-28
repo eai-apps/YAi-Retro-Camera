@@ -20,8 +20,12 @@ struct PairPlaces {
       let round = layout == "round", short = min(w, h), gap = short * 0.045
       let bw = short * (round ? 0.36 : 0.32), bh = short * (round ? 0.36 : 0.32 * 4 / 3)
       big = CGRect(origin: .zero, size: size)
-      // Corners 0 and 1 are at the top, 2 and 3 at the bottom. Room is left for the date line below.
-      small = CGRect(x: corner % 2 == 0 ? gap : w - gap - bw, y: corner < 2 ? h - gap - bh : gap + h * 0.1, width: bw, height: bh).integral
+      // 0..3 are the corners, 100 and more is a place chosen by the finger: see duoSpot in src/engine/duo.ts.
+      let u = corner < 100 ? CGFloat(corner % 2) : CGFloat((corner - 100) % 101) / 100
+      let v = corner < 100 ? (corner < 2 ? 0 : 1) : CGFloat((corner - 100) / 101) / 100
+      // v runs from the top down. Room is left for the date line below.
+      let top = h - gap - bh, low = gap + h * 0.1
+      small = CGRect(x: gap + (w - 2 * gap - bw) * u, y: top + (low - top) * v, width: bw, height: bh).integral
       radius = round ? small.width / 2 : short * 0.03
       rim = short * 0.006
     }

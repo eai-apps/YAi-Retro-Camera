@@ -4,6 +4,7 @@ import { RetroExport } from '../../modules/retro-export';
 /** Tunes synthesized for this app by scripts/make-music.py; free to use anywhere. */
 export const tunes: { id: string; name: string; file: number }[] = [
     { id: 'cinema', name: 'Немое кино', file: require('../../assets/music/cinema.m4a') },
+    { id: 'chase', name: 'Погоня', file: require('../../assets/music/chase.m4a') },
     { id: 'road', name: 'Дорога', file: require('../../assets/music/road.m4a') },
     { id: 'lofi', name: 'Лоу-фай', file: require('../../assets/music/lofi.m4a') },
     { id: 'neon', name: 'Неон 80-х', file: require('../../assets/music/neon.m4a') },

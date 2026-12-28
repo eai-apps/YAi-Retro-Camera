@@ -60,6 +60,11 @@ swapped() { # device, folder
   python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('two cameras:',d['duo'],'tune:',d['tune']);sys.exit(not(d['duo']['swapped'] and not d['duo']['on'] and d['duo']['corner']!=1 and d['tune']['music']))" \
     "$(xcrun simctl get_app_container "$1" $id data)/Library/Application Support/retro_sessions/settings.json" && note "ok $2 two cameras and tune" || { note "FAILED $2 two cameras and tune"; failed=1; }
 }
+# What the walk "eight" has left: a favourite, a recent camera, the little window where the finger put it.
+eighth() { # device, folder
+  python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('favorites:',d['favorites'],'recent:',d['recent'],'duo:',d['duo']);sys.exit(not('film-8' in d['favorites'] and 'film-8' in d['recent'] and d['duo']['corner']>=100))" \
+    "$(xcrun simctl get_app_container "$1" $id data)/Library/Application Support/retro_sessions/settings.json" && note "ok $2 favourites and dragged window" || { note "FAILED $2 favourites and dragged window"; failed=1; }
+}
 # The words for ChatGPT and Gemini must wait in the clipboard after the test "fingers" has opened the sheet.
 words() { xcrun simctl pbpaste "$1" > "$out/clipboard-$2.txt"; [ "$(wc -c < "$out/clipboard-$2.txt")" -gt 100 ] && note "ok $2 words in the clipboard" || { note "FAILED $2 clipboard"; failed=1; }; }
 # Short run: only the newest walkthrough and the engine, to see a slip within half an hour.
@@ -71,6 +76,8 @@ walk "$phone" phone edit
 swapped "$phone" phone
 fingers "$phone" phone
 words "$phone" phone
+walk "$phone" phone eight
+eighth "$phone" phone
 # The same app on a German phone: the system language and the question about the camera.
 python3 tools/ios/fixtures.py "$films" "$(xcrun simctl get_app_container "$phone" $id data)"; xcrun simctl privacy "$phone" reset all $id
 xcrun simctl launch --terminate-running-process "$phone" $id -AppleLanguages "(de)" -AppleLocale de_DE; sleep 12; xcrun simctl io "$phone" screenshot "$out/phone/german.png"
@@ -84,6 +91,8 @@ walk "$pad" pad edit
 swapped "$pad" pad
 fingers "$pad" pad
 words "$pad" pad
+walk "$pad" pad eight
+eighth "$pad" pad
 walk "$pad" pad lying
 xcrun simctl shutdown "$pad"
 # 3. The watch: how it looks, and one real press that travels to the iPhone and back.

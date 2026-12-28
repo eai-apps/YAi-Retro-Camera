@@ -156,6 +156,9 @@ do {
     return uri
   }
   let rows = try pair("rows", 1), sides = try pair("sides", 1), window = try pair("pip", 1), circle = try pair("round", 2, "second")
+  // A window dragged by the finger: 5200 is the middle of the way across and down (duoAt(0.5, 0.5) in duo.ts).
+  let dragged = try VideoExporter(files: files).pair(["first": one, "second": small, "layout": "pip", "corner": 5200, "aspect": "9:16", "quality": "720", "sound": "both"])["uri"] as! String
+  try demand(isBlue(dot(dragged, 0.5, 0.50, at: 100)) && isRed(dot(dragged, 0.5, 0.40, at: 100)) && isRed(dot(dragged, 0.79, 0.20, at: 100)), "dragged window")
   // Halves are cut from the middle: each keeps its own red above blue.
   for at in [100.0, 900.0] {
     try demand(isRed(dot(rows, 0.5, 0.1, at: at)) && isBlue(dot(rows, 0.5, 0.4, at: at)) && isRed(dot(rows, 0.5, 0.6, at: at)) && isBlue(dot(rows, 0.5, 0.9, at: at)), "rows at \(at)")

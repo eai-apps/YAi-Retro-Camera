@@ -7,7 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera } from 'react-native-vision-camera';
 import { CameraLimits, duoCamera, RetroExport } from '../../modules/retro-export';
 import { pairPicture } from '../engine/develop';
-import { duoPlaces } from '../engine/duo';
+import { duoPlaces, duoSpot } from '../engine/duo';
+import { plain } from '../features/plain';
+import { zoomFor } from '../engine/effect';
+import { Movable } from './Movable';
 import { sceneKind, SceneKind } from '../features/scene';
 import { tr } from '../i18n';
 import { ExportResult } from '../recorder/types';
@@ -52,7 +55,12 @@ type View_ = 'camera' | 'shelf' | 'lab' | 'cut' | 'settings' | 'about';
 
 export function CameraScreen() {
     const insets = useSafeAreaInsets(), { side } = useStage(), wideRoom = useRoom(), room = side ? SIDE : wideRoom;
-    const { settings, loaded, update } = useAppSettings();
+    const { settings: stored, loaded, update } = useAppSettings();
+    // «Обычная» works on what is stored, minus everything the retro cameras put on top of a picture.
+    const settings = useMemo(() => plain(stored), [stored]);
+    const isClean = settings.cameraId === 'clean';
+    const storedRef = useRef(stored);
+    storedRef.current = stored;
     const lab = useLab(settings);
     const cameraRef = useRef<Camera>(null);
     const camera = cameraById(settings.cameraId);
@@ -72,12 +80,17 @@ export function CameraScreen() {
     /** The camera that films now: one of the phone's or the pair. */
     const source = useMemo(() => ({ get current() { return bothRef.current ? pairCamera : cameraRef.current; } }), [pairCamera]);
     const [jolt, setJolt] = useState(0);
-    const look = useMemo(() => lookFor(camera.filterConfig, { ...settings, jolt, bars: settings.cine.bars }), [camera, settings.strength, settings.exposure, settings.adjust, settings.lens, settings.cine.bars, jolt]);
+    const [zoom, setZoom] = useState(1);
+    // Past the reach of the phone's own camera the picture is enlarged by the app: that is the «ultra zoom».
+    const reach = useRef(1);
+    const magnify = zoom / reach.current;
+    const adjust = useMemo(() => magnify > 1.07 && !(settings.duo.on) ? { ...settings.adjust, zoom: zoomFor(magnify) } : settings.adjust, [settings.adjust, settings.duo.on, magnify]);
+    const look = useMemo(() => lookFor(camera.filterConfig, { ...settings, adjust, jolt, bars: settings.cine.bars }), [camera, settings.strength, settings.exposure, adjust, settings.lens, settings.cine.bars, jolt]);
     const settingsRef = useRef(settings);
     settingsRef.current = settings;
     const [filmProgress, setFilmProgress] = useState(-1);
     const where = useMemo(() => placeOf(settings.place), [settings.place]);
-    const session = useRecorderSession(camera, source, { strength: settings.strength, exposure: settings.exposure, adjust: settings.adjust, lens: settings.lens, event: settings.eventText, cine: settings.cine.on && RetroExport.can.depth() ? settings.cine.blur : undefined, bars: settings.cine.bars || undefined, ...where }, (chunks, plan) => { setFilmProgress(-1); return buildFilm(chunks, plan, settingsRef.current, setFilmProgress); });
+    const session = useRecorderSession(camera, source, { strength: settings.strength, exposure: settings.exposure, adjust, lens: settings.lens, event: settings.eventText, cine: settings.cine.on && RetroExport.can.depth() ? settings.cine.blur : undefined, bars: settings.cine.bars || undefined, ...where }, (chunks, plan) => { setFilmProgress(-1); return buildFilm(chunks, plan, storedRef.current, setFilmProgress); });
     const [view, setView] = useState<View_>('camera');
     const [drawer, setDrawer] = useState<'' | 'film' | 'drive' | 'story' | 'clip' | 'words' | 'duo' | 'frame' | 'cine' | 'tune'>('');
     /** An unfinished video: pauses belong to it until «Готово». */
@@ -103,7 +116,6 @@ export function CameraScreen() {
     const { drive } = settings, booth = drive === 'booth', double = drive === 'double';
     const [firstExposure, setFirstExposure] = useState('');
     const [pose, setPose] = useState('');
-    const [zoom, setZoom] = useState(1);
     const [countdown, setCountdown] = useState(0);
     const [shooting, setShooting] = useState(false);
     const [fresh, setFresh] = useState<{ key: number; id: string; uri: string } | null>(null);
@@ -118,6 +130,16 @@ export function CameraScreen() {
     const reopen = useCallback(() => { if (filming.current) { lost.current = true; return; } if (Date.now() - reopened.current < 20000) return; reopened.current = Date.now(); setRestart(v => v + 1); }, []);
     const device = useCameraHardware(settings.position, settings.manual.on), deviceId = device?.id ?? '';
     const held = useRef<Held>('portrait');
+    reach.current = device?.maxZoom ?? 1;
+    const neutral = device?.neutralZoom ?? 1;
+    /** Up to 50 times; with two cameras only as far as the phone itself reaches. */
+    const farthest = settings.duo.on ? Math.min(device?.maxZoom ?? 1, neutral * 10) : Math.min(neutral * 50, (device?.maxZoom ?? 1) * 20);
+    const [bare, setBare] = useState(false);
+    /** A clip keeps the enlargement it started with: while filming only the phone's own zoom may move. */
+    const zoomTo = (next: number) => {
+        if (!filming.current) { setZoom(next); return; }
+        if (zoom <= reach.current * 1.07) setZoom(Math.min(next, reach.current));
+    };
     const deviceRef = useRef(device);
     deviceRef.current = device;
     const snapMarks = useRef<number[]>([]);
@@ -271,7 +293,7 @@ export function CameraScreen() {
         return { negativeUri: still.uri, motionUri: motion.uri };
     };
     const recipe = (negativeUri: string, at: number) => ({
-        negativeUri, ...settings.cine.on ? { backdrop: 'blur' as const } : {}, cameraId: camera.id, strength: settings.strength, exposure: settings.exposure, adjust: settings.adjust, lens: settings.lens, jolt: jolt || undefined, readyAt: readyTime(settings.darkroom, at), aspect: photoAspect, caption, seed: at % 100000,
+        negativeUri, ...settings.cine.on ? { backdrop: 'blur' as const } : {}, cameraId: camera.id, strength: settings.strength, exposure: settings.exposure, adjust, lens: settings.lens, jolt: jolt || undefined, readyAt: readyTime(settings.darkroom, at), aspect: photoAspect, caption, seed: at % 100000,
         paper: booth || paper === 'half' ? 'none' as const : paper, stamp: stampLines(camera.stamp, camera.year, stampChoice(settings, camera, where.place, where.coords), at),
     });
     const shoot = async () => {
@@ -539,7 +561,20 @@ export function CameraScreen() {
     const running = shooting && (drive === 'session' || drive === 'burst' || drive === 'lapse') && mode === 'photo';
     const steadyPossible = !!device?.formats.some(f => f.videoStabilizationModes.some(m => m === 'cinematic' || m === 'standard'));
     const fastPossible = !!device?.formats.some(f => f.maxFps >= 60 && Math.max(f.videoWidth, f.videoHeight) >= (settings.quality === '4k' ? 3840 : 1920));
-    const pickCamera = (id: string) => { if (id !== camera.id) feel('load', 'medium'); change({ cameraId: id }); setView('camera'); };
+    const pickCamera = (id: string) => {
+        if (id !== camera.id) feel('load', 'medium');
+        // A camera already in the list keeps its place, so the row does not jump about under the finger.
+        const recent = id === 'clean' || stored.recent.includes(id) ? stored.recent : [id, ...stored.recent].slice(0, 8);
+        change({ cameraId: id, recent });
+        setView('camera');
+    };
+    const like = (id: string) => update({ favorites: stored.favorites.includes(id) ? stored.favorites.filter(x => x !== id) : [...stored.favorites, id] });
+    const likeRef = useRef(like);
+    likeRef.current = like;
+    const stripLike = useCallback((id: string) => { if (id === 'clean') return; feel('dial', 'medium'); say(storedRef.current.favorites.includes(id) ? 'Убрано из избранного' : 'Добавлено в избранное'); likeRef.current(id); }, [say]);
+    // The whole screen is for the picture until a video is stopped.
+    const filmed = useRef(false);
+    useEffect(() => { if (filmed.current && !recording) setBare(false); filmed.current = recording; }, [recording]);
     pickRef.current = pickCamera;
     const box = useMemo(() => {
         if (!area.w || !area.h) return { width: 0, height: 0 };
@@ -550,6 +585,7 @@ export function CameraScreen() {
     }, [area, ratio]);
     const stamp = stampLines(camera.stamp, camera.year, stampChoice(settings, camera, where.place, where.coords), now);
     const places = duoPlaces(duo.layout, duo.corner, 1, 1 / ratio).map(b => ({ x: b.x, y: b.y * ratio, w: b.w, h: b.h * ratio, r: b.r }));
+    const little = duo.layout === 'pip' || duo.layout === 'round', [, spotV] = duoSpot(duo.corner);
     const swapPair = () => { feel('dial'); const now = settingsRef.current.duo; update({ duo: { ...now, swapped: !now.swapped } }); };
     const active = session.foreground && view === 'camera' && settings.welcomed && !working || recording || ['starting', 'finalizing'].includes(session.state);
     const last = lab.shots.find(x => !isHidden(x, now)), lastClip = session.chunks.reduce<typeof session.chunks[number] | undefined>((a, c) => !a || c.createdAt >= a.createdAt ? c : a, undefined);
@@ -562,16 +598,17 @@ export function CameraScreen() {
     const aspects = mode === 'photo' ? ['3:4', '1:1', '9:16'] as const : ['9:16', '3:4', '1:1', '16:9'] as const;
     const nextAspect = () => { const next = aspects[(aspects.indexOf((mode === 'photo' ? settings.photoAspect : aspect) as never) + 1) % aspects.length]; change(mode === 'photo' ? { photoAspect: next } : { videoAspect: next }); };
     const focus = (x: number, y: number) => {
-        if (!RetroExport.canFocusAt || !device) { cameraRef.current?.focus({ x, y }).catch(() => undefined); return; }
+        if (!RetroExport.canFocusAt || !device) { source.current?.focus({ x, y }).catch(() => undefined); return; }
         const long = Math.max(format.width, format.height, 4), short = Math.min(format.width, format.height) || 3, quarters = heldQuarters(held.current, false), own = quarters % 2 ? long / short : short / long;
         const w = own > ratio ? ratio / own : 1, h = own > ratio ? 1 : own / ratio, spot = sensorPoint(x / box.width, y / box.height, { x: (1 - w) / 2, y: (1 - h) / 2, w, h }, quarters, device.position === 'front');
         RetroExport.focusAt(device.id, spot.x, spot.y, settings.manual.on && !!limits.sensor).catch(() => undefined);
     };
-    const top = <View style={[s.top, { width: room }]}>
+    const top = !bare && <View style={[s.top, { width: room }]}>
                 <Round icon="settings-outline" label="Настройки" size={40} disabled={locked} onPress={() => setView('settings')}/>
                 <View style={{ flex: 1, alignItems: 'center' }}>{recording ? <RecordTime since={session.recordingSince} limitMs={(seconds ?? 0) * 1000}/>
                     : <Pressable accessibilityRole="button" accessibilityLabel="Полка камер" disabled={locked} onPress={() => setView('shelf')}><Glass radius={20} style={s.name}><T face="title" size={19} numberOfLines={1} style={{ flexShrink: 1 }}>{nameOf(camera)}</T>{camera.id !== 'clean' && camera.year !== 'сейчас' && <T face="label" size={15} color={table.soft}>{camera.year}</T>}<Ionicons name="chevron-down" size={15} color={table.soft}/></Glass></Pressable>}</View>
                 <Glass radius={20} style={s.count}><View accessible accessibilityLabel={mode === 'photo' ? `Снято кадров ${lab.shots.length}` : `Снято ${clock(filmMs)}`}>{mode === 'photo' ? <T face="label" size={16}>{lab.shots.length}</T> : <FilmTime since={session.recordingSince} baseMs={filmMs}/>}</View></Glass>
+                <Round icon="expand-outline" label="Убрать лишнее с экрана" size={40} disabled={locked} onPress={() => { setBare(true); say('Только камера. Значок справа вверху вернёт кнопки'); }}/>
             </View>;
     return <View style={{ flex: 1, backgroundColor: table.ground }}>
         <StatusBar translucent backgroundColor="transparent" barStyle="light-content"/>
@@ -579,22 +616,23 @@ export function CameraScreen() {
         <View style={{ flex: 1, paddingTop: insets.top + 2, flexDirection: side ? 'row' : 'column' }}>
             {/* The viewfinder never changes its parent, so turning an iPad does not restart the camera. */}
             <View style={{ flex: 1 }}>{!side && top}
-            <View style={s.finder} onLayout={e => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-                <View style={[box, { overflow: 'hidden', borderRadius: 18, backgroundColor: '#000' }]}>
+            <View style={[s.finder, bare && { marginHorizontal: 0, marginVertical: 0 }]} onLayout={e => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+                <View style={[box, { overflow: 'hidden', borderRadius: bare ? 0 : 18, backgroundColor: '#000' }]}>
                     {permission.camera && both && DuoView && box.width > 0 && <DuoView key={`${restart}:${ratio}`} style={StyleSheet.absoluteFill} layout={duo.layout} corner={duo.corner} swapped={duo.swapped} ratio={ratio} active={active} onReady={() => session.onCameraReady(true)}
                         onProblem={e => { session.onCameraReady(false); if (e.nativeEvent.kind === 'one') { update({ duo: { ...settingsRef.current.duo, alone: true } }); say('Две камеры сразу этот телефон не открывает. Снимем по очереди.'); } else session.onCameraError(new Error(e.nativeEvent.message)); }}/>}
                     {permission.camera && !both && device && box.width > 0 && <RetroCameraPreview key={restart} look={look} ratio={ratio} device={device} cameraRef={cameraRef} isActive={active} mode={live ? 'video' : mode} audio={audio} quality={live ? '1080' : settings.quality} steady={settings.steady} fast={settings.fps60 && mode === 'video'}
-                        zoom={zoom} torch={(mode === 'video' || live) && flash === 'on'} onLost={reopen} onHeld={h => { held.current = h; }} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
-                    <FinderGlass prompt={prompt || (task && mode === 'photo' ? taskOf(today) : '') || (story && mode === 'video' && !recording ? story.story.shots[story.step].text : '')} camera={camera} stamp={stamp} tapeMs={mode === 'video' ? session.chunks.reduce((t, c) => t + (c.kind ? 0 : c.durationMs), 0) : 0} since={mode === 'video' ? session.recordingSince : 0} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={Math.min(device?.maxZoom ?? 1, neutralZoom * 10)}
-                        exposure={settings.exposure} recording={recording} onZoom={setZoom} onExposure={exposure => { if (!recording) update({ exposure }); }}
-                        onFocus={focus} onTwice={both ? swapPair : undefined} small={duo.on && (duo.layout === 'pip' || duo.layout === 'round') && !turnMs ? places[1] : null} onSmall={swapPair} frame={byTurns && !recording && !shooting && (mode === 'photo' || RetroExport.can.pair()) ? places[duo.swapped ? 0 : 1] : null}/>
+                        zoom={Math.min(zoom, device.maxZoom)} torch={(mode === 'video' || live) && flash === 'on'} onLost={reopen} onHeld={h => { held.current = h; }} onReady={session.onCameraReady} onError={session.onCameraError} onFormat={(width, height) => setFormat(f => f.width === width && f.height === height ? f : { width, height })}/>}
+                    <FinderGlass prompt={prompt || (task && mode === 'photo' ? taskOf(today) : '') || (story && mode === 'video' && !recording ? story.story.shots[story.step].text : '')} camera={camera} stamp={stamp} tapeMs={mode === 'video' ? session.chunks.reduce((t, c) => t + (c.kind ? 0 : c.durationMs), 0) : 0} since={mode === 'video' ? session.recordingSince : 0} grid={settings.grid} ghost={firstExposure || pose} ghostOpacity={.42} countdown={countdown} zoom={zoom} minZoom={device?.minZoom ?? 1} maxZoom={farthest}
+                        exposure={settings.exposure} recording={recording} onZoom={zoomTo} onExposure={exposure => { if (!recording) update({ exposure }); }}
+                        onFocus={focus} onTwice={both ? swapPair : undefined} frame={byTurns && !recording && !shooting && (mode === 'photo' || RetroExport.can.pair()) ? places[duo.swapped ? 0 : 1] : null}/>
                     {blink > 0 && <Blink key={blink}/>}
-                    {permission.camera && !!device && !shooting && !both && <ZoomBar zoom={zoom} neutral={neutralZoom} min={device.minZoom} max={Math.min(device.maxZoom, neutralZoom * 10)} onZoom={setZoom}/>}
+                    {permission.camera && duo.on && little && !turnMs && !countdown && (both || !recording && !shooting) && <Movable size={box} box={places[1]} corner={duo.corner} onMove={corner => update({ duo: { ...settingsRef.current.duo, corner } })} onTap={swapPair}/>}
+                    {permission.camera && !!device && !shooting && !both && <ZoomBar zoom={zoom} neutral={neutralZoom} min={device.minZoom} max={farthest} onZoom={zoomTo}/>}
                     {permission.camera && duo.on && !shooting && !turnMs && <DuoBar duo={duo} side={!both || (duo.layout === 'pip' || duo.layout === 'round') && duo.corner % 2 === 1 ? 'left' : 'right'} locked={locked} onChange={p => update({ duo: { ...settingsRef.current.duo, ...p } })}/>}
                 </View>
                 {!permission.camera && <View style={s.notice}><T size={17} style={{ textAlign: 'center' }}>Нет доступа к камере телефона</T><Pressable accessibilityRole="button" onPress={() => void Linking.openSettings()} style={s.noticeButton}><T face="label" size={17} color={table.onInk}>Открыть настройки</T></Pressable></View>}
                 {session.errorMessage && <Pressable accessibilityRole="button" onPress={() => { setRestart(v => v + 1); void session.initialize(); }} style={s.error}><T size={15} color="#fff" style={{ textAlign: 'center' }}>{session.errorMessage}. Нажми, чтобы перезапустить камеру.</T></Pressable>}
-                <View style={[s.hints, duo.on && (duo.layout === 'pip' || duo.layout === 'round') && duo.corner < 2 && { top: undefined, bottom: 14 }]} pointerEvents="none">
+                <View style={[s.hints, duo.on && little && spotV < .5 && { top: undefined, bottom: 14 }]} pointerEvents="none">
                     {!!notice && <Hint text={notice}/>}
                     {advising && <Hint text="Смотрю, что в кадре"/>}
                     {settings.place.mode === 'gps' && !where.place && !recording && <Hint text="Ищу город. Снимать уже можно, надпись добавится сама"/>}
@@ -608,24 +646,30 @@ export function CameraScreen() {
                     {live && shooting && !countdown && <Hint text="Живой кадр, держи ровно"/>}
                 </View>
                 {(recording || shooting) && <Awake/>}
+                {bare && <View style={s.bareTop}>{recording ? <RecordTime since={session.recordingSince} limitMs={(seconds ?? 0) * 1000}/> : <View/>}
+                    {!recording && <Round icon="contract-outline" label="Вернуть кнопки" size={42} onPress={() => setBare(false)}/>}</View>}
                 {fresh && <Developing key={fresh.key} uri={fresh.uri} slow={paper === 'instant'} onOpen={() => { setOpenShot(fresh.id); setView('lab'); setFresh(null); }} onDone={() => setFresh(null)}/>}
                 {!appUpdate.ready && !!appUpdate.apk && !locked && <Pressable accessibilityRole="button" accessibilityLabel="Скачать новую версию" onPress={() => { setView('about'); void appUpdate.download().catch(problem); }} style={s.update}><Ionicons name="download" size={17} color={table.onInk}/><T face="label" size={16} color={table.onInk}>{appUpdate.progress >= 0 ? `Скачиваем ${appUpdate.progress}%` : `Вышла версия ${appUpdate.apk.version}. Обновить`}</T></Pressable>}
                 {appUpdate.ready && <Pressable accessibilityRole="button" accessibilityLabel="Обновить приложение" onPress={() => { void appUpdate.apply(); }} style={s.update}><Ionicons name="sparkles" size={17} color={table.onInk}/><T face="label" size={16} color={table.onInk}>Обновление готово. Перезапустить</T></Pressable>}
             </View></View>
-            <View style={{ width: room, alignSelf: 'center', paddingBottom: insets.bottom + 6, ...side ? { alignSelf: 'stretch' as const, justifyContent: 'space-between' as const } : {} }}>{side && top}<View>
+            <View style={[{ width: room, alignSelf: 'center', paddingBottom: insets.bottom + 6 }, side && { alignSelf: 'stretch' as const, justifyContent: 'space-between' as const }, bare && (side ? s.bareSide : s.bareBottom)]}>{side && top}<View>
+                {!bare && <>
                 <Glass radius={24} style={{ marginHorizontal: 8, opacity: recording ? 0 : 1 }}><View style={s.tools} pointerEvents={recording ? 'none' : 'auto'}>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 4 }}>
                         <Tool icon={flash === 'off' ? 'flash-off-outline' : 'flash'} label={mode === 'video' ? 'Свет' : flash === 'auto' ? 'Авто' : 'Вспышка'} on={flash !== 'off'} accent={skin.accent} disabled={locked} onPress={() => setFlash(f => mode === 'video' ? f === 'on' ? 'off' : 'on' : f === 'off' ? 'on' : f === 'on' ? 'auto' : 'off')}/>
-                        {mode === 'photo' ? <><Tool icon="layers-outline" label={drives.find(d => d.id === drive)!.label.split(' ')[0].replace('Один', 'Режим')} on={drive !== 'single'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('drive')}/></>
+                        {isClean ? null : mode === 'photo' ? <><Tool icon="layers-outline" label={drives.find(d => d.id === drive)!.label.split(' ')[0].replace('Один', 'Режим')} on={drive !== 'single'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('drive')}/></>
                             : <><Tool icon="stopwatch-outline" label={settings.clipLimit ? `${settings.clipLimit} с` : 'Запись'} on={settings.clipLimit > 0 || drawer === 'clip'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('clip')}/>
                                 <Tool icon="musical-notes-outline" label="Музыка" on={!!settings.tune.music} accent={skin.accent} disabled={locked} onPress={() => setDrawer('tune')}/>
                                 <Tool icon="clipboard-outline" label="Сюжет" on={!!story} accent={skin.accent} disabled={locked} onPress={() => setDrawer('story')}/></>}
-                        {mode === 'photo' && <Tool icon="square-outline" label="Рамка" on={settings.frame !== 'auto' && settings.frame !== 'none'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('frame')}/>}
-                        <Tool icon="film-outline" label="Киноэффект" on={settings.cine.on || settings.cine.bars} accent={skin.accent} disabled={locked} onPress={() => setDrawer('cine')}/>
-                        <Tool icon="location-outline" label="Надписи" on={settings.place.mode !== 'off' || settings.stampMode === 'on' || !!settings.eventText} accent={skin.accent} disabled={locked} onPress={() => setDrawer('words')}/>
+                        {isClean && mode === 'video' && <Tool icon="stopwatch-outline" label={settings.clipLimit ? `${settings.clipLimit} с` : 'Запись'} on={settings.clipLimit > 0 || drawer === 'clip'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('clip')}/>}
+                        {isClean && mode === 'video' && story && <Tool icon="clipboard-outline" label="Сюжет" on accent={skin.accent} disabled={locked} onPress={() => setDrawer('story')}/>}
+                        {!isClean && mode === 'photo' && <Tool icon="square-outline" label="Рамка" on={settings.frame !== 'auto' && settings.frame !== 'none'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('frame')}/>}
+                        {!isClean && <Tool icon="film-outline" label="Киноэффект" on={settings.cine.on || settings.cine.bars} accent={skin.accent} disabled={locked} onPress={() => setDrawer('cine')}/>}
+                        {!isClean && <Tool icon="location-outline" label="Надписи" on={settings.place.mode !== 'off' || settings.stampMode === 'on' || !!settings.eventText} accent={skin.accent} disabled={locked} onPress={() => setDrawer('words')}/>}
                         <Tool icon="people-outline" label="Две камеры" on={duo.on} accent={skin.accent} disabled={locked} onPress={() => setDrawer('duo')}/>
                         {mode === 'photo' && <Tool icon="timer-outline" label={settings.timer ? `${settings.timer} с` : 'Таймер'} on={settings.timer > 0} accent={skin.accent} disabled={locked} onPress={() => change({ timer: settings.timer === 0 ? 3 : settings.timer === 3 ? 10 : 0 })}/>}
-                        <Tool icon="sunny-outline" label="HDR" on={wide} accent={skin.accent} disabled={locked} onPress={() => { change({ adjust: { ...settings.adjust, hdr: wide ? 0 : .7 } }); say(wide ? 'HDR-свет выключен' : 'HDR-свет: видно и небо, и тени'); }}/>
+                        {isClean && <Tool icon="grid-outline" label="Сетка" on={settings.grid} accent={skin.accent} disabled={locked} onPress={() => change({ grid: !settings.grid })}/>}
+                        <Tool icon="sunny-outline" label="HDR" on={wide} accent={skin.accent} disabled={locked} onPress={() => { change({ adjust: { ...stored.adjust, hdr: wide ? 0 : .7 } }); say(wide ? 'HDR-свет выключен' : 'HDR-свет: видно и небо, и тени'); }}/>
                         <Tool icon="images-outline" label="Галерея" accent={skin.accent} disabled={locked || take} onPress={() => { setOpenShot(''); setFilm(null); setBringing(b => b + 1); setView(mode === 'photo' ? 'lab' : 'cut'); }}/>
                     </ScrollView>
                     {/* The row goes on: without a sign nobody would look for the rest. */}
@@ -633,7 +677,8 @@ export function CameraScreen() {
                     <View style={s.divider}/>
                     <Tool icon="options-outline" label="Настроить" on={drawer === 'film'} accent={skin.accent} disabled={locked} onPress={() => setDrawer('film')}/>
                 </View></Glass>
-                <View style={{ marginTop: 8, height: 78, opacity: recording ? 0 : 1 }} pointerEvents={recording ? 'none' : 'auto'}><LookStrip value={camera.id} favorites={settings.favorites} accent={skin.accent} disabled={locked && !recording} onPick={stripPick} onAll={openShelf}/></View>
+                <View style={{ marginTop: 8, height: 78, opacity: recording ? 0 : 1 }} pointerEvents={recording ? 'none' : 'auto'}><LookStrip value={camera.id} favorites={settings.favorites} accent={skin.accent} disabled={locked && !recording} onPick={stripPick} onAll={openShelf} recent={stored.recent} short={stored.shortRow} onShort={() => { say(stored.shortRow ? 'В ленте все камеры' : 'В ленте только избранные и недавние'); update({ shortRow: !stored.shortRow }); }} onLike={stripLike}/></View>
+                </>}
                 <View style={s.main}>
                     <View style={s.side}>{paused && duo.on ? <><Round icon="swap-vertical" label="Поменять камеры местами" size={54} disabled={working || shooting} onPress={swapPair}/><T face="label" size={13}>Поменять</T></> : paused ? <><Round icon="camera-reverse-outline" label="Повернуть камеру" size={54} disabled={locked} onPress={() => { void flip().catch(problem); }}/><T face="label" size={13}>{settings.position === 'back' ? 'На себя' : 'На вид'}</T></> : recording ? <><Round icon="camera" label="Фото во время записи" size={54} onPress={snap}/><T face="label" size={13}>{snapMarks.current.length ? `Фото · ${snapMarks.current.length}` : 'Фото'}</T></>
                         : <Pressable accessibilityRole="button" accessibilityLabel={mode === 'photo' ? 'Лаборатория' : 'Монтаж'} disabled={locked} onPress={() => { setOpenShot(''); setFilm(null); setView(mode === 'photo' ? 'lab' : 'cut'); }} style={[{ alignItems: 'center', gap: 4 }, locked && { opacity: .4 }]}>
@@ -645,7 +690,7 @@ export function CameraScreen() {
                         <Shutter mode={mode} recording={recording} since={session.recordingSince} limitMs={(seconds ?? 0) * 1000} accent={skin.accent}/></Pressable>
                     <View style={s.side}>{one && take && !turnMs ? <><Round icon="checkmark" label="Готово" size={54} on disabled={working || shooting} onPress={() => { void done().catch(problem); }}/><T face="label" size={13}>Готово</T></> : !recording && <><Round icon="camera-reverse-outline" label="Повернуть камеру" size={54} disabled={locked} onPress={() => { feel('dial'); change({ position: settings.position === 'back' ? 'front' : 'back' }); }}/><T face="label" size={13} style={{ opacity: locked ? .4 : 1 }}>{settings.position === 'back' ? 'Селфи' : 'Вид'}</T></>}</View>
                 </View>
-                {one && take ? <View style={s.modes}><View style={s.corner}>{paused && <Pressable accessibilityRole="button" accessibilityLabel="Сбросить видео" disabled={locked} hitSlop={6} onPress={drop}><Glass radius={17} style={s.pill}><Ionicons name="trash-outline" size={16} color={table.ink}/><T face="label" size={14}>Сбросить</T></Glass></Pressable>}</View>
+                {bare ? null : one && take ? <View style={s.modes}><View style={s.corner}>{paused && <Pressable accessibilityRole="button" accessibilityLabel="Сбросить видео" disabled={locked} hitSlop={6} onPress={drop}><Glass radius={17} style={s.pill}><Ionicons name="trash-outline" size={16} color={table.ink}/><T face="label" size={14}>Сбросить</T></Glass></Pressable>}</View>
                     {!both && !byTurns && !paused && <Pressable accessibilityRole="button" accessibilityLabel="Повернуть камеру" disabled={working || shooting} onPress={() => { void flip().catch(problem); }}><Glass radius={19} style={[s.pill, { height: 38, paddingHorizontal: 16 }]}><Ionicons name="camera-reverse-outline" size={19} color={table.ink}/><T face="label" size={15.5}>{settings.position === 'back' ? 'На себя' : 'На вид'}</T></Glass></Pressable>}<View style={s.corner}/></View>
                     : <View style={[s.modes, { opacity: recording ? 0 : 1 }]} pointerEvents={recording ? 'none' : 'auto'}>
                     <Pressable accessibilityRole="button" accessibilityLabel="Фильтр включён" accessibilityState={{ selected: camera.id !== 'clean' }} disabled={locked} hitSlop={6} onPress={() => pickCamera(camera.id === 'clean' ? lastFilm.current : 'clean')} style={s.corner}><Glass radius={17} style={s.pill}><Ionicons name={camera.id === 'clean' ? 'ellipse-outline' : 'color-filter'} size={16} color={camera.id === 'clean' ? table.ink : skin.accent}/><T face="label" size={14}>{camera.id === 'clean' ? 'Обычный' : 'Фильтр'}</T></Glass></Pressable>
@@ -656,23 +701,23 @@ export function CameraScreen() {
             </View>
         </View>
         <Drawer visible={drawer === 'frame'} title="Рамка снимка" onClose={() => setDrawer('')}><FrameDrawer value={settings.frame} own={camera.paper} paper={paper} onPick={frame => { update({ frame }); setHalfId(''); }} caption={caption} setCaption={setCaption}/></Drawer>
-        <Drawer visible={drawer === 'cine'} title="Киноэффект" onClose={() => setDrawer('')}><CineDrawer settings={settings} update={update} video={mode === 'video'} possible={RetroExport.can.depth()}/></Drawer>
-        <Drawer visible={drawer === 'film'} title={nameOf(camera)} onClose={() => setDrawer('')}><FilmDrawer camera={camera} settings={settings} update={update} format={format} limits={limits}/></Drawer>
-        <Drawer visible={drawer === 'clip'} title="Запись" onClose={() => setDrawer('')}><ClipDrawer settings={settings} update={update} qualities={qualities} steadyPossible={steadyPossible} fastPossible={fastPossible} free={free}/></Drawer>
-        <Drawer visible={drawer === 'words'} title="Надписи" onClose={() => setDrawer('')}><WordsDrawer settings={settings} update={update} camera={camera} looking={placeFinder.looking} onFind={() => { placeFinder.find().catch(problem); }}/></Drawer>
-        <Drawer visible={drawer === 'tune'} title="Снимать под музыку" onClose={() => setDrawer('')}><TuneDrawer settings={settings} update={update}/></Drawer>
-        <Drawer visible={drawer === 'duo'} title="Две камеры" onClose={() => setDrawer('')}><DuoDrawer settings={settings} update={update} video={mode === 'video'}/></Drawer>
+        <Drawer visible={drawer === 'cine'} title="Киноэффект" onClose={() => setDrawer('')}><CineDrawer settings={stored} update={update} video={mode === 'video'} possible={RetroExport.can.depth()}/></Drawer>
+        <Drawer visible={drawer === 'film'} title={nameOf(camera)} onClose={() => setDrawer('')}><FilmDrawer camera={camera} settings={stored} update={update} format={format} limits={limits}/></Drawer>
+        <Drawer visible={drawer === 'clip'} title="Запись" onClose={() => setDrawer('')}><ClipDrawer settings={stored} update={update} qualities={qualities} steadyPossible={steadyPossible} fastPossible={fastPossible} free={free}/></Drawer>
+        <Drawer visible={drawer === 'words'} title="Надписи" onClose={() => setDrawer('')}><WordsDrawer settings={stored} update={update} camera={camera} looking={placeFinder.looking} onFind={() => { placeFinder.find().catch(problem); }}/></Drawer>
+        <Drawer visible={drawer === 'tune'} title="Снимать под музыку" onClose={() => setDrawer('')}><TuneDrawer settings={stored} update={update}/></Drawer>
+        <Drawer visible={drawer === 'duo'} title="Две камеры" onClose={() => setDrawer('')}><DuoDrawer settings={stored} update={update} video={mode === 'video'}/></Drawer>
         <Drawer visible={drawer === 'story'} title="Снять по сюжету" onClose={() => setDrawer('')}><StoryDrawer current={story?.story ?? null} onPick={pickStory} onStop={() => { setStory(null); setDrawer(''); }}/></Drawer>
-        <Drawer visible={drawer === 'drive'} title="Режим съёмки" onClose={() => setDrawer('')}><DriveDrawer settings={settings} update={update} scene={scene} setScene={setScene} today={today} onTask={() => { setTask(true); setDrawer(''); }} onPick={d => { void pickDrive(d).catch(problem); if (d !== 'session' && d !== 'booth') setDrawer(''); }} posed={!!pose} onPose={() => { void pickPose().catch(problem); }}/></Drawer>
-        <Shelf advice={advice} advising={advising} onAdvice={RetroExport.can.scene() ? () => { void advise().catch(problem); } : undefined} visible={view === 'shelf'} selected={camera.id} tried={new Set(lab.shots.map(x => x.cameraId)).size} favorites={settings.favorites} onFavorite={id => update({ favorites: settings.favorites.includes(id) ? settings.favorites.filter(x => x !== id) : [...settings.favorites, id] })} onClose={() => setView('camera')} onPick={pickCamera}/>
-        <LabScreen bringing={bringing} visible={view === 'lab'} lab={lab} openId={openShot} film={settings} onClose={() => setView('camera')} current={camera.id}
+        <Drawer visible={drawer === 'drive'} title="Режим съёмки" onClose={() => setDrawer('')}><DriveDrawer settings={stored} update={update} scene={scene} setScene={setScene} today={today} onTask={() => { setTask(true); setDrawer(''); }} onPick={d => { void pickDrive(d).catch(problem); if (d !== 'session' && d !== 'booth') setDrawer(''); }} posed={!!pose} onPose={() => { void pickPose().catch(problem); }}/></Drawer>
+        <Shelf advice={advice} advising={advising} onAdvice={RetroExport.can.scene() ? () => { void advise().catch(problem); } : undefined} visible={view === 'shelf'} selected={camera.id} tried={new Set(lab.shots.map(x => x.cameraId)).size} favorites={settings.favorites} recent={stored.recent} onFavorite={like} short={stored.shortRow} onShort={shortRow => update({ shortRow })} onClose={() => setView('camera')} onPick={pickCamera}/>
+        <LabScreen bringing={bringing} visible={view === 'lab'} lab={lab} openId={openShot} film={stored} onClose={() => setView('camera')} current={camera.id}
             onCut={async items => { if (!await session.addItems(items)) throw new Error('Не удалось перенести кадры'); update({ mode: 'video' }); setView('cut'); }}/>
-        <CutScreen ready={film} bringing={bringing} visible={view === 'cut'} session={session} settings={settings} progress={filmProgress} onClose={() => { setFilm(null); setView('camera'); }}
+        <CutScreen ready={film} bringing={bringing} visible={view === 'cut'} session={session} settings={stored} progress={filmProgress} onClose={() => { setFilm(null); setView('camera'); }}
             onStill={async (uri, c) => { const at = Date.now(), film = cameraById(c.plain ? 'clean' : c.cameraId ?? camera.id); await lab.add({ ...recipe(uri, at), cameraId: film.id, strength: c.strength ?? 1, exposure: c.exposure ?? 0, adjust: c.adjust ?? {}, lens: c.lens ?? 'none', aspect: settings.videoAspect, paper: 'none', readyAt: undefined, stamp: null, jolt: undefined }, at, settings.autoSave); }}/>
         {view === 'camera' && session.state === 'exporting' && <Busy label="Собираю видео" value={filmProgress} onCancel={() => { void stopFilm(); }}/>}
         {view === 'camera' && session.state === 'exporting' && <Awake/>}
         {pairing && <Busy label="Соединяю обе съёмки"/>}
-        <Page visible={view === 'settings'} title="Настройки" onClose={() => setView('camera')}><SettingsPage settings={settings} update={update} appUpdate={appUpdate} onAll={() => setView('shelf')} onAbout={() => setView('about')}/></Page>
+        <Page visible={view === 'settings'} title="Настройки" onClose={() => setView('camera')}><SettingsPage settings={stored} update={update} appUpdate={appUpdate} onAll={() => setView('shelf')} onAbout={() => setView('about')}/></Page>
         <Page visible={view === 'about'} title="О приложении" onClose={() => setView('settings')}><AboutPage update={appUpdate}/></Page>
     </View>;
 }
@@ -687,6 +732,9 @@ const s = StyleSheet.create({
     name: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, paddingHorizontal: 16 },
     count: { minWidth: 44, height: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9 },
     finder: { flex: 1, alignItems: 'center', justifyContent: 'center', marginHorizontal: 6, marginVertical: 6 },
+    bareTop: { position: 'absolute', top: 6, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    bareBottom: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+    bareSide: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'flex-end' },
     notice: { position: 'absolute', padding: 26, gap: 16, alignItems: 'center' },
     noticeButton: { backgroundColor: table.ink, borderRadius: 16, paddingHorizontal: 18, minHeight: 48, justifyContent: 'center' },
     error: { position: 'absolute', left: 14, right: 14, top: 14, backgroundColor: '#A32A20EE', borderRadius: 16, padding: 12 },
