@@ -350,7 +350,7 @@ REPORT.md         отчёты помощников (новые сверху)
 
 ## 14. Журнал работ (новые записи сверху)
 
-### 2026-12-28 14:57 (UTC) — Claude (Sonnet 5.6), чат iPhone: 1.8.0 отправлена на сборку для iPhone и iPad
+### 2026-12-28 14:57 — Claude (Sonnet 5.6), чат iPhone: 1.8.0 отправлена на сборку для iPhone и iPad
 - Кто и зачем: по слову владельца перенести всё из 1.8.0 (`tasks/iphone-1.8.0.md`), релиз сразу после зелёных проверок.
 - `beta` влита в `ios` (`706cf13`). `modules/retro-export/ios/PairPainter.swift`: окошко, передвинутое пальцем, встаёт на то же место в готовом кадре; проверка в `tools/ios/film/main.swift`; `ios.runtimeVersion` = `iphone-5`.
 - `tools/ios/flows/eight.yaml` + `check.sh`: обход новых кнопок в симуляторе iPhone и iPad.
