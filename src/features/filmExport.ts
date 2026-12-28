@@ -33,10 +33,12 @@ export function describePart(chunk: RecordedChunk, settings: FilmSettings) {
     const start = chunk.trimStartMs ?? 0, marks = (chunk.jolts ?? []).map(t => (t - start) / 1000 / (chunk.speed || 1)).filter(t => t > 0).slice(0, 3);
     if (!image && !chunk.plain) marks.forEach((t, i) => { look[['joltA', 'joltB', 'joltC'][i]] = t; });
     const off = unused(effectValues(look));
+    // The ordinary camera takes no writing meant for the retro cameras; a place saved with the clip itself stays.
+    const words = camera.id === 'clean' ? { ...settings, stampMode: 'auto' as const, stampText: '', eventText: '' } : settings;
     const stamp = chunk.plain || chunk.noStamp ? null
-        : stampLines(camera.stamp, camera.year, { ...stampChoice(settings, camera, chunk.place, chunk.coords), ...chunk.event !== undefined ? { event: chunk.event } : {} }, image ? chunk.createdAt : chunk.createdAt - chunk.durationMs + start, !image);
+        : stampLines(camera.stamp, camera.year, { ...stampChoice(words, camera, chunk.place, chunk.coords), ...chunk.event !== undefined ? { event: chunk.event } : {} }, image ? chunk.createdAt : chunk.createdAt - chunk.durationMs + start, !image);
     const lines: StampLines[] = [...stamp ? [stamp] : [], ...chunk.label?.trim() ? [{ style: 'label' as const, main: chunk.label.trim().slice(0, 60), second: '', top: '' }] : []];
-    const sound = image ? 'mute' as const : chunk.plain ? soundMode(settings.audioMode, cameraById('clean')) : soundMode(settings.audioMode, camera);
+    const sound = image ? 'mute' as const : chunk.plain || camera.id === 'clean' ? (settings.audioMode === 'mute' ? 'mute' as const : 'live' as const) : soundMode(settings.audioMode, camera);
     const request: PartRequest = {
         key: '', uri: chunk.uri, kind: image ? 'image' : 'video', aspect: settings.videoAspect, quality: settings.quality,
         fps: Math.min(chunk.plain ? 30 : camera.fps, chunk.cine ? 24 : 60), ...chunk.cine ? { depth: chunk.cine } : {}, speed: chunk.speed ?? 1, durationMs: Math.round(shownMs(chunk)), trimStartMs: Math.round(chunk.trimStartMs ?? 0), trimEndMs: Math.round(chunk.trimEndMs ?? 0),
@@ -83,7 +85,7 @@ export function isRaw(chunk: RecordedChunk, settings: FilmSettings): boolean {
     const w = Math.round(ratio >= 1 ? edge : edge * ratio), h = Math.round(ratio >= 1 ? edge / ratio : edge);
     if (chunk.width !== w || chunk.height !== h) return false;
     const { lines } = describePart(chunk, settings);
-    return !lines.length && soundMode(settings.audioMode, camera) !== 'vintage' && (chunk.plain || isNeutral(lookFor(camera.filterConfig, chunk)));
+    return !lines.length && (camera.id === 'clean' || soundMode(settings.audioMode, camera) !== 'vintage') && (chunk.plain || isNeutral(lookFor(camera.filterConfig, chunk)));
 }
 let job = 0;
 /** How the last film was built, shown on the About page: a slow phone is told apart from a phone that needs the long way. */

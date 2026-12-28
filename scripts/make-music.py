@@ -43,14 +43,52 @@ def room(b, wet, sec=1.1):
     n = int(sec * SR); ir = rng.normal(size=(n, 2)) * np.exp(-np.arange(n) / SR * 5.5 / sec)[:, None]; ir /= np.sqrt((ir ** 2).sum(0))
     f = np.fft.rfft(b, axis=0) * np.fft.rfft(np.vstack([ir, np.zeros((len(b) - n, 2))]), axis=0); return b + wet * np.fft.irfft(f, len(b), axis=0)
 
+# The pianist of a silent film: a slightly out-of-tune saloon piano.
+def tonk(n, d, v): return piano(n - .06, d, v) * .62 + piano(n + .11, d, v) * .38
+C, F, G7, D7, Am, E7, Dm = (48, 55, 64, 67, 72), (41, 48, 65, 69, 72), (43, 50, 65, 67, 71), (50, 45, 66, 69, 72), (45, 52, 64, 69, 72), (40, 47, 62, 68, 71), (50, 45, 65, 69, 74)
+def stride(m, i, chord, gain=1.):
+    """Left hand: bass on the beat, chord between the beats."""
+    low_note, fifth = chord[0], chord[1]
+    m.put(i, tonk(low_note - (0 if i % 2 == 0 else 0), .28, .9) if i % 2 == 0 else tonk(fifth - (12 if fifth > low_note + 4 else 0), .28, .8), .5 * gain, -.25)
+    for k in chord[2:]: m.put(i + .5 + rng.uniform(-.008, .008), tonk(k, .12, .5), .17 * gain, -.1)
 def cinema():
-    m = Tape(168, 48); ch = [(48, 64, 67, 72), (43, 62, 65, 71), (43, 62, 65, 71), (48, 64, 67, 72), (45, 64, 69, 72), (50, 62, 65, 69), (43, 62, 65, 71), (48, 64, 67, 72)] * 2
-    tune = [76, 79, 84, 83, 79, 74, 77, 74, 71, 72, 76, 79, 81, 76, 72, 74, 77, 81, 79, 74, 71, 72, 67, 64]
-    for i, c in enumerate(ch):
-        m.put(i * 3, piano(c[0], .7), .55, -.3)
-        for b in (1, 2): [m.put(i * 3 + b + rng.uniform(-.02, .02), piano(k, .3), .2, -.1) for k in c[1:]]
-    for i, n in enumerate(tune * 2): m.put(i + rng.uniform(-.015, .015), piano(n + (12 if i >= 24 and i % 3 == 2 else 0), .55), .42, .3)
-    return low2(room(m.b, .12, .6), 5200)
+    """«The Entertainer», Scott Joplin, 1902: public domain. Played here by this script, note by note."""
+    head = [(76, 1), (84, 2), (76, 1), (84, 2), (76, 1), (84, 1)]
+    a = head + [(84, 5), (84, 1), (86, 1), (87, 1), (88, 1), (84, 1), (86, 1), (88, 2), (83, 1), (86, 2), (84, 6), (74, 1), (75, 1)]
+    b = head + [(84, 1), (81, 1), (79, 1), (78, 1), (81, 1), (84, 1), (88, 2), (86, 1), (84, 1), (81, 1), (86, 5), (86, 6), (74, 1), (75, 1)]
+    a2 = head + [(84, 5), (84, 1), (86, 1), (87, 1), (88, 1), (84, 1), (86, 1), (88, 2), (83, 1), (86, 2), (84, 5), (None, 1), (84, 1), (86, 1)]
+    run = [(88, 1), (84, 1), (86, 1), (88, 2), (84, 1), (86, 1), (84, 1)]
+    c = run + run + [(88, 1), (84, 1), (86, 1), (88, 2), (83, 1), (86, 2), (84, 6), (74, 1), (75, 1)]
+    bars_a = [(C, C), (F, C), (C, G7), (C, C)]
+    chords = bars_a + [(C, C), (D7, D7), (D7, D7), (G7, G7)] + bars_a + [(C, C), (F, F), (C, G7), (C, G7)]
+    m = Tape(92, 64)
+    for turn in range(2):
+        start = turn * 32
+        for i, pair in enumerate(chords):
+            for beat, chord in enumerate(pair): stride(m, start + i * 2 + beat, chord)
+        at = 0
+        for n, length in a + b + a2 + c:
+            if n is not None:
+                dur = max(.16, length * .25 * m.beat * .9)
+                m.put(start + at / 4 + rng.uniform(-.006, .006), tonk(n - 12, dur, .8), .5, .28)
+                if turn and length > 1: m.put(start + at / 4, tonk(n, dur, .5), .16, .4)
+            at += 1 if n is None else length
+        m.put(start - .5, tonk(62, .15, .6), .4, .28); m.put(start - .25, tonk(63, .15, .6), .4, .28)
+    return low2(room(m.b, .14, .7), 6000)
+def chase():
+    """A gallop for a chase, written for this app."""
+    m = Tape(152, 32)
+    chords = [(Am, Am), (Am, Am), (E7, E7), (E7, E7), (Am, Am), (Dm, Dm), (E7, E7), (Am, E7)] * 1
+    for turn in range(2):
+        for i, pair in enumerate(chords):
+            for beat, chord in enumerate(pair): stride(m, turn * 16 + i * 2 + beat, chord, .9)
+    bars = [[69, 72, 76, 72, 69, 72, 76, 72], [81, 80, 81, 76, 72, 76, 69, None], [68, 71, 76, 71, 68, 71, 76, 71], [80, 79, 80, 76, 71, 74, 68, None],
+            [69, 72, 76, 81, 84, 81, 76, 72], [74, 77, 81, 86, 81, 77, 74, 77], [76, 80, 83, 88, 86, 83, 80, 76], [81, 76, 72, 69, 68, 71, 74, 76]]
+    for turn in range(2):
+        for i, bar in enumerate(bars):
+            for j, n in enumerate(bar):
+                if n is not None: m.put(turn * 16 + i * 2 + j / 4, tonk(n + (12 if turn and i < 4 else 0), .16, .8), .42, .3)
+    return low2(room(m.b, .14, .6), 6000)
 def low2(b, k): return np.stack([low(b[:, 0], k), low(b[:, 1], k)], 1)
 def neon():
     m = Tape(104, 32); ch = [(33, 57, 60, 64), (29, 53, 57, 60), (36, 55, 60, 64), (31, 55, 59, 62)] * 2
@@ -163,7 +201,7 @@ def sea():
     n = 25 * SR; x = np.arange(n) / SR; swell = (.16 + .84 * (.5 + .5 * np.sin(2 * np.pi * x / 8 - 1.2)) ** 2.4)
     return wrap(stereo(lambda: (low(noise(n), 700) * .9 + high(low(noise(n), 5200), 1300) * .5 * swell) * swell))
 OUT.mkdir(parents=True, exist_ok=True)
-for name, make in dict(cinema=cinema, neon=neon, lofi=lofi, road=road, disco=disco, dream=dream, waltz=waltz, party=party, chip=chip, detective=detective, summer=summer, projector=projector, vinyl=vinyl, rain=rain, sea=sea).items():
+for name, make in dict(cinema=cinema, chase=chase, neon=neon, lofi=lofi, road=road, disco=disco, dream=dream, waltz=waltz, party=party, chip=chip, detective=detective, summer=summer, projector=projector, vinyl=vinyl, rain=rain, sea=sea).items():
     if (OUT / f'{name}.m4a').exists() and '--all' not in __import__('sys').argv: continue
     b = np.tanh(make() * 1.1); b *= .8 / np.abs(b).max(); b *= min(1, .13 / np.sqrt((b ** 2).mean()))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'aac', '-b:a', '128k', str(OUT / f'{name}.m4a')], input=(np.clip(b, -1, 1) * 32767).astype('<i2').tobytes(), check=True)

@@ -40,10 +40,12 @@ export function FilmDrawer({ camera, settings, update, format, limits }: {
     const aspects: { id: Aspect; label: string }[] = photo ? [{ id: '3:4', label: '3:4' }, { id: '1:1', label: 'Квадрат' }, { id: '9:16', label: '9:16' }]
         : [{ id: '9:16', label: '9:16 для Reels' }, { id: '3:4', label: '3:4' }, { id: '1:1', label: 'Квадрат' }, { id: '16:9', label: '16:9' }];
     return <View>
+        {camera.id !== 'clean' && <>
         <Field label={`Сила плёнки «${nameOf(camera)}»`}><Strength value={settings.strength} onChange={strength => update({ strength })}/></Field>
         <Field label="Объектив"><LensPicker value={settings.lens} onChange={lens => update({ lens })}/></Field>
         <Field label="Живой свет" hint="На видео свет движется, на фото остаётся один миг."><LightPicker value={settings.adjust} onChange={adjust => update({ adjust })}/></Field>
-        <Field label="Подкрутить плёнку" hint="Середина значит «как у камеры». Меняется сразу в видоискателе."><AdjustPanel value={settings.adjust} onChange={adjust => update({ adjust })}/></Field>
+        </>}
+        <Field label={camera.id === 'clean' ? 'Подкрутить картинку' : 'Подкрутить плёнку'} hint={camera.id === 'clean' ? 'Обычная камера берёт отсюда только тепло, контраст, цвет, ретушь, HDR и резкость.' : 'Середина значит «как у камеры». Меняется сразу в видоискателе.'}><AdjustPanel value={settings.adjust} onChange={adjust => update({ adjust })}/></Field>
         <Field label="Кадр"><Chips>{aspects.map(a => <Chip key={a.id} label={a.label} on={(photo ? settings.photoAspect : settings.videoAspect) === a.id} onPress={() => update(photo ? { photoAspect: a.id } : { videoAspect: a.id })}/>)}</Chips></Field>
         <Field label="Ручная съёмка" hint={settings.manual.on ? limits.sensor ? 'Длинная выдержка смазывает движение, высокое ISO добавляет света и шума.' : 'Этот телефон не даёт управлять ISO и выдержкой. Свет и резкость менять можно.' : undefined}>
             <Chips><Chip label="Автомат" on={!settings.manual.on} onPress={() => update({ manual: { ...settings.manual, on: false } })}/><Chip label="Вручную" on={settings.manual.on} onPress={() => update({ manual: { ...settings.manual, on: true } })}/></Chips>

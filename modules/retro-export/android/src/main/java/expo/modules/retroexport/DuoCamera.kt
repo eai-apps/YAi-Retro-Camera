@@ -56,9 +56,13 @@ internal object DuoPlaces {
                 val round = layout == "round"; val short = minOf(width, height).toFloat()
                 val w = short * (if (round) .36f else .32f) / width; val h = short * (if (round) .36f else .32f * 4 / 3) / height
                 val gapX = short * .045f / width; val gapY = short * .045f / height
-                val left = if (corner % 2 == 0) gapX else 1 - gapX - w
+                // 0..3 are the corners, 100 and more is a place chosen by the finger: see duoSpot in src/engine/duo.ts.
+                val u = if (corner < 100) (corner % 2).toFloat() else ((corner - 100) % 101) / 100f
+                val v = if (corner < 100) (if (corner < 2) 0f else 1f) else ((corner - 100) / 101) / 100f
+                val left = gapX + (1 - 2 * gapX - w) * u
                 // Corners 0 and 1 are at the top, 2 and 3 at the bottom. Room is left for the date line below.
-                val bottom = if (corner < 2) 1 - gapY - h else gapY + .1f
+                val top = 1 - gapY - h; val low = gapY + .1f
+                val bottom = top + (low - top) * v
                 whole to floatArrayOf(left, bottom, w, h, if (round) 1f else .03f, if (round) 1f else 0f)
             }
         }

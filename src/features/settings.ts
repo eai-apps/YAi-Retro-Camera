@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DuoLayout, RetroExport } from '../../modules/retro-export';
 import { Lang, langs, setLanguage, systemLang } from '../i18n';
 import { cameras, defaultCameraId, Paper, setMarks } from '../cameras';
+import { duoCornerMax } from '../engine/duo';
 import { Adjust, Aspect, LensId, parseAdjust } from '../engine/effect';
 import { Daily, Darkroom } from './extras';
 import { StampYear } from '../engine/stampText';
@@ -33,6 +34,10 @@ export interface AppSettings {
     /** A different camera for every frame. */
     surprise: boolean;
     favorites: string[];
+    /** Cameras taken lately, newest first. */
+    recent: string[];
+    /** The row under the finder shows only the chosen and the recent cameras. */
+    shortRow: boolean;
     steady: boolean;
     fps60: boolean;
     /** Knocks on tape cameras tear the picture. */
@@ -81,7 +86,7 @@ export interface AppSettings {
 }
 export const defaultSettings: AppSettings = {
     cine: { on: false, blur: .7, bars: false }, frame: 'auto', marks: false,
-    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], steady: false, fps60: false, shake: true, redEyes: false, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, tune: { music: '', musicName: '', voice: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
+    welcomed: false, cameraId: defaultCameraId, mode: 'photo', strength: 1, exposure: 0, adjust: {}, lens: 'none', drive: 'single', surprise: false, favorites: [], recent: [], shortRow: false, steady: false, fps60: false, shake: true, redEyes: false, darkroom: 'off', manual: { on: false, iso: 200, ns: 1e9 / 60, balance: 1, focus: -1 }, daily: { day: 0, streak: 0 }, quality: '1080', audioMode: 'auto', place: { mode: 'off', text: '', found: '', coords: '', showCoords: false, at: 0 }, tapeScreen: 'auto', clipLimit: 0, booth: { sheet: 'booth', faces: 'same' }, language: 'auto', take: 'one', duo: { on: false, layout: 'pip', corner: 1, swapped: false, alone: false }, tune: { music: '', musicName: '', voice: false }, eventText: '', remote: true, photoAspect: '3:4', videoAspect: '9:16',
     stampMode: 'auto', stampYear: 'now', stampText: '', autoSave: true, sounds: true, grid: false, timer: 0, position: 'back', photoDraft: [],
 };
 const oneOf = <T,>(value: unknown, list: readonly T[], fallback: T): T => list.includes(value as T) ? value as T : fallback;
@@ -99,7 +104,7 @@ function parsePlace(raw: unknown): PlaceChoice {
 }
 function parseDuo(raw: unknown): DuoPlan {
     const v = part(raw);
-    return { on: flag(v.on, false), layout: oneOf(v.layout, ['pip', 'round', 'rows', 'sides'] as const, 'pip'), corner: Math.round(number(v.corner, 0, 3, 1)), swapped: flag(v.swapped, false), alone: flag(v.alone, false) };
+    return { on: flag(v.on, false), layout: oneOf(v.layout, ['pip', 'round', 'rows', 'sides'] as const, 'pip'), corner: Math.round(number(v.corner, 0, duoCornerMax, 1)), swapped: flag(v.swapped, false), alone: flag(v.alone, false) };
 }
 const parseDaily = (raw: unknown): Daily => ({ day: number(part(raw).day, 0, 1e6, 0), streak: number(part(raw).streak, 0, 1e5, 0) });
 /** Accepts anything found on disk, including files of older versions. */
@@ -116,6 +121,7 @@ export function parseSettings(raw: unknown): AppSettings {
         surprise: flag(v.surprise, false), steady: flag(v.steady, false), fps60: flag(v.fps60, false), shake: flag(v.shake, true), redEyes: flag(v.redEyes, false), darkroom: oneOf(v.darkroom, ['off', 'hour', 'morning', 'roll'] as const, 'off'),
         manual: parseManual(v.manual), daily: parseDaily(v.daily),
         favorites: Array.isArray(v.favorites) ? v.favorites.filter((x): x is string => cameras.some(c => c.id === x)) : [],
+        recent: Array.isArray(v.recent) ? v.recent.filter((x): x is string => cameras.some(c => c.id === x)).slice(0, 8) : [], shortRow: flag(v.shortRow, false),
         quality: oneOf(v.quality, ['720', '1080', '4k'] as const, d.quality),
         audioMode: !('place' in v) && v.audioMode === 'live' ? 'auto' : oneOf(v.audioMode, ['auto', 'live', 'vintage', 'mute'] as const, d.audioMode),
         place: parsePlace(v.place), tapeScreen: oneOf(v.tapeScreen, ['auto', 'on', 'off'] as const, 'auto'), clipLimit: Math.round(number(v.clipLimit, 0, 600, 0)),

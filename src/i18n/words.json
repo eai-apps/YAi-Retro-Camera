@@ -6824,6 +6824,116 @@
 "Die Sonne im Objektiv steht dort, wo das Licht im Bild ist, und bewegt sich mit der Kamera.",
 "The sun in the lens stands where the light in the frame is and moves with the camera.",
 "Сонце в об’єктиві стоїть там, де світло в кадрі, і рухається разом із камерою."
+],
+"Лента: только мои камеры": [
+"Leiste: nur meine Kameras",
+"Row: only my cameras",
+"Стрічка: лише мої камери"
+],
+"Мои": [
+"Meine",
+"Mine",
+"Мої"
+],
+"Место окошка": [
+"Platz des Fensters",
+"Window position",
+"Місце віконця"
+],
+"Двигай квадратик пальцем. На экране съёмки окошко двигается так же.": [
+"Schieb das Kästchen mit dem Finger. Im Sucher lässt sich das Fenster genauso bewegen.",
+"Drag the square with your finger. The window moves the same way on the shooting screen.",
+"Рухай квадратик пальцем. На екрані зйомки віконце рухається так само."
+],
+"Убрано из избранного": [
+"Aus den Favoriten entfernt",
+"Removed from favourites",
+"Прибрано з обраного"
+],
+"Добавлено в избранное": [
+"Zu den Favoriten hinzugefügt",
+"Added to favourites",
+"Додано до обраного"
+],
+"Убрать лишнее с экрана": [
+"Bedienelemente ausblenden",
+"Hide the controls",
+"Прибрати зайве з екрана"
+],
+"Только камера. Значок справа вверху вернёт кнопки": [
+"Nur die Kamera. Das Symbol oben rechts holt die Tasten zurück",
+"Camera only. The icon at the top right brings the buttons back",
+"Лише камера. Значок угорі праворуч поверне кнопки"
+],
+"Вернуть кнопки": [
+"Tasten zurückholen",
+"Bring back the buttons",
+"Повернути кнопки"
+],
+"В ленте все камеры": [
+"Die Leiste zeigt alle Kameras",
+"The row shows all cameras",
+"У стрічці всі камери"
+],
+"В ленте только избранные и недавние": [
+"Die Leiste zeigt nur Favoriten und zuletzt benutzte",
+"The row shows only favourites and recent ones",
+"У стрічці лише обрані та недавні"
+],
+"Подкрутить картинку": [
+"Bild anpassen",
+"Tune the picture",
+"Підправити картинку"
+],
+"Обычная камера берёт отсюда только тепло, контраст, цвет, ретушь, HDR и резкость.": [
+"Die normale Kamera übernimmt von hier nur Wärme, Kontrast, Farbe, Retusche, HDR und Schärfe.",
+"The plain camera takes only warmth, contrast, colour, retouch, HDR and sharpness from here.",
+"Звичайна камера бере звідси лише тепло, контраст, колір, ретуш, HDR і різкість."
+],
+"Маленькое окно, двигай пальцем": [
+"Kleines Fenster, mit dem Finger verschieben",
+"Small window, drag it",
+"Маленьке віконце, рухай пальцем"
+],
+"Избранное": [
+"Favoriten",
+"Favourites",
+"Обране"
+],
+"Недавние": [
+"Zuletzt",
+"Recent",
+"Недавні"
+],
+"В ленте только мои": [
+"Leiste zeigt nur meine",
+"Row shows only mine",
+"У стрічці лише мої"
+],
+"Оставить в ленте только мои": [
+"In der Leiste nur meine zeigen",
+"Keep only mine in the row",
+"Лишити у стрічці лише мої"
+],
+"Твои камеры. В ленте на экране съёмки кнопка «Мои» оставит только их и недавние.": [
+"Deine Kameras. Die Taste „Meine“ lässt in der Leiste nur sie und die zuletzt benutzten.",
+"Your cameras. The “Mine” button leaves only these and the recent ones in the row.",
+"Твої камери. Кнопка «Мої» лишить у стрічці лише їх і недавні."
+],
+"Пока пусто. Нажми сердечко на карточке камеры или подержи палец на камере в ленте.": [
+"Noch leer. Tipp auf das Herz einer Kamera oder halte sie in der Leiste gedrückt.",
+"Nothing yet. Tap the heart on a camera or hold it in the row.",
+"Поки порожньо. Натисни сердечко на камері або потримай на ній палець у стрічці."
+],
+"Камеры, которые ты брал последними.": [
+"Die zuletzt benutzten Kameras.",
+"The cameras you used last.",
+"Камери, які ти брав останніми."
+],
+"Здесь появятся камеры, которые ты выберешь.": [
+"Hier erscheinen die Kameras, die du wählst.",
+"The cameras you pick will appear here.",
+"Тут з’являться камери, які ти вибереш."
 ]
 },
 "plurals": {
