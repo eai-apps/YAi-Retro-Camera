@@ -14,16 +14,20 @@ export DEVELOPER_DIR="$app/Contents/Developer"
 xcodebuild -version 2>&1 | head -1
 xcodebuild -checkFirstLaunchStatus 2>/dev/null || stop "Xcode ещё не запускали. Открой программу Xcode один раз, согласись с условиями, отметь iOS и дождись загрузки. Потом повтори команду."
 echo "2 из 5. Ищу Apple ID в Xcode"
+# Где Xcode хранит номер команды, зависит от его версии, поэтому ищем любой teamID в настройках, а потом в сертификате
 team=${YAI_TEAM:-$(defaults export com.apple.dt.Xcode - 2>/dev/null | python3 -c "
 import plistlib,sys
-d=plistlib.loads(sys.stdin.buffer.read())
 found=[]
-for key in ('IDEProvisioningTeamByIdentifier','IDEProvisioningTeams'):
-    for teams in (d.get(key) or {}).values():
-        for t in teams if isinstance(teams,list) else [teams]:
-            if t.get('teamID'): found.append((not t.get('isFreeProvisioningTeam',False),t['teamID']))
+def walk(v):
+    if isinstance(v,dict):
+        if isinstance(v.get('teamID'),str): found.append((not v.get('isFreeProvisioningTeam',False),v['teamID']))
+        v=list(v.values())
+    if isinstance(v,list):
+        for x in v: walk(x)
+walk(plistlib.loads(sys.stdin.buffer.read()))
 print(sorted(found)[0][1] if found else '')" 2>/dev/null)}
-[ -n "$team" ] || stop "В Xcode не выполнен вход. Xcode → вверху меню Xcode → Settings → Accounts (Apple Accounts) → плюс внизу слева → Apple Account → войди. Потом повтори команду."
+[ -n "$team" ] || team=$(security find-certificate -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject 2>/dev/null | sed -nE 's/.*OU ?= ?([A-Z0-9]{10}).*/\1/p')
+[ -n "$team" ] || stop "Не нашёл в Xcode твою команду разработчика (Team). Открой Xcode → вверху меню Xcode → Settings → Apple Accounts → нажми на свой аккаунт и дождись, пока под словом Teams появится строка с твоим именем (Personal Team). Если аккаунта там нет, нажми Sign In и войди. Потом повтори команду."
 echo "3 из 5. Скачиваю приложение"
 rm -rf "$home/new" && mkdir -p "$home/new"
 curl -fL --progress-bar -o "$home/app.zip" "$link" || stop "Не скачалось. Проверь интернет и повтори команду."
